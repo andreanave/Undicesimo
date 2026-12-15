@@ -25,3 +25,16 @@ test('Rating iniziale, risultato, azioni, voti e limite',()=>{
  data.players.p0.base=99
  assert.equal(stats(data,'p0').rating,99)
 })
+
+import {readFileSync} from 'node:fs'
+test('Esempio documentato per il passaggio a un altro linguaggio',()=>{
+ const fixture=JSON.parse(readFileSync(new URL('./docs/esempio.json',import.meta.url),'utf8'))
+ const {data,responses,expected}=fixture
+ const players=Object.keys(data.players).filter(id=>responses[data.active][id]==='yes')
+ for(const id of players){
+  const r=stats(data,id)
+  assert.equal(r.rating,expected.rating[id])
+  assert.equal(r.mvp,expected.mvp[id])
+ }
+ assert.deepEqual(generate(data,players),expected.teams)
+})

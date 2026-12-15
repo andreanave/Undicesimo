@@ -2,6 +2,18 @@
 
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. I giocatori di esempio sono inventati.
 
+## Come orientarsi
+
+| Se vuoi | Leggi |
+| --- | --- |
+| Capire per chi è nata l’app e dove può evolvere | [Visione del prodotto](docs/VISIONE.md) |
+| Riprendere il lavoro da un’altra chat, fare verifiche o migrare | [Guida di continuità](docs/CONTINUITA.md) |
+| Riprodurre calcoli, struttura dati e permessi | [Specifiche](docs/SPECIFICHE.md) |
+| Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
+| Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
+
+Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
+
 ## Prova locale
 
 Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
