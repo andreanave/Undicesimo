@@ -1,19 +1,30 @@
 export const roles=['Portiere','Difensore','Centrocampista','Attaccante']
 export const fields=['Gol','Assist','Parate','Recuperi']
 export const ids=m=>[...m.a,...m.b]
+export function playerHistory(data,id){
+ return Object.entries(data.matches||{})
+  .filter(([,game])=>game.done&&ids(game).includes(id))
+  .sort(([,a],[,b])=>b.date.localeCompare(a.date))
+  .map(([key,game])=>{
+   const blue=game.a.includes(id)
+   const result=Math.sign(game.score[0]-game.score[1])*(blue?1:-1)
+   const votes=game.tally?.[id]||0
+   const mvp=votes>0&&votes===Math.max(...Object.values(game.tally))
+   return {key,blue,result,votes,mvp,row:game.stats[id]}
+  })
+}
 export function stats(data,id){
- const p=data.players[id], games=Object.values(data.matches||{}).filter(m=>m.done&&ids(m).includes(id)).sort((a,b)=>b.date.localeCompare(a.date))
- let totals=[0,0,0,0], wins=0,mvp=0,form=0
- games.forEach((m,i)=>{
-  const row=m.stats[id], side=m.a.includes(id)?1:-1, result=Math.sign(m.score[0]-m.score[1])*side
+ const p=data.players[id],games=playerHistory(data,id)
+ let totals=[0,0,0,0],wins=0,draws=0,mvp=0,form=0
+ games.forEach(({result,row,votes,mvp:award},i)=>{
   totals=totals.map((v,j)=>v+row[j])
-  const votes=m.tally?.[id]||0
   wins+=+(result>0)
-  mvp+=+(votes>0&&votes===Math.max(...Object.values(m.tally)))
+  draws+=+(result===0)
+  mvp+=+award
   const contribution=Math.min(3,row[0]*.85+row[1]*.75+row[2]*.23+row[3]*.43)
   if(i<8)form+=(result*1.6+contribution-1+Math.min(2,votes*.65))*.82**i
  })
- return {totals,games:games.length,wins,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
+ return {totals,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
 }
 export function generate(data,players,variant=0){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')

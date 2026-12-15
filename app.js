@@ -1,5 +1,5 @@
 import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote} from './store.js'
-import {generate,stats,ids,roles,fields,game,nextDate} from './engine.mjs'
+import {generate,stats,playerHistory,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,icon,jersey} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -7,7 +7,7 @@ const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">$
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
-let view='presenze',page=0,filter='all',variant=0,P,M,m,mid,timer
+let view='presenze',page=location.hash==='#giocatori'?1:0,filter='all',variant=0,P,M,m,mid,timer
 function toast(t){
  $('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4200)
 }
@@ -18,7 +18,7 @@ function fail(e){
  error.className="error";error.textContent=message;dialog.append(error);error.scrollIntoView()
 }
 function open(t,html,save,label='Salva'){
- dialog.innerHTML=`<div class="line"><h2>${t}</h2>${btn('close',icon('x'),'plain')}</div><form>${html}${save?`<button class="primary wide">${label}</button>`:''}</form>`
+ dialog.innerHTML=`<div class="line"><h2>${t}</h2><button type="button" data-act="close" class="plain" aria-label="Chiudi">${icon('x')}</button></div><form>${html}${save?`<button class="primary wide">${label}</button>`:''}</form>`
  dialog.querySelector('form').onsubmit=async e=>{
   e.preventDefault()
   if(!save)return
@@ -51,7 +51,7 @@ function render(){
  const list=Object.keys(P)
  main.innerHTML=[
   ()=>m?dashboard():`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
-  ()=>`<div class="line"><h1>Giocatori</h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary'):''}</div><div class="roster">${list.map(id=>person(id,chip(id)+icon('right'))).join('')}</div>`,
+  ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&(!M[s.data.active]||M[s.data.active].done)?btn('new',icon('plus')+'Nuova partita','primary'):''}</div><section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>btn('match '+k,`<span class="who">${date(M[k])} ${M[k].date.slice(0,4)}<em>${esc(M[k].place)} · ${M[k].time}</em></span>${M[k].done?M[k].score.join(' – '):'In programma'}${icon('right')}`,'person')).join('')||'Nessuna partita'}</section>`,
   ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div><section>${list.sort((a,b)=>score(b)-score(a)).map((id,i)=>{
    const r=stats(s.data,id)
@@ -105,11 +105,64 @@ const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<labe
 function select(label,key,options,current){
  return `<label>${label}<select name="${key}">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
 }
+const roleNames=['Portieri','Difensori','Centrocampisti','Attaccanti']
+const roleCodes=['POR','DIF','CEN','ATT']
+let roleFilter='all',order='name'
+const statIndex={goals:0,assists:1,saves:2,tackles:3}
+function sticker(id,r,metric='name'){
+ const p=P[id],i=roles.indexOf(p.role)
+ const stat=statIndex[metric]??(i===0?2:0)
+ return `<span class="foil position-${i}">
+  <span class="artwork">
+   <span class="overall"><b>${r.rating}</b><span>${roleCodes[i]}</span></span>
+   ${avatar(p,true)}
+   <span class="emblem">${icon('shirt',20)}<b>11</b></span>
+  </span>
+  <span class="player-name">${name(id)}</span>
+  <span class="player-role">${esc(p.role)}${id===s.me?' · Tu':''}</span>
+  <span class="mini-stats">${[r.games,r.totals[stat],r.mvp].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],'MVP'][j]}</span>`).join('')}</span>
+ </span>`
+}
+function album(list){
+ const entries=list.filter(id=>roleFilter==='all'||P[id].role===roleFilter)
+  .map(id=>({id,r:stats(s.data,id)}))
+ const value=r=>r.totals[statIndex[order]]??r[order]??0
+ entries.sort((a,b)=>value(b.r)-value(a.r)||P[a.id].name.localeCompare(P[b.id].name,'it'))
+ return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
+ <div class="album-tools">
+ ${select('Ruolo','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
+ ${select('Ordina per','order',{name:'Nome',rating:'Rating',mvp:'MVP',goals:'Gol',assists:'Assist',saves:'Parate',tackles:'Recuperi'},order)}
+ </div>
+ <div class="roster">${entries.map(({id,r})=>btn('profile '+id,sticker(id,r,order),'sticker')).join('')}</div>
+ ${!entries.length?`<p>${list.length?'Nessun giocatore in questo ruolo.':'Aggiungi il primo giocatore per iniziare la raccolta.'}</p>`:''}`
+}
+main.addEventListener('change',e=>{
+ const field=e.target.name
+ if(field==='filterRole')roleFilter=e.target.value
+ else if(field==='order')order=e.target.value
+ else return
+ render()
+ main.querySelector(`[name="${field}"]`).focus({preventScroll:true})
+})
 function profile(id){
- const p=P[id],r=stats(s.data,id)
- open('Scheda giocatore',`<div class="card">${avatar(p)}<h2>${name(id)}</h2>${p.role} · ${r.rating} OVR<p>${esc(p.quality)}</p>${p.height?p.height+' cm ':''}${p.weight?p.weight+' kg':''}</div>
- <div class="numbers">${[r.games,r.wins,...r.totals,r.mvp,p.base].map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie',...fields,'MVP','Base'][i]}</span>`).join('')}</div>
- ${s.admin?btn('edit '+id,'Modifica profilo','wide'):''}`)
+ const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
+ const delta=r.rating-p.base
+ const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
+ const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals]
+ const recent=history.slice(0,5).map(({key,result,blue,row,mvp})=>{
+  const g=M[key]
+  const label=result===0?'Pareggio':result>0?'Vittoria':'Sconfitta'
+  const counts=row.map((n,i)=>n?n+' '+fields[i].toLowerCase():'').filter(Boolean)
+  const scoreline=(blue?g.score:[...g.score].reverse()).join('–')
+  return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${blue?'Blu':'Rossi'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
+ }).join('')
+ open('Scheda giocatore',`<div class="featured">${sticker(id,r)}</div>
+ <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
+ <h3>Statistiche</h3>
+ <div class="numbers">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte',...fields][i]}</span>`).join('')}</div>
+ <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
+ ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
+ dialog.scrollTop=0
 }
 function edit(id){
  const p=P[id]||{base:75}
@@ -120,6 +173,7 @@ function edit(id){
  async f=>{
  if(!f.name.trim())throw Error('Inserisci il nome.')
  const key=id||crypto.randomUUID()
+ if(page===1&&roleFilter!==f.role)roleFilter='all'
  await updateData(d=>d.players[key]={...f,name:f.name.trim(),base:+f.base,look:p.look??Object.keys(P).length})
  if(local&&!s.me)await write('me',key)
  })
@@ -168,7 +222,8 @@ function share(){
 async function run(action,id){
  switch(action){
  case 'close':return dialog.close()
- case 'page':page=+id;filter='all';if(!page)history.replaceState(null,'',location.href.split('#')[0]);return render()
+ case 'page':page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
+ case 'report':dialog.close();window.scrollTo(0,0);return run('match',id)
  case 'match':view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
@@ -214,5 +269,5 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]')
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
-window.onhashchange=()=>{dialog.close();render()}
+window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render()}
 connect(render,fail).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

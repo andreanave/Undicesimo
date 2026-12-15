@@ -1,6 +1,13 @@
 # Registro del progetto
 
-## Prima versione · In preparazione
+## Figurine e statistiche · `feat/figurine-giocatori`
+
+- Obiettivo. Provare le schede da cellulare senza account. Il ramo parte dalla demo pubblica e lascia separata la PR #2.
+- Cambiamenti. Album con quattro colori di ruolo, filtro e ordinamenti. Ogni profilo riporta il bilancio completo, la variazione del rating e fino a cinque referti recenti.
+- Dati. Nessun nuovo campo, nessuna migrazione e nessun cambio dei pesi del rating. I dati rimangono nel singolo browser. Per tornare alla versione precedente ripristinare il codice della demo senza cancellare la memoria locale.
+- Verifiche. Test Node di storico, ruoli, MVP, squadre e rating. Prova in Chromium a 320, 390 e 1280 px con dati fittizi, filtri, riapertura del link e navigazione ai referti. Resta la prova su un telefono fisico.
+
+## Prima versione · Demo pubblicata con la PR #1
 
 Ramo iniziale `feat/prima-versione`. La descrizione si riferisce ai file del ramo. Controllare separatamente lo stato di pubblicazione.
 

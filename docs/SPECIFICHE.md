@@ -16,6 +16,12 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 
 Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhost per le funzioni che richiedono un contesto sicuro, fra cui la creazione di UUID. Il collegamento a una gara usa il frammento `#ID_GARA`. In assenza di una gara valida si apre quella attiva. Per il login Google si usa PKCE, con salvataggio del frammento in sessionStorage. Il client condiviso carica supabase-js 2.49.4 da esm.sh. Aggiorna i dati dopo le scritture, ogni 15 secondi in primo piano e quando la pagina torna visibile.
 
+## Album e storico individuale
+
+Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti restano in memoria durante la navigazione. A parità di valore si usa l’ordine alfabetico italiano. Il conteggio nel titolo indica il totale della rosa. La vista predefinita mostra partite, parate per i portieri o gol per gli altri ruoli, e titoli MVP. Gli ordinamenti per azione sostituiscono il valore centrale per rendere il confronto omogeneo.
+
+La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Blu e Rossi. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Nessun campo aggiuntivo viene persistito.
+
 ## Struttura dei dati
 
 Gli ID dei giocatori e delle gare sono stringhe stabili, di norma UUID. I nomi delle persone non sono identificatori. Il codice non conserva una fotografia del nome, del ruolo o del rating alla data della gara. Cambiare il profilo può quindi cambiare anche la presentazione dello storico.
