@@ -21,7 +21,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 - Un gruppo, un organizzatore, una gara da giocare alla volta. È possibile votare una gara passata mentre si raccolgono le presenze per la successiva.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
-- L’accesso Google identifica l’account. L’organizzatore verifica la persona e la associa al profilo. Conoscere il link di una partita non dà accesso al gruppo.
+- Per un gruppo di circa 20 amici l’organizzatore crea manualmente gli account. I giocatori entrano con password e nome utente oppure con l’indirizzo completo registrato. La casella personale è facoltativa. L’organizzatore verifica l’identità e collega l’account al profilo. Gestisce anche le richieste di recupero. Conoscere il link di una partita non dà accesso al gruppo.
 - WhatsApp trasporta il link. Il mittente conferma l’invio e i destinatari rispondono nell’app. Nessun accesso alla cronologia del gruppo.
 - Il rating è un aiuto per mescolare le squadre. Assist, recuperi e parate danno spazio a ruoli diversi. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
 - I pesi delle statistiche sono un punto di partenza. Prima di cambiarli confrontare più gare e ascoltare anche chi gioca in porta o in difesa. La valutazione non misura il valore personale.

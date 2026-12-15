@@ -14,7 +14,15 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 | [supabase.sql](../supabase.sql) | Tabelle private, diritti e funzione PostgreSQL |
 | [engine.test.mjs](../engine.test.mjs) | Test automatici delle regole |
 
-Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhost per le funzioni che richiedono un contesto sicuro, fra cui la creazione di UUID. Il collegamento a una gara usa il frammento `#ID_GARA`. In assenza di una gara valida si apre quella attiva. Per il login Google si usa PKCE, con salvataggio del frammento in sessionStorage. Il client condiviso carica supabase-js 2.49.4 da esm.sh. Aggiorna i dati dopo le scritture, ogni 15 secondi in primo piano e quando la pagina torna visibile.
+Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhost per le funzioni che richiedono un contesto sicuro, fra cui la creazione di UUID. Il collegamento a una gara usa il frammento `#ID_GARA`. In assenza di una gara valida si apre quella attiva. Il login con password ricarica lo stesso URL, incluso il frammento della gara. Il client ignora i token negli URL. Il client condiviso carica supabase-js 2.49.4 da esm.sh. Aggiorna i dati dopo le scritture, ogni 15 secondi in primo piano e quando la pagina torna visibile.
+
+## Identità e password
+
+[username.mjs](../username.mjs) elimina gli spazi esterni e converte il nome in minuscolo. Quando l’identificativo contiene @, il client verifica il formato di base e trasmette l’indirizzo completo a Supabase senza cambiare dominio. Non cerca account alternativi se l’accesso fallisce. Per i nomi brevi la regola è `^[a-z0-9][a-z0-9_-]{2,23}$`. Al nome viene aggiunto il suffisso riservato `@undicesimo.invalid`. Ad esempio `Marco_7` diventa `marco_7@undicesimo.invalid`. Cambiare il suffisso in una riscrittura renderebbe inaccessibili gli account esistenti senza migrazione.
+
+Il client chiama `signInWithPassword` con l’identificativo e la password originale. Supabase Auth conserva la sessione nel browser. Il cambio password usa `updateUser`, con conferma e almeno 12 caratteri nel modulo. La politica effettiva lato server è quella del progetto Supabase. L’uscita chiude la sessione locale. Non salvare password nelle schede, nelle chiamate alla funzione calcetto o nel codice.
+
+I nuovi utenti vengono creati manualmente e confermati in Supabase, con registrazioni pubbliche disabilitate. Le richieste di associazione sono riservate agli autenticati. L’autorizzazione del gruppo si basa sull’UID, mai sul nome digitato. La procedura di recupero manuale è nel [README](../README.md). La tabella club e il contratto SQL non cambiano.
 
 ## Struttura dei dati
 

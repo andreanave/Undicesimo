@@ -1,7 +1,8 @@
-import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote} from './store.js'
+import {state as s,local,connect,write,updateData,login,changePassword,logout,reset,authorize,closeVote} from './store.js'
 import {generate,stats,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,icon,jersey} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
+dialog.addEventListener('close',()=>dialog.querySelectorAll('input[type=password]').forEach(field=>field.value=''))
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
@@ -39,13 +40,37 @@ const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
  return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||P[id].role}</em></span>${end}`,'person')
 }
+function signIn(){
+ main.innerHTML=`<section class="signin">
+ <div class="cover"></div>
+ <form id="login">
+  <h1>Entra in campo</h1>
+  <label>Nome utente o email<input name="username" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="Es. marco_7 o marco@example.org" required></label>
+  <label>Password<span class="secret"><input name="password" type="password" autocomplete="current-password" required>${btn('reveal','Mostra','plain')}</span></label>
+  <p class="warn" role="alert"></p>
+  <button class="primary wide">Accedi ${icon('right')}</button>
+  <p class="help">Ti servono le credenziali o hai dimenticato la password? Chiedi all’organizzatore del gruppo.</p>
+ </form></section>`
+ const form=$('#login')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const submit=form.querySelector('button.primary')
+  if(submit.disabled)return
+  submit.disabled=true
+  const warning=form.querySelector('[role=alert]')
+  warning.textContent=''
+  try{await login(form.elements.username.value,form.elements.password.value)}
+  catch(err){warning.textContent=err.message;submit.disabled=false}
+ }
+}
 function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.slice(1)
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name.split(' ')[0]||'Account')}</b>`+icon('down',16),'account')}`}</div>`
- if(s.gate){
-  main.innerHTML=`<section class="gate"><h2>Accedi a Undicesimo</h2>${s.gate==='login'?btn('login','Accedi con Google','primary'):`<p>Invia il tuo nome all’organizzatore per collegare la scheda giocatore.</p><p>Il tuo codice è <strong>${s.uid}</strong></p>${btn('request','Richiedi accesso','primary')} ${btn('logout','Esci')}`}</section>`
+ if(s.gate==='login')return signIn()
+ if(s.gate==='request'){
+  main.innerHTML=`<section class="gate"><h2>Collega la tua scheda</h2><p>Invia il tuo nome all’organizzatore per entrare nel gruppo.</p><p>Il tuo codice è <strong>${s.uid}</strong></p>${btn('request','Richiedi accesso','primary wide')}${btn('password','Cambia password','wide')}${btn('logout','Esci','wide')}</section>`
   return
  }
  const list=Object.keys(P)
@@ -158,7 +183,7 @@ function mvp(){
 function account(){
  const options=Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina esempio','wide')}`,f=>f.me&&write('me',f.me))
- open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('logout','Esci')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
+ open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('password','Cambia password','wide')}${btn('logout','Esci','wide')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
 }
 function share(){
  const url=location.href.split('#')[0]+'#'+mid
@@ -174,7 +199,19 @@ async function run(action,id){
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
  case 'account':return account()
- case 'login':return login()
+ case 'reveal':{
+  const field=$('#login').elements.password
+  field.type=field.type==='password'?'text':'password'
+  $('[data-act="reveal"]').textContent=field.type==='password'?'Mostra':'Nascondi'
+  return
+ }
+ case 'password':{
+  const attrs='required minlength="12" autocomplete="new-password"'
+  return open('Cambia password',input('Nuova password (almeno 12 caratteri)','password','','password',attrs)+input('Ripeti la password','confirm','','password',attrs),async f=>{
+   await changePassword(f.password,f.confirm)
+   toast('Password aggiornata')
+  })
+ }
  case 'logout':return logout()
  case 'request':return open('Richiedi accesso',input('Nome e cognome','name'),async f=>{await write('requests/'+s.uid,f.name);toast('Richiesta inviata')},'Invia')
  case 'allow':{

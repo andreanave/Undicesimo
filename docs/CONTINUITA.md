@@ -13,7 +13,7 @@ git status --short --branch
 git remote -v
 git log -5 --oneline --decorate
 git branch --all
-node --test engine.test.mjs
+node --test engine.test.mjs username.test.mjs
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
@@ -32,7 +32,7 @@ Confrontare le revisioni remote prima di pubblicare. Se nel frattempo è stato c
 
 - Leggere le differenze rispetto alla base della PR, compresi cambi già presenti e file non tracciati. Non dedurre lo stato dell’ambiente di produzione dal nome del ramo.
 - Verificare che config.js descriva la modalità attesa. La demo locale usa la chiave localStorage `spogliatoio-v1`. I dati appartengono all’origine del sito, quindi un cambio di dominio può renderli inaccessibili.
-- Per una versione condivisa controllare deployment, URL di ritorno OAuth, funzione SQL e associazione dell’organizzatore. Le istruzioni sono nel [README](../README.md). La configurazione dei servizi esterni è separata dai file Git.
+- Per una versione condivisa controllare deployment, provider Email, registrazioni pubbliche disattivate, funzione SQL e associazione dell’organizzatore. Le istruzioni sono nel [README](../README.md). La configurazione dei servizi esterni è separata dai file Git.
 - Aggiornare le istruzioni sulle differenze rispetto alla versione precedente. Se cambiano le regole, modificare insieme esempio, test, specifiche e spiegazione in app. Annotare in CHANGELOG.md eventuali differenze intenzionali.
 
 ## Prove di accettazione
@@ -47,6 +47,7 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Referto | Immettere tre gol per un solo Blu, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
+| Credenziali | Provare separatamente un account con nome utente breve e uno con indirizzo completo. Per entrambi, provare una password errata e poi quella corretta. Cambiarla e uscire | Messaggio generico al rifiuto. Dopo la modifica la nuova password funziona e la precedente viene respinta |
 | Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |
 | Concorrenza | In un progetto di prova inviare un salvataggio con una revisione ormai superata | La funzione rifiuta il salvataggio. Rileggere i dati prima di riprovare |
 | WhatsApp | Aprire il link del messaggio tramite browser esterno e accedere | Si torna alla gara corretta. Nessuna risposta viene ricavata dalla chat |
@@ -57,7 +58,7 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 2. Ricostruire prima le funzioni pure rating e composizione. Caricare [esempio.json](esempio.json), prendere i presenti di data.active in ordine di rosa e confrontare con expected. Non importare expected nel database. L’esempio verifica anche che la coppia della gara precedente sia sfavorita.
 3. Coprire poi limiti e casi ambigui. Verificare 4 e 16 presenti, numero dispari, zero voti, pareggio, otto e nove partite, più gare nello stesso giorno, valori vicini all’arrotondamento e range 1–99. Usare le formule delle [specifiche](SPECIFICHE.md).
 4. Portare il livello di persistenza mantenendo il contratto delle azioni. Se si cambia solo il client, mantenere il database esistente e provare il nuovo client su una copia isolata. Se si cambia il backend, riprodurre le verifiche di accesso lato server, il controllo di revisione e le transazioni del voto.
-5. Ricostruire le schermate partendo da smartphone e provare i link già condivisi. Se cambia dominio, conservare un percorso di reindirizzamento che includa il frammento della gara. Il frammento è disponibile nel browser e non viene inviato al server. Aggiornare le origini e le URL OAuth.
+5. Ricostruire le schermate partendo da smartphone e provare i link già condivisi. Se cambia dominio, conservare un percorso di reindirizzamento che includa il frammento della gara. Il frammento è disponibile nel browser e non viene inviato al server. Controllare il Site URL su Supabase.
 6. Se il nuovo linguaggio richiede un server, pianificare un ambiente di esecuzione separato. GitHub Pages può distribuire solo asset statici.
 
 ## Migrazione dei dati e ritorno alla versione precedente
@@ -65,8 +66,8 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 Questo è un piano operativo. La prima versione non offre un pulsante per importare o esportare l’intero gruppo.
 
 1. **Inventario.** Identificare archivio di origine, versione, dimensioni, responsabile e servizi di autenticazione. Verificare se occorre trasferire dati dimostrativi. Non mescolare le scelte individuali conservate nella demo con i conteggi della modalità condivisa.
-2. **Copia protetta.** Concordare una pausa delle scritture. Usare gli strumenti di backup del fornitore o PostgreSQL per copiare coerentemente schema, funzione, permessi e dati di club, voted e counts. Conservare una copia cifrata fuori da Git. Verificare il ripristino in un ambiente separato. Verificare a parte le identità Auth e le configurazioni OAuth.
+2. **Copia protetta.** Concordare una pausa delle scritture. Usare gli strumenti di backup del fornitore o PostgreSQL per copiare coerentemente schema, funzione, permessi e dati di club, voted e counts. Conservare una copia cifrata fuori da Git. Verificare il ripristino in un ambiente separato. Verificare a parte le identità Auth e le impostazioni di accesso con password.
 3. **Trasformazione.** Mantenere ID di partite e giocatori. Se cambiano gli UID Auth, riassociare owner_uid, members e requests tramite identità verificate. Non usare il nome come unica prova. Evitare di rinominare lo schema tecnico senza una migrazione. Non salvare i rating come unica fonte perché vengono ricalcolati dallo storico.
 4. **Riconciliazione.** Confrontare quantità di profili, gare, presenze e associazioni. Per ogni gara controllare squadre, azioni e punteggi. Per i voti confrontare il numero di votanti con la somma dei conteggi. Verificare che i voti aperti restino aperti e che chi ha già votato non possa farlo di nuovo. Confrontare rating e risultati delle proposte con l’ordine originale degli ID.
 5. **Passaggio.** Prima di riaprire le scritture, ripetere le prove di accesso, voto e revoca. Annotare versione pubblicata e differenze verificate. Tenere un solo sistema abilitato alla scrittura.
-6. **Ripristino.** Se falliscono accessi, conteggi o coerenza dello storico, sospendere le scritture. Conservare le eventuali modifiche arrivate nel nuovo sistema e riconciliarle prima di riattivare quello precedente. Ripristinare codice, configurazione, URL OAuth e dati compatibili. Ripetere le verifiche prima della riapertura. Un ripristino del solo codice Git non ripristina i dati Supabase.
+6. **Ripristino.** Se falliscono accessi, conteggi o coerenza dello storico, sospendere le scritture. Conservare le eventuali modifiche arrivate nel nuovo sistema e riconciliarle prima di riattivare quello precedente. Ripristinare codice, configurazione, impostazioni di autenticazione e dati compatibili. Ripetere le verifiche prima della riapertura. Un ripristino del solo codice Git non ripristina i dati Supabase.
