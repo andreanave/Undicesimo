@@ -14,18 +14,33 @@ const paths={
  shirt:'M8 3Q12 8 16 3L22 6L20 11L17 10V21H7V10L4 11L2 6Z'
 }
 export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
-export function avatar(p){
+export function avatar(p,portrait=false){
  if(!p)return icon('people')
  const i=p.look||0,bg=['#ffd68a','#b7dafa','#cdbafb','#b5debe','#ffc2a9','#a4dbdb'][i%6],skin=['#efaa70','#ffcf98','#b67244','#f7b478','#e89d61'][i%5],hair=['#38241b','#5b3820','#251e21','#3b251f','#a45924'][i%5]
- return `<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
+ const opening=`<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
  <rect width="50" height="50" fill="${bg}"/>
  <path fill="${['#174f40','#20518c','#fff3d4','#22293a','#bc4020'][i%5]}" d="M5 52Q6 39 25 38Q44 39 45 52"/>
- <g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/><rect x="12" y="8" width="26" height="30" rx="12"/><rect x="9" y="21" width="32" height="7" rx="3"/></g>
+`
+ const head=` <g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/><rect x="12" y="8" width="26" height="30" rx="12"/><rect x="9" y="21" width="32" height="7" rx="3"/></g>
  <path fill="${hair}" d="${['M12 23Q5 14 13 10Q11 2 23 5Q39 0 39 13L37 24L33 14Q23 19 16 15Z','M12 23Q5 6 23 6Q39 4 38 23L34 16L26 13L16 16Z','M12 24Q4 19 10 14Q6 6 15 7Q16 0 23 5Q29 0 33 6Q44 5 39 15Q43 21 37 23L34 15Q23 18 15 15Z','M12 24Q8 11 15 8Q28 2 35 9Q40 13 37 23L34 14Q28 10 16 14Z'][i%4]}"/>
  ${i%3===0?`<path fill="${hair}" d="M12 21L17 29Q25 26 33 29L38 21Q38 39 25 39Q12 39 12 21"/>`:''}
  <g fill="#38231a"><circle cx="19" cy="22" r="1.6"/><circle cx="31" cy="22" r="1.6"/></g>
  <path d="M16 19l5 -1m8 0 5 1" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>
- <path fill="white" d="M21 30h8q-4 6-8 0"/></svg>`
+ <path fill="white" d="M21 30h8q-4 6-8 0"/>`
+ if(!portrait)return opening+head+'</svg>'
+ return `<svg class="portrait" viewBox="0 0 74 66" aria-hidden="true">
+ <path fill="var(--kit)" d="M2 66L6 52Q7 48 11 47L29 40H45L63 47Q67 48 68 52L72 66Z"/>
+ <path fill="var(--dark)" d="M16 66V46L22 44V66M30 66V43H44V66M52 66V44L58 46V66" opacity=".48"/>
+ <path d="M19 66L14 52L13 66M55 66L60 52L61 66" opacity=".16"/>
+ <path d="M10 49L28 42M64 49L46 42M9 52L27 45M65 52L47 45" stroke="var(--trim)" stroke-width="1.25"/>
+ <path d="M27 41L37 51L47 41" fill="var(--dark)" stroke="var(--trim)" stroke-width="2"/>
+ <g transform="translate(12 0)">${head}</g>
+ <path d="M32 37Q37 41 42 37V42L37 47L32 42" fill="${skin}"/>
+ <path d="M32 37Q37 41 42 37L32 43" opacity=".16"/>
+ <path d="M45 52H53V57L49 60L45 57Z" fill="var(--trim)"/>
+ <path d="M47 54V57M50 54V57M22 55L28 54L22 57" fill="none" stroke="var(--dark)" stroke-width="1.3"/>
+ <path d="M22 55L28 54L22 57" fill="var(--trim)"/>
+ </svg>`
 }
 export const jersey=(n,blue)=>`<svg viewBox="0 0 46 41" width="42" aria-hidden="true">
  <path fill="${blue?'#2474fc':'#ff603f'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M15 2Q23 8 31 2L38 5L45 14L37 20L34 17V38Q23 40 12 38V17L9 20L1 14L8 5Z"/>

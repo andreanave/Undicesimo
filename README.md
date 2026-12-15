@@ -14,6 +14,14 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
 
+## Album senza login
+
+Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) dopo la pubblicazione. La demo conserva le modifiche nel browser e non comunica con Supabase. Il link apre la stessa sezione su un altro telefono, senza trasferire i profili locali.
+
+- Filtra per ruolo e ordina per nome, rating, gol, assist, parate, recuperi o titoli MVP.
+- Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
+- I colori indicano il ruolo. Il simbolo con l’11 identifica Undicesimo. Il numero grande è il rating. Per i portieri la figurina mostra le parate al posto dei gol. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+
 ## Prova locale
 
 Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
@@ -25,6 +33,8 @@ Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://l
 3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. Per raccogliere risposte su telefoni diversi completa la configurazione sotto. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
 
 ## Attivazione del gruppo condiviso
+
+La modalità condivisa è sospesa. Per provare l’album non servono le operazioni seguenti. La [PR #2](https://github.com/andreanave/Undicesimo/pull/2) contiene il percorso separato per gli account con password. Le istruzioni storiche di questo ramo riguardano il prototipo iniziale.
 
 1. Crea un progetto Free dedicato su https://supabase.com/dashboard. Scegli una regione europea e conserva la password del database in un gestore password. Non serve inserirla nell’app.
 2. In SQL Editor crea una query, incolla l’intero contenuto di supabase.sql ed esegui Run. Lo script crea tabelle private e una funzione pubblica per utenti autenticati. Il comando finale per nominare l’organizzatore è commentato, si usa al punto 6.

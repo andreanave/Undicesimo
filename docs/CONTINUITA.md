@@ -42,6 +42,8 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Prova | Azione | Risultato previsto |
 | --- | --- | --- |
 | Telefono | Provare larghezze 320 e 390 px, poi desktop | Nome leggibile, azioni raggiungibili, nessuno scorrimento orizzontale, presenze e squadre su schede mobili |
+| Figurine | Aprire #giocatori in una nuova sessione, filtrare per portieri e ordinare per parate | Accesso diretto senza login. I portieri sono ordinati dal maggior numero di parate |
+| Scheda | Aprire un profilo senza partite, poi uno con storico e toccare una gara | Il primo mostra zeri e un messaggio. Il secondo apre il referto corretto |
 | Convocazione | In demo passare da 10 a 9 presenti e generare | Rifiuto del numero dispari. Tornando a 10, due squadre da 5 con un portiere per parte |
 | Cambio tardivo | Cambiare una presenza dopo la generazione | Segnalazione di formazioni superate e blocco all’apertura del referto |
 | Referto | Immettere tre gol per un solo Blu, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
