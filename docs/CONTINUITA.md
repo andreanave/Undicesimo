@@ -47,7 +47,7 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Referto | Immettere tre gol per un solo Blu, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
-| Credenziali | Entrare con un utente creato a mano, provare una password errata e poi quella corretta. Cambiarla e uscire | Messaggio generico al rifiuto. Dopo la modifica la nuova password funziona e la precedente viene respinta |
+| Credenziali | Provare separatamente un account con nome utente breve e uno con indirizzo completo. Per entrambi, provare una password errata e poi quella corretta. Cambiarla e uscire | Messaggio generico al rifiuto. Dopo la modifica la nuova password funziona e la precedente viene respinta |
 | Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |
 | Concorrenza | In un progetto di prova inviare un salvataggio con una revisione ormai superata | La funzione rifiuta il salvataggio. Rileggere i dati prima di riprovare |
 | WhatsApp | Aprire il link del messaggio tramite browser esterno e accedere | Si torna alla gara corretta. Nessuna risposta viene ricavata dalla chat |

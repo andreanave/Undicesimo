@@ -43,7 +43,7 @@ export async function login(username,password){
  if(error){
   if(error.status===429)throw Error('Troppi tentativi. Riprova tra qualche minuto.')
   if(!error.status||error.status>=500)throw Error('Servizio non disponibile. Riprova tra poco.')
-  throw Error('Accesso non riuscito. Controlla nome utente e password o contatta l’organizzatore.')
+  throw Error('Accesso non riuscito. Controlla le credenziali o contatta l’organizzatore.')
  }
  location.reload()
 }

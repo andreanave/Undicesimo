@@ -3,6 +3,7 @@
 ## Account gestiti a mano · PR #2, ramo `feat/configura-supabase`
 
 - Decisione. Per circa 20 amici si preferiscono nome utente e password, senza Google o registrazione pubblica. Questa scelta sostituisce la proposta iniziale prima del rilascio del ramo.
+- Compatibilità con gli account creati tramite indirizzo completo. Il modulo accetta anche l’email registrata in Supabase. Non è stato aggiunto alcun invio di posta. L’assegnazione del ruolo rimane manuale tramite UID.
 - Modifiche. Configurazione del client Supabase, modulo mobile, cambio password, uscita e richiesta di associazione. Il nome utente è tradotto in un identificativo tecnico. Il recupero richiede l’organizzatore.
 - Attivazione. Lasciare Email attivo, chiudere le registrazioni e creare manualmente l’organizzatore confermato. Nessuna modifica allo schema SQL già installato. I dati dimostrativi restano nel browser. Per ripristinare la demo impostare la configurazione a null.
 - Verifiche. Test Node del motore e dei nomi utente. Prove Chromium con SDK reale e API simulate per accesso, errore, cambio password e uscita. Resta da provare un account creato in dashboard e il ciclo di approvazione su due telefoni nel progetto reale.

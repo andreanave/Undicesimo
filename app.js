@@ -45,7 +45,7 @@ function signIn(){
  <div class="cover"></div>
  <form id="login">
   <h1>Entra in campo</h1>
-  <label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="Es. marco_7" required></label>
+  <label>Nome utente o email<input name="username" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="Es. marco_7 o marco@example.org" required></label>
   <label>Password<span class="secret"><input name="password" type="password" autocomplete="current-password" required>${btn('reveal','Mostra','plain')}</span></label>
   <p class="warn" role="alert"></p>
   <button class="primary wide">Accedi ${icon('right')}</button>

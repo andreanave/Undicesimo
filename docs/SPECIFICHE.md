@@ -18,7 +18,7 @@ Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhos
 
 ## Identità e password
 
-[username.mjs](../username.mjs) elimina gli spazi esterni e converte il nome in minuscolo. La regola è `^[a-z0-9][a-z0-9_-]{2,23}$`. Al nome viene aggiunto il suffisso riservato `@undicesimo.invalid`. Ad esempio `Marco_7` diventa `marco_7@undicesimo.invalid`. Cambiare il suffisso in una riscrittura renderebbe inaccessibili gli account esistenti senza migrazione.
+[username.mjs](../username.mjs) elimina gli spazi esterni e converte il nome in minuscolo. Quando l’identificativo contiene @, il client verifica il formato di base e trasmette l’indirizzo completo a Supabase senza cambiare dominio. Non cerca account alternativi se l’accesso fallisce. Per i nomi brevi la regola è `^[a-z0-9][a-z0-9_-]{2,23}$`. Al nome viene aggiunto il suffisso riservato `@undicesimo.invalid`. Ad esempio `Marco_7` diventa `marco_7@undicesimo.invalid`. Cambiare il suffisso in una riscrittura renderebbe inaccessibili gli account esistenti senza migrazione.
 
 Il client chiama `signInWithPassword` con l’identificativo e la password originale. Supabase Auth conserva la sessione nel browser. Il cambio password usa `updateUser`, con conferma e almeno 12 caratteri nel modulo. La politica effettiva lato server è quella del progetto Supabase. L’uscita chiude la sessione locale. Non salvare password nelle schede, nelle chiamate alla funzione calcetto o nel codice.
 
