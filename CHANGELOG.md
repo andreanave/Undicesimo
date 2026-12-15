@@ -1,11 +1,11 @@
 # Registro del progetto
 
-## Collegamento a Supabase · Ramo `feat/configura-supabase`
+## Account gestiti a mano · PR #2, ramo `feat/configura-supabase`
 
-- Il client usa il progetto del gruppo per poter condividere le presenze tra dispositivi. La pagina iniziale richiede il login Google. La demo rimane disponibile impostando localmente la configurazione a null.
-- Nessuna migrazione automatica. Il passaggio conserva i dati locali nel browser. Per preparare il server seguire le istruzioni nel README. Per il ripristino basta ridistribuire la configurazione precedente.
-- Verifiche prima del rilascio. Supabase Auth ha accettato la chiave pubblicabile. In Chromium a 390 px la pagina di accesso carica il client e prepara una richiesta Google PKCE per il progetto e il percorso Pages previsti. La navigazione è stata intercettata prima dell’invio. Superati i test del motore e le verifiche SQL locali con due account simulati.
-- Al controllo iniziale il provider Google risultava disabilitato. Da verificare sul progetto reale installazione SQL, URL, provider, primo login, associazione dell’organizzatore e prova su due telefoni. Non attivare questo ramo sul sito prima di configurare SQL e Google.
+- Decisione. Per circa 20 amici si preferiscono nome utente e password, senza Google o registrazione pubblica. Questa scelta sostituisce la proposta iniziale prima del rilascio del ramo.
+- Modifiche. Configurazione del client Supabase, modulo mobile, cambio password, uscita e richiesta di associazione. Il nome utente è tradotto in un identificativo tecnico. Il recupero richiede l’organizzatore.
+- Attivazione. Lasciare Email attivo, chiudere le registrazioni e creare manualmente l’organizzatore confermato. Nessuna modifica allo schema SQL già installato. I dati dimostrativi restano nel browser. Per ripristinare la demo impostare la configurazione a null.
+- Verifiche. Test Node del motore e dei nomi utente. Prove Chromium con SDK reale e API simulate per accesso, errore, cambio password e uscita. Resta da provare un account creato in dashboard e il ciclo di approvazione su due telefoni nel progetto reale.
 
 ## Prima versione · Demo pubblicata su Pages con la PR #1 (`bcd222e`)
 

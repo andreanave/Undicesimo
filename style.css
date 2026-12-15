@@ -147,3 +147,17 @@ dialog .error{color:#af3520}
 .account b{max-width:12ch;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:670px){.brand small{font-size:10px}.account b{max-width:8ch}}
 @media(max-width:370px){.account b{display:none}}
+header .wrap:has(> .brand:only-child){justify-content:center;height:80px;padding:0}
+.signin{max-width:430px;margin:2vh auto;padding:0;overflow:hidden;box-shadow:0 10px 32px #1943320c}
+.cover{background:#fff1cd url(campo.svg) right center/125% auto no-repeat;aspect-ratio:2.55}
+.signin form{padding:clamp(20px,6vw,32px)}
+.signin h1{font-size:30px;letter-spacing:-1px;margin:0 0 22px}
+.signin label{font-size:14px;margin-bottom:16px}
+.signin input{font-weight:500;min-height:48px}
+.signin .wide{margin:2px 0;min-height:48px}
+.signin .help{margin:18px 0 0;color:#58685f;font-size:14px;text-align:center}
+.signin .warn:empty{display:none}
+.secret{position:relative;display:block}
+.secret input{padding-right:98px}
+.secret button{position:absolute;top:0;right:0;height:100%;padding:0 14px;color:var(--green);font-size:14px}
+@media(max-width:670px){.signin{margin-top:0}header .wrap:has(> .brand:only-child){height:68px}}
