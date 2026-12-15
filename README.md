@@ -1,3 +1,55 @@
 # Undicesimo - L’assistente delle tue partite
 
-Web app per organizzare le presenze, bilanciare le squadre e votare l’MVP del calcetto.
+Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. I giocatori di esempio sono inventati.
+
+## Come orientarsi
+
+| Se vuoi | Leggi |
+| --- | --- |
+| Capire per chi è nata l’app e dove può evolvere | [Visione del prodotto](docs/VISIONE.md) |
+| Riprendere il lavoro da un’altra chat, fare verifiche o migrare | [Guida di continuità](docs/CONTINUITA.md) |
+| Riprodurre calcoli, struttura dati e permessi | [Specifiche](docs/SPECIFICHE.md) |
+| Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
+| Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
+
+Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
+
+## Prova locale
+
+Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
+
+## Pubblicazione su GitHub Pages
+
+1. Verifica che il ramo main contenga index.html nella radice dopo il merge della prima pull request.
+2. In Settings → Pages scegli Deploy from a branch, main, / (root) e salva.
+3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. Per raccogliere risposte su telefoni diversi completa la configurazione sotto. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
+
+## Attivazione del gruppo condiviso
+
+1. Crea un progetto Free dedicato su https://supabase.com/dashboard. Scegli una regione europea e conserva la password del database in un gestore password. Non serve inserirla nell’app.
+2. In SQL Editor crea una query, incolla l’intero contenuto di supabase.sql ed esegui Run. Lo script crea tabelle private e una funzione pubblica per utenti autenticati. Il comando finale per nominare l’organizzatore è commentato, si usa al punto 6.
+3. In Authentication → URL Configuration imposta Site URL e Redirect URLs sull’indirizzo esatto del sito, inclusa la barra finale, ad esempio https://andreanave.github.io/Undicesimo/. Per i test locali aggiungi anche http://localhost:3000/.
+4. In Authentication → Providers → Google copia l’URL di callback. Nella Google Cloud Console crea un progetto, configura Google Auth Platform (nome, email di supporto e pubblico esterno) e crea un client OAuth di tipo Applicazione web. Inserisci l’origine del sito, per esempio https://andreanave.github.io, e tra gli URI di reindirizzamento autorizzati incolla la callback di Supabase. Se l’app Google è in test aggiungi gli indirizzi degli amici come utenti di prova. Copia Client ID e Client Secret esclusivamente nella configurazione Google di Supabase, abilita il provider e salva. Guida ufficiale https://supabase.com/docs/guides/auth/social-login/auth-google
+5. Nella finestra Connect del progetto Supabase copia il Project URL e la chiave pubblicabile. In config.js sostituisci null con un oggetto come quello nel commento e aggiorna il sito tramite GitHub. La chiave pubblicabile può essere visibile nel browser. Mai inserire una secret key, service_role o il segreto Google nel codice.
+6. Accedi con Google sul sito. In Supabase → Authentication → Users copia il tuo UID. In SQL Editor esegui separatamente il comando seguente, sostituendo il valore tra apici.
+
+```sql
+update spogliatoio.club set owner_uid='INSERISCI-UID' where id=1;
+```
+
+Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nomini amministratore.
+7. Crea le schede in Giocatori. Dal menu Account collega anche il tuo account alla tua scheda. Organizza una partita e usa Condividi per inviare il link. Se il browser interno di WhatsApp impedisce il login Google, apri il link in Safari o Chrome.
+8. Gli amici accedono con Google e richiedono l’ingresso. Controlla con loro il codice UID attraverso un canale fidato, poi in Account associa ogni richiesta alla scheda corretta. Il nome dichiarato non prova l’identità. Per revocare l’accesso seleziona Nessun accesso. I dati già consultati non si possono ritirare.
+9. Prima di fare uso reale prova con due account e dati fittizi. Verifica approvazione, sincronizzazione delle presenze, voto e revoca. L’app aggiorna i dati ogni 15 secondi mentre è visibile e al ritorno in primo piano. Limiti e disponibilità del piano gratuito dipendono dai fornitori. Il client carica lo storico completo, adatto a piccoli gruppi.
+
+## Il giovedì sera
+
+- Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
+- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli (priorità ai portieri) e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
+- Registra le azioni individuali. Il punteggio è la somma dei gol. Ricontrolla prima di confermare, non è prevista la correzione dall’interfaccia. Dopo la conferma ogni partecipante vota una volta, anche per un avversario. Condividi riutilizza il link della gara. Nessun messaggio WhatsApp viene letto o inviato in automatico.
+- Chiudi il voto per pubblicare i conteggi e aggiornare i rating. Se la connessione cade durante la chiusura, ripeti il comando. In caso di parità positiva sono MVP tutti i primi. Supabase registra separatamente i partecipanti che hanno già votato e i conteggi per candidato, senza memorizzare una coppia votante-candidato. Con pochi votanti, osservando il database in tempo reale o tramite log, si possono dedurre preferenze. La demo conserva le scelte nel browser.
+- Da Partite crea la prossima gara. Il voto di una gara precedente resta raggiungibile dallo storico. Il rating usa le ultime otto gare del giocatore con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
+
+## Verifiche
+
+`node --test engine.test.mjs` controlla la composizione e il punteggio. Il font DM Sans è distribuito con la licenza OFL inclusa. In modalità condivisa il browser scarica supabase-js da esm.sh.
