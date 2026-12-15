@@ -12,11 +12,13 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
-Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
+Questo ramo usa Supabase per impostazione predefinita. Il deploy di questo ramo sostituisce la demo con la pagina di accesso. Prima del merge completare i punti 1–5 della configurazione condivisa. La pubblicazione su GitHub Pages non esegue SQL né abilita i provider di accesso.
 
 ## Prova locale
 
-Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
+Per provare i giocatori fittizi, in una copia locale sostituisci tutto il contenuto di config.js con `export const supabaseConfig = null`. Mantieni questa modifica fuori dai commit. Con la configurazione originale si utilizza il progetto condiviso e le modifiche da autenticati possono interessare i dati reali.
+
+Esegui `python3 -m http.server 3000 --bind 127.0.0.1` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
 
 ## Pubblicazione su GitHub Pages
 
@@ -26,11 +28,11 @@ Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://l
 
 ## Attivazione del gruppo condiviso
 
-1. Crea un progetto Free dedicato su https://supabase.com/dashboard. Scegli una regione europea e conserva la password del database in un gestore password. Non serve inserirla nell’app.
-2. In SQL Editor crea una query, incolla l’intero contenuto di supabase.sql ed esegui Run. Lo script crea tabelle private e una funzione pubblica per utenti autenticati. Il comando finale per nominare l’organizzatore è commentato, si usa al punto 6.
-3. In Authentication → URL Configuration imposta Site URL e Redirect URLs sull’indirizzo esatto del sito, inclusa la barra finale, ad esempio https://andreanave.github.io/Undicesimo/. Per i test locali aggiungi anche http://localhost:3000/.
-4. In Authentication → Providers → Google copia l’URL di callback. Nella Google Cloud Console crea un progetto, configura Google Auth Platform (nome, email di supporto e pubblico esterno) e crea un client OAuth di tipo Applicazione web. Inserisci l’origine del sito, per esempio https://andreanave.github.io, e tra gli URI di reindirizzamento autorizzati incolla la callback di Supabase. Se l’app Google è in test aggiungi gli indirizzi degli amici come utenti di prova. Copia Client ID e Client Secret esclusivamente nella configurazione Google di Supabase, abilita il provider e salva. Guida ufficiale https://supabase.com/docs/guides/auth/social-login/auth-google
-5. Nella finestra Connect del progetto Supabase copia il Project URL e la chiave pubblicabile. In config.js sostituisci null con un oggetto come quello nel commento e aggiorna il sito tramite GitHub. La chiave pubblicabile può essere visibile nel browser. Mai inserire una secret key, service_role o il segreto Google nel codice.
+1. Apri il [progetto Supabase di Undicesimo](https://supabase.com/dashboard/project/egbpvonalftduboqujfa). Per una nuova installazione crea un progetto dedicato e adatta i riferimenti qui sotto. Conserva la password del database in un gestore password.
+2. Nel [SQL Editor](https://supabase.com/dashboard/project/egbpvonalftduboqujfa/sql/new) incolla l’intero [script di installazione](supabase.sql) e premi **Run**. Il comando finale per nominare l’organizzatore è commentato. Va usato separatamente al punto 6. Per verificare l’installazione esegui in una nuova query `select to_regprocedure('public.calcetto(text,jsonb)') as funzione;`. Il risultato deve contenere il nome della funzione.
+3. In [Authentication → URL Configuration](https://supabase.com/dashboard/project/egbpvonalftduboqujfa/auth/url-configuration) imposta **Site URL** e aggiungi alle **Redirect URLs** l’indirizzo esatto `https://andreanave.github.io/Undicesimo/`, inclusa la barra finale. Aggiungi `http://localhost:3000/` solo per test locali di accesso.
+4. In [Authentication → Providers](https://supabase.com/dashboard/project/egbpvonalftduboqujfa/auth/providers) apri Google. In [Google Auth Platform](https://console.cloud.google.com/auth/clients) scegli un progetto, configura il consenso per utenti esterni e crea un client OAuth di tipo Applicazione web. Come origine JavaScript autorizzata usa `https://andreanave.github.io`. Come URI di reindirizzamento autorizzato usa la callback che compare in Supabase, per questo progetto `https://egbpvonalftduboqujfa.supabase.co/auth/v1/callback`. Se Google è in modalità test, aggiungi il tuo indirizzo e quelli degli amici agli utenti di prova. Inserisci Client ID e Client Secret solo nella configurazione Google di Supabase, abilita il provider e salva. Consulta la [guida ufficiale](https://supabase.com/docs/guides/auth/social-login/auth-google).
+5. [config.js](config.js) contiene già URL e chiave pubblicabile per questo progetto. Per una migrazione aggiorna entrambi dai valori mostrati in Connect. Non inserire mai una chiave segreta, service_role o il segreto Google nel codice. Quando SQL e Google sono pronti, integra il ramo in main e attendi il deploy. Se occorre ripristinare la demo, distribuisci la configurazione con valore null. Il database resta intatto.
 6. Accedi con Google sul sito. In Supabase → Authentication → Users copia il tuo UID. In SQL Editor esegui separatamente il comando seguente, sostituendo il valore tra apici.
 
 ```sql
@@ -38,6 +40,7 @@ update spogliatoio.club set owner_uid='INSERISCI-UID' where id=1;
 ```
 
 Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nomini amministratore.
+
 7. Crea le schede in Giocatori. Dal menu Account collega anche il tuo account alla tua scheda. Organizza una partita e usa Condividi per inviare il link. Se il browser interno di WhatsApp impedisce il login Google, apri il link in Safari o Chrome.
 8. Gli amici accedono con Google e richiedono l’ingresso. Controlla con loro il codice UID attraverso un canale fidato, poi in Account associa ogni richiesta alla scheda corretta. Il nome dichiarato non prova l’identità. Per revocare l’accesso seleziona Nessun accesso. I dati già consultati non si possono ritirare.
 9. Prima di fare uso reale prova con due account e dati fittizi. Verifica approvazione, sincronizzazione delle presenze, voto e revoca. L’app aggiorna i dati ogni 15 secondi mentre è visibile e al ritorno in primo piano. Limiti e disponibilità del piano gratuito dipendono dai fornitori. Il client carica lo storico completo, adatto a piccoli gruppi.
