@@ -1,16 +1,15 @@
-import {contribution,directReport} from './match.mjs?v=11'
+import {contribution,directReport,outcome as matchOutcome} from './match.mjs?v=13'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false){
  if(!game?.done||!directReport(game))throw Error('Salva prima il referto della partita.')
- const [a,b]=game.score
- const outcome=Math.sign(a-b)
+ const outcome=matchOutcome(game)
  const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
-  const row=game.stats[id]
+  const row=game.stats?.[id]
   const points=contribution({scoring:game.scoring,result:i?-outcome:outcome,row})
-  return {name:players[id].name,goals:row[0],assists:row[1],points}
+  return {name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
- return {teams,draft,score:[a,b],outcome,date:game.date,time:game.time,place:game.place,
+ return {teams,draft,score:game.score,whole:game.scoring===5,outcome,date:game.date,time:game.time,place:game.place,
   assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
 }
 
@@ -98,16 +97,21 @@ function drawCard(s,cup){
  text('Undicesimo',120,62,38,800,white,'left')
  const day=new Date(s.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})
  text(day+'  ·  '+s.time,1025,63,33,570,muted,'right',470)
- const [a,b]=s.score
+ const [a,b]=s.score??[]
  if(s.outcome)c.drawImage(cup,437,68,206,206)
  else{
   kit(c,475,176,112,false)
   kit(c,605,176,112,true)
  }
  text(s.outcome===0?'Finisce in pareggio!':'Vincono i '+shirts[s.outcome>0?0:1]+'!',540,320,68,830)
+ if(!s.score){
+  text(s.outcome?'PUNTI VITTORIA':'PUNTI',540,419,28,710,muted)
+  text(s.outcome?'+1':'0',540,490,93,790,mint)
+ }else{
  text(a,482,452,163,870,s.outcome>0?mint:white,'right',200)
  text(b,598,452,163,870,s.outcome<0?mint:white,'left',200)
  box(510,436,60,14,7,'#8a9994')
+ }
  for(const i of [0,1]){
   const x=i?900:180
   kit(c,x,418,93,i===1)
@@ -122,7 +126,8 @@ function drawCard(s,cup){
   kit(c,109,top+54,48,i===1)
   text(shirts[i],152,top+56,44,790,white,'left')
   const columns=[530,701,913]
-  for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries())text(v,columns[k],top+55,29,730,muted)
+  if(!s.score)text('PUNTI',columns[2],top+55,29,730,muted)
+  else for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries())text(v,columns[k],top+55,29,730,muted)
   line(86,top+103,994,won?'#35463f':'#353b3b')
   const step=Math.min(100,385/rows.length)
   const size=Math.min(42,Math.floor(step*.76))
@@ -138,14 +143,14 @@ function drawCard(s,cup){
     name=chars.join('')+'…'
    }
    text(name,89,y+2,size,640,white,'left',365)
-   text(row.goals,columns[0],y+2,size,670)
-   text(row.assists,columns[1],y+2,size,590,'#c4ceca')
-   const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:2})
+   if(s.score)text(row.goals,columns[0],y+2,size,670)
+   if(s.score)text(row.assists,columns[1],y+2,size,590,'#c4ceca')
+   const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:s.whole?0:2})
    text(points,columns[2],y+2,size,760,row.points>0?mint:row.points<0?coral:muted,'center',170)
   }
  }
  const total=a+b
- const footer=[total+' gol',s.assists+' assist',s.teams.flat().length+' giocatori']
+ const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[total+' gol',s.assists+' assist',s.teams.flat().length+' giocatori']
  if(s.draft){
   box(46,1704,344,64,32,'#3b3426')
   text('DA CONFERMARE',218,1738,31,780,'#ffda93')

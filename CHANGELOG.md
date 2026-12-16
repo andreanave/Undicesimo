@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Solo vittoria e segnapunti da polso · `feat/vittoria-e-polso`
+
+- Per evitare controversie sulle singole azioni, il master può salvare il solo esito. Ciascun vincitore riceve un punto, con tetto a 99. Pareggi e sconfitte non sottraggono punti. Nelle nuove gare gol e assist sono solo statistiche. Le gare storiche mantengono la loro formula. Il riepilogo, le figurine e la composizione delle squadre gestiscono gare senza tabellino.
+- Aggiunta pagina da polso con pulsanti, annullamento e trasferimento tramite QR in una bozza del master. Nessuna credenziale nel link del Watch. Alternativa tramite Comandi Rapidi con righe distinte per gol e assist. Sorgente SwiftUI separato per una futura prova nativa.
+- Superati 40 test Node, verifica PostgreSQL in memoria e prove browser con servizio simulato. Controllati il flusso di conferma, il recupero del registro nel browser, la lettura del QR dal display simulato e l’importazione su iPhone simulato. Solo analisi sintattica del prototipo Swift. Restano da verificare il dispositivo fisico, la persistenza in Messaggi, i comandi su watchOS e la compilazione con Xcode. Nessuna modifica remota del database.
+
 ## Riepilogo da condividere · `feat/riepilogo-partita`
 
 - Il master può inviare un riepilogo **Da confermare** prima di registrare la partita. Il PNG riporta risultato, marcatori, assist e punti della singola gara. Dopo il salvataggio i membri possono condividere il risultato definitivo oppure il link.

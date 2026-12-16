@@ -44,8 +44,12 @@ export function readNotes(text,match,players){
  for(const [index,line] of lines.entries()){
   try{
    const action=clean(line.replace(/^[\s•–*-]+/,'')).replace(/\bgoal\b/g,'gol')
+   if(action.startsWith('assist ')){
+    events.push({scorer:null,assist:findPlayer(action.slice(7))})
+    continue
+   }
    const parsed=/^gol (.+?)(?: (?:su |e )?assist (.+))?$/.exec(action)
-   if(!parsed)throw Error('Inizia con “Gol” e usa una riga per azione.')
+   if(!parsed)throw Error('Inizia con “Gol” o “Assist”. Usa una riga per azione.')
    const scorer=findPlayer(parsed[1])
    const assist=parsed[2]?findPlayer(parsed[2]):null
    if(assist && (assist===scorer || match.a.includes(assist)!==match.a.includes(scorer))){
@@ -145,16 +149,31 @@ export function finalize(game,box,decisions){
  return {stats,score,tally:totals('mvp'),judgments}
 }
 
-// Versione 4. Il master pubblica subito i punti senza aprire un’urna.
-export const directReport=game=>game.scoring===4
-export function publishReport(match,rows){
+// Dal formato 5 il risultato può essere noto anche senza tabellino.
+export const directReport=game=>game.scoring===4||game.scoring===5
+export const outcomeOnly=game=>game.scoring===5&&game.score===null
+export const outcome=game=>outcomeOnly(game)?game.outcome:Math.sign(game.score[0]-game.score[1])
+export function resultLabel(game){
+ if(!outcomeOnly(game))return 'Bianchi '+game.score.join(' – ')+' Neri'
+ return game.outcome===1?'Vittoria Bianchi':game.outcome===-1?'Vittoria Neri':'Pareggio'
+}
+function checkTeams(match){
  if(match.done&&!directReport(match))throw Error('Il referto usa un altro formato.')
  const players=participantsOf(match)
- if(!match.a.length||match.a.length!==match.b.length||new Set(players).size!==players.length||
-    Object.keys(rows).length!==players.length||players.some(id=>!Array.isArray(rows[id])))throw Error('Controlla le formazioni.')
+ if(!match.a.length||match.a.length!==match.b.length||new Set(players).size!==players.length)throw Error('Controlla le formazioni.')
+ return players
+}
+export function publishOutcome(match,side){
+ checkTeams(match)
+ if(!['a','b','draw'].includes(side))throw Error('Scegli una squadra o il pareggio.')
+ return {done:true,scoring:5,outcome:side==='a'?1:side==='b'?-1:0,score:null,stats:null}
+}
+export function publishReport(match,rows){
+ const players=checkTeams(match)
+ if(Object.keys(rows).length!==players.length||players.some(id=>!Array.isArray(rows[id])))throw Error('Controlla le formazioni.')
  const score=recordedScore(match,rows)
  const stats=Object.fromEntries(players.map(id=>[id,[rows[id][0],rows[id][1],0,0]]))
- return {stats,score,done:true,scoring:4}
+ return {stats,score,done:true,scoring:5,outcome:Math.sign(score[0]-score[1])}
 }
 
 // Frammento privato di anteprima. I due gruppi devono corrispondere alle formazioni salvate.
@@ -174,6 +193,7 @@ export function reportDraft(match,parts){
 }
 
 export function contribution({result,row,votes,marks,scoring,awards=[]}){
+ if(scoring===5)return result>0?1:0
  if(scoring===4)return result+Math.min(1.5,row[0]*.5)+row[1]*.25
  if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)
  if(scoring===2)return result+Math.min(1.5,row[0]*.5)+Math.min(1.5,votes*.5)+Math.min(1.5,marks*.5)

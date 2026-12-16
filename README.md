@@ -15,13 +15,17 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
 - Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [configurazione e inviti](docs/ACCESSI.md).
-- Il master registra gol e assist. Il risultato e la classifica si aggiornano subito. Le votazioni sono sospese per i nuovi referti del gruppo. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
+- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Le votazioni sono sospese per i nuovi referti del gruppo. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 ## Prima partita e rosa
 
 Il gruppo parte dalle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.
 
 I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi usa il tuo account giocatore. Per gestire la partita usa quello del master.
+
+## Segnapunti da polso
+
+[Prova i pulsanti](https://andreanave.github.io/Undicesimo/polso.html) con dieci giocatori di esempio. Per una gara vera usa **Squadre → Apple Watch · Segnapunti** dal master. Tocca prima il nome, poi **Gol** o **Assist**. Riporta la bozza su iPhone tramite il QR. La [guida per Apple Watch](docs/APPLE-WATCH.md) descrive i limiti del browser, l’alternativa con Comandi Rapidi e il prototipo SwiftUI.
 
 ## Dopo la partita nel gruppo
 
@@ -31,9 +35,9 @@ Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L�
 
 ### Registra il risultato
 
-1. Come master apri **Squadre → Referto**. Inserisci i gol e gli assist confermati. Controlla il risultato e i punti in anteprima.
-2. Premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
-3. Ogni vittoria vale +1, la sconfitta −1, il pareggio 0. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist vale +0,25. Il calcolo conserva i decimali fino all’arrotondamento finale del rating. Le vecchie gare mantengono le proprie regole.
+1. Come master apri **Squadre → Referto**. Scegli Bianchi, Neri o pareggio. Se mancano dati affidabili premi **Salva solo esito**. Il punteggio numerico e le statistiche individuali restano assenti.
+2. Se conosci tutti i gol scegli **Inserisci anche gol e assist**, verifica il totale e premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
+3. Ogni vincitore guadagna +1 fino a 99. Sconfitta e pareggio valgono 0. Gol e assist non cambiano il rating. I referti precedenti conservano la formula originaria fino a un’eventuale nuova conferma.
 4. A partita registrata, **Condividi** genera l’immagine con i punti definitivi della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
 
 ## Prove riservate alla demo locale
@@ -122,9 +126,9 @@ Il login con password è disponibile sulla pagina principale e su `gruppo.html`.
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
 - Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
-- Il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
-- Il risultato vale ±1 nei nuovi referti. Il pareggio vale sempre zero. La demo non garantisce anonimato o verifica dell’identità.
-- Da Partite crea la prossima gara. I referti precedenti restano raggiungibili dallo storico. Il rating usa le ultime otto gare del giocatore con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
+- Quando si registrano i marcatori, il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
+- Nel gruppo si assegnano punti solo per la vittoria. Nella demo sperimentale il risultato vale ±1. La demo non garantisce anonimato o verifica dell’identità.
+- Da Partite crea la prossima gara. I referti precedenti restano raggiungibili dallo storico. Le nuove vittorie si sommano alla base. Solo la componente storica precedente usa le ultime otto gare con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
 
 ## Verifiche
 

@@ -1,6 +1,6 @@
 # Appunti vocali con Apple Watch
 
-La demo importa testo. La registrazione con Siri e il trasferimento tramite Promemoria sono una procedura da provare su un orologio reale. Il sito non ascolta il microfono, non riceve promemoria in automatico e non richiede una chiave Supabase.
+Per registrare dal polso senza dettare nomi vedi [Apple Watch](APPLE-WATCH.md). Il referto dettagliato accetta anche righe indipendenti come `Assist Sam`. La registrazione con Siri e il trasferimento tramite Promemoria sono una procedura da provare su un orologio reale. Il sito non ascolta il microfono, non riceve promemoria in automatico e non richiede una chiave Supabase.
 
 ## Prima della partita
 

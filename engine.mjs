@@ -1,4 +1,4 @@
-import {startingRating,contribution,awardsFor,funCategories} from './match.mjs?v=11'
+import {outcome,startingRating,contribution,awardsFor,funCategories} from './match.mjs?v=13'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -9,29 +9,30 @@ export function playerHistory(data,id){
   .sort(([,a],[,b])=>b.date.localeCompare(a.date))
   .map(([key,game])=>{
    const white=game.a.includes(id)
-   const result=Math.sign(game.score[0]-game.score[1])*(white?1:-1)
+   const result=outcome(game)*(white?1:-1)
    const votes=game.tally?.[id]||0
    const awards=awardsFor(game,id)
    const fun=awardsFor(game,id,funCategories)
    const mvp=game.scoring===3?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
    const marks=Object.entries(game.judgments??{}).reduce((sum,[key,group])=>sum+(Object.hasOwn(funCategories,key)?0:group[id]??0),0)
-   return {key,white,result,votes,mvp,awards,fun,row:game.stats[id],marks,scoring:game.scoring,published:!!game.tally}
+   return {key,white,result,votes,mvp,awards,fun,row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function stats(data,id){
  const p=data.players[id],games=playerHistory(data,id)
- let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,form=0
- games.forEach((game,i)=>{
+ let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,form=0,legacy=0,detailed=0
+ games.forEach(game=>{
   const {result,row,mvp:award}=game
   marks+=game.marks
   badges+=game.awards.length
-  totals=totals.map((v,j)=>v+row[j])
+  if(row){totals=totals.map((v,j)=>v+row[j]);detailed++}
   wins+=+(result>0)
   draws+=+(result===0)
   mvp+=+award
-  if(i<8)form+=contribution(game)*.82**i
+  if(game.scoring===5)form+=contribution(game)
+  else if(legacy<8)form+=contribution(game)*.82**legacy++
  })
- return {totals,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
+ return {totals,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
 }
 export function generate(data,players,variant=0){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
@@ -40,7 +41,7 @@ export function generate(data,players,variant=0){
  const pairs={}
  for(const i of players)for(const j of players)pairs[i+'-'+j]=past.reduce((n,m,k)=>{
   const s=[m.a,m.b].findIndex(t=>t.includes(i)&&t.includes(j))
-  return n+(s<0?0:(m.score[s]>m.score[1-s]?1.5:1)*.8**k)
+  return n+(s<0?0:(outcome(m)*(s===0?1:-1)>0?1.5:1)*.8**k)
  },0)
  const options=[]
  function split(a,b,index){

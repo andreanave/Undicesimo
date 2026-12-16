@@ -356,11 +356,11 @@ test('Galleria dei capelli completa e senza doppioni, vecchi indici invariati',(
  }
 })
 
-import {publishReport,reportDraft,usesBallot} from './match.mjs'
+import {publishReport,publishOutcome,resultLabel,reportDraft,usesBallot} from './match.mjs'
 const simple={date:'2026-03-04',a:['a','b'],b:['c','d']}
-test('Referto senza voti. Solo esito, gol con tetto e assist da un quarto di punto',()=>{
+test('Storico versione 4. Solo esito, gol con tetto e assist da un quarto di punto',()=>{
  const rows=reportDraft(simple,['b:3:4,a:5:1','c:4:0,d:1:0'])
- const game={...simple,...publishReport(simple,rows)}
+ const game={...simple,...publishReport(simple,rows),scoring:4}
  assert.deepEqual(game.score,[8,5])
  assert.equal(usesBallot(game),false)
  assert.ok(!('eligible' in game)&&!('tally' in game))
@@ -373,7 +373,7 @@ test('Referto senza voti. Solo esito, gol con tetto e assist da un quarto di pun
  assert.equal(stats(data,'a').mvp,0)
  assert.equal(generate(data,ids(game)).a.length,2)
  assert.throws(()=>reportDraft(game,['a:1:0,b:0:0','c:0:0,d:0:0']))
- Object.assign(game,publishReport(game,{a:[1,0],b:[0,1],c:[0,0],d:[1,0]}))
+ Object.assign(game,publishReport(game,{a:[1,0],b:[0,1],c:[0,0],d:[1,0]}),{scoring:4})
  assert.deepEqual(game.score,[1,1])
  assert.equal(stats(data,'a').games,1)
  assert.equal(stats(data,'a').totals[0],1)
@@ -397,7 +397,7 @@ test('La bozza usa i punti della gara senza salvare, riordinare la rosa o esport
  assert.equal(summary.outcome,1)
  assert.equal(summary.assists,1)
  assert.deepEqual(summary.score,[2,1])
- assert.deepEqual(summary.teams[0],[{name:'b',goals:2,assists:0,points:2},{name:'a',goals:0,assists:1,points:1.25}])
+ assert.deepEqual(summary.teams[0],[{name:'b',goals:2,assists:0,points:1},{name:'a',goals:0,assists:1,points:1}])
  assert.deepEqual(game,before)
  assert.equal(matchSummary(game,players).draft,false)
  assert.throws(()=>matchSummary(simple,players))
@@ -410,6 +410,56 @@ test('Il riepilogo gestisce pareggi e vittorie dei Neri senza invertire le colon
   const summary=matchSummary(game,players)
   assert.equal(summary.outcome,goals?-1:0)
   assert.deepEqual(summary.score,[0,goals])
-  assert.equal(summary.teams[1][0].points,goals?2.5:0)
+  assert.equal(summary.teams[1][0].points,goals?1:0)
  }
+})
+
+import {readRoster,rosterLink,counts,teamCode,returnCode,readCounts} from './polso-core.mjs'
+const rosterTest=Object.fromEntries(ids(simple).map((id,i)=>[id,{name:['Èli','Sam','Al','Jo'][i],base:50}]))
+test('Solo chi vince riceve un punto. I referti senza conteggi non inventano gol o risultati',()=>{
+ const game={...simple,...publishOutcome(simple,'a')}
+ const data={players:rosterTest,matches:{one:game}}
+ assert.equal(resultLabel(game),'Vittoria Bianchi')
+ assert.equal(game.score,null)
+ assert.equal(game.stats,null)
+ assert.equal(stats(data,'a').detailed,0)
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[51,51,50,50])
+ assert.equal(matchSummary(game,data.players).teams[0][0].goals,null)
+ assert.equal(matchSummary(game,data.players).teams[1][0].points,0)
+ assert.equal(generate(data,ids(game)).b.length,2)
+ Object.assign(game,publishOutcome(game,'b'))
+ assert.equal(resultLabel(game),'Vittoria Neri')
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[50,50,51,51])
+ Object.assign(game,publishOutcome(game,'draw'))
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[50,50,50,50])
+ assert.throws(()=>publishOutcome(game,''))
+ assert.throws(()=>publishOutcome(paired,'a'))
+})
+test('Il punto vinto resta, senza bonus individuali, penalità o crescita oltre 99',()=>{
+ const game={...simple,...publishReport(simple,{a:[5,0],b:[0,4],c:[4,0],d:[0,1]})}
+ const data={players:rosterTest,matches:{one:game}}
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[51,51,50,50])
+ for(let i=0;i<60;i++)data.matches[i]={...game,...publishOutcome(game,'b')}
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[51,51,99,99])
+ assert.equal(stats(data,'b').totals[1],4)
+})
+test('Segnapunti. Link dei nomi, azioni, annullamento, importazione associata alla gara',()=>{
+ const {tag,names}=readRoster(rosterLink('gara',simple,rosterTest))
+ assert.deepEqual(names,['Èli','Sam','Al','Jo'])
+ assert.equal(tag,teamCode('gara',simple))
+ const events=[0,3,4,0]
+ events.pop()
+ const code=returnCode(tag,counts(4,events))
+ const rows=readCounts('gara',simple,code)
+ assert.deepEqual(rows,{a:[1,0,0,0],b:[0,1,0,0],c:[1,0,0,0],d:[0,0,0,0]})
+ assert.deepEqual(publishReport(simple,rows).score,[1,1])
+ assert.throws(()=>readCounts('altra',simple,code))
+ assert.throws(()=>readCounts('gara',{...simple,a:['b','a']},code))
+ assert.throws(()=>readCounts('gara',simple,tag+'/AA'))
+ assert.throws(()=>counts(4,[8]))
+ assert.throws(()=>readRoster('prova.broken'))
+ assert.throws(()=>counts(4,Array(100).fill(0)))
+})
+test('Comandi Rapidi registra assist su una riga indipendente dal gol',()=>{
+ assert.deepEqual(readNotes('Gol Èli\nAssist Sam',simple,rosterTest),[{scorer:'a',assist:null},{scorer:null,assist:'b'}])
 })
