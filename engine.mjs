@@ -1,5 +1,6 @@
+import {startingRating,contribution,awardsFor} from './match.mjs'
 import {roster,fixture} from './rosa.mjs'
-export const roles=['Portiere','Difensore','Centrocampista','Attaccante','Da definire']
+export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
 export const ids=m=>[...m.a,...m.b]
 export function playerHistory(data,id){
@@ -10,22 +11,26 @@ export function playerHistory(data,id){
    const white=game.a.includes(id)
    const result=Math.sign(game.score[0]-game.score[1])*(white?1:-1)
    const votes=game.tally?.[id]||0
-   const mvp=votes>0&&votes===Math.max(...Object.values(game.tally))
-   return {key,white,result,votes,mvp,row:game.stats[id]}
+   const awards=awardsFor(game,id)
+   const mvp=game.scoring===3?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
+   const marks=Object.values(game.judgments??{}).reduce((sum,group)=>sum+(group[id]??0),0)
+   return {key,white,result,votes,mvp,awards,row:game.stats[id],marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function stats(data,id){
  const p=data.players[id],games=playerHistory(data,id)
- let totals=[0,0,0,0],wins=0,draws=0,mvp=0,form=0
- games.forEach(({result,row,votes,mvp:award},i)=>{
+ let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,form=0
+ games.forEach((game,i)=>{
+  const {result,row,mvp:award}=game
+  marks+=game.marks
+  badges+=game.awards.length
   totals=totals.map((v,j)=>v+row[j])
   wins+=+(result>0)
   draws+=+(result===0)
   mvp+=+award
-  const contribution=Math.min(3,row[0]*.85+row[1]*.75+row[2]*.23+row[3]*.43)
-  if(i<8)form+=(result*1.6+contribution-1+Math.min(2,votes*.65))*.82**i
+  if(i<8)form+=contribution(game)*.82**i
  })
- return {totals,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
+ return {totals,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
 }
 export function generate(data,players,variant=0){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
@@ -47,7 +52,7 @@ export function generate(data,players,variant=0){
   let cost=0
   const diff=fn=>Math.abs(a.reduce((n,i)=>n+fn(i),0)-b.reduce((n,i)=>n+fn(i),0))
   cost+=diff(i=>ratings[i])
-  roles.slice(0,4).forEach((role,j)=>cost+=diff(i=>+(data.players[i].role===role))*(j?2:1000))
+  roles.slice(0,3).forEach(role=>cost+=diff(i=>+(data.players[i].role===role))*2)
   for(const t of [a,b])t.forEach((id,k)=>t.slice(k+1).forEach(j=>cost+=pairs[id+'-'+j]*.6))
   options.push({a,b,cost})
  }
@@ -68,7 +73,7 @@ export function game(date){
 export function demo(){
  const players={}
  roster.forEach(([id,name,number],look)=>{
-  players[id]={name,number,role:'Da definire',base:75,look}
+  players[id]={name,number,role:'Da definire',base:startingRating,look}
  })
  const match={
   ...game(fixture.date),official:true,
@@ -77,7 +82,27 @@ export function demo(){
  const active=fixture.id
  const responses={[active]:Object.fromEntries(ids(match).map(id=>[id,'yes']))}
  return {
-  data:{players,matches:{[active]:match},active},
+  ratingVersion:2,data:{players,matches:{[active]:match},active},
   responses,members:{},requests:{},votes:{},uid:'demo',me:null,admin:true
  }
+}
+
+// Indicatori descrittivi. Non entrano nel rating né nel costo delle formazioni.
+export const skillNames={
+ attack:'Attacco',sprint:'Velocità',running:'Resistenza',
+ keeper:'Porta',defence:'Difesa',playmaker:'Regia'
+}
+export function skillProfile(history){
+ const recent=history.filter(g=>g.scoring===3&&g.published).slice(0,8)
+ const axes=Object.entries(skillNames).map(([key,label])=>{
+  let count=0,gain=0
+  for(const [i,g] of recent.entries()){
+   const goals=key==='attack'
+   const n=goals?Math.min(3,g.row[0]):Number(g.awards.includes(key))
+   count+=n
+   gain+=n*(goals?4:12)*.82**i
+  }
+  return {key,label,count,value:Math.min(99,Math.round(startingRating+gain))}
+ })
+ return {axes,games:recent.length}
 }

@@ -8,6 +8,7 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | --- | --- |
 | Capire per chi è nata l’app e dove può evolvere | [Visione del prodotto](docs/VISIONE.md) |
 | Riprendere il lavoro da un’altra chat, fare verifiche o migrare | [Guida di continuità](docs/CONTINUITA.md) |
+| Confrontare altri sistemi e capire il grafico | [Valutazioni e fonti](docs/VALUTAZIONI.md) |
 | Riprodurre calcoli, struttura dati e permessi | [Specifiche](docs/SPECIFICHE.md) |
 | Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
@@ -22,13 +23,49 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Sc
 
 La versione precedente con i giocatori inventati rimane separata in memoria. Nessuna partita di prova è attribuita alla nuova rosa. Da Profilo puoi ripristinare la formazione iniziale. Questa operazione elimina le nuove modifiche locali dopo conferma.
 
+## Prova il dopo partita sul telefono
+
+1. Scegli un profilo convocato. La base di tutti è 50. Da Squadre apri **Turni · 6 min** per la rotazione in porta. L’ordine è suggerito, il timer va impostato a parte.
+2. In **Referto** registra i gol con + e − oppure [importa gli appunti dettati a Siri](docs/APPUNTI.md). Gli assist sono facoltativi. Solo i conteggi validi si salvano in bozza nello stesso browser per quella formazione.
+3. Controlla il risultato e apri il voto. **Vota e segna gol** propone il numero del referto e sette domande. Per ognuna puoi scegliere un Bianco e un Nero. Puoi saltare qualsiasi preferenza lasciando **Passo**. Sono esclusi gli autovoti. Per simulare altri partecipanti cambia il profilo sullo stesso telefono. Il link di voto apre la scheda solo se il referto è disponibile in quel browser.
+4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
+5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
+
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Prima di coinvolgere il gruppo serviranno gli account con nome utente e password e la nuova gestione lato server. Le notifiche PWA restano da realizzare.
+
+## Premi per squadra
+
+Una scheda raccoglie i gol personali e fino a quattordici preferenze. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
+
+| Premio | Domanda |
+| --- | --- |
+| MVP | Chi ha fatto la differenza? |
+| Difesa | Chi ha fermato più azioni pericolose? |
+| Polmoni d’acciaio | Chi ha corso di più fino alla fine? |
+| Gioco di squadra | Chi ha aiutato di più i compagni? |
+| Parata decisiva | Chi ha fatto la parata migliore? |
+| Regia | Chi ha creato più occasioni da gol? |
+| Scatto | Chi ha avuto lo scatto più rapido? |
+
+Per ogni voce vince chi ha più voti nella propria squadra. Se tre persone votano Alex e due Sam per l’MVP dei Bianchi, solo Alex prende il punto. L’MVP dei Neri viene deciso a parte. A parità in testa o senza voti la coccarda resta libera. Nella demo anche una sola preferenza può bastare quando è l’unica espressa.
+
 ## Album senza login
 
 Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) dopo la pubblicazione. La demo conserva le modifiche nel browser e non comunica con Supabase. Il link apre la stessa sezione su un altro telefono, senza trasferire i profili locali.
 
-- Filtra per ruolo e ordina per nome, rating, gol, assist, parate, recuperi o titoli MVP.
+- Filtra per ruolo e ordina per nome, rating, gol, assist o titoli MVP.
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
-- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Per i portieri la figurina mostra le parate al posto dei gol. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+
+### Caratteristiche e profilo
+
+Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
+
+Con **Nome e bio** puoi impostare un soprannome sulla figurina e una descrizione breve. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
+
+### Personalizza avatar
+
+Apri una figurina in **Giocatori** e tocca **Avatar**. Le frecce cambiano taglio, barba, occhiali e lentiggini. I campioni colorati cambiano capelli e carnagione. L’anteprima è immediata. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
 ## Prova locale
 
@@ -63,9 +100,9 @@ Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nom
 ## Come gestire una partita
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
-- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli (priorità ai portieri) e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
-- Registra le azioni individuali. Il punteggio è la somma dei gol. Ricontrolla prima di confermare, non è prevista la correzione dall’interfaccia. Dopo la conferma ogni partecipante vota una volta, anche per un avversario. Condividi riutilizza il link della gara. Nessun messaggio WhatsApp viene letto o inviato in automatico.
-- Chiudi il voto per pubblicare i conteggi e aggiornare i rating. Se la connessione cade durante la chiusura, ripeti il comando. In caso di parità positiva sono MVP tutti i primi. Supabase registra separatamente i partecipanti che hanno già votato e i conteggi per candidato, senza memorizzare una coppia votante-candidato. Con pochi votanti, osservando il database in tempo reale o tramite log, si possono dedurre preferenze. La demo conserva le scelte nel browser.
+- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
+- Il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
+- Il risultato vale +1 per ciascun vincitore, −1 per ciascun giocatore sconfitto e zero per tutti in caso di pareggio. La demo non garantisce anonimato o verifica dell’identità.
 - Da Partite crea la prossima gara. Il voto di una gara precedente resta raggiungibile dallo storico. Il rating usa le ultime otto gare del giocatore con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
 
 ## Verifiche

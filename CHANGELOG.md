@@ -1,5 +1,26 @@
 # Registro del progetto
 
+## Caratteristiche, soprannome e bio · `feat/referto-rapido`
+
+- Aggiunto un grafico a sei assi derivato dalle ultime otto gare con voto per colore pubblicato. Le etichette sono interattive. I [riferimenti e i limiti](docs/VALUTAZIONI.md) spiegano le scelte di calcolo.
+- La nuova coccarda facoltativa Scatto distingue velocità e resistenza. Aggiunge mezzo punto al vincitore di ciascun colore. Il massimo dei premi sale da 3,5 a 4. Il radar non introduce altre modifiche al rating o al generatore.
+- Il profilo locale conserva soprannome e bio facoltativi senza modificare il nome usato da convocazioni, appunti e voto. Nessuna modifica lato Supabase.
+- Aggiornati esempi e controlli automatici. Verificati in Chromium il grafico, il voto, il salvataggio e la rimozione dei testi a larghezze da telefono e desktop. Da validare sul campo l’utilità delle sette domande.
+
+## Coccarde per squadra e avatar · `feat/referto-rapido`
+
+- Il voto unico per categoria lasciava scoperta una squadra e dava punti anche a chi arrivava secondo. Le nuove gare usano sei coppie di menu facoltativi. Ogni colore premia il suo primo classificato. Parità in testa e zero voti lasciano libero il premio. Pesi in prova di 1 punto per MVP e mezzo per ogni altra coccarda.
+- Aggiunte corsa, regia e parata separata dalla difesa. I risultati mostrano i conteggi. La scheda giocatore raccoglie i premi. Il formato precedente resta leggibile e le votazioni già aperte mantengono le proprie regole.
+- Editor SVG locale con taglio, colore dei capelli, carnagione, barba, occhiali e lentiggini. Nessuna foto richiesta. Il campo facoltativo `face` è descritto nelle specifiche. Nessun cambio a Supabase. PayPal rimane un’idea futura.
+- Verificati 16 test Node, incluse maggioranza relativa, parità, voti per entrambi i colori e avatar. In Chromium verificati il flusso da referto a premi e il salvataggio del volto a larghezze da telefono e desktop. Da provare su dispositivo fisico.
+
+## Referto rapido e giudizi · `feat/referto-rapido`
+
+- Base 50 per tutti e rotazione ogni sei minuti. Rimosso il vincolo dei portieri fissi. Le nuove gare usano solo gol e giudizi per le prestazioni individuali. Gli assist restano facoltativi per ridurre il lavoro a bordo campo.
+- Contatori con bozza, importazione di testo dettato, preferenze per tre categorie e verifica dei gol discordanti. Categorie e coefficienti sono una proposta per la demo. Il link al voto richiede lo stesso browser. Nessun accesso condiviso o invio push.
+- Migrazione locale unica con copia precedente. La [guida di continuità](docs/CONTINUITA.md) descrive il recupero. Nessuna modifica lato Supabase.
+- Verificati calcoli, rotazione, dichiarazioni, compatibilità, importazione ed errori con Node. In Chromium verificati migrazione, bozza, link al voto, due profili, chiusura e storico. Controllate larghezze di 320, 390 e 1280 px. Restano da provare la dettatura reale su Apple Watch e il flusso su iPhone.
+
 ## Rosa e squadre ufficiali · 16 dicembre 2026 · `feat/rosa-bianchi-neri`
 
 - Caricati 19 profili con maglie numerate e due squadre da cinque. Il collegamento al campo è disponibile nell’intestazione e nel messaggio WhatsApp. Le etichette delle squadre sono aggiornate fino al referto e alla votazione.

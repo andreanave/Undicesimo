@@ -1,15 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {demo,stats,generate,ids,playerHistory} from './engine.mjs'
-test('Stessi presenti, squadre pari e portieri separati',()=>{
+import {demo,stats,generate,ids,playerHistory,skillProfile} from './engine.mjs'
+test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
- data.players.p1.role='Portiere';data.players.p6.role='Portiere'
+ assert.ok(players.every(id=>stats(data,id).rating===50))
  for(let i=0;i<10;i++){
   const t=generate(data,players,i)
   assert.deepEqual(ids(t).sort(),players)
   assert.equal(t.a.length,5)
-  assert.notEqual(t.a.includes('p1'),t.a.includes('p6'))
  }
  assert.throws(()=>generate(data,players.slice(1)),/pari/)
 })
@@ -36,6 +35,7 @@ test('Esempio documentato per il passaggio a un altro linguaggio',()=>{
   const r=stats(data,id)
   assert.equal(r.rating,expected.rating[id])
   assert.equal(r.mvp,expected.mvp[id])
+  assert.deepEqual(skillProfile(playerHistory(data,id)).axes.map(a=>a.value),expected.skills[id])
  }
  assert.deepEqual(generate(data,players),expected.teams)
 })
@@ -78,4 +78,153 @@ test('Rosa senza storico inventato, numeri distinti e due cinquine ufficiali sta
  assert.deepEqual(Object.keys(responses[data.active]).sort(),ids(match).sort())
  assert.ok(ids(match).every(id=>responses[data.active][id]==='yes'&&stats(data,id).games===0))
  assert.deepEqual(demo().data,data)
+})
+
+import {migrateLocal,keeperShifts,readNotes,recordedScore,submitBallot,discrepancies,finalize,contribution} from './match.mjs'
+test('La migrazione è unica e conserva presenze, profili e partite',()=>{
+ const old=demo()
+ delete old.ratingVersion
+ const original=structuredClone(old)
+ Object.assign(old.data.players.p0,{role:'Portiere',base:75})
+ assert.deepEqual(migrateLocal(old),{...original,ratingVersion:2})
+ old.data.players.p0.base=61
+ assert.equal(migrateLocal(old).data.players.p0.base,61)
+})
+test('Tutti passano in porta una volta ogni ciclo',()=>{
+ const {data}=demo(),match=data.matches[data.active],shifts=keeperShifts(match)
+ assert.deepEqual(shifts.map(t=>t.white),match.a)
+ assert.deepEqual(shifts.map(t=>t.black),match.b)
+ assert.deepEqual(shifts.map(t=>[t.from,t.to]),[[0,6],[6,12],[12,18],[18,24],[24,30]])
+})
+const match={a:['a','b'],b:['c','d'],scoring:2,done:true,stats:{a:[1,0,0,0],b:[0,1,0,0],c:[0,0,0,0],d:[0,0,0,0]},score:[1,0]}
+test('Dettatura per nome o maglia, assist facoltativo, rifiuto di ambiguità e azioni impossibili',()=>{
+ const players={a:{name:'Léo',number:9},b:{name:'Toni',number:8},c:{name:'Sam A.',number:7},d:{name:'Sam B.',number:6},e:{name:'Lia'}}
+ const parse=text=>readNotes(text,match,players)
+ assert.deepEqual(parse('• Gol di Leo, su assist di Toni.\nGoal numero 7; Gol Sam B.'),[
+  {scorer:'a',assist:'b'},{scorer:'c',assist:null},{scorer:'d',assist:null}
+ ])
+ for(const text of ['Gol Lia','Gol Sam','Gol 7 assist Leo','Gol Leo assist 9','Gol',''])assert.throws(()=>parse(text))
+ players.d.name='Toni'
+ assert.throws(()=>parse('Gol Leo\nGol Toni'),/Riga 2/)
+ assert.deepEqual(recordedScore(match,match.stats),[1,0])
+ for(const row of [[0,0],[1,1],[-1,0],[.5,0],[100,0]])assert.throws(()=>recordedScore(match,{...match.stats,a:row}))
+})
+test('Una scheda per partecipante, nessun autovoto, riconciliazione prima del risultato finale',()=>{
+ const box=submitBallot(match,null,'a',{goals:1,mvp:'d',teamwork:'d',defence:'b'})
+ const more=submitBallot(match,box,'c',{goals:2,defence:'b'})
+ assert.deepEqual(discrepancies(match,more),['c'])
+ assert.deepEqual(more.claims,{a:1,c:2})
+ assert.deepEqual(more.counts,{defence:{b:2},teamwork:{d:1},mvp:{d:1}})
+ for(const [id,f] of [['a',{}],['e',{}],['b',{mvp:'b'}],['b',{teamwork:'e'}],['b',{goals:-1}]]){
+  assert.throws(()=>submitBallot(match,more,id,{goals:0,...f}))
+ }
+ assert.throws(()=>finalize(match,more,{}))
+ assert.deepEqual(finalize(match,more,{c:'report'}).score,[1,0])
+ const closed={...match,...finalize(match,more,{c:'claim'})}
+ assert.deepEqual(closed.score,[1,2])
+ assert.deepEqual(match.score,[1,0])
+ assert.throws(()=>submitBallot(closed,more,'b',{goals:0}))
+ assert.throws(()=>finalize(closed,more,{}))
+ const data={matches:{closed},players:{d:{base:50}}}
+ assert.equal(stats(data,'d').mvp,1)
+ assert.equal(stats(data,'d').marks,1)
+ assert.equal(stats(data,'d').rating,52)
+})
+test('Una correzione che lascia un assist senza gol richiede una decisione',()=>{
+ const box=submitBallot(match,null,'a',{goals:0})
+ assert.throws(()=>finalize(match,box,{a:'claim'}),/assist/)
+ assert.deepEqual(finalize(match,box,{a:'claim',clearAssists:true}).score,[0,0])
+})
+test('Pesi moderati e indipendenti, niente malus per i dati mancanti',()=>{
+ const game={result:0,scoring:2,marks:0,votes:0,row:[0,0,0,0]}
+ assert.equal(contribution(game),0)
+ assert.equal(contribution({...game,row:[1,4,0,0]}),.5)
+ assert.equal(contribution({...game,row:[8,0,0,0]}),1.5)
+ assert.equal(contribution({...game,votes:8,marks:7}),3)
+ assert.equal(contribution({...game,result:-1}),-1)
+ assert.deepEqual(finalize(match,null,{}).tally,{a:0,b:0,c:0,d:0})
+})
+
+import {awardsFor,teamWinner,categories} from './match.mjs'
+import {avatar,faceFor,faceOptions} from './art.js'
+
+const paired={...match,scoring:3}
+test('Ogni partecipante può scegliere entrambi i colori per tutte le voci',()=>{
+ const choices={goals:1}
+ for(const key of Object.keys(categories)){
+  choices[key+'-a']='b'
+  choices[key+'-b']='d'
+ }
+ const box=submitBallot(paired,null,'a',choices)
+ assert.equal(Object.keys(box.counts).length,7)
+ const game={...paired,...finalize(paired,box,{})}
+ assert.deepEqual(awardsFor(game,'b'),Object.keys(categories))
+ assert.deepEqual(awardsFor(game,'d'),Object.keys(categories))
+ assert.deepEqual(awardsFor(game,'a'),[])
+ const data={matches:{game},players:{b:{base:50},d:{base:50}}}
+ assert.equal(stats(data,'d').badges,7)
+ assert.equal(contribution(playerHistory(data,'b')[0]),5)
+ assert.equal(contribution(playerHistory(data,'d')[0]),3)
+})
+test('Il primo per colore riceve il bonus una sola volta e i voti minoritari non danno punti',()=>{
+ const ids=['a','b','c','d','e','f']
+ const game={...paired,a:ids.slice(0,3),b:ids.slice(3),stats:Object.fromEntries(ids.map(id=>[id,[0,0,0,0]]))}
+ let box
+ for(const [id,white,black] of [['a','b','d'],['b','a','d'],['c','a','e'],['d','a','e'],['e','b','']]){
+  box=submitBallot(game,box,id,{goals:0,'mvp-a':white,'mvp-b':black})
+ }
+ const closed={...game,...finalize(game,box,{})}
+ assert.deepEqual(closed.tally,{a:3,b:2,c:0,d:2,e:2,f:0})
+ const data={matches:{closed},players:Object.fromEntries(ids.map(id=>[id,{base:50}]))}
+ assert.deepEqual(ids.map(id=>stats(data,id).rating),[51,50,50,50,50,50])
+ assert.deepEqual(ids.map(id=>stats(data,id).mvp),[1,0,0,0,0,0])
+ assert.equal(teamWinner(game.a,{a:3,b:2,c:2}),'a')
+ assert.equal(teamWinner(game.b,{}),null)
+ assert.equal(teamWinner(game.b,{d:1,e:1}),null)
+})
+test('Voto per colore, autovoto e campi imprevisti vengono controllati prima del salvataggio',()=>{
+ const box=submitBallot(paired,null,'a',{goals:1,'mvp-a':'','defence-b':'d'})
+ for(const choice of [{'mvp-a':'d'},{'mvp-b':'c'},{'keeper-b':'z'},{'keeper-c':'b'},{mvp:'b'},{'extra-a':'b'},{'running-b-x':'d'}]){
+  assert.throws(()=>submitBallot(paired,box,'c',{goals:0,...choice}))
+ }
+ assert.throws(()=>submitBallot(paired,box,'a',{goals:1}))
+ assert.deepEqual(box,{claims:{a:1},counts:{defence:{d:1}}})
+})
+test('Nessuna coccarda prima della pubblicazione, esito uguale per tutti in squadra',()=>{
+ const data={matches:{paired},players:Object.fromEntries(ids(paired).map(id=>[id,{base:50}]))}
+ assert.deepEqual(ids(paired).map(id=>stats(data,id).badges),[0,0,0,0])
+ assert.deepEqual(ids(paired).map(id=>contribution(playerHistory(data,id)[0])),[1.5,1,-1,-1])
+ const closed={...paired,...finalize(paired,null,{})}
+ assert.deepEqual(ids(closed).map(id=>awardsFor(closed,id)),[[],[],[],[]])
+})
+test('Avatar compatibili, valori sconosciuti ignorati, anteprima e figurina personalizzabili',()=>{
+ const p={look:1}
+ const original=faceFor(p)
+ assert.deepEqual(faceFor({...p,face:{hair:999,skin:-1,cut:'abc',beard:1.5}}),original)
+ for(const [key,[,opts]] of Object.entries(faceOptions)){
+  const face={...original,[key]:(original[key]+1)%opts.length}
+  for(const portrait of [true,false]){
+   assert.notEqual(avatar(p,portrait),avatar({...p,face},portrait))
+  }
+ }
+})
+
+test('Il radar parte neutro e distingue scatto, resistenza, premi generali e gol',()=>{
+ const game={scoring:3,published:true,awards:['sprint','teamwork','mvp'],row:[5,0,0,0]}
+ const values=history=>skillProfile(history).axes.map(a=>a.value)
+ assert.deepEqual(values([]),[50,50,50,50,50,50])
+ assert.deepEqual(values([game]),[62,62,50,50,50,50])
+ assert.deepEqual(values([{...game,published:false},{...game,scoring:2}]),values([]))
+ const previous={...game,awards:['running','keeper','playmaker'],row:[1,0,0,0]}
+ assert.deepEqual(values([game,previous]),[65,62,60,60,50,60])
+ const full=skillProfile([...Array(8).fill(game),previous])
+ assert.equal(full.games,8)
+ assert.deepEqual(full.axes.map(a=>a.value),[99,99,50,50,50,50])
+})
+test('Il voto di scatto cambia la velocità solo per chi vince la coccarda',()=>{
+ const box=submitBallot(paired,null,'a',{goals:1,'sprint-b':'c','sprint-a':'b'})
+ const more=submitBallot(paired,box,'c',{goals:0,'sprint-b':'d','sprint-a':'a'})
+ const closed={...paired,...finalize(paired,more,{})}
+ const data={matches:{closed}}
+ for(const id of ids(paired))assert.equal(skillProfile(playerHistory(data,id)).axes[1].value,50)
 })
