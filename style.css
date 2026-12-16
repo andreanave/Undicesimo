@@ -250,13 +250,13 @@ button[hidden]{display:none}
 .face-options{font-size:14px;font-weight:650;margin-top:8px}
 .face-row{display:grid;grid-template-columns:30% 42px 1fr 42px;align-items:center;text-align:center;border-bottom:1px solid var(--line);padding:5px 0}
 .face-row span{text-align:left}
-.face-row b{font-size:13px}
+.face-row b{font-size:13px;overflow-wrap:anywhere}.face-row span{overflow-wrap:anywhere}
 .face-row button{background:#e8f4ec;color:#116641;height:44px;padding:0}
 .face-row button:first-of-type svg{transform:rotate(180deg)}
 .palette{padding-top:8px;border-bottom:1px solid var(--line)}
 .palette>div:first-child{display:flex;align-items:center;justify-content:space-between}
 .palette small{color:#5a7264;font-size:13px}
-.palette [role=group]{display:flex}
+.palette [role=group]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .palette button{padding:0;height:44px;flex:1}
 .palette button:before{content:'';display:block;width:28px;aspect-ratio:1;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0001}
 .palette button[aria-pressed=true]:before{outline:2px solid #0b7650;outline-offset:2px}
@@ -288,7 +288,7 @@ textarea[name=bio]{display:block;margin:6px 0 0;width:100%;padding:10px;border:1
 .studio-nav,.studio-tools,.looks,.marks{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .studio-nav{background:#edf4ef;margin-top:14px;padding:4px;border-radius:13px;gap:2px}
 .studio-nav button,.studio-tools button{font-size:14px;min-height:42px;padding:6px 0;background:none;color:#376550}
-.studio-nav button[aria-pressed=true]{background:white;color:#0b6d43;box-shadow:0 2px 6px #13432120}
+.studio-nav button[aria-pressed=true]{background:white;color:#0b6d43;box-shadow:inset 0 0 0 1.5px #0e875f}
 .studio-tools{grid-template-columns:1fr 1fr;margin-top:8px}
 .studio-tools button{color:var(--green);font-size:13px}
 .studio-tools+button.wide{margin-top:5px}
@@ -297,7 +297,7 @@ textarea[name=bio]{display:block;margin:6px 0 0;width:100%;padding:10px;border:1
 .looks{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:3px}
 .looks button,.marks button{position:relative;flex-direction:column;gap:4px;padding:8px 0;font-size:11px;background:#f4f7f5;border:1.5px solid transparent;letter-spacing:-.25px}
 .looks span,.marks span{display:flex}
-.looks .avatar{width:38px;height:38px}
+.looks .avatar{width:48px;height:48px}
 .marks .avatar{width:54px;height:54px}
 .marks button{font-size:13px}
 .face-options button:is([data-look],[data-toggle])[aria-pressed=true]{color:#05663d;border-color:#1b9162;background:#e6f8ee}
@@ -312,3 +312,10 @@ textarea[name=bio]{display:block;margin:6px 0 0;width:100%;padding:10px;border:1
 .jokes .award,.jokes legend small,.jokes .winner{color:#643288;background:#f2e8fc}
 .jokes summary{color:#643288}
 .jokes .question:last-child{border-bottom:0;margin:0;padding:0}
+
+.palette [data-field=shirt][data-index="0"]:before{background:conic-gradient(#ffca44 25%,#38b0ff 25% 50%,#49e2af 50% 75%,#ff624f 75%)}
+.signin{max-width:430px;margin:4vh auto}
+.signin h1{font-size:28px;line-height:1.1;letter-spacing:-1px}
+.signin label,.signin p{display:block;margin:14px 0}
+.signin input{min-height:48px;font-size:16px}
+.signin .warn:empty{display:none}

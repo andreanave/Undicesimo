@@ -13,7 +13,7 @@ git status --short --branch
 git remote -v
 git log -5 --oneline --decorate
 git branch --all
-node --test engine.test.mjs
+node --test engine.test.mjs access.test.mjs
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
@@ -58,7 +58,7 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Avatar | Combinare lentiggini e neo. Provare una bandana e la fascia al braccio. Provare Sorprendimi e Ripristina. Salvare, modificare il profilo e riaprire | Stesso volto nell’album, nel profilo e sulla scheda di voto. Le modifiche annullate non si applicano |
 | Dichiarazioni | Inviare una scheda con gol diversi, riaprire il link, verificare prima della chiusura | Il totale cambia soltanto se si accetta la dichiarazione. I voti sono pubblicati alla fine |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
-| Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |
+| Accesso condiviso | Su due telefoni provare master e giocatore, blocco prima del cambio, salvataggio del profilo e revoca | Prima del cambio nessun dato del gruppo. Solo il giocatore modifica il proprio avatar. Dopo la revoca la lettura successiva non restituisce il gruppo |
 | Concorrenza | In un progetto di prova inviare un salvataggio con una revisione ormai superata | La funzione rifiuta il salvataggio. Rileggere i dati prima di riprovare |
 | WhatsApp | Aprire il link del messaggio tramite browser esterno e accedere | Si torna alla gara corretta. Nessuna risposta viene ricavata dalla chat |
 
@@ -113,3 +113,13 @@ Questo è un piano operativo. La prima versione non offre un pulsante per import
 4. **Riconciliazione.** Confrontare quantità di profili, gare, presenze e associazioni. Per ogni gara controllare squadre, azioni e punteggi. Per le schede facoltative controllare che ogni categoria di ciascun colore abbia al massimo tanti voti quanti i partecipanti che hanno risposto. Verificare che i voti aperti restino aperti e che chi ha già votato non possa farlo di nuovo. Confrontare rating e risultati delle proposte con l’ordine originale degli ID.
 5. **Passaggio.** Prima di riaprire le scritture, ripetere le prove di accesso, voto e revoca. Annotare versione pubblicata e differenze verificate. Tenere un solo sistema abilitato alla scrittura.
 6. **Ripristino.** Se falliscono accessi, conteggi o coerenza dello storico, sospendere le scritture. Conservare le eventuali modifiche arrivate nel nuovo sistema e riconciliarle prima di riattivare quello precedente. Ripristinare codice, configurazione, URL OAuth e dati compatibili. Ripetere le verifiche prima della riapertura. Un ripristino del solo codice Git non ripristina i dati Supabase.
+
+## Attivazione e recupero degli accessi
+
+Prima di installare [il nuovo SQL](../supabase.sql) esportare in privato funzione, dati, permessi, UID associati e configurazione. Il codice sostituisce la funzione precedente. Le vecchie associazioni senza riga in `activation` sono bloccate. Se esiste già un master o un gruppo reale, sospendere le scritture e pianificare una migrazione su una copia prima della sostituzione. Evitare di cambiare il proprietario o creare doppioni alla cieca. Non distribuire inviti prima del collegamento in SQL Editor. Vedi [Accessi](ACCESSI.md).
+
+Per provare i permessi senza dati reali, in una copia di sviluppo installare `npm install --no-save --package-lock=false @electric-sql/pglite@0.6.3` ed eseguire `node tools/check-db.mjs`. PGlite è unicamente una dipendenza del test. La prova simula Auth su PostgreSQL in memoria e copre installazione ripetuta, ruoli separati, accesso negato prima del cambio, modifica della propria scheda, campi vietati, profilo duplicato e revoca. Verificare anche sul servizio reale il dominio tecnico, la conferma manuale, l’impronta al primo login, il cambio obbligatorio per entrambi i ruoli, il rifiuto del vecchio link e il successivo login normale.
+
+Per revocare, disabilitare l’utente da Authentication e rimuovere da SQL Editor la riga di `spogliatoio.activation` del solo UID verificato. Revocare le sessioni. Prima di assegnare la scheda a un sostituto rimuovere anche la vecchia associazione da `members`, conservando l’ID sportivo. Per il master controllare separatamente `owner_uid`. La revoca non cancella copie di dati già viste.
+
+Per sospendere il sito condiviso ripubblicare `supabaseConfig = null`. Per bloccare anche l’API revocare l’esecuzione di `public.calcetto(text,jsonb)` al ruolo authenticated. Non riaprire la vecchia API con gli account ancora da attivare. Per tornare alla versione `77855a3` usare codice e copia dati precedenti insieme in un ambiente separato. Gli indici precedenti dei volti sono conservati. La versione precedente può perdere le nuove opzioni se salva un ritratto aggiornato. Nessun nuovo azzeramento.

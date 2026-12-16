@@ -1,3 +1,4 @@
+import {loginId,invitePassword,checkPassword} from './access.mjs'
 import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs'
 import {supabaseConfig} from './config.js'
 import {demo} from './engine.mjs'
@@ -32,6 +33,7 @@ async function load(){
  const json=JSON.stringify(data)
  if(json===previous)return
  previous=json
+ if(data.gate)Object.assign(state,{data:{},me:null,admin:false,responses:{},votes:{}})
  Object.assign(state,data)
  refresh()
 }
@@ -42,29 +44,41 @@ export async function connect(render,fail){
  refresh=render
  if(local)return render()
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
- db=createClient(supabaseConfig.url,supabaseConfig.key,{auth:{flowType:'pkce'}})
+ db=createClient(supabaseConfig.url,supabaseConfig.key,{auth:{detectSessionInUrl:false}})
  const {data,error}=await db.auth.getSession()
  if(error)throw error
  if(!data.session){state.gate='login';return render()}
- const match=sessionStorage.getItem('match')
- if(match){sessionStorage.removeItem('match');location.hash=match}
+ if(location.hash.startsWith('#attiva/')){state.gate='session';return render()}
  await load()
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
  document.addEventListener('visibilitychange',sync)
  db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
 }
-export async function login(){
- sessionStorage.setItem('match',location.hash)
- const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})
- if(error)throw error
+export async function login(username,password,token){
+ const email=loginId(username)
+ const secret=token?await invitePassword(token,username,password):password
+ const {error}=await db.auth.signInWithPassword({email,password:secret})
+ if(error)throw Error(error.status===429?'Troppi tentativi. Riprova tra qualche minuto.':'Controlla nome utente, password e link di attivazione.')
+ if(token)history.replaceState(null,'',location.pathname)
+ location.reload()
 }
-export async function logout(){await db.auth.signOut({scope:'local'});location.reload()}
+export async function changePassword(password,confirm){
+ checkPassword(password,confirm)
+ const {error}=await db.auth.updateUser({password})
+ if(error)throw Error('Modifica non riuscita. Scegli una password diversa o accedi di nuovo.')
+ location.reload()
+}
+export async function logout(){
+ const {error}=await db.auth.signOut({scope:'local'})
+ if(error)throw Error('Uscita non riuscita.')
+ location.reload()
+}
 export async function write(path,value){
  const bits=path.split('/')
  if(!local){
   const [type,mid,pid]=bits
-  return change({responses:'reply',votes:'vote',requests:'request'}[type],{mid,pid,value})
+  return change({responses:'reply',votes:'vote'}[type],{mid,pid,value})
  }
  const last=bits.pop()
  let parent=state
@@ -80,7 +94,15 @@ export async function updateData(fn){
  if(local)return write('data',copy)
  await change('save',{data:copy,revision:state.revision})
 }
-export async function authorize(uid,id){await change('allow',{uid,pid:id})}
+export async function saveProfile(id,patch){
+ if(!id||state.me!==id)throw Error('Cambia prima il profilo attivo.')
+ if(!local)return change('profile',patch)
+ return updateData(data=>{
+  const player=data.players[id]
+  Object.assign(player,patch)
+  if(player.face===null)delete player.face
+ })
+}
 function saveLocalState(copy){
  localStorage.setItem(key,JSON.stringify(copy))
  Object.assign(state,copy)

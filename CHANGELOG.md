@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Studio avatar e primo accesso · `feat/studio-avatar`
+
+- Sei sezioni, otto look e nuove opzioni per volto, capelli, segni e abbigliamento. I vecchi indici e lo stato in incognito restano validi. I riferimenti sono nella [visione](docs/VISIONE.md).
+- Due UID separano la gestione dalla partecipazione sportiva. L’attivazione abbina la formula concordata a un link privato casuale perché il solo nome permette di intuire la password iniziale. Il cambio è obbligatorio anche per il master. La procedura privata sostituisce il prototipo Google e le richieste di accesso.
+- Codice e [guida degli accessi](docs/ACCESSI.md) pronti per la prova privata. Configurazione pubblica invariata, pagamenti sospesi. Il backend condiviso conserva il voto MVP storico. Nessun account o dato remoto modificato.
+- Verificati 29 test Node, funzioni SQL in PGlite, editor a 320, 390 e 1280 px e cambio password con Auth simulato. Restano da verificare Auth reale, permessi del progetto e Safari su iPhone. Seguire le [istruzioni di recupero](docs/CONTINUITA.md#attivazione-e-recupero-degli-accessi).
+
 ## Figurine in incognito · `feat/figurine-incognite`
 
 - Le sagome con punto interrogativo sostituiscono i volti automatici finché il profilo attivo salva un avatar. La demo permette di cambiare profilo dalla figurina e di rimuovere il proprio ritratto.

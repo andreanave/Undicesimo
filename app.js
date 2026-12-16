@@ -1,6 +1,6 @@
 import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot,substitute} from './store.js'
+import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -43,13 +43,54 @@ const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
  return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||P[id].role}</em></span>${end}`,'person')
 }
+function accessScreen(){
+ dialog.close()
+ const first=s.gate==='password'
+ const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
+ if(s.gate==='session'){
+  main.innerHTML=`<section class="gate"><h2>Hai già un account aperto</h2><p>Esci da questa sessione per usare il link di attivazione.</p>${btn('logout','Esci e continua','wide primary')}</section>`
+  return
+ }
+ if(s.gate==='blocked'){
+  main.innerHTML=`<section class="gate"><h2>Account da collegare</h2><p>Chiedi al master di controllare il tuo account.</p>${btn('logout','Esci','wide')}</section>`
+  return
+ }
+ main.innerHTML=`<section class="signin"><form>
+ <div class="kicker">${first?'Ultimo passaggio':token?'Primo accesso':'Undicesimo'}</div>
+ <h1>${first?'Scegli la tua password':token?'Attiva il tuo account':'Entra in campo'}</h1>
+ ${first?`<p class="hint">Per entrare nel gruppo imposta una password personale di almeno 14 caratteri. Salvala nel gestore password del telefono.</p>
+ <label>Nuova password<input name="password" type="password" minlength="14" autocomplete="new-password" required></label>
+ <label>Ripeti la password<input name="confirm" type="password" minlength="14" autocomplete="new-password" required></label>`:
+ `<label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
+ <label>${token?'Password provvisoria':'Password'}<input name="password" type="password" autocomplete="${token?'off':'current-password'}" required></label>`}
+ <p class="warn" role="alert"></p>
+ <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}</button>
+ ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Dopo questo passaggio dovrai scegliere una password personale.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
+ </form></section>`
+ const form=$('.signin form')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const submit=form.querySelector('button.primary')
+  if(submit.disabled)return
+  submit.disabled=true
+  const {username,password,confirm}=Object.fromEntries(new FormData(form))
+  try{
+   if(first)await changePassword(password,confirm)
+   else await login(username,password,token)
+  }catch(err){
+   form.querySelector('[role=alert]').textContent=err.message
+   submit.disabled=false
+  }
+ }
+}
 function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
- if(s.gate){
-  main.innerHTML=`<section class="gate"><h2>Accedi a Undicesimo</h2>${s.gate==='login'?btn('login','Accedi con Google','primary'):`<p>Invia il tuo nome all’organizzatore per collegare la scheda giocatore.</p><p>Il tuo codice è <strong>${s.uid}</strong></p>${btn('request','Richiedi accesso','primary')} ${btn('logout','Esci')}`}</section>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ if(s.gate)return accessScreen()
+ if(local&&location.hash.startsWith('#attiva/')){
+  main.innerHTML='<section class="gate"><h2>Attivazione in preparazione</h2><p>Conserva il link privato. Potrai usarlo appena il master avrà attivato il gruppo.</p></section>'
   return
  }
  const list=Object.keys(P)
@@ -76,7 +117,7 @@ function dashboard(){
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions">${m.done?btn('vote',icon('cup')+(m.tally?'Risultati voto':usesBallot(m)?(s.votes[mid]?.claims[s.me]!==undefined?'Scheda inviata':'Vota e segna gol'):'Vota MVP'),'primary'):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Collega profilo','primary')}
+ <div class="actions">${m.done?(!local&&s.admin&&!m.tally?'':btn('vote',icon('cup')+(m.tally?'Risultati voto':usesBallot(m)?(s.votes[mid]?.claims[s.me]!==undefined?'Scheda inviata':'Vota e segna gol'):'Vota MVP'),'primary')):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Account master','primary')}
  ${btn('share',icon('whatsapp',20)+'Condividi','share')}</div></div>
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
@@ -211,7 +252,7 @@ function explainAxes({axes}){
   for(const b of panel.querySelectorAll('.axis'))b.setAttribute('aria-pressed',String(b===button))
  }
 }
-const myProfile=id=>local&&s.me===id&&Object.hasOwn(P,id)
+const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
 function personal(id){
  if(!myProfile(id))return
  const p=P[id]
@@ -219,11 +260,7 @@ function personal(id){
  ${input('Soprannome sulla figurina','nickname',p.nickname,'text','maxlength="18" autocomplete="off"')}
  <label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>
  <p class="hint">Entrambi i campi sono facoltativi. Per le squadre e i voti resta il nome della rosa. La maglia si gestisce da Modifica profilo.</p>`,async f=>{
-  await updateData(d=>{
-   const player=d.players[id]
-   player.nickname=f.nickname.trim()
-   player.bio=f.bio.trim()
-  })
+  await saveProfile(id,{nickname:f.nickname.trim(),bio:f.bio.trim()})
   setTimeout(()=>profile(id),0)
  },'Salva scheda')
 }
@@ -280,15 +317,27 @@ function customize(id){
  const p=P[id],saved=faceFor(p)
  let face={...saved}
  const looks=[
-  ['Il capitano',{hat:2,captain:1,glasses:0,mood:4}],
-  ['Sua maestà',{hat:3,captain:0,glasses:3,mood:2}],
-  ['Bucaniere',{hat:1,captain:0,glasses:4,mood:0}],
-  ['Cupido',{hat:5,captain:0,glasses:5,mood:3}]
+  ['Il capitano',2,1,0,4,0,3,0,0],
+  ['Sua maestà',3,0,3,2,0,0,5,1],
+  ['Bucaniere',1,0,4,0,0,3,2,0],
+  ['Cupido',5,0,5,3,0,2,4,0],
+  ['Il DJ',8,0,7,6,1,4,5,1],
+  ['Sceriffo',9,0,6,7,4,3,2,0],
+  ['Pallone d’oro',0,1,0,6,5,2,3,2],
+  ['Dopo cena',10,0,1,5,1,4,6,3]
+ ].map(([label,hat,captain,glasses,mood,eyes,brow,shirt,neck])=>[label,{hat,captain,glasses,mood,eyes,brow,shirt,neck}])
+ const panels=[
+  ['Capelli',['cut','hair','beard']],
+  ['Accessori',['hat','glasses','neck','captain']],
+  ['Segni',[]],
+  ['Viso',['shape','skin','nose','brow','eyes','iris','mood']],
+  ['Maglia',['shirt','pattern']],
+  ['Look',[]]
  ]
  function control(field){
   const [label,values,colors]=faceOptions[field]
   if(colors){
-   const order=field==='skin'?[1,3,0,4,2,5,6]:[2,0,3,1,4,5,6]
+   const order=field==='skin'?[1,3,0,4,2,5,6]:values.map((_,i)=>i)
    return `<div class="palette"><div>${label} <small data-label="${field}"></small></div>
    <div role="group" aria-label="${label}">${order.map(index=>`<button type="button" aria-label="${values[index]}" title="${values[index]}" data-field="${field}" data-index="${index}" style="--swatch:${colors[index]}"></button>`).join('')}</div></div>`
   }
@@ -297,12 +346,12 @@ function customize(id){
  }
  open('Personalizza avatar',`<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
- ${['Viso','Accessori','Segni'].map((label,i)=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${label}</button>`).join('')}</div>
+ ${[3,0,1,2,4,5].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="face-options">
-  <div data-pane="0">${['cut','hair','skin','beard'].map(control).join('')}</div>
-  <div data-pane="1" hidden>
+  ${panels.map(([,fields],i)=>fields.length?`<div data-pane="${i}" ${i?'hidden':''}>${fields.map(control).join('')}${i===4?'<p class="hint">La maglia della figurina è personale. Per le partite restano i colori Bianchi e Neri.</p>':''}</div>`:'').join('')}
+  <div data-pane="5" hidden>
    <div class="looks">${looks.map(([label],i)=>`<button type="button" data-look="${i}"><span></span>${label}</button>`).join('')}</div>
-   ${['hat','glasses','mood','captain'].map(control).join('')}
+   <p class="hint">Prova un look e personalizzalo. Conservi capelli, barba, carnagione e segni.</p>
   </div>
   <div data-pane="2" hidden>
    <h3>Segni particolari</h3>
@@ -314,7 +363,7 @@ function customize(id){
  <button type="button" data-random>${icon('shuffle',16)}Sorprendimi</button>
  <button type="button" data-undo>Ripristina</button></div>
  ${hasAvatar(p)?btn('hideAvatar '+id,'Torna in incognito','wide'):''}`,async()=>{
-  await updateData(d=>{d.players[id].face={...face}})
+  await saveProfile(id,{face:{...face}})
   toast('Avatar aggiornato')
  },'Salva avatar')
  const editor=dialog.querySelector('form')
@@ -351,7 +400,7 @@ function customize(id){
   }
   if(b.hasAttribute('data-undo'))face={...saved}
   else if(b.hasAttribute('data-random')){
-   for(const key of ['cut','hair','beard','glasses','hat','mood','captain']){
+   for(const key of panels.flatMap(([,fields])=>fields).filter(key=>key!=='skin')){
     face[key]=Math.floor(Math.random()*faceOptions[key][1].length)
    }
   }else if(look!==undefined)Object.assign(face,looks[look][1])
@@ -605,7 +654,7 @@ function mvp(){
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('logout','Esci')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p>${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -640,17 +689,11 @@ async function run(action,id){
  case 'hideAvatar':
   if(!myProfile(id))return
   return open('Tornare in incognito?',`<p>Rimuovi l’avatar di ${name(id)} da questo browser. Puoi crearne un altro quando vuoi. Tutti gli altri dati rimangono invariati.</p>`,async()=>{
-   await updateData(d=>{delete d.players[id].face})
+   await saveProfile(id,{face:null})
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
- case 'login':return login()
  case 'logout':return logout()
- case 'request':return open('Richiedi accesso',input('Nome e cognome','name'),async f=>{await write('requests/'+s.uid,f.name);toast('Richiesta inviata')},'Invia')
- case 'allow':{
-  const available=Object.keys(P).filter(k=>!Object.values(s.members).includes(k)||s.members[id]===k)
-  return open('Collega profilo',select('Giocatore','pid',{'':'Nessun accesso',...Object.fromEntries(available.map(k=>[k,P[k].name]))},s.members[id]),f=>authorize(id,f.pid||null))
- }
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
  case 'rules':return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>

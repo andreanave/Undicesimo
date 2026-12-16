@@ -1,29 +1,38 @@
-# Accessi privati senza email personale per i giocatori
+# Due accessi distinti e cambio password obbligatorio
 
-**Piano per la prossima fase.** La demo pubblica usa il browser e permette di cambiare profilo. Nessuna credenziale è richiesta o creata adesso. Seguire questa guida solo dopo l’attivazione della versione con password e delle regole server. I nomi qui sotto sono inventati.
+La demo pubblica resta locale finché `supabaseConfig` è nullo. Il codice per la modalità condivisa richiede configurazione privata. I dati della demo non vengono caricati automaticamente. Il flusso sostituisce il prototipo Google e la richiesta di iscrizione della PR #2. Non unire il vecchio ramo di configurazione.
 
-## Un solo account per chi organizza e gioca
+## Identità
 
-1. Il master sceglie un solo identificativo. Può usare una sua email verificata oppure un nome utente come gli altri. I due identificativi creano normalmente due utenti diversi in Supabase. Se ha già un account verificare quello prima di crearne un altro.
-2. Una volta caricata la rosa condivisa, verificare che la sua scheda esistente abbia ID `p0`. L’ID è stabile anche se cambiano nome, maglia o soprannome. Conservare tutti gli ID durante l’importazione e partire senza volti di prova.
-3. Controllare l’UID dell’account in **Supabase → Authentication → Users**. Assegnare a quell’UID il campo `owner_uid` del gruppo e collegare lo stesso UID alla scheda `p0` in `members`. Verificare che nessun altro account occupi quella scheda. Se il gruppo ha già un proprietario diverso interrompere la procedura e verificare la configurazione.
-4. Controllare che la lettura restituisca sia `admin = true` sia `me = p0`. L’organizzatore deve poter creare una partita, figurare una sola volta nella formazione, dare la propria presenza e votare una volta se convocato. Restano vietati gli autovoti. Il ruolo non dà bonus.
+| Account | Collegamento verificato dal server | Permessi |
+| --- | --- | --- |
+| Master | UID in `owner_uid`, nessun giocatore | Organizza, gestisce la rosa e il referto. Nessuna presenza o preferenza personale |
+| Giocatore dell’organizzatore | Altro UID in `members`, scheda esistente `p0` | Gioca, conferma la presenza, personalizza la propria figurina e vota da convocato |
+| Altri giocatori | Un UID per scheda | Stessi diritti del giocatore dell’organizzatore |
 
-## Come il master registrerà un amico
+La funzione di registrazione rifiuta schede occupate, un secondo master e il riutilizzo dello stesso account. La lettura restituisce sempre `me = null` per il master. Il nome utente non assegna privilegi.
 
-Il giocatore userà solo un nome utente e una password. Supabase Auth richiede un identificativo in formato email per questo flusso. Il client tradurrà il nome in un indirizzo tecnico sul dominio riservato `.invalid`, senza inviare messaggi.
+## Preparare la prova
 
-1. Trova la scheda nella rosa. Scegli un nome univoco in minuscolo, ad esempio `luca.rossi`. Per gli omonimi aggiungi un numero al nome utente. Il nome sulla figurina può rimanere diverso.
-2. In **Authentication → Users → Add user → Create new user** usa `luca.rossi@undicesimo.invalid` e una password temporanea casuale e unica. Puoi generarla con il gestore password del telefono, ad esempio con 16 caratteri. Usa **Auto Confirm User** per l’indirizzo tecnico. Gli inviti e i link di recupero non sono recapitabili su questo dominio.
-3. Invia in privato a quella persona il link, il nome breve e la sua password temporanea. Evita numeri progressivi nelle password. Tieni soltanto l’elenco degli abbinamenti tra nomi utente e schede. Nessuna password nel gruppo, nei file del progetto o nelle tabelle delle partite.
-4. L’amico entra, cambia la password iniziale e richiede il collegamento. Il master verifica che il codice della richiesta coincida con l’UID dell’account creato e associa la scheda corretta. Fino all’approvazione il giocatore non deve vedere i dati privati.
-5. Il giocatore apre **Giocatori → la propria scheda → Crea avatar**. Una volta salvato, tutti dovranno vedere lo stesso ritratto anche su telefoni diversi.
+1. Usa un progetto Supabase dedicato. Prima di applicare SQL leggi [migrazione e recupero](CONTINUITA.md#attivazione-e-recupero-degli-accessi). La chiave pubblicabile non permette di creare utenti o installare la funzione SQL.
+2. In Authentication abilita il provider Email con password. Disattiva nuove iscrizioni, accessi anonimi e social. Imposta almeno 14 caratteri per le nuove password e controlla i limiti di richiesta. Verifica le regole del progetto con utenti di prova. Per gli indirizzi tecnici non servono email di conferma o inviti via SMTP.
+3. Apri lo strumento privato degli inviti sul computer. Espandi **Prima configurazione del database**. Copia il blocco SQL in SQL Editor ed eseguilo una sola volta. Installa la stessa versione di [supabase.sql](../supabase.sql) e aggiunge la rosa iniziale solo a un gruppo completamente vuoto. Controlla che il master sia disponibile e che la scheda iniziale corrisponda al giocatore atteso. Fermati se trovi un gruppo già configurato.
+4. Prepara prima i due account dell’organizzatore seguendo la procedura sotto. Verifica su una copia di prova il provider password e il dominio tecnico. Per la versione con accessi imposta in `config.js` solo i campi `url` e `key` del progetto, usando la chiave pubblicabile. Verifica entrambi i ruoli prima di distribuire i link. La modalità condivisa supporta avatar e profili, presenze e voto MVP storico. Il voto per colore, il referto con riconciliazione e i cambi rapidi sono ancora locali.
+5. Il codice e la rosa di esempio corrente sono pubblici su Pages. Proteggere le scritture in Supabase non nasconde il codice pubblicato. Prima di caricare informazioni riservate separare i dati privati dagli asset e verificare la visibilità anche nello storico Git.
 
-Per una password dimenticata, verifica l’identità di persona o tramite un canale privato già noto. Avvia il recupero amministrativo da Supabase. Se occorre sostituire l’account, disabilita e scollega quello vecchio prima di ricollegare la stessa scheda al nuovo UID. Le statistiche appartengono alla scheda.
+## Per ogni persona
 
-## Cosa manca prima di attivare gli accessi
+1. Seleziona il ruolo master o la scheda del giocatore. Inserisci un nome univoco. Premi **Genera invito privato** una sola volta per account. Conserva temporaneamente l’invito in un gestore password. La pagina non salva le chiavi e genera un nuovo link a ogni esecuzione.
+2. In **Authentication → Users → Add user → Create new user** incolla email e **password tecnica** dello strumento. Attiva Auto Confirm User per questo indirizzo tecnico. Non usare la password breve in dashboard. Non comunicare la password tecnica. Se hai già un utente di prova, verifica l’identità e non sovrascriverlo.
+3. Esegui nel SQL Editor la riga di collegamento generata. La funzione privata `spogliatoio.enroll` richiede un account confermato. Il secondo argomento nullo riserva il ruolo master, altrimenti indica la scheda esistente. Completa il collegamento prima di consegnare l’invito.
+4. Condividi individualmente il link privato di attivazione, il nome utente e la password temporanea. Usa canali separati per link e password. Chi possiede il link potrebbe indovinare la password breve. Tratta il link come una credenziale, non inviarlo nel gruppo o a servizi di anteprima.
+5. Il destinatario apre il link, inserisce nome e password iniziale e sceglie una nuova password personale di almeno 14 caratteri, al massimo 72 byte. La ripete e preme **Salva e accedi**. Se interrompe la procedura, la sessione mostra ancora la richiesta di cambio. Il link rimane valido fino alla sostituzione della credenziale, senza scadenza automatica. Dopo il cambio si entra dalla pagina normale. Per cambiare account usa **Esci**.
+6. In caso di smarrimento o link esposto disabilita subito l’account dalla dashboard e revoca il collegamento. Verifica la persona prima di emettere un invito sostitutivo. Il dominio tecnico non riceve posta.
 
-- Riprendere il lavoro della [PR #2](https://github.com/andreanave/Undicesimo/pull/2) sul codice aggiornato. Il prototipo originale con Google è superato. Il validatore della PR separata ancora non accetta il punto. Aggiungere e provare nomi come `luca.rossi` con un punto interno, senza punti doppi o estremi. Provare gli alias tecnici e il cambio della password iniziale su un progetto di prova.
-- Lasciare chiuse le registrazioni pubbliche. Verificare che un utente in attesa o revocato non legga i dati privati. Il client pubblico deve avere solo la chiave pubblicabile. Non esporre strumenti amministrativi o credenziali privilegiate nel browser.
-- Adeguare il backend ai voti per colore, ai cambi e alla personalizzazione. Ricavare i permessi dall’UID sul server. L’operazione personale deve poter scrivere solo avatar, soprannome e bio della propria scheda. Provare con due identità diverse, compreso il master giocatore.
-- Prima della condivisione spostare la rosa privata dal codice pubblico alla base dati protetta. Le informazioni già pubblicate possono restare nella cronologia Git. Evitare di importare prove o dati dal browser di un visitatore.
+## Contratto tecnico
+
+- `loginId` rimuove spazi esterni e converte in minuscolo. Si ammettono 3–32 caratteri, almeno una lettera ASCII, numeri e separatori interni punto, trattino e underscore. Vietati punti doppi. All’identificativo viene aggiunto `@undicesimo.invalid`. Verificare che il provider del progetto accetti il dominio riservato.
+- La password provvisoria usa un prefisso privato e il doppio del numero di lettere ASCII del nome utente. Punteggiatura e cifre non contano. Il risultato è sempre intero. Il prefisso e gli abbinamenti effettivi restano fuori da Git.
+- Il link contiene nel frammento `#attiva/` un valore casuale di 32 byte in esadecimale. Il client e lo strumento ricavano la password tecnica calcolando SHA-256 sui byte UTF-8 dei tre campi token, identificativo tecnico e password iniziale, separati dal carattere U+003A. Risultato in esadecimale minuscolo. Il client rimuove il frammento dopo il login. La sicurezza iniziale dipende dalla segretezza del link.
+- La procedura privata registra l’impronta SHA-256 del verificatore iniziale già cifrato di Auth. A ogni chiamata la funzione SQL controlla UID e stato del collegamento. A impronta invariata consente solo la risposta `gate=password` priva di dati. Account revocati, sospesi o privi di abilitazione vedono `gate=blocked`. Il cambio passa da Supabase Auth. Verificare su Supabase che il primo login non rigeneri da solo il verificatore e che il cambio lo modifichi. La dipendenza da `auth.users` va ricontrollata agli aggiornamenti del servizio.
+- Per rigenerare lo strumento esegui `node tools/inviti.mjs` dalla radice con Node 24, impostando privatamente le variabili d’ambiente MASTER, PLAYER e PREFIX. Il prefisso usa da una a undici lettere. Il file HTML viene creato nella directory superiore senza sovrascrivere quello esistente. Controlla l’URL del sito nello script se cambi dominio. Il file contiene informazioni private. Non pubblicarlo, neppure temporaneamente.
