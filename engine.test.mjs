@@ -147,7 +147,7 @@ test('Pesi moderati e indipendenti, niente malus per i dati mancanti',()=>{
 })
 
 import {awardsFor,teamWinner,categories,funCategories,withSubstitute,awardPoints} from './match.mjs'
-import {avatar,hasAvatar,faceFor,faceOptions,markKeys} from './art.js'
+import {avatar,hasAvatar,faceFor,faceOptions,markKeys,cutGroups} from './art.js'
 
 const paired={...match,scoring:3}
 test('Ogni partecipante può scegliere entrambi i colori per tutte le voci',()=>{
@@ -340,6 +340,18 @@ test('Le nuove parti del viso e della divisa mantengono gli indici precedenti',(
  for(const [key,value] of Object.entries(p.face))assert.equal(f[key],value)
  for(const key of ['shape','nose','brow','eyes','iris','neck','pattern','shirt'])assert.equal(f[key],0)
  assert.equal(markKeys.length,12)
- assert.equal(faceOptions.cut[1].length,16)
+ assert.equal(faceOptions.cut[1].length,32)
  assert.equal(faceOptions.hair[1].length,14)
+})
+
+test('Galleria dei capelli completa e senza doppioni, vecchi indici invariati',()=>{
+ const names=faceOptions.cut[1]
+ assert.deepEqual(names.slice(0,16),['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour'])
+ assert.deepEqual(Object.keys(cutGroups),['Corti','Medi','Lunghi'])
+ assert.deepEqual(Object.values(cutGroups).flat().sort((a,b)=>a-b),names.map((_,i)=>i))
+ for(const cut of Object.values(cutGroups).flat()){
+  const p={face:{cut,glasses:3,freckles:1,hat:2}}
+  assert.equal(faceFor(p).cut,cut)
+  assert.doesNotMatch(avatar(p,true),/undefined|NaN|incognito/)
+ }
 })

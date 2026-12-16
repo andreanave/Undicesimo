@@ -31,8 +31,49 @@ const cuts=[
  'M11 22Q5 10 16 7L15 1L25 5L31 1L30 6L42 4L37 10L45 11L38 23L34 16Q22 20 15 14Z',
  'M12 22Q9 7 24 6Q41 5 38 22L34 15Q25 12 16 15ZM8 10a6 6 0 1 1 11 0ZM32 10a6 6 0 1 1 11 0Z',
  'M11 21Q8 11 15 8Q21 2 31 6Q43 8 39 21L36 15L34 23L30 12L27 18L24 11L19 20L19 12L15 25L14 15Z',
- 'M12 21Q8 14 14 10Q11 3 21 5Q28 8 36 2Q43 7 35 13L38 23L34 14Q24 19 15 15Z'
+ 'M12 21Q8 14 14 10Q11 3 21 5Q28 8 36 2Q43 7 35 13L38 23L34 14Q24 19 15 15Z',
+ // Corti
+ 'M12 20Q11 6 25 6Q39 6 38 20L34 13Q25 11 16 13Z',
+ 'M11 19Q8 5 20 6Q29 2 38 8L39 18L35 14L33 17H16L14 14Z',
+ 'M11 21Q8 14 12 10Q18 2 34 6L20 12Q18 16 14 15ZM22 13L35 7Q41 8 38 21L34 14Z',
+ 'M12 21L9 5Q25 3 41 5L38 21L34 13H16Z',
+ 'M11 18Q6 10 15 6Q17 2 27 3Q37 0 42 5L36 11L31 12Q16 10 11 18Z',
+ 'M12 23Q8 14 15 10L18 17L14 16ZM38 23Q42 14 35 10L32 17L36 16Z',
+ 'M11 23Q6 12 13 9L17 6L15 14L14 16ZM17 14L19 5Q32 0 39 9L38 21L34 14Q23 11 17 14Z',
+ 'M12 17Q6 12 11 9Q9 4 17 6Q21 0 26 5Q33 0 36 6Q44 6 39 15L37 19L34 13Q29 18 26 13Q22 18 18 13Z',
+ // Medi e lunghi
+ 'M11 25Q4 14 12 7Q18 2 25 6Q34 1 40 8Q46 18 39 25L34 20Q27 18 25 9Q21 19 15 20Z',
+ 'M12 23Q6 18 9 10Q9 5 16 6Q24 1 33 4L42 2L38 8Q44 12 38 23L34 15Q24 9 15 15Z',
+ 'M11 22Q4 15 12 8Q14 2 23 5L29 3Q38 3 40 11L39 22L35 14L31 15L29 12L19 15L15 13Z',
+ 'M11 25Q3 23 8 16Q3 9 14 6Q19 0 25 6Q38 0 40 10Q47 11 41 22L36 27L34 15Q28 18 24 11Q21 17 14 18Z',
+ 'M11 23Q7 7 20 6Q17 0 25 1Q33 0 30 6Q42 7 39 23L35 15Q22 17 17 11L14 16Z',
+ 'M11 24Q7 13 13 8Q26 1 36 8L40 14L38 23L34 15Q24 15 20 10L15 15Z',
+ 'M11 22Q3 13 11 9Q10 3 19 5Q24 0 32 5Q42 5 40 17L38 27L35 13L31 18L29 12L25 20L23 10L18 17L15 13L13 28Z',
+ 'M8 32Q4 6 21 5Q40 0 41 18L42 36L36 31L36 15Q31 14 29 9Q26 16 15 18L14 32Z'
 ]
+// Le ciocche posteriori stanno dietro al collo, senza coprire i tratti del viso.
+const backHair={
+ 26:'M11 15H39L42 34L45 40L38 39L39 43L30 40H18L10 43L12 39L6 40L10 32Z',
+ 27:'M10 15H40Q47 28 41 30Q49 36 42 41Q40 45 32 41L18 41Q9 47 7 39Q2 36 8 31Q3 26 10 15Z',
+ 29:'M34 14Q49 13 44 29Q41 40 49 43Q35 47 35 36L32 23Z',
+ 30:'M9 12H41L46 37Q45 41 42 38L39 23L42 43Q39 46 37 41L34 26L36 44L31 42L29 33H21L19 42L14 44L16 26L13 41Q11 46 8 43L11 23L8 38Q5 41 4 37Z',
+ 31:'M9 17H41Q41 36 47 45L36 43L33 46L30 43H20L16 46L13 43L3 45Q8 35 9 17Z'
+}
+const hairDetail={
+ 16:'M14 13Q25 8 36 13',17:'M14 9L16 14M20 8L21 14M26 8L27 14M32 8L33 14',
+ 18:'M14 12Q18 7 24 7',19:'M13 8H37',20:'M13 12Q24 5 35 6',
+ 22:'M22 8Q32 5 36 10',23:'M15 10Q17 6 20 10M24 8Q27 5 30 9',
+ 24:'M11 16Q11 8 20 8M30 8Q38 9 39 16',25:'M14 12Q16 7 25 6M22 10Q31 6 35 7',
+ 26:'M14 10L19 8L23 10L31 6',27:'M10 17Q8 10 18 9M30 9Q38 8 38 16',
+ 28:'M12 14L20 8M15 15L23 8M36 13L30 8',29:'M14 12Q21 5 32 9',
+ 30:'M12 10L10 16M19 8L17 13M28 7L27 12M35 9L35 14',
+ 31:'M10 26Q8 10 22 8M35 10Q40 12 39 28'
+}
+export const cutGroups={
+ Corti:[7,16,3,6,17,18,19,20,21,22,23,4],
+ Medi:[0,1,2,8,9,12,15,24,25,26],
+ Lunghi:[5,10,11,13,14,27,28,29,30,31]
+}
 const beards=[
  '',
  'M12 21L17 29Q25 26 33 29L38 21Q38 39 25 39Q12 39 12 21',
@@ -110,7 +151,7 @@ function captainBand(portrait){
  '<path d="M36 43L41 42L44 46L37 48Z" fill="#ffdc40"/>'
 }
 export const faceOptions={
- cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour']],
+ cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour','Buzz cut','French crop','Ivy League','Flat top','Sfumatura alta','Stempiato','Riga laterale','Ricci sfumati','Tendina','All’indietro','Mullet','Mossi lunghi','Chignon alto','Coda bassa','Dreadlocks','Alle spalle']],
  hair:['Capelli',['Bruno','Castano','Nero','Caffè','Ramato','Biondo','Argento','Platino','Rame','Rosa','Blu','Viola','Menta','Rosso'],['#38241b','#74432b','#211d25','#4c3021','#b75a27','#e7b852','#bfc1c6','#ffefc2','#f3722f','#ff6dac','#2074d4','#9841d1','#30cea0','#d82941']],
  skin:['Carnagione',['Miele','Chiara','Bronzo','Pesca','Ambra','Scura','Ebano'],['#efaa70','#ffdbb4','#b67244','#f7be96','#d88d58','#895038','#5e3529']],
  beard:['Barba',['Senza barba','Piena','Corta','Baffi','Pizzetto','Manubrio','Vichinga','Basette','Ferro di cavallo']],
@@ -207,9 +248,12 @@ export function avatar(p,portrait=false){
   '<ellipse cx="25" cy="23" rx="15" ry="15"/>',
   '<rect x="11" y="8" width="28" height="30" rx="7"/>',
   '<path d="M12 20Q12 6 25 7Q38 6 38 20L35 31L25 39L15 31Z"/>'][face.shape]
- const head=`<g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/>${shape}<rect x="9" y="21" width="32" height="7" rx="3"/></g>
+ const back=backHair[face.cut]
+ const detail=hairDetail[face.cut]
+ const head=`${back?`<path fill="${hair}" d="${back}"/>`:''}<g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/>${shape}<rect x="9" y="21" width="32" height="7" rx="3"/></g>
  <path fill="#502116" opacity=".13" d="M12 21Q15 36 29 36Q35 35 38 26Q36 39 25 38Q10 37 12 21"/>
  ${cuts[face.cut]?`<path fill="${hair}" d="${cuts[face.cut]}"/>`:''}
+ ${detail?`<path d="${detail}" stroke="#fff" opacity=".23" stroke-width="1.25" fill="none" stroke-linecap="round"/>`:''}
  ${beards[face.beard]?`<path fill="${hair}" d="${beards[face.beard]}"/>`:''}
  ${features(face,hair)}
  ${markKeys.filter(key=>face[key]).map(key=>marks[key](face.skin>=5)).join('')}

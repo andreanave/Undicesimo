@@ -21,7 +21,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 - Un gruppo, un organizzatore, una gara da giocare alla volta. È possibile votare una gara passata mentre si raccolgono le presenze per la successiva.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
-- La versione attuale è una demo locale senza login. Il lavoro sugli account rimane separato. Tutti possono usare i comandi da organizzatore esclusivamente nella propria copia.
+- La demo locale mantiene il cambio di identità per le prove. Il primo amico usa un indirizzo distinto, `gruppo.html`, con permessi controllati in Supabase. Logo e fotografia del campo rimangono segnaposto in attesa della grafica definitiva. Il ridisegno della navigazione e le scorciatoie sono rinviati.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
 - WhatsApp trasporta il link. Il mittente conferma l’invio e i destinatari rispondono nell’app. Nessun accesso alla cronologia del gruppo.
 - Il rating è un aiuto per mescolare le squadre. Tutti partono da 50. I gol hanno un tetto. Difesa, parate e gioco di squadra emergono dai giudizi dei partecipanti. Gli assist restano facoltativi perché sono difficili da annotare durante il gioco. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
@@ -44,6 +44,8 @@ La personalizzazione dell’avatar evita di raccogliere fotografie. Ogni giocato
 ### Come si personalizza il ritratto
 
 Le opzioni di [Memoji](https://support.apple.com/it-it/111115), [Avataaars](https://www.dicebear.com/styles/avataaars/) e [Adventurer](https://www.dicebear.com/styles/adventurer/) hanno suggerito di separare tratti del viso, espressione, accessori e abbigliamento. I disegni sono SVG originali generati sul dispositivo. Nessun dato del gruppo viene inviato ai siti di riferimento.
+
+Il giocatore compone il proprio avatar a partire dai singoli dettagli. La galleria separa le lunghezze e permette di confrontare le acconciature sullo stesso volto. I look completi preimpostati sono stati rimossi su richiesta del gruppo.
 
 ## Spunti da Fubles
 

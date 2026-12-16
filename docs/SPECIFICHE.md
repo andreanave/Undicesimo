@@ -6,12 +6,12 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 
 | Percorso | Responsabilità |
 | --- | --- |
-| [index.html](../index.html), [style.css](../style.css), [art.js](../art.js) | Pagina, navigazione adattiva, illustrazioni e avatar. Fino a 900 px presenze e squadre occupano schede distinte |
+| [index.html](../index.html), [gruppo.html](../gruppo.html), [style.css](../style.css), [art.js](../art.js) | Pagina, navigazione adattiva, illustrazioni e avatar. Fino a 900 px presenze e squadre occupano schede distinte |
 | [app.js](../app.js) | Pagine, moduli, validazione, convocazioni, condivisione e registrazione della gara |
 | [match.mjs](../match.mjs) | Migrazione locale, turni, appunti, schede, chiusura e contributo alla forma |
 | [engine.mjs](../engine.mjs) | Calcoli ripetibili a partire dallo storico e creazione dei dati dimostrativi |
 | [store.js](../store.js) | Stato locale oppure autenticazione, lettura e scrittura tramite Supabase |
-| [config.js](../config.js) | Selezione della modalità, URL e chiave pubblicabile |
+| [config.js](../config.js) | Solo il percorso che termina con /gruppo.html carica URL e chiave pubblicabile Supabase. Le altre pagine sono locali |
 | [supabase.sql](../supabase.sql) | Tabelle private, diritti e funzione PostgreSQL |
 | [engine.test.mjs](../engine.test.mjs) | Test automatici delle regole |
 
@@ -60,7 +60,7 @@ Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire 
 
 | Chiave | Valori in ordine | Valore predefinito |
 | --- | --- | --- |
-| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato, cresta, frangia, afro, lunghi, ribelli, doppio bun, trecce, pompadour | look modulo 4 |
+| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato, cresta, frangia, afro, lunghi, ribelli, doppio bun, trecce, pompadour, buzz cut, French crop, Ivy League, flat top, sfumatura alta, stempiato, riga laterale, ricci sfumati, tendina, all’indietro, mullet, mossi lunghi, chignon alto, coda bassa, dreadlocks, alle spalle | look modulo 4 |
 | hair | Bruno, castano, nero, caffè, ramato, biondo, argento, platino, rame, rosa, blu, viola, menta, rosso | look modulo 5 |
 | skin | Miele, chiara, bronzo, pesca, ambra, scura, ebano | look modulo 5 |
 | beard | Senza barba, piena, corta, baffi, pizzetto, manubrio, vichinga, basette, ferro di cavallo | 1 se look è multiplo di 3, altrimenti 0 |
@@ -78,7 +78,9 @@ Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire 
 | neck | Niente, catena, medaglia, papillon | 0 |
 | freckles, mole, tape, bolt, earring, stripes, scar, blush, diamond, sweat, star, flag | Un campo indipendente per ciascun segno, 0 assente o 1 presente | 0 |
 
-I segni sono rispettivamente lentiggini, neo, cerotto, fulmine, orecchino, strisce, cicatrice, rossore, diamante, sudore, stella e tricolore. Gli otto look modificano `hat`, `captain`, `glasses`, `mood`, `eyes`, `brow`, `shirt` e `neck`. La scelta casuale conserva carnagione e segni. La maglia è estetica e indipendente dai colori della gara.
+I segni sono rispettivamente lentiggini, neo, cerotto, fulmine, orecchino, strisce, cicatrice, rossore, diamante, sudore, stella e tricolore. Le combinazioni preimpostate sono state rimosse. Gli avatar già personalizzati conservano i singoli valori. La scelta casuale conserva carnagione e segni. La maglia è estetica e indipendente dai colori della gara.
+
+I 32 indici di `cut` sono stabili. `cutGroups` in art.js ordina la galleria in 12 tagli corti, 10 medi e 10 lunghi. Il filtro è temporaneo. La miniatura della galleria imposta `hat` a zero soltanto nella copia usata per l’anteprima. La scelta modifica il solo taglio. Le frecce scorrono tutti gli indici nell’ordine memorizzato.
 
 La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifiche restano in memoria temporanea fino alla conferma. L’editor del profilo conserva il campo `face`. Nessun dato estetico influisce sui punteggi.
 
@@ -173,7 +175,7 @@ costo = differenza delle somme dei rating
 
 ## Contratto dell’API condivisa storica
 
-La modalità è sospesa. Questo contratto supporta solo il singolo voto MVP e la formula precedente. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
+La modalità è disponibile per la prova su gruppo.html dopo il collegamento degli account. Questo contratto supporta solo il singolo voto MVP e la formula precedente. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
 
 Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase autenticata. Ad esempio `{"action":"reply","payload":{"mid":"g1","pid":"p1","value":"yes"}}`. Gli identificativi di esempio sono inventati. Le scritture restituiscono true oppure un errore SQL. Una nuova lettura recupera lo stato risultante.
 
