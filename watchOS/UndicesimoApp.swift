@@ -30,6 +30,7 @@ private struct Segnapunti: View {
     @State private var scelto: Int?
     @State private var modifica = false
     @State private var conferma = false
+    @State private var confermaAnnullamento = false
     private let lime = Color(red: 0.75, green: 0.96, blue: 0.32)
 
     var body: some View {
@@ -49,10 +50,17 @@ private struct Segnapunti: View {
                     HStack { giocatore(i); giocatore(i + 5) }
                 }
                 if let ultima = gara.azioni.last {
-                    Button("Annulla · \(ultima % 2 == 0 ? "Gol" : "Assist") \(gara.nomi[ultima/2])") {
-                        gara.azioni.removeLast()
-                        salva()
+                    let descrizione = "\(ultima % 2 == 0 ? "Gol" : "Assist") · \(gara.nomi[ultima/2])"
+                    Button("Annulla · \(descrizione)") {
+                        confermaAnnullamento = true
                     }.font(.caption)
+                    .confirmationDialog("Annullare \(descrizione)?", isPresented: $confermaAnnullamento, titleVisibility: .visible) {
+                        Button("Sì, annulla", role: .destructive) {
+                            _ = gara.azioni.popLast()
+                            salva()
+                        }
+                        Button("Indietro", role: .cancel) {}
+                    }
                 }
                 Text("Riepilogo").font(.headline)
                 ForEach(gara.nomi.indices, id: \.self) { i in

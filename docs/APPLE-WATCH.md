@@ -6,8 +6,17 @@ Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.
 
 1. Da iPhone copia il link della prova e invialo a te stesso in **Messaggi**. Verifica che il messaggio compaia sull’orologio. In alternativa usa un messaggio di posta che puoi aprire sul Watch.
 2. Sull’orologio tocca il link. Se il lettore si apre in modalità di lettura, prova la visualizzazione del sito. Verifica che appaiano i pulsanti.
-3. Tocca un nome e poi **Gol**. Ripeti con un compagno e **Assist**. Il punteggio aumenta solo al gol. Scorri verso il basso per annullare l’ultima azione. **Riepilogo** mostra i conteggi G e A per ogni giocatore e consente di azzerare la prova con conferma.
-4. Abbassa il polso, aspetta un minuto e riapri la finestra. Controlla se ritrovi i conteggi. Ripeti dopo aver chiuso il messaggio. Se spariscono, evita di affidare una partita intera a quella finestra. Il browser integrato può limitare JavaScript, sospendere le pagine o eliminare la memoria locale. Serve una connessione per il primo caricamento. Non è previsto il funzionamento in background.
+3. Tocca un nome e poi **Gol**. Ripeti con un compagno e **Assist**. Il punteggio aumenta solo al gol.
+4. Se scegli il nome sbagliato usa **← Indietro**. La **X** di Messaggi in alto a sinistra chiude la pagina. La pagina web non può intercettarla.
+5. Se hai già registrato l’azione, scorri sotto **Riepilogo** e tocca **Annulla**. Verifica nome e azione. **← Indietro** conserva i dati. Per rimuovere soltanto l’ultima azione aspetta che si attivi **Sì, annulla** e toccalo. Per ripulire la prova vai in **Riepilogo → Azzera dati → Sì, azzera tutto**.
+
+### Prova con Allenamento attivo
+
+1. Prima di giocare avvia un allenamento sul Watch, apri il link di prova da Messaggi e registra un gol. Prendi nota del punteggio.
+2. Abbassa il polso, aspetta un minuto e sollevalo. Se ricompare Allenamento, premi rapidamente due volte la Digital Crown per aprire le app recenti. Seleziona **Messaggi**. Se manca dalle recenti, aprila dall’elenco delle app.
+3. Controlla se ritrovi la pagina e il punteggio. Prova a segnare un assist e verifica il conteggio nel riepilogo. Torna ad Allenamento dalle app recenti e verifica che la sessione sia ancora in corso.
+
+La prova da Messaggi sul Series 11 ha mostrato che è possibile ritrovare la pagina dopo aver abbassato il polso. Il comportamento durante un allenamento è ancora da verificare. Se i conteggi spariscono, passa alla soluzione con Comandi Rapidi prima della partita. Il browser integrato può sospendere le pagine o eliminare la memoria locale. Serve una connessione per il primo caricamento. La pagina non gestisce lo schermo in background.
 
 ### Partita con le tue formazioni
 
