@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Avatar, cambi e premi da spogliatoio · `feat/avatar-terzo-tempo`
+
+- Le lentiggini diventano uno dei sei segni combinabili. Aggiunti quattro look, accessori, espressioni e fascia da capitano. I vecchi indici restano validi.
+- Per un forfait si può sostituire un convocato senza modificare gli altri nove. Il sostituto eredita colore e turno in porta. La bozza resta collegata alla formazione originale.
+- Tre premi facoltativi a zero punti per colore e titoli da 10 XP per gara valorizzano ricordi e costanza. La parte sportiva rimane identica. Accesso e pagamenti restano sospesi.
+- Verificati 22 test del motore e percorsi in Chromium a larghezze di telefono e desktop. [Specifiche](docs/SPECIFICHE.md) e [recupero](docs/CONTINUITA.md) aggiornati. Da provare su iPhone fisico e valutare con il gruppo quali premi mantenere.
+
 ## Caratteristiche, soprannome e bio · `feat/referto-rapido`
 
 - Aggiunto un grafico a sei assi derivato dalle ultime otto gare con voto per colore pubblicato. Le etichette sono interattive. I [riferimenti e i limiti](docs/VALUTAZIONI.md) spiegano le scelte di calcolo.

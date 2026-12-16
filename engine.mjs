@@ -1,4 +1,4 @@
-import {startingRating,contribution,awardsFor} from './match.mjs'
+import {startingRating,contribution,awardsFor,funCategories} from './match.mjs'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -12,9 +12,10 @@ export function playerHistory(data,id){
    const result=Math.sign(game.score[0]-game.score[1])*(white?1:-1)
    const votes=game.tally?.[id]||0
    const awards=awardsFor(game,id)
+   const fun=awardsFor(game,id,funCategories)
    const mvp=game.scoring===3?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
-   const marks=Object.values(game.judgments??{}).reduce((sum,group)=>sum+(group[id]??0),0)
-   return {key,white,result,votes,mvp,awards,row:game.stats[id],marks,scoring:game.scoring,published:!!game.tally}
+   const marks=Object.entries(game.judgments??{}).reduce((sum,[key,group])=>sum+(Object.hasOwn(funCategories,key)?0:group[id]??0),0)
+   return {key,white,result,votes,mvp,awards,fun,row:game.stats[id],marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function stats(data,id){
@@ -105,4 +106,14 @@ export function skillProfile(history){
   return {key,label,count,value:Math.min(99,Math.round(startingRating+gain))}
  })
  return {axes,games:recent.length}
+}
+
+
+const ranks=[[0,'Esordiente'],[5,'Titolare'],[15,'Veterano'],[30,'Bandiera'],[50,'Leggenda del campo']]
+export function experience(games){
+ const index=ranks.findLastIndex(([min])=>games>=min)
+ const [start,title]=ranks[index]
+ const next=ranks[index+1]
+ return {xp:games*10,title,next:next?.[1],remaining:next?next[0]-games:0,
+  percent:next?Math.round((games-start)*100/(next[0]-start)):100}
 }

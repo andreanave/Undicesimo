@@ -74,7 +74,9 @@ export const categories={
  mvp:'MVP', defence:'Difesa', running:'Polmoni d’acciaio',
  teamwork:'Gioco di squadra', keeper:'Parata decisiva', playmaker:'Regia', sprint:'Scatto'
 }
-export const awardPoints=key=>key==='mvp'?1:.5
+export const funCategories={orbit:'In orbita',oscar:'Premio Oscar',pizza:'Terzo tempo'}
+const ballotCategories={...categories,...funCategories}
+export const awardPoints=key=>key==='mvp'?1:Object.hasOwn(categories,key) ? .5 : 0
 export const usesBallot=game=>game.scoring===3||game.scoring===2
 export const categoryCounts=(game,key)=>key==='mvp'?game.tally:game.judgments?.[key]
 export function teamWinner(team,counts={}){
@@ -82,10 +84,10 @@ export function teamWinner(team,counts={}){
  const leaders=team.filter(id=>counts[id]===high)
  return high>0&&leaders.length===1?leaders[0]:null
 }
-export function awardsFor(game,id){
+export function awardsFor(game,id,group=categories){
  if(game.scoring!==3||!game.tally)return []
  const team=game.a.includes(id)?game.a:game.b
- return Object.keys(categories).filter(key=>teamWinner(team,categoryCounts(game,key))===id)
+ return Object.keys(group).filter(key=>teamWinner(team,categoryCounts(game,key))===id)
 }
 
 const participantsOf=game=>[...game.a,...game.b]
@@ -100,7 +102,7 @@ export function submitBallot(game,box,player,{goals,...choices}){
  for(const [field,candidate] of Object.entries(choices)){
   const [key,side]=field.split('-')
   const valid=paired
-   ? Object.hasOwn(categories,key)&&['a','b'].includes(side)&&field===key+'-'+side
+   ? Object.hasOwn(ballotCategories,key)&&['a','b'].includes(side)&&field===key+'-'+side
    : Object.hasOwn(legacyCategories,field)
   if(!valid)throw Error('Voce della scheda non valida.')
   if(candidate==='')continue
@@ -129,6 +131,9 @@ export function finalize(game,box,decisions){
  const totals=key=>Object.fromEntries(participantsOf(game).map(id=>[id,box?.counts[key]?.[id]??0]))
  const keys=Object.keys(game.scoring===3?categories:legacyCategories)
  const judgments=Object.fromEntries(keys.filter(key=>key!=='mvp').map(key=>[key,totals(key)]))
+ if(game.scoring===3){
+  for(const key of Object.keys(funCategories))if(box?.counts[key])judgments[key]=totals(key)
+ }
  return {stats,score,tally:totals('mvp'),judgments}
 }
 
@@ -138,4 +143,21 @@ export function contribution({result,row,votes,marks,scoring,awards=[]}){
  // I referti precedenti conservano la formula con cui sono stati registrati.
  const actions=Math.min(3,row[0]*.85+row[1]*.75+row[2]*.23+row[3]*.43)
  return result*1.6+actions-1+Math.min(2,votes*.65)
+}
+
+// L'ingresso sostituisce un solo ID, mantenendo colore, ordine e turno in porta.
+export function withSubstitute(state,mid,outgoing,incoming){
+ const match=state.data.matches[mid]
+ if(!match||match.done||state.data.active!==mid)throw Error('La partita non è aperta.')
+ const side=['a','b'].find(key=>match[key].includes(outgoing))
+ if(!side||!Object.hasOwn(state.data.players,incoming)||participantsOf(match).includes(incoming)){
+  throw Error('Scegli un convocato e un sostituto fuori dalle due squadre.')
+ }
+ const copy=structuredClone(state)
+ const team=copy.data.matches[mid][side]
+ team[team.indexOf(outgoing)]=incoming
+ const replies=copy.responses[mid]??={}
+ replies[outgoing]='no'
+ replies[incoming]='yes'
+ return copy
 }

@@ -1,8 +1,8 @@
-import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs'
+import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot} from './store.js'
-import {generate,stats,playerHistory,skillProfile,ids,roles,fields,game,nextDate} from './engine.mjs'
-import {avatar,icon,jersey,faceOptions,faceFor} from './art.js'
+import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot,substitute} from './store.js'
+import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs'
+import {avatar,icon,jersey,faceOptions,faceFor,markKeys} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -89,7 +89,21 @@ function dashboard(){
  <div class="line">${title('pitch',m.official?'Squadre ufficiali':'Squadre')}${!m.done&&s.admin&&!m.official?btn('generate',icon('shuffle',17)+(m.a?.length?'Rigenera':'Genera squadre'),'primary compact'):''}</div>
  ${pitch()}
  ${!m.done&&s.admin&&m.official&&changedAttendance()?btn('generate',icon('shuffle')+'Rigenera squadre','wide'):!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
+ ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>`
+}
+function replacement(){
+ const key=mid,field=ids(m),bench=Object.keys(P).filter(id=>!field.includes(id))
+ const absent=field.filter(id=>answer(id)!=='yes'),ready=bench.filter(id=>answer(id)==='yes')
+ const options=(list,label)=>({'':'Seleziona',...Object.fromEntries(list.map(id=>[id,P[id].name+' · '+label(id)]))})
+ open('Cambio giocatore',`<p>Il sostituto entra nella stessa squadra e prende il turno in porta di chi esce.</p>
+ ${select('Chi esce?','out',options(field,id=>m.a.includes(id)?'Bianchi':'Neri'),absent.length===1?absent[0]:'')}
+ ${select('Chi entra?','in',options(bench,id=>status[answer(id)]),ready.length===1?ready[0]:'')}
+ <p class="hint">Chi esce risulterà assente e chi entra presente. L’eventuale bozza del referto rimane legata alla formazione originale.</p>`,f=>{
+  if(!f.out||!f.in)throw Error('Indica entrambi i giocatori.')
+  substitute(key,f.out,f.in)
+  toast('Cambio confermato')
+ },'Conferma cambio')
 }
 function changedAttendance(){
  return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
@@ -109,7 +123,7 @@ function pitch(){
    return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${name(id)}</span></button>`
   }).join('')
  }).join('')}</div>
- ${stale?'<p class="warn">Presenze cambiate. Rigenera le squadre prima di registrare il risultato.</p>':''}`
+ ${stale?'<p class="warn">Presenze cambiate. Controlla le sostituzioni o rigenera le squadre prima del referto.</p>':''}`
 }
 function results(){
  return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish',usesBallot(m)?'Verifica gol e chiudi il voto':'Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>i===0||v?v+' '+fields[i].toLowerCase():'').filter(Boolean).join(' · '))).join('')
@@ -212,22 +226,31 @@ function personal(id){
   setTimeout(()=>profile(id),0)
  },'Salva scheda')
 }
+function career(games){
+ const {xp,title,next,remaining,percent}=experience(games)
+ return `<div class="career"><div><strong>${icon('shirt',19)}${title}</strong><b>${xp} XP</b></div>
+ <div class="xp-track"><div style="width:${percent}%"></div></div>
+ <small>${next?remaining+(remaining===1?' partita':' partite')+' per diventare '+next:'Titolo massimo raggiunto'} · 10 XP a presenza</small></div>`
+}
 function profile(id){
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
  const skills=skillProfile(history)
  const delta=r.rating-p.base
  const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
  const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals.slice(0,2),r.mvp,r.badges]
- const cabinet=Object.entries(categories).map(([key,label])=>{
-  const count=history.filter(g=>g.awards.includes(key)).length
+ const cabinetFor=(group,field)=>Object.entries(group).map(([key,label])=>{
+  const count=history.filter(g=>g[field].includes(key)).length
   return count?`<span class="award">${icon('medal',17)} ${label} × ${count}</span>`:''
  }).join('')
- const recent=history.slice(0,5).map(({key,result,white,row,mvp,awards})=>{
+ const cabinet=cabinetFor(categories,'awards')
+ const jokes=cabinetFor(funCategories,'fun')
+ const recent=history.slice(0,5).map(({key,result,white,row,mvp,awards,fun})=>{
   const g=M[key]
   const label=result===0?'Pareggio':result>0?'Vittoria':'Sconfitta'
   const counts=row.map((n,i)=>n?n+' '+fields[i].toLowerCase():'').filter(Boolean)
   if(g.scoring===3)counts.push(...awards.map(key=>categories[key]+' '+bonusLabel(key)))
   else for(const [field,group] of Object.entries(g.judgments??{}))if(group[id])counts.push(legacyCategories[field]+' × '+group[id])
+  counts.push(...fun.map(key=>funCategories[key]))
   const scoreline=(white?g.score:[...g.score].reverse()).join('–')
   return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
  }).join('')
@@ -242,7 +265,9 @@ function profile(id){
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
  <h3>Statistiche</h3>
  <div class="numbers">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
+ ${career(r.games)}
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
+ ${jokes?`<h3>Premi da spogliatoio</h3><div class="cabinet jokes">${jokes}</div>`:''}
  <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
  ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
  explainAxes(skills)
@@ -250,8 +275,16 @@ function profile(id){
 }
 function customize(id){
  if(!local||!P[id])return
- const p=P[id],face=faceFor(p)
- const controls=Object.entries(faceOptions).map(([field,[label,values,colors]])=>{
+ const p=P[id],saved=faceFor(p)
+ let face={...saved}
+ const looks=[
+  ['Il capitano',{hat:2,captain:1,glasses:0,mood:4}],
+  ['Sua maestà',{hat:3,captain:0,glasses:3,mood:2}],
+  ['Bucaniere',{hat:1,captain:0,glasses:4,mood:0}],
+  ['Cupido',{hat:5,captain:0,glasses:5,mood:3}]
+ ]
+ function control(field){
+  const [label,values,colors]=faceOptions[field]
   if(colors){
    const order=field==='skin'?[1,3,0,4,2,5,6]:[2,0,3,1,4,5,6]
    return `<div class="palette"><div>${label} <small data-label="${field}"></small></div>
@@ -259,27 +292,70 @@ function customize(id){
   }
   const arrow=(step,action)=>`<button type="button" aria-label="${label}, ${action}" data-field="${field}" data-step="${step}">${icon('right',19)}</button>`
   return `<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
- }).join('')
+ }
  open('Personalizza avatar',`<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
- <div class="face-options">${controls}</div>`,async()=>{
+ <div class="studio-nav" role="group" aria-label="Personalizzazione">
+ ${['Viso','Accessori','Segni'].map((label,i)=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${label}</button>`).join('')}</div>
+ <div class="face-options">
+  <div data-pane="0">${['cut','hair','skin','beard'].map(control).join('')}</div>
+  <div data-pane="1" hidden>
+   <div class="looks">${looks.map(([label],i)=>`<button type="button" data-look="${i}"><span></span>${label}</button>`).join('')}</div>
+   ${['hat','glasses','mood','captain'].map(control).join('')}
+  </div>
+  <div data-pane="2" hidden>
+   <h3>Segni particolari</h3>
+   <p class="hint">Puoi sceglierne più di uno. Tocca di nuovo per toglierlo.</p>
+   <div class="marks">${markKeys.map(field=>`<button type="button" data-field="${field}" data-toggle><span></span>${faceOptions[field][0]}</button>`).join('')}</div>
+  </div>
+ </div>
+ <div class="studio-tools">
+ <button type="button" data-random>${icon('shuffle',16)}Sorprendimi</button>
+ <button type="button" data-undo>Ripristina</button></div>`,async()=>{
   await updateData(d=>{d.players[id].face={...face}})
   toast('Avatar aggiornato')
  },'Salva avatar')
  const editor=dialog.querySelector('form')
  function paint(){
   editor.querySelector('.mirror').innerHTML=avatar({...p,face},true)
-  for(const [field,[,values]] of Object.entries(faceOptions)){
-   editor.querySelector(`[data-label="${field}"]`).textContent=values[face[field]]
+  for(const node of editor.querySelectorAll('[data-label]')){
+   const key=node.dataset.label
+   node.textContent=faceOptions[key][1][face[key]]
   }
   for(const b of editor.querySelectorAll('[data-index]')){
    b.setAttribute('aria-pressed',String(face[b.dataset.field]===Number(b.dataset.index)))
   }
+  for(const b of editor.querySelectorAll('[data-look]')){
+   const preset=looks[b.dataset.look][1]
+   b.querySelector('span').innerHTML=avatar({...p,face:{...face,...preset}})
+   b.setAttribute('aria-pressed',String(Object.keys(preset).every(k=>face[k]===preset[k])))
+  }
+  for(const b of editor.querySelectorAll('[data-toggle]')){
+   const key=b.dataset.field
+   const example={cut:face.cut,hair:face.hair,skin:face.skin,beard:0,[key]:1}
+   b.querySelector('span').innerHTML=avatar({...p,face:example})
+   b.setAttribute('aria-pressed',String(!!face[key]))
+  }
  }
  editor.onclick=e=>{
-  const b=e.target.closest('button[data-field]')
+  const b=e.target.closest('button[type=button]')
   if(!b)return
-  const {field,index,step}=b.dataset,n=faceOptions[field][1].length
-  face[field]=step?(face[field]+Number(step)+n)%n:Number(index)
+  const {field,index,step,panel,look}=b.dataset
+  if(panel!==undefined){
+   for(const node of editor.querySelectorAll('[data-pane]'))node.hidden=node.dataset.pane!==panel
+   for(const node of editor.querySelectorAll('[data-panel]'))node.setAttribute('aria-pressed',String(node===b))
+   dialog.scrollTop=0
+   return
+  }
+  if(b.hasAttribute('data-undo'))face={...saved}
+  else if(b.hasAttribute('data-random')){
+   for(const key of ['cut','hair','beard','glasses','hat','mood','captain']){
+    face[key]=Math.floor(Math.random()*faceOptions[key][1].length)
+   }
+  }else if(look!==undefined)Object.assign(face,looks[look][1])
+  else if(field){
+   const n=faceOptions[field][1].length
+   face[field]=markKeys.includes(field)?1-face[field]:step?(face[field]+Number(step)+n)%n:Number(index)
+  }
   paint()
  }
  paint()
@@ -433,11 +509,14 @@ const questions={
  teamwork:'Chi ha aiutato di più i compagni?',
  keeper:'Chi ha fatto la parata migliore?',
  playmaker:'Chi ha creato più occasioni da gol?',
- sprint:'Chi ha avuto lo scatto più rapido?'
+ sprint:'Chi ha avuto lo scatto più rapido?',
+ orbit:'Chi ha spedito il pallone più vicino alla Luna?',
+ oscar:'Chi ha regalato la scena più teatrale?',
+ pizza:'Chi ha pensato alla pizza già al primo cambio?'
 }
-const bonusLabel=key=>'+'+String(awardPoints(key)).replace('.',',')
-function pairedQuestions(player){
- return Object.entries(categories).map(([field,label])=>`<fieldset class="question">
+const bonusLabel=key=>awardPoints(key)?'+'+String(awardPoints(key)).replace('.',','):'Per ridere'
+function pairedQuestions(player,group=categories){
+ return Object.entries(group).map(([field,label])=>`<fieldset class="question">
  <legend>${label} <small>${bonusLabel(field)}</small></legend><p>${questions[field]}</p>
  <div class="sides">${Object.entries(teamLabels).map(([side,team],i)=>{
   const choices={'':'Passo',...Object.fromEntries(m[side].filter(id=>id!==player).map(id=>[id,P[id].name]))}
@@ -445,7 +524,7 @@ function pairedQuestions(player){
  }).join('')}</div></fieldset>`).join('')
 }
 function awardResults(){
- const cards=Object.entries(categories).filter(([field])=>categoryCounts(m,field)).map(([field,label])=>{
+ const renderGroup=group=>Object.entries(group).filter(([field])=>categoryCounts(m,field)).map(([field,label])=>{
   const counts=categoryCounts(m,field)
   const columns=Object.entries(teamLabels).map(([side,team],i)=>{
    const winner=teamWinner(m[side],counts)
@@ -458,7 +537,9 @@ function awardResults(){
   }).join('')
   return `<div class="award-card"><h3>${label}</h3><div class="sides">${columns}</div></div>`
  }).join('')
- open('Coccarde della gara',`<p class="hint">Vince il più votato di ogni squadra. In parità la coccarda resta libera.</p>${cards}`)
+ const cards=renderGroup(categories)
+ const fun=renderGroup(funCategories)
+ open('Coccarde della gara',`<p class="hint">Vince il più votato di ogni squadra. In parità la coccarda resta libera.</p>${cards}${fun?`<div class="jokes"><h3>Premi da spogliatoio</h3><p class="hint">Solo per ridere · Nessun punto in classifica</p>${fun}</div>`:''}`)
 }
 function ballot(){
  const key=mid,player=s.me,box=s.votes[key]
@@ -485,7 +566,8 @@ function ballot(){
  open('Dopo la partita',`<div class="voter">${avatar(P[player])}<strong>${name(player)}</strong><span>${m.a.includes(player)?'Bianchi':'Neri'}</span></div>
  ${select('Quanti gol hai segnato?','goals',Array.from({length:100},(_,i)=>i),String(m.stats[player][0]))}
  <p class="hint">Il referto indica ${m.stats[player][0]} gol. L’organizzatore controllerà eventuali differenze.</p>
- ${m.scoring===3?'<p class="ballot-tip">Scegli un nome per squadra. Puoi saltare ogni voce. Solo il primo di ciascuna squadra prende punti. In parità nessun premio.</p>'+pairedQuestions(player):
+ ${m.scoring===3?'<p class="ballot-tip">Scegli un nome per squadra. Puoi saltare ogni voce. Solo il primo di ciascuna squadra prende punti. In parità nessun premio.</p>'+pairedQuestions(player)+`<details class="quick jokes">
+ <summary>Premi da spogliatoio · Facoltativi</summary><p>Tre premi per ridere insieme, senza effetti sul rating o sulle squadre.</p>${pairedQuestions(player,funCategories)}</details>`:
  Object.entries(legacyCategories).map(([field,label])=>select(label+' · '+oldQuestions[field],field,options,'')).join('')}
  <p class="hint">Una sola scheda per persona. Le scelte sono definitive. Nella demo i dati restano su questo dispositivo.</p>`,async f=>{
   await castBallot(key,player,{...f,goals:Number(f.goals)})
@@ -561,6 +643,7 @@ async function run(action,id){
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
  <p>Ogni squadra ha le sue coccarde. Vince chi riceve più voti nella propria squadra per quella voce. In parità o senza voti il premio resta libero. L’MVP vale +1 e ogni altra coccarda +0,5. Si possono vincere più premi.</p>
  <p>Il grafico della scheda usa le ultime 8 gare con coccarde pubblicate. Parte da 50 e arriva a 99. Attacco cresce con i gol, le altre voci con i rispettivi premi. Il grafico non aggiunge altri punti al rating.</p>
+ <p>Gli XP premiano la partecipazione. Ogni gara giocata vale 10 XP. Gli XP e i premi da spogliatoio non modificano il rating o le squadre.</p>
  <p>Il rating si arrotonda alla fine, tra 1 e 99. I vecchi referti conservano i pesi originali. Il generatore bilancia rating, ruoli e coppie. Tutti si alternano in porta.</p>`)
  case 'attendance':return s.admin?open(name(id),Object.keys(status).slice(0,3).filter(k=>k!=='wait').map(k=>btn(k+' '+id,status[k],answer(id)===k?'primary wide':'wide')).join('')+btn('profile '+id,'Scheda giocatore','wide')):profile(id)
  case 'yes':case 'no':
@@ -579,6 +662,7 @@ async function run(action,id){
   await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant),{official:false}))
   return toast('Squadre aggiornate')
  }
+ case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'result':return result()
  case 'vote':return usesBallot(m)?ballot():mvp()

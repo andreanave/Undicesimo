@@ -49,11 +49,13 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Convocazione | In demo selezionare un profilo presente, passare da 10 a 9 e provare a rigenerare | Rifiuto del numero dispari. Tornando a 10, le formazioni ufficiali restano intatte |
 | Cambio tardivo | Cambiare una presenza dopo la generazione | Segnalazione di formazioni superate e blocco all’apertura del referto |
 | Rotazione | Aprire i turni con due cinquine | Cinque coppie, sei minuti per coppia, ripartenza al minuto 30 |
+| Subentro | Prima del referto scambiare un convocato con una riserva e poi invertire il cambio | Stessa posizione e turno, due risposte aggiornate, bozza originale recuperabile con le stesse formazioni |
+| Premi e presenze | Aggiungere un voto scherzoso e confermare la prima gara | 10 XP al referto. Premio solo dopo la chiusura. Stesso rating e radar di una gara identica senza voto scherzoso |
 | Appunti | Provare un omonimo, correggere con il numero, applicare due volte gli stessi testi | Errore sulla riga ambigua, poi sostituzione senza duplicare i gol |
 | Referto | Immettere tre gol per un solo giocatore dei Bianchi, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
 | Voto per colore | Due preferenze per voce, astensione, 3–2 nei Bianchi e 2–2 nei Neri | Solo il primo Bianco riceve quel premio. I punti risultato spettano a tutti |
-| Avatar | Cambiare capelli, barba, occhiali e lentiggini. Salvare, modificare il profilo e riaprire | Stesso volto nell’album, nel profilo e sulla scheda di voto. Le modifiche annullate non si applicano |
+| Avatar | Combinare lentiggini e neo. Provare una bandana e la fascia al braccio. Provare Sorprendimi e Ripristina. Salvare, modificare il profilo e riaprire | Stesso volto nell’album, nel profilo e sulla scheda di voto. Le modifiche annullate non si applicano |
 | Dichiarazioni | Inviare una scheda con gol diversi, riaprire il link, verificare prima della chiusura | Il totale cambia soltanto se si accetta la dichiarazione. I voti sono pubblicati alla fine |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
 | Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |
@@ -86,6 +88,12 @@ Per tornare al commit `8b64114` conservare separatamente una copia privata del b
 L’aggiunta di `sprint` mantiene la versione 3. Gli archivi già chiusi senza il campo non mostrano alcun premio Scatto. Le schede già inviate prima dell’aggiornamento equivalgono a un’astensione per la nuova voce. Chi deve ancora inviare la scheda trova anche Scatto. Conviene aggiornare tra una gara e l’altra. Gli assi si ricostruiscono dallo storico senza migrazione. I profili senza `nickname` o `bio` continuano a funzionare.
 
 Prima di tornare al commit `d321dfd` conservare privatamente una copia dello stato. Il vecchio client ignora il nuovo premio, con possibile variazione del rating e perdita di Scatto se chiude il voto. Usare una copia precedente dei dati abbinata al vecchio codice ed evitare scritture sulle gare aggiornate.
+
+## Segni, premi facoltativi e cambi
+
+Nessuna migrazione automatica per i dati di `88f659a`. Gli indici precedenti di `face`, incluso `freckles`, restano validi. I nuovi campi mancanti valgono zero. Le gare di versione 3 possono avere fino a tre gruppi di voti aggiuntivi. XP e titoli si ricostruiscono dalle gare concluse. Per recuperare una bozza dopo un cambio ripristinare gli stessi ID nello stesso ordine prima della chiusura del referto.
+
+Per tornare a `88f659a` salvare privatamente lo stato attuale e le bozze. Ripristinare codice e copia precedente insieme oppure usare un profilo del browser separato. Il vecchio editor può perdere i segni nuovi e il vecchio modulo può scartare i premi alla chiusura. Evitare scritture simultanee con versioni diverse. Configurazione e permessi Supabase invariati.
 
 ## Migrazione dei dati e ritorno alla versione precedente
 
