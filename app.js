@@ -1,7 +1,7 @@
 import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs'
 import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot} from './store.js'
-import {generate,stats,playerHistory,ids,roles,fields,game,nextDate} from './engine.mjs'
+import {generate,stats,playerHistory,skillProfile,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,icon,jersey,faceOptions,faceFor} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -131,8 +131,8 @@ function sticker(id,r,metric='name'){
    ${avatar(p,true)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
-  <span class="player-name">${name(id)}</span>
-  <span class="player-role">${i===3?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
+  <span class="player-name">${esc(p.nickname||p.name)}</span>
+  <span class="player-role">${p.nickname?name(id):i===3?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
   <span class="mini-stats">${[r.games,r.totals[stat],r.mvp].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],'MVP'][j]}</span>`).join('')}</span>
  </span>`
 }
@@ -157,8 +157,64 @@ main.addEventListener('change',e=>{
  render()
  main.querySelector(`[name="${field}"]`).focus({preventScroll:true})
 })
+function radar({axes,games}){
+ const point=(i,value)=>{
+  const angle=i*Math.PI/3
+  const radius=88*value/99
+  return [160+radius*Math.sin(angle),134-radius*Math.cos(angle)].map(x=>x.toFixed(2))
+ }
+ const polygon=level=>axes.map(({value},i)=>point(i,level??value).join(',')).join(' ')
+ const positions=[[50,8],[86,30],[86,70],[50,92],[14,70],[14,30]]
+ return `<div class="radar">
+ <div class="radar-title"><strong>Caratteristiche</strong><span>${games===1?'1 gara':games+' gare'}</span></div>
+ <div class="web">
+ <svg viewBox="0 0 320 268" aria-hidden="true">
+ <g stroke="#c2f4db" stroke-opacity=".22" fill="none">
+ ${[99,75,25].map(n=>`<polygon points="${polygon(n)}"/>`).join('')}
+ ${axes.map((_,i)=>`<polyline points="160,134 ${point(i,99).join(',')}"/>`).join('')}
+ </g>
+ <polygon points="${polygon(50)}" fill="none" stroke="#fcdf8b" stroke-dasharray="3 3"/>
+ <polygon points="${polygon()}" stroke="#77ffbb" fill="#40df9e" fill-opacity=".4" stroke-width="2.5" stroke-linejoin="round"/>
+ ${axes.map(({value},i)=>{
+  const [x,y]=point(i,value)
+  return `<circle cx="${x}" cy="${y}" r="4" fill="#f3ffcf" stroke="#087550" stroke-width="1.5"/>`
+ }).join('')}
+ </svg>
+ ${axes.map(({key,label,value},i)=>`<button type="button" class="axis" data-axis="${key}" aria-pressed="false" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${label}<b>${value}</b></button>`).join('')}
+ </div>
+ <div class="axis-info" aria-live="polite">${games?'Base 50 · Tocca una voce per i dettagli.':'Tutte le voci partono da 50. Il grafico si aggiorna alla chiusura del voto.'}</div>
+ </div>`
+}
+function explainAxes({axes}){
+ const panel=dialog.querySelector('.radar')
+ panel.onclick=e=>{
+  const button=e.target.closest('button[data-axis]')
+  if(!button)return
+  const {key,count,label}=axes.find(axis=>axis.key===button.dataset.axis)
+  const tip=key==='attack'?`${count} gol conteggiati · +4 per gol, fino a 3 gol per gara.`:
+   `${categories[key]} · ${count} ${count===1?'premio':'premi'} da 12 punti.${key==='sprint'?' Velocità percepita dai giocatori.':''}`
+  panel.querySelector('.axis-info').textContent=label+' · '+tip+(count?' Ogni gara precedente pesa il 18% in meno.':' 50 è il valore iniziale.')
+  for(const b of panel.querySelectorAll('.axis'))b.setAttribute('aria-pressed',String(b===button))
+ }
+}
+function personal(id){
+ if(!local||!P[id])return
+ const p=P[id]
+ open('Soprannome e bio',`<div class="voter">${avatar(p)}<strong>${name(id)}</strong></div>
+ ${input('Soprannome sulla figurina','nickname',p.nickname,'text','maxlength="18" autocomplete="off"')}
+ <label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>
+ <p class="hint">Entrambi i campi sono facoltativi. Per le squadre e i voti resta il nome della rosa. La maglia si gestisce da Modifica profilo.</p>`,async f=>{
+  await updateData(d=>{
+   const player=d.players[id]
+   player.nickname=f.nickname.trim()
+   player.bio=f.bio.trim()
+  })
+  setTimeout(()=>profile(id),0)
+ },'Salva scheda')
+}
 function profile(id){
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
+ const skills=skillProfile(history)
  const delta=r.rating-p.base
  const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
  const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals.slice(0,2),r.mvp,r.badges]
@@ -175,14 +231,21 @@ function profile(id){
   const scoreline=(white?g.score:[...g.score].reverse()).join('–')
   return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
  }).join('')
- open('Scheda giocatore',`<div class="featured">${sticker(id,r)}</div>
- ${local?btn('customize '+id,icon('edit')+'Personalizza avatar','wide'):''}
+ open('Scheda giocatore',`<div class="player-intro">
+ <div class="featured">${sticker(id,r)}</div>
+ <div class="identity"><strong>${name(id)}</strong>
+ <span>${p.role==='Da definire'?'Ruolo da definire':esc(p.role)}</span>
+ ${local?btn('customize '+id,icon('edit',15)+'Avatar')+btn('personal '+id,icon('edit',15)+'Nome e bio'):''}
+ </div></div>
+ ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
+ ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
  <h3>Statistiche</h3>
  <div class="numbers">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
  <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
  ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
+ explainAxes(skills)
  dialog.scrollTop=0
 }
 function customize(id){
@@ -369,7 +432,8 @@ const questions={
  running:'Chi ha corso di più fino alla fine?',
  teamwork:'Chi ha aiutato di più i compagni?',
  keeper:'Chi ha fatto la parata migliore?',
- playmaker:'Chi ha creato più occasioni da gol?'
+ playmaker:'Chi ha creato più occasioni da gol?',
+ sprint:'Chi ha avuto lo scatto più rapido?'
 }
 const bonusLabel=key=>'+'+String(awardPoints(key)).replace('.',',')
 function pairedQuestions(player){
@@ -381,7 +445,7 @@ function pairedQuestions(player){
  }).join('')}</div></fieldset>`).join('')
 }
 function awardResults(){
- const cards=Object.entries(categories).map(([field,label])=>{
+ const cards=Object.entries(categories).filter(([field])=>categoryCounts(m,field)).map(([field,label])=>{
   const counts=categoryCounts(m,field)
   const columns=Object.entries(teamLabels).map(([side,team],i)=>{
    const winner=teamWinner(m[side],counts)
@@ -455,7 +519,7 @@ function mvp(){
 }
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
- if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('customize '+s.me,icon('edit')+'Avatar di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
+ if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('logout','Esci')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
 }
 function matchLink(){
@@ -496,10 +560,12 @@ async function run(action,id){
  case 'rules':return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
  <p>Ogni squadra ha le sue coccarde. Vince chi riceve più voti nella propria squadra per quella voce. In parità o senza voti il premio resta libero. L’MVP vale +1 e ogni altra coccarda +0,5. Si possono vincere più premi.</p>
+ <p>Il grafico della scheda usa le ultime 8 gare con coccarde pubblicate. Parte da 50 e arriva a 99. Attacco cresce con i gol, le altre voci con i rispettivi premi. Il grafico non aggiunge altri punti al rating.</p>
  <p>Il rating si arrotonda alla fine, tra 1 e 99. I vecchi referti conservano i pesi originali. Il generatore bilancia rating, ruoli e coppie. Tutti si alternano in porta.</p>`)
  case 'attendance':return s.admin?open(name(id),Object.keys(status).slice(0,3).filter(k=>k!=='wait').map(k=>btn(k+' '+id,status[k],answer(id)===k?'primary wide':'wide')).join('')+btn('profile '+id,'Scheda giocatore','wide')):profile(id)
  case 'yes':case 'no':
   await write('responses/'+mid+'/'+(id||s.me),action);dialog.close();return toast('Presenza aggiornata')
+ case 'personal':return personal(id)
  case 'customize':return customize(id)
  case 'edit':return edit(id)
  case 'modify':case 'new':return schedule(action==='modify')

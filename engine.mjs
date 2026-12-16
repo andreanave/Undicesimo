@@ -14,7 +14,7 @@ export function playerHistory(data,id){
    const awards=awardsFor(game,id)
    const mvp=game.scoring===3?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
    const marks=Object.values(game.judgments??{}).reduce((sum,group)=>sum+(group[id]??0),0)
-   return {key,white,result,votes,mvp,awards,row:game.stats[id],marks,scoring:game.scoring}
+   return {key,white,result,votes,mvp,awards,row:game.stats[id],marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function stats(data,id){
@@ -85,4 +85,24 @@ export function demo(){
   ratingVersion:2,data:{players,matches:{[active]:match},active},
   responses,members:{},requests:{},votes:{},uid:'demo',me:null,admin:true
  }
+}
+
+// Indicatori descrittivi. Non entrano nel rating né nel costo delle formazioni.
+export const skillNames={
+ attack:'Attacco',sprint:'Velocità',running:'Resistenza',
+ keeper:'Porta',defence:'Difesa',playmaker:'Regia'
+}
+export function skillProfile(history){
+ const recent=history.filter(g=>g.scoring===3&&g.published).slice(0,8)
+ const axes=Object.entries(skillNames).map(([key,label])=>{
+  let count=0,gain=0
+  for(const [i,g] of recent.entries()){
+   const goals=key==='attack'
+   const n=goals?Math.min(3,g.row[0]):Number(g.awards.includes(key))
+   count+=n
+   gain+=n*(goals?4:12)*.82**i
+  }
+  return {key,label,count,value:Math.min(99,Math.round(startingRating+gain))}
+ })
+ return {axes,games:recent.length}
 }

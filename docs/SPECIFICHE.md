@@ -48,6 +48,10 @@ Nello schema PostgreSQL `spogliatoio`, la tabella `club` contiene una sola riga 
 
 Profilo. `name` è il nome completo. `role` ammette Difensore, Centrocampista, Attaccante e Da definire. `base` è un intero da 1 a 99. `look` seleziona l’avatar. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
 
+### Identità della figurina
+
+`nickname` e `bio` sono stringhe opzionali di massimo 18 e 160 unità UTF-16. Il modulo applica questi limiti HTML e rimuove gli spazi esterni. Valore assente o vuoto significa nessuna personalizzazione. Il testo viene mostrato come testo semplice. La figurina mette il soprannome in evidenza e mantiene il nome della rosa leggibile. Il campo `name` resta il riferimento per ordinamento, formazioni, voti e dettatura. L’ID non cambia. La modifica personale riguarda solo soprannome e descrizione. Il numero e la base rimangono nel modulo dell’organizzatore.
+
 ### Avatar
 
 Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire da zero. L’ordine di memorizzazione è quello di `faceOptions` in [art.js](../art.js), indipendente dall’ordine dei campioni nell’interfaccia. Aggiungere nuovi stili in fondo. Gli indici errati o mancanti ricevono il valore predefinito derivato da `look` (zero se assente).
@@ -79,7 +83,7 @@ Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQ
 - Gli [appunti](APPUNTI.md) accettano una riga per gol o azioni separate da punto e virgola. Si riconoscono “gol” o “goal”, marcatore e facoltativamente “assist” e compagno. Identificare un solo partecipante per nome normalizzato senza accenti e punteggiatura comune oppure per numero. Un errore invalida l’intera anteprima. Le righe duplicate contano ogni volta. L’applicazione sostituisce la bozza.
 - Il link `#vota/ID_GARA` apre la scheda o i totali nel browser che contiene il referto. Senza quel referto appare un avviso. Il link non trasferisce dati.
 - In `votes[ID_GARA]` la mappa `claims` associa il giocatore ai suoi gol interi da 0 a 99. Lo zero vale come risposta e impedisce il doppio invio. La mappa `counts` contiene una mappa ID candidato → intero per categoria. I candidati delle due formazioni sono disgiunti, quindi il colore si ricava dalla gara. Il voto di un Bianco pesa come quello di un Nero.
-- Con `scoring: 3` ogni preferenza del modulo ha chiave `categoria-a` per i Bianchi o `categoria-b` per i Neri. I codici sono `mvp`, `defence`, `running`, `teamwork`, `keeper`, `playmaker`. Una sola scheda per partecipante. Ogni campo ammette zero o un altro partecipante del colore previsto. Lo stesso candidato può ricevere più premi. Una scelta mancante o vuota vale astensione. Rifiutare l’intera scheda per chiavi ignote, autovoto o colore errato.
+- Con `scoring: 3` ogni preferenza del modulo ha chiave `categoria-a` per i Bianchi o `categoria-b` per i Neri. I codici sono `mvp`, `defence`, `running`, `teamwork`, `keeper`, `playmaker`, `sprint`. Una sola scheda per partecipante. Ogni campo ammette zero o un altro partecipante del colore previsto. Lo stesso candidato può ricevere più premi. Una scelta mancante o vuota vale astensione. Rifiutare l’intera scheda per chiavi ignote, autovoto o colore errato.
 - Con `scoring: 2` rimane il formato precedente con un solo candidato per ciascuna delle tre voci `mvp`, `defence` e `teamwork`, indipendentemente dal colore.
 - Prima della chiusura contano solo i gol del referto. Ogni differenza richiede una scelta tra referto e dichiarazione. Se i totali coincidono o manca una risposta vale il referto. Si ricontrollano i vincoli sugli assist. Se la correzione li viola si può scegliere di azzerare tutti gli assist della partita. Alla chiusura si aggiornano insieme righe, risultato, `tally` per l’MVP e `judgments` per tutte le altre categorie. Si elimina la scheda aggregata temporanea. Il numero dei voti resta consultabile anche per chi non ha vinto.
 - La demo usa un singolo browser e una scheda del browser alla volta. Non offre garanzie di riservatezza. Il vecchio formato locale senza versione mantiene il singolo voto MVP con l’associazione diretta tra profilo e candidato. Per il recupero vedere la [guida di continuità](CONTINUITA.md).
@@ -111,7 +115,22 @@ forma = somma di contributo × 0.82^i
 rating = limita tra 1 e 99 il valore floor(base + forma + 0.5)
 ```
 
-Arrotondare una volta sola alla fine. In assenza di partite vale la base. Con la formula in prova, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sei coccarde è 3,5. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. Gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
+Arrotondare una volta sola alla fine. In assenza di partite vale la base. Con la formula in prova, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. Gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
+
+## Grafico a sei assi
+
+Partire da `playerHistory` in ordine decrescente di data. Mantenere solo le gare con `scoring = 3` e conteggi pubblicati, inclusi quelli tutti a zero. Prendere al massimo le prime otto. Gli indici i vanno da 0 a 7 dopo il filtro. I premi si ricavano dai conteggi e dai colori come descritto sopra.
+
+Ordine in senso orario dall’alto, identico a `expected.skills` nel [caso di prova](esempio.json) e alle etichette della [tabella delle valutazioni](VALUTAZIONI.md).
+
+1. Attacco usa 4 × min(3, gol confermati).
+2. Velocità usa la vittoria della coccarda `sprint`.
+3. Resistenza usa `running`.
+4. Porta usa `keeper`.
+5. Difesa usa `defence`.
+6. Regia usa `playmaker`.
+
+Per gli assi da 2 a 6 il contributo di gara vale 12 in caso di vittoria della voce e 0 altrimenti. Le gare prive di `sprint` danno zero su quell’asse. Per ogni asse calcolare `min(99, floor(50 + somma(contributo_i × 0.82^i) + 0.5))`. La base del grafico è sempre 50 anche se l’organizzatore cambia quella del rating. Il dettaglio riporta la somma senza pesi dei premi o dei gol ammessi. Il raggio è proporzionale al valore diviso per 99. Non salvare i valori derivati né usarli come ulteriore bonus.
 
 ## Generazione delle squadre
 

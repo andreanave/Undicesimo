@@ -72,7 +72,7 @@ export const legacyCategories={
 }
 export const categories={
  mvp:'MVP', defence:'Difesa', running:'Polmoni d’acciaio',
- teamwork:'Gioco di squadra', keeper:'Parata decisiva', playmaker:'Regia'
+ teamwork:'Gioco di squadra', keeper:'Parata decisiva', playmaker:'Regia', sprint:'Scatto'
 }
 export const awardPoints=key=>key==='mvp'?1:.5
 export const usesBallot=game=>game.scoring===3||game.scoring===2

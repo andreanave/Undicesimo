@@ -8,6 +8,7 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | --- | --- |
 | Capire per chi è nata l’app e dove può evolvere | [Visione del prodotto](docs/VISIONE.md) |
 | Riprendere il lavoro da un’altra chat, fare verifiche o migrare | [Guida di continuità](docs/CONTINUITA.md) |
+| Confrontare altri sistemi e capire il grafico | [Valutazioni e fonti](docs/VALUTAZIONI.md) |
 | Riprodurre calcoli, struttura dati e permessi | [Specifiche](docs/SPECIFICHE.md) |
 | Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
@@ -26,15 +27,15 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 
 1. Scegli un profilo convocato. La base di tutti è 50. Da Squadre apri **Turni · 6 min** per la rotazione in porta. L’ordine è suggerito, il timer va impostato a parte.
 2. In **Referto** registra i gol con + e − oppure [importa gli appunti dettati a Siri](docs/APPUNTI.md). Gli assist sono facoltativi. Solo i conteggi validi si salvano in bozza nello stesso browser per quella formazione.
-3. Controlla il risultato e apri il voto. **Vota e segna gol** propone il numero del referto e sei domande. Per ognuna puoi scegliere un Bianco e un Nero. Puoi saltare qualsiasi preferenza lasciando **Passo**. Sono esclusi gli autovoti. Per simulare altri partecipanti cambia il profilo sullo stesso telefono. Il link di voto apre la scheda solo se il referto è disponibile in quel browser.
+3. Controlla il risultato e apri il voto. **Vota e segna gol** propone il numero del referto e sette domande. Per ognuna puoi scegliere un Bianco e un Nero. Puoi saltare qualsiasi preferenza lasciando **Passo**. Sono esclusi gli autovoti. Per simulare altri partecipanti cambia il profilo sullo stesso telefono. Il link di voto apre la scheda solo se il referto è disponibile in quel browser.
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
-5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e cinque altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 3,5 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
+5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
 Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Prima di coinvolgere il gruppo serviranno gli account con nome utente e password e la nuova gestione lato server. Le notifiche PWA restano da realizzare.
 
 ## Premi per squadra
 
-Una scheda raccoglie i gol personali e fino a dodici preferenze. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
+Una scheda raccoglie i gol personali e fino a quattordici preferenze. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
 
 | Premio | Domanda |
 | --- | --- |
@@ -44,6 +45,7 @@ Una scheda raccoglie i gol personali e fino a dodici preferenze. I menu separati
 | Gioco di squadra | Chi ha aiutato di più i compagni? |
 | Parata decisiva | Chi ha fatto la parata migliore? |
 | Regia | Chi ha creato più occasioni da gol? |
+| Scatto | Chi ha avuto lo scatto più rapido? |
 
 Per ogni voce vince chi ha più voti nella propria squadra. Se tre persone votano Alex e due Sam per l’MVP dei Bianchi, solo Alex prende il punto. L’MVP dei Neri viene deciso a parte. A parità in testa o senza voti la coccarda resta libera. Nella demo anche una sola preferenza può bastare quando è l’unica espressa.
 
@@ -55,9 +57,15 @@ Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.githu
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
 - I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
 
+### Caratteristiche e profilo
+
+Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
+
+Con **Nome e bio** puoi impostare un soprannome sulla figurina e una descrizione breve. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
+
 ### Personalizza avatar
 
-Apri una figurina in **Giocatori** e tocca **Personalizza avatar**. Le frecce cambiano taglio, barba, occhiali e lentiggini. I campioni colorati cambiano capelli e carnagione. L’anteprima è immediata. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
+Apri una figurina in **Giocatori** e tocca **Avatar**. Le frecce cambiano taglio, barba, occhiali e lentiggini. I campioni colorati cambiano capelli e carnagione. L’anteprima è immediata. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
 ## Prova locale
 

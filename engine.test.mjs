@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {demo,stats,generate,ids,playerHistory} from './engine.mjs'
+import {demo,stats,generate,ids,playerHistory,skillProfile} from './engine.mjs'
 test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
@@ -35,6 +35,7 @@ test('Esempio documentato per il passaggio a un altro linguaggio',()=>{
   const r=stats(data,id)
   assert.equal(r.rating,expected.rating[id])
   assert.equal(r.mvp,expected.mvp[id])
+  assert.deepEqual(skillProfile(playerHistory(data,id)).axes.map(a=>a.value),expected.skills[id])
  }
  assert.deepEqual(generate(data,players),expected.teams)
 })
@@ -155,15 +156,15 @@ test('Ogni partecipante può scegliere entrambi i colori per tutte le voci',()=>
   choices[key+'-b']='d'
  }
  const box=submitBallot(paired,null,'a',choices)
- assert.equal(Object.keys(box.counts).length,6)
+ assert.equal(Object.keys(box.counts).length,7)
  const game={...paired,...finalize(paired,box,{})}
  assert.deepEqual(awardsFor(game,'b'),Object.keys(categories))
  assert.deepEqual(awardsFor(game,'d'),Object.keys(categories))
  assert.deepEqual(awardsFor(game,'a'),[])
  const data={matches:{game},players:{b:{base:50},d:{base:50}}}
- assert.equal(stats(data,'d').badges,6)
- assert.equal(contribution(playerHistory(data,'b')[0]),4.5)
- assert.equal(contribution(playerHistory(data,'d')[0]),2.5)
+ assert.equal(stats(data,'d').badges,7)
+ assert.equal(contribution(playerHistory(data,'b')[0]),5)
+ assert.equal(contribution(playerHistory(data,'d')[0]),3)
 })
 test('Il primo per colore riceve il bonus una sola volta e i voti minoritari non danno punti',()=>{
  const ids=['a','b','c','d','e','f']
@@ -206,4 +207,24 @@ test('Avatar compatibili, valori sconosciuti ignorati, anteprima e figurina pers
    assert.notEqual(avatar(p,portrait),avatar({...p,face},portrait))
   }
  }
+})
+
+test('Il radar parte neutro e distingue scatto, resistenza, premi generali e gol',()=>{
+ const game={scoring:3,published:true,awards:['sprint','teamwork','mvp'],row:[5,0,0,0]}
+ const values=history=>skillProfile(history).axes.map(a=>a.value)
+ assert.deepEqual(values([]),[50,50,50,50,50,50])
+ assert.deepEqual(values([game]),[62,62,50,50,50,50])
+ assert.deepEqual(values([{...game,published:false},{...game,scoring:2}]),values([]))
+ const previous={...game,awards:['running','keeper','playmaker'],row:[1,0,0,0]}
+ assert.deepEqual(values([game,previous]),[65,62,60,60,50,60])
+ const full=skillProfile([...Array(8).fill(game),previous])
+ assert.equal(full.games,8)
+ assert.deepEqual(full.axes.map(a=>a.value),[99,99,50,50,50,50])
+})
+test('Il voto di scatto cambia la velocità solo per chi vince la coccarda',()=>{
+ const box=submitBallot(paired,null,'a',{goals:1,'sprint-b':'c','sprint-a':'b'})
+ const more=submitBallot(paired,box,'c',{goals:0,'sprint-b':'d','sprint-a':'a'})
+ const closed={...paired,...finalize(paired,more,{})}
+ const data={matches:{closed}}
+ for(const id of ids(paired))assert.equal(skillProfile(playerHistory(data,id)).axes[1].value,50)
 })

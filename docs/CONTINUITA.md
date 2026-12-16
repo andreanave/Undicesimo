@@ -44,6 +44,8 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Telefono | Provare larghezze 320 e 390 px, poi desktop | Nome leggibile, azioni raggiungibili, nessuno scorrimento orizzontale, presenze e squadre su schede mobili |
 | Figurine | Aprire #giocatori in una nuova sessione, filtrare per ruolo da definire e ordinare per gol | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
 | Scheda | Aprire un profilo senza partite, poi uno con storico e toccare una gara | Il primo mostra zeri e un messaggio. Il secondo apre il referto corretto |
+| Radar | Aprire una scheda senza gare e una con premi pubblicati. Toccare Velocità | Sei 50 iniziali. Solo Scatto aumenta Velocità. Controllare numeri, origine e conteggi |
+| Identità | Salvare soprannome e bio, aprire la rosa, ricaricare e poi cancellare i campi | Il nome per i voti e gli appunti rimane invariato. Il soprannome sparisce dopo il salvataggio dei campi vuoti |
 | Convocazione | In demo selezionare un profilo presente, passare da 10 a 9 e provare a rigenerare | Rifiuto del numero dispari. Tornando a 10, le formazioni ufficiali restano intatte |
 | Cambio tardivo | Cambiare una presenza dopo la generazione | Segnalazione di formazioni superate e blocco all’apertura del referto |
 | Rotazione | Aprire i turni con due cinquine | Cinque coppie, sei minuti per coppia, ripartenza al minuto 30 |
@@ -78,6 +80,12 @@ Le bozze in `undicesimo-referto:` dipendono da gara e ordine delle squadre. Il r
 La versione del referto è distinta da `ratingVersion`, che rimane 2. Le nuove gare locali ricevono `scoring: 3` alla conferma del referto. Le votazioni di versione 2 già aperte si concludono con il modulo originale, perché una sola preferenza per voce non permette di ricostruire due scelte indipendenti. Nessuna riscrittura dello storico. Il campo `face` è facoltativo.
 
 Per tornare al commit `8b64114` conservare separatamente una copia privata del browser aggiornato e ripristinare insieme al codice una copia dello stato precedente all’uso della versione 3. Il vecchio client non interpreta quelle votazioni e potrebbe perdere le personalizzazioni al salvataggio. Evitare scritture da schede con versioni diverse.
+
+## Compatibilità del radar
+
+L’aggiunta di `sprint` mantiene la versione 3. Gli archivi già chiusi senza il campo non mostrano alcun premio Scatto. Le schede già inviate prima dell’aggiornamento equivalgono a un’astensione per la nuova voce. Chi deve ancora inviare la scheda trova anche Scatto. Conviene aggiornare tra una gara e l’altra. Gli assi si ricostruiscono dallo storico senza migrazione. I profili senza `nickname` o `bio` continuano a funzionare.
+
+Prima di tornare al commit `d321dfd` conservare privatamente una copia dello stato. Il vecchio client ignora il nuovo premio, con possibile variazione del rating e perdita di Scatto se chiude il voto. Usare una copia precedente dei dati abbinata al vecchio codice ed evitare scritture sulle gare aggiornate.
 
 ## Migrazione dei dati e ritorno alla versione precedente
 

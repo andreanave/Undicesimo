@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Caratteristiche, soprannome e bio · `feat/referto-rapido`
+
+- Aggiunto un grafico a sei assi derivato dalle ultime otto gare con voto per colore pubblicato. Le etichette sono interattive. I [riferimenti e i limiti](docs/VALUTAZIONI.md) spiegano le scelte di calcolo.
+- La nuova coccarda facoltativa Scatto distingue velocità e resistenza. Aggiunge mezzo punto al vincitore di ciascun colore. Il massimo dei premi sale da 3,5 a 4. Il radar non introduce altre modifiche al rating o al generatore.
+- Il profilo locale conserva soprannome e bio facoltativi senza modificare il nome usato da convocazioni, appunti e voto. Nessuna modifica lato Supabase.
+- Aggiornati esempi e controlli automatici. Verificati in Chromium il grafico, il voto, il salvataggio e la rimozione dei testi a larghezze da telefono e desktop. Da validare sul campo l’utilità delle sette domande.
+
 ## Coccarde per squadra e avatar · `feat/referto-rapido`
 
 - Il voto unico per categoria lasciava scoperta una squadra e dava punti anche a chi arrivava secondo. Le nuove gare usano sei coppie di menu facoltativi. Ogni colore premia il suo primo classificato. Parità in testa e zero voti lasciano libero il premio. Pesi in prova di 1 punto per MVP e mezzo per ogni altra coccarda.
