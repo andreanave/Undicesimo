@@ -31,7 +31,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
 
-Il [master sarà anche giocatore](ACCESSI.md). Un solo UID avrà i poteri di organizzatore e il collegamento alla scheda già presente nella rosa. L’assegnazione manuale di nomi utente e password evita agli amici la gestione delle email. La numerazione progressiva può distinguere gli omonimi. Le password iniziali saranno casuali per evitare che siano deducibili da quelle dei compagni.
+I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazione. L’account master gestisce le partite. Il secondo account usa la scheda personale esistente senza privilegi sportivi. Questa scelta sostituisce l’ipotesi di un solo UID con due ruoli. Ogni attivazione include un link privato casuale perché la password iniziale concordata è prevedibile. Il cambio è obbligatorio anche per il master.
 
 Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
@@ -39,7 +39,11 @@ La scheda raccoglie il numero di gol e sette voci per colore con un solo invio. 
 
 Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due persone con lo stesso rating possono essere complementari. Si usano solo gol e premi osservabili. Le impressioni sullo scatto e sulla resistenza restano distinte. L’eventuale impiego delle caratteristiche nella generazione delle squadre va verificato quando ci sarà abbastanza storico.
 
-La personalizzazione dell’avatar evita di raccogliere fotografie. Ogni giocatore comincia in incognito. Il punto interrogativo lascia posto al ritratto solo quando il giocatore lo salva. Nella demo si può selezionare qualsiasi profilo locale. I comandi per personalizzarlo appaiono solo sulla scheda attiva. Questa selezione serve a simulare l’esperienza di ogni giocatore. Con gli account servirà una scrittura limitata al proprio ritratto, soprannome e descrizione con controllo lato server, separata dalle modifiche a ruolo, rating e dati della gara.
+La personalizzazione dell’avatar evita di raccogliere fotografie. Ogni giocatore comincia in incognito. Il punto interrogativo lascia posto al ritratto solo quando il giocatore lo salva. Nella demo si può selezionare qualsiasi profilo locale. I comandi per personalizzarlo appaiono solo sulla scheda attiva. Questa selezione serve a simulare l’esperienza di ogni giocatore. Il codice della modalità condivisa prevede una scrittura limitata al proprio ritratto, soprannome e descrizione con controllo lato server, separata dalle modifiche a ruolo, rating e dati della gara.
+
+### Come si personalizza il ritratto
+
+Le opzioni di [Memoji](https://support.apple.com/it-it/111115), [Avataaars](https://www.dicebear.com/styles/avataaars/) e [Adventurer](https://www.dicebear.com/styles/adventurer/) hanno suggerito di separare tratti del viso, espressione, accessori e abbigliamento. I disegni sono SVG originali generati sul dispositivo. Nessun dato del gruppo viene inviato ai siti di riferimento.
 
 ## Spunti da Fubles
 

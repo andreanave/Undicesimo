@@ -22,6 +22,42 @@ alter table spogliatoio.club enable row level security;
 alter table spogliatoio.voted enable row level security;
 alter table spogliatoio.counts enable row level security;
 
+-- Solo SQL Editor. La tabella privata conserva l'impronta del verificatore iniziale.
+create table if not exists spogliatoio.activation (
+ uid uuid primary key references auth.users(id) on delete cascade,
+ initial_marker text not null
+);
+alter table spogliatoio.activation enable row level security;
+revoke all on spogliatoio.activation from public, anon, authenticated;
+
+create or replace function spogliatoio.enroll(alias text, player_id text)
+returns void language plpgsql set search_path = '' as $$
+declare
+ account uuid;
+ marker text;
+ c spogliatoio.club%rowtype;
+begin
+ select id,encode(sha256(convert_to(encrypted_password,'UTF8')),'hex') into strict account,marker from auth.users
+ where lower(email)=lower(alias)||'@undicesimo.invalid' and email_confirmed_at is not null
+ and coalesce(encrypted_password,'')<>'' and deleted_at is null;
+ select * into strict c from spogliatoio.club where id=1 for update;
+ if c.members ? account::text or account=c.owner_uid then
+  raise exception 'Account già associato';
+ end if;
+ if player_id is null then
+  if c.owner_uid is not null then raise exception 'Master già assegnato'; end if;
+  update spogliatoio.club set owner_uid=account,revision=revision+1 where id=1;
+ else
+  if not coalesce(c.data->'players' ? player_id,false) or exists (
+   select 1 from jsonb_each_text(c.members) where value=player_id
+  ) then raise exception 'Scheda non disponibile'; end if;
+  update spogliatoio.club set members=members||jsonb_build_object(account::text,player_id),revision=revision+1 where id=1;
+ end if;
+ insert into spogliatoio.activation values(account,marker);
+end;
+$$;
+revoke all on function spogliatoio.enroll(text,text) from public,anon,authenticated;
+
 create or replace function public.calcetto(action text, payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -32,7 +68,8 @@ declare
  mid text:=payload->>'mid';
  pid text:=payload->>'pid';
  val text:=payload->>'value';
- target text:=payload->>'uid';
+ lock_reason text;
+ profile jsonb;
  game jsonb;
  totals jsonb;
 begin
@@ -43,23 +80,38 @@ begin
   select * into c from spogliatoio.club where id=1 for update;
  end if;
  admin:=coalesce(u=c.owner_uid::text,false);
- me:=c.members->>u;
+ me:=case when not admin then c.members->>u end;
+ -- Blocco applicato a ogni operazione, compresa la lettura del master.
+ select case when a.initial_marker=encode(sha256(convert_to(au.encrypted_password,'UTF8')),'hex') then 'password' else 'ready' end
+ into lock_reason from spogliatoio.activation a join auth.users au on au.id=a.uid
+ where au.id=auth.uid() and au.deleted_at is null and coalesce(au.encrypted_password,'')<>''
+ and (au.banned_until is null or au.banned_until<=now());
+ if lock_reason is null or (not admin and (me is null or not coalesce(c.data->'players' ? me,false))) then
+  lock_reason:='blocked';
+ end if;
+ if lock_reason<>'ready' then
+  if action='read' then
+   return jsonb_build_object('gate',lock_reason,'admin',false,'me',null,'data','{}'::jsonb,'responses','{}'::jsonb);
+  end if;
+  raise exception 'Accesso non attivo';
+ end if;
  game:=c.data->'matches'->mid;
  if action='read' then
-  if not admin and me is null then
-   return jsonb_build_object('gate','request','uid',u,'admin',false,'data','{}'::jsonb,'responses','{}'::jsonb,'me',null,'requests','{}'::jsonb,'members','{}'::jsonb);
-  end if;
   return jsonb_build_object('gate',null,'uid',u,'admin',admin,'me',me,'data',c.data,
-    'revision',c.revision,'responses',c.responses,'members',case when admin then c.members else '{}' end,
-    'requests',case when admin then c.requests else '{}' end);
- elsif action='request' and me is null and length(trim(val)) between 1 and 60 then
-  update spogliatoio.club set requests=requests||jsonb_build_object(u,val) where id=1;
- elsif action='allow' and admin and (target=u or c.requests ? target or c.members ? target) then
-  if pid is not null and (not coalesce(c.data->'players' ? pid,false) or exists(
-    select 1 from jsonb_each_text(c.members) where key<>target and value=pid
-  )) then raise exception 'Profilo non disponibile'; end if;
-  update spogliatoio.club set members=case when pid is null then members-target else members||jsonb_build_object(target,pid) end,
-    requests=requests-target where id=1;
+    'revision',c.revision,'responses',c.responses);
+ elsif action='profile' and me is not null then
+  if payload is null or jsonb_typeof(payload)<>'object' or payload-'face'-'nickname'-'bio'<>'{}'::jsonb
+    or (payload ? 'nickname' and (jsonb_typeof(payload->'nickname')<>'string' or length(payload->>'nickname')>18))
+    or (payload ? 'bio' and (jsonb_typeof(payload->'bio')<>'string' or length(payload->>'bio')>160))
+    or (payload ? 'face' and jsonb_typeof(payload->'face') not in ('object','null'))
+    or length(payload::text)>2500 then raise exception 'Profilo non valido'; end if;
+  if exists (
+    select 1 from jsonb_each(case when jsonb_typeof(payload->'face')='object' then payload->'face' else '{}'::jsonb end) f
+    where jsonb_typeof(f.value)<>'number' or f.value::text !~ '^[0-9]{1,2}$' or f.key !~ '^[a-z]{2,16}$'
+   ) then raise exception 'Avatar non valido'; end if;
+  profile:=(c.data->'players'->me)||payload;
+  if profile->'face'='null'::jsonb then profile:=profile-'face'; end if;
+  update spogliatoio.club set data=jsonb_set(data,array['players',me],profile),revision=revision+1 where id=1;
  elsif action='save' and admin and jsonb_typeof(payload->'data')='object' then
   if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;
   update spogliatoio.club set data=payload->'data',revision=revision+1 where id=1;
@@ -83,5 +135,3 @@ $$;
 revoke all on function public.calcetto(text,jsonb) from public,anon;
 grant execute on function public.calcetto(text,jsonb) to authenticated;
 commit;
--- Dopo il primo login, eseguire separatamente con il proprio UID:
--- update spogliatoio.club set owner_uid='INSERISCI-UID' where id=1;

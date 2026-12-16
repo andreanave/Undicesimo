@@ -15,7 +15,7 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 | [supabase.sql](../supabase.sql) | Tabelle private, diritti e funzione PostgreSQL |
 | [engine.test.mjs](../engine.test.mjs) | Test automatici delle regole |
 
-Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhost per le funzioni che richiedono un contesto sicuro, fra cui la creazione di UUID. Il collegamento a una gara usa il frammento `#ID_GARA`. In assenza di una gara valida si apre quella attiva. Per il login Google si usa PKCE, con salvataggio del frammento in sessionStorage. Il client condiviso carica supabase-js 2.49.4 da esm.sh. Aggiorna i dati dopo le scritture, ogni 15 secondi in primo piano e quando la pagina torna visibile.
+Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhost per le funzioni che richiedono un contesto sicuro, fra cui la creazione di UUID. Il collegamento a una gara usa il frammento `#ID_GARA`. In assenza di una gara valida si apre quella attiva. Per il login con password e il frammento di attivazione vedi [Accessi](ACCESSI.md). Il client condiviso carica supabase-js 2.49.4 da esm.sh. Aggiorna i dati dopo le scritture, ogni 15 secondi in primo piano e quando la pagina torna visibile.
 
 ## Album e storico individuale
 
@@ -44,7 +44,7 @@ Nello schema PostgreSQL `spogliatoio`, la tabella `club` contiene una sola riga 
 | data.active | ID dell’ultima gara impostata come attiva, anche se appena terminata |
 | responses | Mappa ID gara → ID giocatore → yes oppure no. Chiave assente equivale a risposta in attesa |
 | members | Mappa UID autenticato → ID giocatore, con un solo account associato a ciascun profilo |
-| requests | Mappa UID → nome presentato nella richiesta di ingresso |
+| requests | Campo della versione precedente, non usato nei nuovi accessi |
 
 Profilo. `name` è il nome completo. `role` ammette Difensore, Centrocampista, Attaccante e Da definire. `base` è un intero da 1 a 99. `look` guida la palette della figurina e le opzioni iniziali dell’editor. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
 
@@ -54,23 +54,31 @@ Profilo. `name` è il nome completo. `role` ammette Difensore, Centrocampista, A
 
 ### Avatar
 
-Album, scheda e miniature mostrano la sagoma con punto interrogativo se `face` è assente, vuoto o privo di indici riconosciuti e validi. Anche zero è un indice valido. `look` da solo non rivela il ritratto. Il salvataggio esplicito dall’editor memorizza tutti gli indici. La rimozione confermata elimina solo `face` dal giocatore attivo. Chiudere senza salvare mantiene lo stato precedente. La demo simula l’identità con `me`, liberamente selezionabile. Per gli [accessi futuri](ACCESSI.md) la verifica dovrà essere fatta sul server.
+Album, scheda e miniature mostrano la sagoma con punto interrogativo se `face` è assente, vuoto o privo di indici riconosciuti e validi. Anche zero è un indice valido. `look` da solo non rivela il ritratto. Il salvataggio esplicito dall’editor memorizza tutti gli indici. La rimozione confermata elimina solo `face` dal giocatore attivo. Chiudere senza salvare mantiene lo stato precedente. La demo simula l’identità con `me`, liberamente selezionabile. Per gli [accessi condivisi](ACCESSI.md) la verifica è nella funzione SQL.
 
 Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire da zero. L’ordine di memorizzazione è quello di `faceOptions` in [art.js](../art.js), indipendente dall’ordine dei campioni nell’interfaccia. Aggiungere nuovi stili in fondo. Gli indici errati o mancanti ricevono il valore predefinito derivato da `look` (zero se assente).
 
 | Chiave | Valori in ordine | Valore predefinito |
 | --- | --- | --- |
-| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato, cresta, frangia | look modulo 4 |
-| hair | Bruno, castano, nero, caffè, ramato, biondo, argento | look modulo 5 |
+| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato, cresta, frangia, afro, lunghi, ribelli, doppio bun, trecce, pompadour | look modulo 4 |
+| hair | Bruno, castano, nero, caffè, ramato, biondo, argento, platino, rame, rosa, blu, viola, menta, rosso | look modulo 5 |
 | skin | Miele, chiara, bronzo, pesca, ambra, scura, ebano | look modulo 5 |
-| beard | Senza barba, piena, corta, baffi, pizzetto, manubrio | 1 se look è multiplo di 3, altrimenti 0 |
-| glasses | Nessuno, tondi, rettangolari, pixel, pirata, a cuore | 0 |
-| hat | Niente, bandana, fascia Italia, corona, cappellino, aureola, cornetti | 0 |
-| mood | Sorriso, occhiolino, linguaccia, bolla rosa, denti stretti | 0 |
+| beard | Senza barba, piena, corta, baffi, pizzetto, manubrio, vichinga, basette, ferro di cavallo | 1 se look è multiplo di 3, altrimenti 0 |
+| glasses | Nessuno, tondi, rettangolari, pixel, pirata, a cuore, aviatore, visiera | 0 |
+| hat | Niente, bandana, fascia Italia, corona, cappellino, aureola, cornetti, berretto, cuffie, cowboy, festa | 0 |
+| mood | Sorriso, occhiolino, linguaccia, bolla rosa, denti stretti, stupore, risata, impassibile, lacrimuccia | 0 |
 | captain | Niente, fascia da capitano | 0 |
-| freckles, mole, tape, bolt, earring, stripes | Un campo indipendente per ciascun segno, 0 assente o 1 presente | 0 |
+| shape | Ovale, tondo, squadrato, affusolato | 0 |
+| eyes | Classico, spalancato, sorridente, assonnato, arrabbiato, a stella | 0 |
+| iris | Moro, nocciola, verde, cielo, grigio, miele, viola | 0 |
+| brow | Classiche, folte, ad arco, decise, alzata, monociglio | 0 |
+| nose | Piccolo, largo, a punta, tondo | 0 |
+| shirt | Di ruolo, bianca, nera, azzurra, rossa, viola, lime | 0 |
+| pattern | Verticale, tinta unita, orizzontale, diagonale, a metà, scacchi | 0 |
+| neck | Niente, catena, medaglia, papillon | 0 |
+| freckles, mole, tape, bolt, earring, stripes, scar, blush, diamond, sweat, star, flag | Un campo indipendente per ciascun segno, 0 assente o 1 presente | 0 |
 
-I sei segni sono rispettivamente lentiggini, neo, cerotto, fulmine, orecchino e strisce. I look pronti modificano soltanto `hat`, `captain`, `glasses` e `mood`. La scelta casuale conserva `skin` e i sei segni. Si salvano gli indici finali.
+I segni sono rispettivamente lentiggini, neo, cerotto, fulmine, orecchino, strisce, cicatrice, rossore, diamante, sudore, stella e tricolore. Gli otto look modificano `hat`, `captain`, `glasses`, `mood`, `eyes`, `brow`, `shirt` e `neck`. La scelta casuale conserva carnagione e segni. La maglia è estetica e indipendente dai colori della gara.
 
 La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifiche restano in memoria temporanea fino alla conferma. L’editor del profilo conserva il campo `face`. Nessun dato estetico influisce sui punteggi.
 
@@ -171,14 +179,13 @@ Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase
 
 | action | payload | Comportamento |
 | --- | --- | --- |
-| read | {} | Restituisce uid, admin, me, gate, data, responses, members e requests. I membri approvati e l’organizzatore ricevono anche revision. Solo l’organizzatore vede le associazioni e richieste. Chi attende ha gate=request e mappe vuote |
-| request | value | Nome da 1 a 60 caratteri dopo aver tolto gli spazi esterni. Richiede un account senza profilo |
-| allow | uid, pid | L’organizzatore associa un profilo disponibile o revoca l’accesso con pid nullo. Si può associare anche all’account di organizzatore |
+| read | {} | Restituisce uid, admin, me, gate, data, responses e revision ai membri attivi. Per gli altri restituisce solo un blocco password o blocked e dati vuoti |
+| profile | face, nickname, bio facoltativi | Aggiorna i soli campi indicati della scheda associata all’UID. Nessun ID fornito dal client. face nullo rimuove il ritratto |
 | save | data, revision | L’organizzatore sostituisce data se la versione coincide. In caso di conflitto rileggere e riesaminare la modifica |
 | reply | mid, pid, value | Risposta yes o no alla gara attiva aperta. Solo per sé, salvo l’organizzatore |
 | vote | mid, value | value è l’ID di un altro partecipante. Il server ricava il votante dalla sessione e ammette un solo voto a gara per profilo |
 | close | mid | L’organizzatore pubblica i totali della gara terminata, solo se ancora aperta |
 
-Le scritture bloccano la riga del gruppo durante la transazione. Solo save, reply e close incrementano revision. Il voto registra la partecipazione in `voted(match_id, player)` e incrementa `counts(match_id, candidate, total)`. Le rispettive chiavi primarie sono le prime due colonne. Chiudere la gara conserva entrambe le tabelle.
+Le scritture bloccano la riga del gruppo durante la transazione. Save, profile, reply e close incrementano revision, così come la registrazione privata di un account. Il voto registra la partecipazione in `voted(match_id, player)` e incrementa `counts(match_id, candidate, total)`. Le rispettive chiavi primarie sono le prime due colonne. Chiudere la gara conserva entrambe le tabelle.
 
 Le tabelle hanno RLS attiva e lo schema privato non è accessibile ai ruoli del client. La funzione con privilegi del proprietario verifica i permessi. L’organizzatore rimane una figura di fiducia. Non esiste una tabella con il collegamento diretto votante-candidato, ma tempi, log e piccoli numeri possono rendere deducibili alcune scelte. Il formato locale precedente conserva l’associazione diretta nel browser.

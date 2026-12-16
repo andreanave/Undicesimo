@@ -77,9 +77,12 @@ Ogni figurina parte con una sagoma e un punto interrogativo. Al primo avvio dell
 
 Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** per cambiare il giocatore attivo nella demo, anche per presenze e voti. Tocca **Crea avatar** e poi **Salva avatar**. Chiudendo l’anteprima senza salvare rimani in incognito. Per rimuovere soltanto il tuo ritratto scegli **Modifica avatar → Torna in incognito → Rimuovi avatar**.
 
-- **Viso** per taglio, colore dei capelli, carnagione e barba.
-- **Accessori** per provare quattro look o scegliere copricapo, occhiali, espressione e fascia da capitano. Puoi portare insieme bandana e fascia.
-- **Segni** per combinare lentiggini, neo, cerotto, fulmine, orecchino e strisce. Tocca di nuovo un segno per toglierlo.
+- **Viso** per forma, carnagione, naso, sopracciglia, sguardo, colore degli occhi ed espressione.
+- **Capelli** con 16 tagli, 14 colori e 9 opzioni di barba.
+- **Accessori** per copricapo, occhiali, collane, papillon e fascia da capitano.
+- **Segni** con 12 dettagli combinabili, fra cui lentiggini, cicatrice, stella e tricolore.
+- **Maglia** per cambiare colore e motivo della figurina. Le squadre di gara restano Bianchi e Neri.
+- **Look** per otto combinazioni da provare e ritoccare.
 
 **Sorprendimi** genera un look mantenendo carnagione e segni. **Ripristina** torna all’ultimo avatar salvato. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
@@ -95,7 +98,7 @@ Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://l
 
 ## Accessi del gruppo in preparazione
 
-La demo resta senza login. Il prossimo passaggio prevede nome utente e password assegnati dal master. Il master gioca con una sola scheda. Leggi la [procedura prevista per registrare i giocatori](docs/ACCESSI.md) e le verifiche ancora da fare. La precedente procedura con Google è superata. La [PR #2](https://github.com/andreanave/Undicesimo/pull/2) contiene un prototipo separato. Attivare solo la configurazione Supabase di questo ramo riaprirebbe il flusso storico incompleto.
+Il login con password è implementato e disattivato nella demo. La [guida privata per gli accessi](docs/ACCESSI.md) spiega come preparare due identità separate, generare gli inviti e verificare il cambio obbligatorio per chiunque, master incluso. Il codice del generatore è pubblico. Il suo risultato va tenuto fuori dal sito.
 
 ## Come gestire una partita
 
@@ -107,4 +110,4 @@ La demo resta senza login. Il prossimo passaggio prevede nome utente e password 
 
 ## Verifiche
 
-`node --test engine.test.mjs` controlla la composizione e il punteggio. Il font DM Sans è distribuito con la licenza OFL inclusa. In modalità condivisa il browser scarica supabase-js da esm.sh.
+`node --test engine.test.mjs access.test.mjs` controlla squadre, rating, avatar e credenziali iniziali. Il font DM Sans è distribuito con la licenza OFL inclusa. In modalità condivisa il browser scarica supabase-js da esm.sh.

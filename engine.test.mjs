@@ -333,3 +333,13 @@ test('Il primo avvio azzera solo i vecchi avatar e lascia intatte le nuove perso
  const blank={data:{},ratingVersion:2}
  assert.deepEqual(migrateLocal(blank),{data:{},ratingVersion:2,avatarVersion:1})
 })
+
+test('Le nuove parti del viso e della divisa mantengono gli indici precedenti',()=>{
+ const p={look:0,face:{glasses:5,hat:6,mood:4,cut:9,hair:6,beard:5,freckles:1}}
+ const f=faceFor(p)
+ for(const [key,value] of Object.entries(p.face))assert.equal(f[key],value)
+ for(const key of ['shape','nose','brow','eyes','iris','neck','pattern','shirt'])assert.equal(f[key],0)
+ assert.equal(markKeys.length,12)
+ assert.equal(faceOptions.cut[1].length,16)
+ assert.equal(faceOptions.hair[1].length,14)
+})
