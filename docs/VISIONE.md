@@ -13,18 +13,18 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 | Convocazione | Organizzatore | Data, ora locale, campo, posti e link alla gara corretta |
 | Risposte | Giocatore | La sua risposta compare tra le presenze e può cambiare fino al risultato |
 | Formazioni | Organizzatore | Nessun escluso o duplicato, turni in porta di sei minuti e rating medi visibili |
-| Dopo la partita | Organizzatore | Il referto dei gol apre la votazione. Le differenze si risolvono prima della chiusura |
-| Terzo tempo | Partecipante | Una scheda con i propri gol e preferenze facoltative anche per avversari |
+| Dopo la partita | Organizzatore | Il master conferma gol e assist e pubblica il risultato senza aspettare risposte |
+| Terzo tempo | Partecipante | Può verificare i punti della propria gara e segnalare eventuali errori al master |
 | Settimana seguente | Gruppo | Si ritrovano formazioni e statistiche. Risultati recenti e coppie influiscono sulle proposte |
 
 ## Decisioni di prodotto
 
-- Un gruppo, un organizzatore, una gara da giocare alla volta. È possibile votare una gara passata mentre si raccolgono le presenze per la successiva.
+- Un gruppo, un organizzatore, una gara da giocare alla volta. Le votazioni restano sospese per i nuovi referti finché tutto il gruppo non potrà partecipare. Restano disponibili nella demo e nelle gare storiche abilitate.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
 - La demo locale mantiene il cambio di identità per le prove. Il sito principale e i vecchi link del gruppo usano Supabase. Il giocatore ritrova il proprio profilo dopo il login da qualsiasi telefono. Le prove locali restano escluse dai dati condivisi. Logo e fotografia del campo rimangono segnaposto in attesa della grafica definitiva. Il ridisegno della navigazione e le scorciatoie sono rinviati.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
 - WhatsApp trasporta il link. Il mittente conferma l’invio e i destinatari rispondono nell’app. Nessun accesso alla cronologia del gruppo.
-- Il rating è un aiuto per mescolare le squadre. Tutti partono da 50. I gol hanno un tetto. Difesa, parate e gioco di squadra emergono dai giudizi dei partecipanti. Gli assist restano facoltativi perché sono difficili da annotare durante il gioco. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
+- Il rating è un aiuto per mescolare le squadre. Tutti partono da 50. I gol hanno un tetto. Per ora ogni assist confermato vale un quarto di punto. Nella demo si provano i giudizi su difesa, parate e gioco di squadra. Gli assist restano facoltativi perché sono difficili da annotare durante il gioco. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
 - I pesi delle statistiche sono un punto di partenza. Prima di cambiarli confrontare più gare e ascoltare anche chi gioca in porta o in difesa. La valutazione non misura il valore personale.
 
 ## Passaggio dalla demo al gruppo
@@ -32,6 +32,8 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
 
 I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazione. L’account master gestisce le partite. Il secondo account usa la scheda personale esistente senza privilegi sportivi. Questa scelta sostituisce l’ipotesi di un solo UID con due ruoli. Ogni attivazione include un link privato casuale perché la password iniziale concordata è prevedibile. Il cambio è obbligatorio anche per il master.
+
+### Proposta per la futura riattivazione del voto
 
 Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 

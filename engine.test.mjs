@@ -355,3 +355,34 @@ test('Galleria dei capelli completa e senza doppioni, vecchi indici invariati',(
   assert.doesNotMatch(avatar(p,true),/undefined|NaN|incognito/)
  }
 })
+
+import {publishReport,reportDraft,usesBallot} from './match.mjs'
+const simple={date:'2026-03-04',a:['a','b'],b:['c','d']}
+test('Referto senza voti. Solo esito, gol con tetto e assist da un quarto di punto',()=>{
+ const rows=reportDraft(simple,['b:3:4,a:5:1','c:4:0,d:1:0'])
+ const game={...simple,...publishReport(simple,rows)}
+ assert.deepEqual(game.score,[8,5])
+ assert.equal(usesBallot(game),false)
+ assert.ok(!('eligible' in game)&&!('tally' in game))
+ assert.throws(()=>submitBallot(game,{},'a',{}))
+ const data={players:Object.fromEntries(ids(game).map(id=>[id,{base:50}])),matches:{one:game}}
+ assert.deepEqual(ids(game).map(id=>contribution(playerHistory(data,id)[0])),[2.75,3.5,.5,-.5])
+ assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[53,54,51,50])
+ assert.equal(stats(data,'c').losses,1)
+ assert.equal(stats(data,'a').wins,1)
+ assert.equal(stats(data,'a').mvp,0)
+ assert.equal(generate(data,ids(game)).a.length,2)
+ assert.throws(()=>reportDraft(game,['a:1:0,b:0:0','c:0:0,d:0:0']))
+ Object.assign(game,publishReport(game,{a:[1,0],b:[0,1],c:[0,0],d:[1,0]}))
+ assert.deepEqual(game.score,[1,1])
+ assert.equal(stats(data,'a').games,1)
+ assert.equal(stats(data,'a').totals[0],1)
+ assert.equal(contribution(playerHistory(data,'b')[0]),.25)
+})
+test('Il referto diretto rifiuta gruppi scambiati, righe estranee, assist impossibili e gare con voti',()=>{
+ for(const a of ['a:1:0,a:2:0','x:1:0,b:2:0','a:1:0','c:1:0,b:2:0','a:0:-1,b:0:0','a:1:1,b:0:0','a:100:0,b:0:0'])
+  assert.throws(()=>reportDraft(simple,[a,'c:0:0,d:0:0']))
+ assert.throws(()=>publishReport(paired,paired.stats))
+ assert.throws(()=>publishReport(simple,{a:[1,0]}))
+ assert.equal(contribution({result:-1,scoring:4,row:[0,0,9,9],votes:8,awards:['mvp']}),-1)
+})

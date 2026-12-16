@@ -1,5 +1,7 @@
 # Come leggere il valore di un giocatore
 
+**Gruppo online** · I referti di versione 4 assegnano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist confermato vale +0,25. Le votazioni e il grafico descritti sotto riguardano il formato sperimentale di versione 3.
+
 Due giocatori con lo stesso rating possono dare contributi diversi. Il rating serve alla composizione delle squadre. Il grafico a sei assi mostra in quali aspetti un giocatore si è distinto nelle gare recenti. I valori sono una proposta per il gruppo, da verificare sul campo.
 
 ## Riferimenti consultati

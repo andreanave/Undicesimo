@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Referto diretto e assist · `feat/referto-senza-voti`
+
+- Il master salva i nuovi referti senza votazioni, in attesa che tutto il gruppo possa partecipare. La versione 4 assegna ±1 per l’esito, zero per il pareggio, +0,5 a gol fino a +1,5 e +0,25 per assist. Punti decimali in anteprima e nel risultato. Voto e pesi storici restano associati ai vecchi referti.
+- Aggiunta apertura di una bozza privata con verifica delle formazioni, conferma manuale e correzione sulla stessa partita. Il link condiviso tramite WhatsApp contiene solo il riferimento alla gara. Nessun dato di gara aggiunto al codice. Nessuna migrazione SQL.
+- Verificati 34 test Node, permessi PostgreSQL in memoria, anteprima e salvataggio con servizio simulato su schermi mobili, accesso giocatore, correzione, riapertura e condivisione. Da verificare il salvataggio reale nella sessione del master e Safari su dispositivo fisico.
+
 ## Gruppo online e password personale · `feat/password-personale`
 
 - Il link principale apre il gruppo Supabase per ritrovare i dati su altri dispositivi. Le sessioni restano distinte. Il percorso `gruppo.html` e gli inviti restano compatibili. La demo richiede `?demo=1` su localhost. Nessuna importazione o cancellazione dei dati locali.

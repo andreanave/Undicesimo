@@ -145,7 +145,36 @@ export function finalize(game,box,decisions){
  return {stats,score,tally:totals('mvp'),judgments}
 }
 
+// Versione 4. Il master pubblica subito i punti senza aprire un’urna.
+export const directReport=game=>game.scoring===4
+export function publishReport(match,rows){
+ if(match.done&&!directReport(match))throw Error('Il referto usa un altro formato.')
+ const players=participantsOf(match)
+ if(!match.a.length||match.a.length!==match.b.length||new Set(players).size!==players.length||
+    Object.keys(rows).length!==players.length||players.some(id=>!Array.isArray(rows[id])))throw Error('Controlla le formazioni.')
+ const score=recordedScore(match,rows)
+ const stats=Object.fromEntries(players.map(id=>[id,[rows[id][0],rows[id][1],0,0]]))
+ return {stats,score,done:true,scoring:4}
+}
+
+// Frammento privato di anteprima. I due gruppi devono corrispondere alle formazioni salvate.
+export function reportDraft(match,parts){
+ if(match.done||parts.length!==2)throw Error('Bozza non disponibile.')
+ const rows={}
+ for(const [index,team] of [match.a,match.b].entries()){
+  const entries=parts[index].split(',')
+  if(team.length!==entries.length)throw Error('Formazioni diverse dalla bozza.')
+  for(const entry of entries){
+   const fields=/^([a-zA-Z0-9_-]+):([0-9]{1,2}):([0-9]{1,2})$/.exec(entry)
+   if(!fields||!team.includes(fields[1])||Object.hasOwn(rows,fields[1]))throw Error('Controlla giocatori e squadre della bozza.')
+   rows[fields[1]]=[Number(fields[2]),Number(fields[3])]
+  }
+ }
+ return publishReport(match,rows).stats
+}
+
 export function contribution({result,row,votes,marks,scoring,awards=[]}){
+ if(scoring===4)return result+Math.min(1.5,row[0]*.5)+row[1]*.25
  if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)
  if(scoring===2)return result+Math.min(1.5,row[0]*.5)+Math.min(1.5,votes*.5)+Math.min(1.5,marks*.5)
  // I referti precedenti conservano la formula con cui sono stati registrati.

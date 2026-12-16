@@ -19,7 +19,7 @@ Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhos
 
 ## Album e storico individuale
 
-Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti restano in memoria durante la navigazione. A parità di valore si usa l’ordine alfabetico italiano. Il conteggio nel titolo indica il totale della rosa. La vista predefinita mostra partite, gol, e titoli MVP. Gli ordinamenti per azione sostituiscono il valore centrale per rendere il confronto omogeneo.
+Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti restano in memoria durante la navigazione. A parità di valore si usa l’ordine alfabetico italiano. Il conteggio nel titolo indica il totale della rosa. La vista del gruppo mostra partite, gol e vittorie. Nella demo si mostrano i titoli MVP al posto delle vittorie. Gli ordinamenti per azione sostituiscono il valore centrale per rendere il confronto omogeneo.
 
 La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Bianchi e Neri. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Il totale Coccarde comprende i premi sportivi delle gare con `scoring: 3`, inclusi gli MVP. Il contatore MVP comprende anche i titoli storici.
 
@@ -88,10 +88,16 @@ La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifi
 
 1. **Convocazione.** Data locale `date` in formato AAAA-MM-GG, ora `time` in HH:mm, campo `place`, capienza pari `size` tra 4 e 16, liste `a` e `b` vuote. La proprietà `done` deve essere assente. Il server distingue l’assenza dalla presenza con valore falso.
 2. **Formazioni.** Le liste contengono gli ID dei Bianchi e dei Neri. Le risposte possono ancora cambiare. Se i presenti non corrispondono più alle formazioni, l’interfaccia chiede di rigenerare prima di aprire il referto.
-3. **Risultato confermato.** `done=true`. Ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Bianchi, somma gol Neri]. `eligible` associa a ogni partecipante il valore true. Il voto è aperto se manca `tally`. Le altre statistiche contano già.
+3. **Risultato confermato.** `done=true`. Ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Bianchi, somma gol Neri]. Con `scoring: 4` la gara termina qui. Nei formati con votazione `eligible` associa a ogni partecipante il valore true e il voto è aperto se manca `tally`.
 4. **Voto chiuso.** `tally` associa a ogni partecipante il totale dei voti. Valori mancanti negli esempi storici equivalgono a zero. Le regole del premio dipendono dalla versione del referto. Nessun titolo se tutti hanno zero voti.
 
 Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQL considera attendibile l’organizzatore quando salva l’intero documento. Per un’importazione verificare riferimenti, dimensioni, disgiunzione delle squadre e somme prima di scrivere.
+
+### Referto diretto del gruppo
+
+Con `scoring: 4` il master registra solo le azioni confermate. La riga è [gol, assist, 0, 0]. Le due squadre devono avere la stessa dimensione, senza duplicati. Gli assist totali non superano i gol della squadra e ogni giocatore può assistere solo i compagni. Non si creano `eligible`, `tally` o `judgments`. Senza `eligible` la funzione SQL rifiuta il voto. I referti storici conservano versione, regole e accesso ai risultati precedenti. Il radar a sei assi resta legato alle gare di versione 3.
+
+Il frammento facoltativo `#referto/ID_GARA/BIANCHI/NERI` apre una bozza per il master. Ogni gruppo elenca le triple `ID:GOL:ASSIST` separate da virgole. Esempio inventato `#referto/g1/a:2:0,b:0:1/c:1:0,d:0:0`. Usare un link privato, perché i dati della bozza sono leggibili nel frammento. Ogni partecipante deve comparire una volta nella squadra corretta. Non si salva nulla aprendo il link. Se il referto esiste, viene mostrato solo il risultato salvato. Una correzione esplicita sostituisce le statistiche sulla stessa gara, con verifica dello stato e della revisione. La classifica è ricalcolata dallo storico.
 
 ### Sostituzione prima del referto
 
@@ -126,6 +132,8 @@ Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico conclus
 
 ```text
 esito = 1 se vittoria, 0 se pareggio, -1 se sconfitta
+per scoring = 4
+  contributo = esito + min(1.5, 0.5 × gol) + 0.25 × assist
 per scoring = 3
   azioni = min(1.5, 0.5 × gol)
   bonus = 1 × MVP vinto + 0.5 × numero di altre coccarde sportive vinte
@@ -141,7 +149,7 @@ forma = somma di contributo × 0.82^i
 rating = limita tra 1 e 99 il valore floor(base + forma + 0.5)
 ```
 
-Arrotondare una volta sola alla fine. In assenza di partite vale la base. Con la formula in prova, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. Gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
+Arrotondare una volta sola alla fine. In assenza di partite vale la base. Con la versione 4, una vittoria con quattro gol e un assist vale 2,75 punti. Con base 50 e nessun’altra gara, la figurina mostra 53. Con la versione 3, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. In questo esempio di versione 3 gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
 
 ## Grafico a sei assi
 
@@ -175,7 +183,7 @@ costo = differenza delle somme dei rating
 
 ## Contratto dell’API condivisa storica
 
-La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. Questo contratto supporta solo il singolo voto MVP e la formula precedente. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
+La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. I nuovi referti usano `save` senza voti. Per le gare storiche abilitate il server supporta il singolo voto MVP. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
 
 Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase autenticata. Ad esempio `{"action":"reply","payload":{"mid":"g1","pid":"p1","value":"yes"}}`. Gli identificativi di esempio sono inventati. Le scritture restituiscono true oppure un errore SQL. Una nuova lettura recupera lo stato risultante.
 
