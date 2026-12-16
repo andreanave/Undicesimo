@@ -1,3 +1,4 @@
+import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote} from './store.js'
 import {generate,stats,playerHistory,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,icon,jersey} from './art.js'
@@ -7,7 +8,7 @@ const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">$
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
-let view='presenze',page=location.hash==='#giocatori'?1:0,filter='all',variant=0,P,M,m,mid,timer
+let view='squadre',page=location.hash==='#giocatori'?1:0,filter='all',variant=0,P,M,m,mid,timer
 function toast(t){
  $('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4200)
 }
@@ -43,7 +44,7 @@ function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.slice(1)
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name.split(' ')[0]||'Account')}</b>`+icon('down',16),'account')}`}</div>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate){
   main.innerHTML=`<section class="gate"><h2>Accedi a Undicesimo</h2>${s.gate==='login'?btn('login','Accedi con Google','primary'):`<p>Invia il tuo nome all’organizzatore per collegare la scheda giocatore.</p><p>Il tuo codice è <strong>${s.uid}</strong></p>${btn('request','Richiedi accesso','primary')} ${btn('logout','Esci')}`}</section>`
   return
@@ -59,14 +60,20 @@ function render(){
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
 }
+function venue(g){
+ const place=esc(g.place)
+ return g.place===fixture.place
+  ? `<a target="_blank" rel="noopener noreferrer" href="${esc(fixture.map)}" title="Apri il campo in Google Maps">${place}</a>`
+  : place
+}
 function dashboard(){
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
- <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${esc(m.place)}</span></div>
- <div class="actions">${m.done?btn('vote',icon('cup')+(m.tally?'Risultati MVP':'Vota MVP'),'primary'):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account','Collega profilo','primary')}
+ <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
+ <div class="actions">${m.done?btn('vote',icon('cup')+(m.tally?'Risultati MVP':'Vota MVP'),'primary'):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Collega profilo','primary')}
  ${btn('share',icon('whatsapp',20)+'Condividi','share')}</div></div>
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
@@ -76,50 +83,53 @@ function dashboard(){
  ${players.map(id=>person(id,chip(id)+`<span class="pill ${answer(id)}"><i></i>${status[answer(id)]}</span>`,'','attendance')).join('')||'<p>Nessun giocatore</p>'}
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
- <div class="line">${title('pitch','Squadre')}${!m.done&&s.admin?btn('generate',icon('shuffle',17)+(m.a?.length?'Rigenera':'Genera squadre'),'primary compact'):''}</div>
+ <div class="line">${title('pitch',m.official?'Squadre ufficiali':'Squadre')}${!m.done&&s.admin&&!m.official?btn('generate',icon('shuffle',17)+(m.a?.length?'Rigenera':'Genera squadre'),'primary compact'):''}</div>
  ${pitch()}
- ${!m.done&&s.admin&&m.a?.length?btn('result',icon('plus')+'Registra risultato','wide'):''}
+ ${!m.done&&s.admin&&m.official&&changedAttendance()?btn('generate',icon('shuffle')+'Rigenera squadre','wide'):!m.done&&s.admin&&m.a?.length?btn('result',icon('plus')+'Registra risultato','wide'):''}
  </section></div>`
+}
+function changedAttendance(){
+ return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
 }
 function pitch(){
  let teams=[m.a||[],m.b||[]],ready=teams[0].length
  if(!ready)return '<div class="field empty">Le squadre appariranno qui</div><p>Per generarle servono almeno 4 presenze, in numero pari.</p>'
  const avg=t=>(t.reduce((n,id)=>n+score(id),0)/t.length).toFixed(1).replace('.',',')
- const stale=!m.done&&(present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes'))
- return `<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Rossi':'Blu'} <b>${avg(t)}</b></span>`).join('')}</div>
+ const stale=!m.done&&changedAttendance()
+ return `<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Neri':'Bianchi'} <b>${avg(t)}</b></span>`).join('')}</div>
  <div class="field"><div class="lines"><i></i><i></i></div>
  ${teams.map((t,i)=>{
-  const sorted=[...t].sort((a,b)=>roles.indexOf(P[a].role)-roles.indexOf(P[b].role))
+  const sorted=m.official?t:[...t].sort((a,b)=>roles.indexOf(P[a].role)-roles.indexOf(P[b].role))
   const coords=t.length===5?[[10,50],[24,21],[24,79],[39,34],[39,66]]:sorted.map((_,k)=>[10+14*(k%3),100*(Math.floor(k/3)+1)/(Math.ceil((t.length-k%3)/3)+1)])
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
-   return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(k+1,!i)}<span>${name(id).split(' ')[0]}</span></button>`
+   return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${name(id)}</span></button>`
   }).join('')
  }).join('')}</div>
  ${stale?'<p class="warn">Presenze cambiate. Rigenera le squadre prima di registrare il risultato.</p>':''}`
 }
 function results(){
- return title('cup','Risultato')+`<h1>Blu ${m.score.join(' – ')} Rossi</h1>`+(s.admin&&!m.tally?btn('finish','Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Blu':'Rossi')+' · '+m.stats[id].map((v,i)=>v+' '+fields[i].toLowerCase()).join(' · '))).join('')
+ return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish','Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>v+' '+fields[i].toLowerCase()).join(' · '))).join('')
 }
 const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<label>${label}<input name="${key}" type="${type}" value="${esc(v)}" ${extra}></label>`
 function select(label,key,options,current){
  return `<label>${label}<select name="${key}">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
 }
-const roleNames=['Portieri','Difensori','Centrocampisti','Attaccanti']
-const roleCodes=['POR','DIF','CEN','ATT']
+const roleNames=['Portieri','Difensori','Centrocampisti','Attaccanti','Da definire']
+const roleCodes=['POR','DIF','CEN','ATT','OVR']
 let roleFilter='all',order='name'
 const statIndex={goals:0,assists:1,saves:2,tackles:3}
 function sticker(id,r,metric='name'){
  const p=P[id],i=roles.indexOf(p.role)
  const stat=statIndex[metric]??(i===0?2:0)
- return `<span class="foil position-${i}">
+ return `<span class="foil position-${i===4?p.look%4:i}">
   <span class="artwork">
    <span class="overall"><b>${r.rating}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}
-   <span class="emblem">${icon('shirt',20)}<b>11</b></span>
+   <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
   <span class="player-name">${name(id)}</span>
-  <span class="player-role">${esc(p.role)}${id===s.me?' · Tu':''}</span>
+  <span class="player-role">${i===4?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
   <span class="mini-stats">${[r.games,r.totals[stat],r.mvp].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],'MVP'][j]}</span>`).join('')}</span>
  </span>`
 }
@@ -149,12 +159,12 @@ function profile(id){
  const delta=r.rating-p.base
  const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
  const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals]
- const recent=history.slice(0,5).map(({key,result,blue,row,mvp})=>{
+ const recent=history.slice(0,5).map(({key,result,white,row,mvp})=>{
   const g=M[key]
   const label=result===0?'Pareggio':result>0?'Vittoria':'Sconfitta'
   const counts=row.map((n,i)=>n?n+' '+fields[i].toLowerCase():'').filter(Boolean)
-  const scoreline=(blue?g.score:[...g.score].reverse()).join('–')
-  return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${blue?'Blu':'Rossi'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
+  const scoreline=(white?g.score:[...g.score].reverse()).join('–')
+  return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
  }).join('')
  open('Scheda giocatore',`<div class="featured">${sticker(id,r)}</div>
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
@@ -165,16 +175,18 @@ function profile(id){
  dialog.scrollTop=0
 }
 function edit(id){
- const p=P[id]||{base:75}
- open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome e cognome','name',p.name)+input('Specialità','quality',p.quality,'text','maxlength="60"')+
+ const p=P[id]||{base:75,role:'Da definire'}
+ open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome o soprannome','name',p.name)+
+ input('Numero di maglia','number',p.number,'number','min="1" max="99"')+input('Specialità','quality',p.quality,'text','maxlength="60"')+
  select('Ruolo','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)+
  input('Rating iniziale','base',p.base,'number','min="1" max="99" required')+
  input('Altezza (cm)','height',p.height,'number','min="50" max="260"')+input('Peso (kg)','weight',p.weight,'number','min="20" max="300"'),
  async f=>{
  if(!f.name.trim())throw Error('Inserisci il nome.')
+ if(f.number&&Object.entries(P).some(([k,p])=>k!==id&&+p.number===+f.number))throw Error('Numero di maglia già assegnato.')
  const key=id||crypto.randomUUID()
  if(page===1&&roleFilter!==f.role)roleFilter='all'
- await updateData(d=>d.players[key]={...f,name:f.name.trim(),base:+f.base,look:p.look??Object.keys(P).length})
+ await updateData(d=>d.players[key]={...f,name:f.name.trim(),number:+f.number||null,base:+f.base,look:p.look??Object.keys(P).length})
  if(local&&!s.me)await write('me',key)
  })
 }
@@ -190,9 +202,9 @@ function schedule(modify){
  })
 }
 function result(){
- if(ids(m).some(id=>answer(id)!=='yes')||present().length!==ids(m).length)throw Error('Rigenera le squadre.')
+ if(changedAttendance())throw Error('Rigenera le squadre.')
  const key=mid,match=m
- open('Registra risultato','<p>Il punteggio si calcola dai gol. Dopo il salvataggio si apre il voto MVP.</p>'+[m.a,m.b].map((team,i)=>`<h3>${i?'Rossi':'Blu'}</h3>`+team.map(id=>`<div class="stat"><strong>${name(id)}</strong>${fields.map((v,j)=>input(v,id+j,0,'number','min="0" max="99" required')).join('')}</div>`).join('')).join(''),async f=>{
+ open('Registra risultato','<p>Il punteggio si calcola dai gol. Dopo il salvataggio si apre il voto MVP.</p>'+[m.a,m.b].map((team,i)=>`<h3>${i?'Neri':'Bianchi'}</h3>`+team.map(id=>`<div class="stat"><strong>${name(id)}</strong>${fields.map((v,j)=>input(v,id+j,0,'number','min="0" max="99" required')).join('')}</div>`).join('')).join(''),async f=>{
   const stats={},eligible={}
   ids(match).forEach(id=>{stats[id]=fields.map((_,j)=>+f[id+j]);eligible[id]=true})
   const score=[match.a,match.b].map(t=>t.reduce((n,id)=>n+stats[id][0],0))
@@ -206,17 +218,27 @@ function result(){
 }
 function mvp(){
  if(m.tally)return open('Voti MVP',Object.entries(m.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>person(id,n+' voti')).join(''))
+ if(local&&!s.me)return account()
  if(!ids(m).includes(s.me))throw Error('Votano solo i partecipanti.')
- open('Chi è stato il migliore?',`<p>Un solo voto, anche per un avversario. Il gruppo vedrà solo i totali. In modalità Supabase il conteggio è separato dall’elenco dei votanti.</p>${ids(m).filter(id=>id!==s.me).map(id=>person(id,icon('cup'),m.a.includes(id)?'Blu':'Rossi','cast')).join('')}`)
+ open('Chi è stato il migliore?',`<p>Un solo voto, anche per un avversario. Il gruppo vedrà solo i totali. In modalità Supabase il conteggio è separato dall’elenco dei votanti.</p>${ids(m).filter(id=>id!==s.me).map(id=>person(id,icon('cup'),m.a.includes(id)?'Bianchi':'Neri','cast')).join('')}`)
 }
 function account(){
- const options=Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))
- if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina esempio','wide')}`,f=>f.me&&write('me',f.me))
+ const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
+ if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('logout','Esci')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
 }
 function share(){
  const url=location.href.split('#')[0]+'#'+mid
- const text=`⚽ Undicesimo · ${date(m)} alle ${m.time} · ${m.place}\n${m.done?'Vota il tuo MVP!':'Ci sei? Segna la presenza qui'}\n${url}`
+ const lines=[`⚽ Undicesimo · ${date(m)} alle ${m.time}`,m.place]
+ if(m.place===fixture.place)lines.push(fixture.map)
+ if(m.official&&!m.done&&!changedAttendance()){
+  lines.push('','SQUADRE UFFICIALI',...['BIANCHI','NERI'].map((team,i)=>
+   (i?'⚫ ':'⚪ ')+team+' · '+[m.a,m.b][i].map(id=>P[id].name).join(', ')))
+ }
+ if(m.done)lines.push(`Bianchi ${m.score.join(' – ')} Neri`)
+ if(!local)lines.push(m.done?'Vota il tuo MVP!':'Ci sei? Segna la presenza qui')
+ lines.push(url)
+ const text=lines.join('\n')
  open('Condividi su WhatsApp',`<p>${esc(text)}</p>${local?'<p class="warn">Demo locale. Il link non sincronizza le risposte degli amici. Attiva Supabase per giocare insieme.</p>':''}<a class="button primary wide" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${icon('whatsapp')} Apri WhatsApp</a>${btn('copy',icon('link')+'Copia link','wide')}`)
 }
 async function run(action,id){
@@ -248,8 +270,9 @@ async function run(action,id){
  case 'generate':{
   const group=present(),key=mid
   if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
-  variant=m.a?.length?variant+1:0
-  await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant)))
+  if(m.official&&!confirm('Sostituire le squadre ufficiali con una nuova proposta in questo browser?'))return
+  variant=m.a?.length&&!m.official?variant+1:0
+  await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant),{official:false}))
   return toast('Squadre aggiornate')
  }
  case 'result':return result()

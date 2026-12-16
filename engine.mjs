@@ -1,4 +1,5 @@
-export const roles=['Portiere','Difensore','Centrocampista','Attaccante']
+import {roster,fixture} from './rosa.mjs'
+export const roles=['Portiere','Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
 export const ids=m=>[...m.a,...m.b]
 export function playerHistory(data,id){
@@ -6,11 +7,11 @@ export function playerHistory(data,id){
   .filter(([,game])=>game.done&&ids(game).includes(id))
   .sort(([,a],[,b])=>b.date.localeCompare(a.date))
   .map(([key,game])=>{
-   const blue=game.a.includes(id)
-   const result=Math.sign(game.score[0]-game.score[1])*(blue?1:-1)
+   const white=game.a.includes(id)
+   const result=Math.sign(game.score[0]-game.score[1])*(white?1:-1)
    const votes=game.tally?.[id]||0
    const mvp=votes>0&&votes===Math.max(...Object.values(game.tally))
-   return {key,blue,result,votes,mvp,row:game.stats[id]}
+   return {key,white,result,votes,mvp,row:game.stats[id]}
   })
 }
 export function stats(data,id){
@@ -46,7 +47,7 @@ export function generate(data,players,variant=0){
   let cost=0
   const diff=fn=>Math.abs(a.reduce((n,i)=>n+fn(i),0)-b.reduce((n,i)=>n+fn(i),0))
   cost+=diff(i=>ratings[i])
-  roles.forEach((role,j)=>cost+=diff(i=>+(data.players[i].role===role))*(j?2:1000))
+  roles.slice(0,4).forEach((role,j)=>cost+=diff(i=>+(data.players[i].role===role))*(j?2:1000))
   for(const t of [a,b])t.forEach((id,k)=>t.slice(k+1).forEach(j=>cost+=pairs[id+'-'+j]*.6))
   options.push({a,b,cost})
  }
@@ -62,24 +63,21 @@ export function nextDate(days=0){
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 export function game(date){
- return {date,time:'21:00',place:'Centro Sportivo Aurora',size:10,a:[],b:[]}
+ return {date,time:fixture.time,place:fixture.place,size:10,a:[],b:[]}
 }
 export function demo(){
- const players={}, responses={next:{}},matches={}
- ;['Marco Rossi','Luca Bianchi','Davide Conti','Andrea Ferrari','Matteo Romano','Simone Costa','Fabio Greco','Alessandro Villa','Paolo Gallo','Nico Ricci','Giorgio Riva','Stefano Sala','Leo Russo','Diego Bruno'].forEach((name,i)=>{
-  players['p'+i]={name,role:roles[[3,0,2,1,3,1,0,2,1,3,0,1,2,3][i]],base:[83,81,84,78,80,83,82,79,79,85,77,80,82,78][i],look:i,height:170+i%7*3,weight:68+i,quality:['Tiro al volo','Mani di colla','Piede educato','Muro di quartiere','Fiuto del gol'][i%5]}
-  if(i<10||i>=12)responses.next['p'+i]=i<10?'yes':'no'
+ const players={}
+ roster.forEach(([id,name,number],look)=>{
+  players[id]={name,number,role:'Da definire',base:75,look}
  })
- const offset=(4-new Date().getDay()+7)%7||7
- for(let k=1;k<=5;k++){
-  const m=game(nextDate(offset-7*k)), all=Object.keys(players).slice(0,10).sort((x,y)=>Math.sin(+x.slice(1)*k)-Math.sin(+y.slice(1)*k))
-  m.a=all.slice(0,5);m.b=all.slice(5);m.stats={};m.done=true;m.tally={[all[1]]:4,[all[6]]:2}
-  all.forEach((id,i)=>m.stats[id]=players[id].role===roles[0]?[0,0,5+k,0]:[(k+i)%3,(i*k)%2,0,(k+i)%4])
-  m.score=[m.a,m.b].map(t=>t.reduce((n,id)=>n+m.stats[id][0],0))
-  matches['old'+k]=m
+ const match={
+  ...game(fixture.date),official:true,
+  a:[...fixture.whites],b:[...fixture.blacks]
  }
- const next=game(nextDate(offset))
- Object.assign(next,generate({players,matches},Object.keys(players).slice(0,10)))
- matches.next=next
- return {data:{players,matches,active:'next'},responses,members:{},requests:{},votes:{},uid:'demo',me:'p0',admin:true}
+ const active=fixture.id
+ const responses={[active]:Object.fromEntries(ids(match).map(id=>[id,'yes']))}
+ return {
+  data:{players,matches:{[active]:match},active},
+  responses,members:{},requests:{},votes:{},uid:'demo',me:null,admin:true
+ }
 }

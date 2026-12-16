@@ -20,7 +20,13 @@ Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhos
 
 Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti restano in memoria durante la navigazione. A parità di valore si usa l’ordine alfabetico italiano. Il conteggio nel titolo indica il totale della rosa. La vista predefinita mostra partite, parate per i portieri o gol per gli altri ruoli, e titoli MVP. Gli ordinamenti per azione sostituiscono il valore centrale per rendere il confronto omogeneo.
 
-La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Blu e Rossi. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Nessun campo aggiuntivo viene persistito.
+La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Bianchi e Neri. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Nessun campo aggiuntivo viene persistito.
+
+## Dati iniziali senza login
+
+[rosa.mjs](../rosa.mjs) contiene gli ID, i nomi pubblici e i numeri iniziali. Il numero di maglia è un intero facoltativo da 1 a 99, univoco nella rosa. I numeri iniziali sono estratti una sola volta e restano stabili fra dispositivi. Le maglie sul campo e le figurine leggono lo stesso campo `number`. La data è fissa e l’orario è locale italiano. Il campo apre la destinazione Maps quando il nome corrisponde a quello iniziale.
+
+Il valore iniziale è 75 e il ruolo provvisorio è “Da definire”. Questo ruolo non aggiunge penalità di posizione nel generatore. Le posizioni sul disegno non stabiliscono ruoli. La gara con `official=true` mantiene l’ordine delle formazioni ricevute. La rigenerazione richiede presenze cambiate e conferma esplicita, poi la gara perde lo stato ufficiale. Nessuna rigenerazione automatica.
 
 ## Struttura dei dati
 
@@ -39,13 +45,13 @@ Nello schema PostgreSQL `spogliatoio`, la tabella `club` contiene una sola riga 
 | members | Mappa UID autenticato → ID giocatore, con un solo account associato a ciascun profilo |
 | requests | Mappa UID → nome presentato nella richiesta di ingresso |
 
-Profilo. `name` è il nome completo. `role` ammette Portiere, Difensore, Centrocampista e Attaccante. `base` è un intero da 1 a 99. `look` seleziona l’avatar. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
+Profilo. `name` è il nome completo. `role` ammette Portiere, Difensore, Centrocampista, Attaccante e Da definire. `base` è un intero da 1 a 99. `look` seleziona l’avatar. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
 
 ### Ciclo di una gara
 
 1. **Convocazione.** Data locale `date` in formato AAAA-MM-GG, ora `time` in HH:mm, campo `place`, capienza pari `size` tra 4 e 16, liste `a` e `b` vuote. La proprietà `done` deve essere assente. Il server distingue l’assenza dalla presenza con valore falso.
-2. **Formazioni.** Le liste contengono gli ID dei Blu e dei Rossi. Le risposte possono ancora cambiare. Se i presenti non corrispondono più alle formazioni, l’interfaccia chiede di rigenerare prima di aprire il referto.
-3. **Risultato confermato.** `done=true`. Ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Blu, somma gol Rossi]. `eligible` associa a ogni partecipante il valore true. Il voto è aperto se manca `tally`. Le altre statistiche contano già.
+2. **Formazioni.** Le liste contengono gli ID dei Bianchi e dei Neri. Le risposte possono ancora cambiare. Se i presenti non corrispondono più alle formazioni, l’interfaccia chiede di rigenerare prima di aprire il referto.
+3. **Risultato confermato.** `done=true`. Ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Bianchi, somma gol Neri]. `eligible` associa a ogni partecipante il valore true. Il voto è aperto se manca `tally`. Le altre statistiche contano già.
 4. **Voto chiuso.** `tally` associa a ogni partecipante il totale dei voti. Valori mancanti negli esempi storici equivalgono a zero. Il massimo positivo assegna il titolo MVP anche a più persone a pari merito. Nessun titolo se tutti hanno zero voti. Il bonus di rating dipende dai voti di ciascuno, anche se non vince.
 
 Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQL considera attendibile l’organizzatore quando salva l’intero documento. Per un’importazione verificare riferimenti, dimensioni, disgiunzione delle squadre e somme prima di scrivere.
@@ -67,7 +73,7 @@ Arrotondare una volta sola alla fine. In assenza di partite vale la base. Esempi
 ## Generazione delle squadre
 
 1. Prendere i presenti nell’ordine della rosa. L’interfaccia rifiuta presenze oltre la capienza. Il motore richiede un numero pari tra 4 e 16.
-2. Esaminare tutte le divisioni a metà mantenendo il primo giocatore nei Blu. Per gli altri tentare prima Blu e poi Rossi. Questo evita di contare due volte la stessa divisione a colori invertiti.
+2. Esaminare tutte le divisioni a metà mantenendo il primo giocatore nei Bianchi. Per gli altri tentare prima Bianchi e poi Neri. Questo evita di contare due volte la stessa divisione a colori invertiti.
 3. Per ogni coppia che finirebbe nello stesso gruppo, guardare le ultime otto gare concluse del **gruppo**, anche se i due erano assenti. Per ciascuna gara k, dalla più recente, sommare zero se non erano compagni, altrimenti 1,5 in caso di vittoria insieme o 1 negli altri casi, moltiplicato per 0,8 elevato a k.
 4. Calcolare il costo usando le differenze assolute fra le due squadre. Contare ciascuna coppia una sola volta.
 
