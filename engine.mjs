@@ -83,7 +83,7 @@ export function demo(){
  const active=fixture.id
  const responses={[active]:Object.fromEntries(ids(match).map(id=>[id,'yes']))}
  return {
-  ratingVersion:2,data:{players,matches:{[active]:match},active},
+  ratingVersion:2,avatarVersion:1,data:{players,matches:{[active]:match},active},
   responses,members:{},requests:{},votes:{},uid:'demo',me:null,admin:true
  }
 }

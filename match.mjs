@@ -3,12 +3,20 @@ export const startingRating=50
 export const shiftMinutes=6
 
 export function migrateLocal(saved){
- if(!saved || saved.ratingVersion===2)return saved
- for(const player of Object.values(saved.data.players??{})){
-  player.base=startingRating
-  if(player.role==='Portiere')player.role='Da definire'
+ if(!saved)return saved
+ const players=Object.values(saved.data.players??{})
+ if(saved.ratingVersion!==2){
+  for(const player of players){
+   player.base=startingRating
+   if(player.role==='Portiere')player.role='Da definire'
+  }
+  saved.ratingVersion=2
  }
- saved.ratingVersion=2
+ if(saved.avatarVersion===undefined){
+  // Gli avatar di prova erano modificabili da qualsiasi profilo.
+  for(const player of players)delete player.face
+  saved.avatarVersion=1
+ }
  return saved
 }
 

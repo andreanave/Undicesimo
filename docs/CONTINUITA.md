@@ -32,7 +32,7 @@ Confrontare le revisioni remote prima di pubblicare. Se nel frattempo è stato c
 
 - Leggere le differenze rispetto alla base della PR, compresi cambi già presenti e file non tracciati. Non dedurre lo stato dell’ambiente di produzione dal nome del ramo.
 - Verificare che config.js descriva la modalità attesa. La demo locale usa la chiave localStorage `undicesimo-rosa-v1`. Il vecchio archivio `spogliatoio-v1` resta intatto e non viene importato. I dati appartengono all’origine del sito, quindi un cambio di dominio può renderli inaccessibili.
-- Per una versione condivisa controllare deployment, URL di ritorno OAuth, funzione SQL e associazione dell’organizzatore. Le istruzioni sono nel [README](../README.md). La configurazione dei servizi esterni è separata dai file Git.
+- Per una versione condivisa controllare deployment, autenticazione, funzione SQL e associazione dell’organizzatore. Vedere il [piano degli accessi](ACCESSI.md). La configurazione dei servizi esterni è separata dai file Git.
 - Aggiornare le istruzioni sulle differenze rispetto alla versione precedente. Se cambiano le regole, modificare insieme esempio, test, specifiche e spiegazione in app. Annotare in CHANGELOG.md eventuali differenze intenzionali.
 
 ## Prove di accettazione
@@ -76,6 +76,14 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 Al primo avvio con dati della rosa privi di `ratingVersion: 2`, il browser copia `undicesimo-rosa-v1` in `undicesimo-rosa-v1-pre50`. Cambia tutte le basi, comprese quelle personalizzate, a 50. Il vecchio ruolo Portiere diventa Da definire. Le modifiche successive alla base sono rispettate. Profili, presenze, partite e voti precedenti rimangono disponibili. Il vecchio spazio con i giocatori inventati resta separato.
 
 Le bozze in `undicesimo-referto:` dipendono da gara e ordine delle squadre. Il ripristino esplicito del gruppo elimina anche bozze e copia precedente. Per tornare alla PR #4 salvare prima privatamente una copia delle chiavi del browser. Dopo aver ripristinato il codice precedente, copiare il valore di `undicesimo-rosa-v1-pre50`, se presente, in `undicesimo-rosa-v1` sullo stesso dominio e ricaricare. La copia precedente non comprende le modifiche successive. Se manca, conservare i nuovi dati separatamente e usare un profilo del browser pulito. Le nuove votazioni aperte non sono compatibili con il client precedente.
+
+## Figurine in incognito
+
+La nuova demo imposta `avatarVersion: 1` nella radice di `undicesimo-rosa-v1`. Al primo caricamento di uno stato senza questa versione, copia i soli volti esistenti in `undicesimo-rosa-v1-old-faces` come mappa ID → face, rimuove i campi `face` dalle schede attive e salva la versione. Sullo stesso browser i nuovi salvataggi sopravvivono ai ricaricamenti. Nessun aggiornamento al database. Il ripristino completo del gruppo elimina anche la copia dei volti.
+
+Per recuperare un vecchio volto, conservare privatamente una copia delle due chiavi. In una sola scheda del browser, con l’app chiusa durante la modifica, verificare l’ID e ricopiare il suo oggetto dalla mappa in `data.players[ID].face` nello stato principale. Conservare `avatarVersion: 1` e ricaricare. Per tornare a `9c8628b` usare una copia precedente dello stato insieme al vecchio codice in un ambiente separato. Il vecchio client genera volti anche senza `face`.
+
+Provare una rosa nuova e una con avatar precedenti, chiudere una prima anteprima senza salvare, salvare un solo volto, cambiare profilo, ricaricare, annullare una rimozione e infine confermarla. Confrontare rosa, voti, presenze e storico prima e dopo.
 
 ## Compatibilità di coccarde e avatar
 

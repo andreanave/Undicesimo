@@ -147,7 +147,7 @@ test('Pesi moderati e indipendenti, niente malus per i dati mancanti',()=>{
 })
 
 import {awardsFor,teamWinner,categories,funCategories,withSubstitute,awardPoints} from './match.mjs'
-import {avatar,faceFor,faceOptions,markKeys} from './art.js'
+import {avatar,hasAvatar,faceFor,faceOptions,markKeys} from './art.js'
 
 const paired={...match,scoring:3}
 test('Ogni partecipante può scegliere entrambi i colori per tutte le voci',()=>{
@@ -205,7 +205,7 @@ test('Avatar compatibili, valori sconosciuti ignorati, anteprima e figurina pers
  for(const [key,[,opts]] of Object.entries(faceOptions)){
   const face={...original,[key]:(original[key]+1)%opts.length}
   for(const portrait of [true,false]){
-   assert.notEqual(avatar(p,portrait),avatar({...p,face},portrait))
+   assert.notEqual(avatar({...p,face:original},portrait),avatar({...p,face},portrait))
   }
  }
 })
@@ -299,4 +299,37 @@ test('Premi facoltativi per colore, separati da coccarde, radar, rating e squadr
   assert.deepEqual(skillProfile(playerHistory(after,id)),skillProfile(playerHistory(before,id)))
  }
  assert.deepEqual(generate(after,ids(paired)),generate(before,ids(paired)))
+})
+
+test('Figurine e miniature mostrano il punto interrogativo fino al salvataggio',()=>{
+ const players=Object.values(demo().data.players)
+ for(const p of [...players,{look:7,face:{}},{face:{cut:99,other:1}},{face:null}]){
+  assert.equal(hasAvatar(p),false)
+  const preview={...p,face:faceFor(p)}
+  assert.equal(hasAvatar(preview),true)
+  for(const portrait of [true,false]){
+   assert.match(avatar(p,portrait),/aria-label="Avatar da creare"/)
+   assert.doesNotMatch(avatar(preview,portrait),/incognito/)
+  }
+  assert.equal(hasAvatar(p),false)
+ }
+})
+
+test('Il primo avvio azzera solo i vecchi avatar e lascia intatte le nuove personalizzazioni',()=>{
+ const saved=demo()
+ delete saved.avatarVersion
+ saved.me='p0'
+ Object.assign(saved.data.players.p0,{nickname:'Leo',bio:'Bomber',base:57})
+ saved.votes={esempio:{claims:{p0:1},counts:{}}}
+ const expected=structuredClone(saved)
+ expected.avatarVersion=1
+ saved.data.players.p0.face={freckles:1}
+ saved.data.players.p1.face={hat:3}
+ assert.deepEqual(migrateLocal(saved),expected)
+ saved.data.players.p1.face={hat:0}
+ const personalized=structuredClone(saved)
+ assert.deepEqual(migrateLocal(saved),personalized)
+ assert.equal(hasAvatar(saved.data.players.p1),true)
+ const blank={data:{},ratingVersion:2}
+ assert.deepEqual(migrateLocal(blank),{data:{},ratingVersion:2,avatarVersion:1})
 })

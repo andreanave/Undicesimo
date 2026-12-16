@@ -104,8 +104,29 @@ export function faceFor(p){
  }
  return defaults
 }
+export function hasAvatar(p){
+ return Object.entries(faceOptions).some(([key,[,options]])=>{
+  const index=p?.face?.[key]
+  return Number.isInteger(index)&&index>=0&&index<options.length
+ })
+}
+function incognito(portrait){
+ const head=`<path d="M25 3C14 3 10 11 11 21Q8 21 10 27L13 29Q15 35 19 37V42L25 46L31 42V37Q35 35 37 29L40 27Q42 21 39 21C40 11 36 3 25 3Z" fill="#102738" stroke="#fff9" stroke-width="1"/>
+ <path d="M19 16C19 9 31 9 31 16C31 21 25 20 25 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+ <circle cx="25" cy="30" r="2.1" fill="#fff"/>`
+ const label='role="img" aria-label="Avatar da creare"'
+ if(!portrait)return `<svg class="avatar incognito" viewBox="0 0 50 50" ${label}>
+ <rect width="50" height="50" fill="#d2e7df"/>${head}
+ <path d="M3 52Q4 44 19 39L25 43L31 39Q46 44 47 52" fill="#102738"/></svg>`
+ return `<svg class="portrait incognito" viewBox="0 0 74 66" ${label}>
+ <g transform="translate(12 0)">${head}</g>
+ <path d="M2 66L7 50Q9 47 13 46L30 40L37 46L44 40L61 46Q65 47 67 50L72 66" fill="#102738" stroke="#fff9" stroke-width="1"/>
+ <path d="M10 50L26 44M10 54L26 48M48 44L64 50M48 48L64 54M29 41L37 48L45 41" fill="none" stroke="var(--kit)" stroke-width="2"/>
+ <path d="M46 52H54V57L50 60L46 57Z" fill="var(--kit)"/></svg>`
+}
 export function avatar(p,portrait=false){
  if(!p)return icon('people')
+ if(!hasAvatar(p))return incognito(portrait)
  const i=p.look||0,bg=['#ffd68a','#b7dafa','#cdbafb','#b5debe','#ffc2a9','#a4dbdb'][i%6]
  const face=faceFor(p),skin=faceOptions.skin[2][face.skin],hair=faceOptions.hair[2][face.hair]
  const opening=`<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
