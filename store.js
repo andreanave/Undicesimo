@@ -1,7 +1,8 @@
 import {supabaseConfig} from './config.js'
 import {demo} from './engine.mjs'
 export const local=!supabaseConfig
-const key='spogliatoio-v1'
+// Mantieni separati i vecchi esperimenti con profili fittizi.
+const key='undicesimo-rosa-v1'
 export const state=local?JSON.parse(localStorage.getItem(key))||demo():{data:{},responses:{},members:{},requests:{},votes:{}}
 let db,refresh,lastRead=0,previous=''
 async function rpc(action,payload={}){

@@ -64,9 +64,9 @@ small{color:var(--green);font-size:12px;padding:2px 6px;background:#e8f5ed;borde
 .legend{margin:23px 0 14px;padding:0 3px}
 .legend span{font-size:16px;font-weight:720;gap:8px}
 .legend i{height:11px;width:11px}
-.c0{background:#2469fa}.c1{background:#ff5939}
-.legend b{font-size:13px;padding:3px 7px;border-radius:7px;background:#eef3ff;color:#235bc3}
-.legend span+span b{background:#fff0eb;color:#cc462a}
+.c0{background:white;border:1px solid #87938d}.c1{background:#181b20}
+.legend b{font-size:13px;padding:3px 7px;border-radius:7px;background:#eff2ef;color:#30433a}
+.legend span+span b{background:#181b20;color:white}
 .field{position:relative;aspect-ratio:1.49;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#fff0 0 10%,#ffffff0d 10% 20%),linear-gradient(155deg,#3b9c68,#217c51);box-shadow:inset 0 0 25px #143d3926;container-type:inline-size}
 .lines,.lines i,.lines:before,.lines:after{position:absolute;border:2px solid #fff9}
 .lines{inset:4% 3%;background:linear-gradient(90deg,transparent calc(50% - 1px),#fff9 0 calc(50% + 1px),transparent 0)}
@@ -76,7 +76,7 @@ small{color:var(--green);font-size:12px;padding:2px 6px;background:#e8f5ed;borde
 .lines i+i{width:1.6%;left:49.2%;background:white;border:0}
 .player{position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:2px;padding:0;color:white;background:none;font-size:clamp(10px,2.55cqw,15px);text-shadow:0 1px 3px #122e24;max-width:20%}
 .player:hover,.player:active{transform:translate(-50%,-50%) scale(1.09)}
-.player span{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+.player span{max-width:19cqw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .player svg{width:8.5cqw;filter:drop-shadow(0 3px 2px #0f302040)}
 .empty{display:grid;place-items:center;color:white;margin-top:20px}
 .wide{width:100%;border:1px solid var(--line);margin-top:15px;overflow-wrap:anywhere}
@@ -184,3 +184,12 @@ dialog .error{color:#af3520}
 @media(max-width:620px){.roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.album-tools label{max-width:none}.album-tools{gap:9px;margin:0 0 5px}}
 dialog>.line{position:sticky;top:0;background:#fff;z-index:3}
 dialog [data-act="close"]{min-width:44px;min-height:44px;margin:-6px}
+
+.meta a{text-decoration:underline;text-underline-offset:3px}
+.player-role{font-size:max(9px,4.85cqw)}
+.final-score{font-size:clamp(23px,6vw,32px)}
+@media(max-width:670px){
+ .meta a{font-size:12px}
+ .player{font-size:3.1cqw}
+ .player svg{width:9.5cqw}
+}

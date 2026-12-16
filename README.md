@@ -1,6 +1,6 @@
 # Undicesimo - L’assistente delle tue partite
 
-Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. I giocatori di esempio sono inventati.
+Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Le modifiche successive restano nel browser di chi le inserisce.
 
 ## Come orientarsi
 
@@ -14,17 +14,25 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
 
+## Prima partita e rosa
+
+La pagina si apre sulle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.
+
+I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Scegli profilo seleziona chi stai impersonando sul dispositivo. Non autentica la persona. Per registrare il risultato del gruppo usa un unico dispositivo fino all’attivazione della modalità condivisa. Se le presenze cambiano puoi riportarle allo stato iniziale oppure confermare la sostituzione delle formazioni.
+
+La versione precedente con i giocatori inventati rimane separata in memoria. Nessuna partita di prova è attribuita alla nuova rosa. Da Profilo puoi ripristinare la formazione iniziale. Questa operazione elimina le nuove modifiche locali dopo conferma.
+
 ## Album senza login
 
 Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) dopo la pubblicazione. La demo conserva le modifiche nel browser e non comunica con Supabase. Il link apre la stessa sezione su un altro telefono, senza trasferire i profili locali.
 
 - Filtra per ruolo e ordina per nome, rating, gol, assist, parate, recuperi o titoli MVP.
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
-- I colori indicano il ruolo. Il simbolo con l’11 identifica Undicesimo. Il numero grande è il rating. Per i portieri la figurina mostra le parate al posto dei gol. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Per i portieri la figurina mostra le parate al posto dei gol. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
 
 ## Prova locale
 
-Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina l’esempio. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
+Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina la rosa iniziale. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
 
 ## Pubblicazione su GitHub Pages
 
@@ -52,7 +60,7 @@ Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nom
 8. Gli amici accedono con Google e richiedono l’ingresso. Controlla con loro il codice UID attraverso un canale fidato, poi in Account associa ogni richiesta alla scheda corretta. Il nome dichiarato non prova l’identità. Per revocare l’accesso seleziona Nessun accesso. I dati già consultati non si possono ritirare.
 9. Prima di fare uso reale prova con due account e dati fittizi. Verifica approvazione, sincronizzazione delle presenze, voto e revoca. L’app aggiorna i dati ogni 15 secondi mentre è visibile e al ritorno in primo piano. Limiti e disponibilità del piano gratuito dipendono dai fornitori. Il client carica lo storico completo, adatto a piccoli gruppi.
 
-## Il giovedì sera
+## Come gestire una partita
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
 - Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli (priorità ai portieri) e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.

@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Rosa e squadre ufficiali · 16 dicembre 2026 · `feat/rosa-bianchi-neri`
+
+- Caricati 19 profili con maglie numerate e due squadre da cinque. Il collegamento al campo è disponibile nell’intestazione e nel messaggio WhatsApp. Le etichette delle squadre sono aggiornate fino al referto e alla votazione.
+- Nessun risultato precedente. Tutti partono da 75 in attesa di concordare il punteggio. Il profilo di chi apre il sito va scelto esplicitamente.
+- La nuova chiave locale lascia intatte le prove precedenti. Per il ripristino ripubblicare la versione della PR #3. Il database remoto rimane inattivo.
+- Verificati con Node composizione, numeri e storico vuoto. In Chromium controllati il passaggio dalla vecchia memoria, la partita, i due colori, i nominativi distinti, la condivisione senza invio, il referto e il voto locale.
+
 ## Figurine e statistiche · `feat/figurine-giocatori`
 
 - Obiettivo. Provare le schede da cellulare senza account. Il ramo parte dalla demo pubblica e lascia separata la PR #2.

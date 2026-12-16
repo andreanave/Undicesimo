@@ -31,7 +31,7 @@ Confrontare le revisioni remote prima di pubblicare. Se nel frattempo è stato c
 ## Che cosa controllare nel ramo
 
 - Leggere le differenze rispetto alla base della PR, compresi cambi già presenti e file non tracciati. Non dedurre lo stato dell’ambiente di produzione dal nome del ramo.
-- Verificare che config.js descriva la modalità attesa. La demo locale usa la chiave localStorage `spogliatoio-v1`. I dati appartengono all’origine del sito, quindi un cambio di dominio può renderli inaccessibili.
+- Verificare che config.js descriva la modalità attesa. La demo locale usa la chiave localStorage `undicesimo-rosa-v1`. Il vecchio archivio `spogliatoio-v1` resta intatto e non viene importato. I dati appartengono all’origine del sito, quindi un cambio di dominio può renderli inaccessibili.
 - Per una versione condivisa controllare deployment, URL di ritorno OAuth, funzione SQL e associazione dell’organizzatore. Le istruzioni sono nel [README](../README.md). La configurazione dei servizi esterni è separata dai file Git.
 - Aggiornare le istruzioni sulle differenze rispetto alla versione precedente. Se cambiano le regole, modificare insieme esempio, test, specifiche e spiegazione in app. Annotare in CHANGELOG.md eventuali differenze intenzionali.
 
@@ -42,11 +42,11 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Prova | Azione | Risultato previsto |
 | --- | --- | --- |
 | Telefono | Provare larghezze 320 e 390 px, poi desktop | Nome leggibile, azioni raggiungibili, nessuno scorrimento orizzontale, presenze e squadre su schede mobili |
-| Figurine | Aprire #giocatori in una nuova sessione, filtrare per portieri e ordinare per parate | Accesso diretto senza login. I portieri sono ordinati dal maggior numero di parate |
+| Figurine | Aprire #giocatori in una nuova sessione, filtrare per ruolo da definire e ordinare per parate | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
 | Scheda | Aprire un profilo senza partite, poi uno con storico e toccare una gara | Il primo mostra zeri e un messaggio. Il secondo apre il referto corretto |
-| Convocazione | In demo passare da 10 a 9 presenti e generare | Rifiuto del numero dispari. Tornando a 10, due squadre da 5 con un portiere per parte |
+| Convocazione | In demo selezionare un profilo presente, passare da 10 a 9 e provare a rigenerare | Rifiuto del numero dispari. Tornando a 10, le formazioni ufficiali restano intatte |
 | Cambio tardivo | Cambiare una presenza dopo la generazione | Segnalazione di formazioni superate e blocco all’apertura del referto |
-| Referto | Immettere tre gol per un solo Blu, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
+| Referto | Immettere tre gol per un solo giocatore dei Bianchi, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
 | Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |

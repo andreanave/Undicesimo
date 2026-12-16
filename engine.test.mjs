@@ -4,6 +4,7 @@ import {demo,stats,generate,ids,playerHistory} from './engine.mjs'
 test('Stessi presenti, squadre pari e portieri separati',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
+ data.players.p1.role='Portiere';data.players.p6.role='Portiere'
  for(let i=0;i<10;i++){
   const t=generate(data,players,i)
   assert.deepEqual(ids(t).sort(),players)
@@ -53,9 +54,28 @@ test('La scheda conta soltanto le gare giocate e legge il risultato dal lato del
  const recent=playerHistory(data,'a')
  assert.deepEqual(recent.map(g=>g.key),['win','draw','first'])
  assert.deepEqual(recent.map(g=>g.mvp),[true,false,false])
- assert.equal(recent[0].blue,false)
+ assert.equal(recent[0].white,false)
  assert.equal(recent[0].result,1)
  const r=stats(data,'a')
  assert.deepEqual([r.games,r.wins,r.draws,r.losses,r.mvp],[3,1,1,1,1])
  assert.deepEqual(r.totals,[3,0,0,3])
+})
+
+test('Rosa senza storico inventato, numeri distinti e due cinquine ufficiali stabili',()=>{
+ const {data,responses,me}=demo()
+ const players=Object.values(data.players)
+ assert.equal(players.length,19)
+ assert.equal(new Set(players.map(p=>p.name)).size,19)
+ assert.equal(new Set(players.map(p=>p.number)).size,19)
+ assert.ok(players.every(p=>Number.isInteger(p.number)&&p.number>=1&&p.number<=99))
+ assert.equal(me,null)
+ assert.equal(Object.keys(data.matches).length,1)
+ const match=data.matches[data.active]
+ assert.ok(match.official)
+ assert.deepEqual([match.date,match.time],['2026-12-16','20:00'])
+ assert.deepEqual([match.a.length,match.b.length],[5,5])
+ assert.equal(new Set(ids(match)).size,10)
+ assert.deepEqual(Object.keys(responses[data.active]).sort(),ids(match).sort())
+ assert.ok(ids(match).every(id=>responses[data.active][id]==='yes'&&stats(data,id).games===0))
+ assert.deepEqual(demo().data,data)
 })

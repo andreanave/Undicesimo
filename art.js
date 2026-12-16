@@ -42,8 +42,8 @@ export function avatar(p,portrait=false){
  <path d="M22 55L28 54L22 57" fill="var(--trim)"/>
  </svg>`
 }
-export const jersey=(n,blue)=>`<svg viewBox="0 0 46 41" width="42" aria-hidden="true">
- <path fill="${blue?'#2474fc':'#ff603f'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M15 2Q23 8 31 2L38 5L45 14L37 20L34 17V38Q23 40 12 38V17L9 20L1 14L8 5Z"/>
- <path fill="none" stroke="#fff" stroke-width="2" d="M16 3Q23 14 30 3M3 12l7 5M43 12l-7 5"/>
+export const jersey=(n,white)=>`<svg viewBox="0 0 46 41" width="42" aria-hidden="true">
+ <path fill="${white?'#fff':'#181b20'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M15 2Q23 8 31 2L38 5L45 14L37 20L34 17V38Q23 40 12 38V17L9 20L1 14L8 5Z"/>
+ <path fill="none" stroke="${white?'#586368':'#fff'}" stroke-width="2"  d="M16 3Q23 14 30 3M3 12l7 5M43 12l-7 5"/>
  <path opacity=".13" d="M12 17L15 13V34H31V13L34 17V38H12"/>
- <text x="23" y="28" fill="white" font-size="16" font-family="Arial" font-weight="bold" text-anchor="middle">${n}</text></svg>`
+ <text x="23" y="28" fill="${white?'#141c22':'#fff'}" font-size="16"  font-family="Arial" font-weight="bold" text-anchor="middle">${n}</text></svg>`
