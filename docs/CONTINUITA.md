@@ -17,7 +17,7 @@ node --test engine.test.mjs access.test.mjs
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Aprire http://localhost:3000/. Per eseguire le prove sono stati usati Node 24 e Python 3.12. Nessun pacchetto da installare per i test del motore. Se si dispone soltanto dello ZIP, i comandi Git non sono applicabili. Per recuperare lo storico da un pacchetto completo usare, in una cartella nuova, i comandi seguenti.
+Per le prove con dati locali aprire http://localhost:3000/?demo=1. Senza il parametro si contatta il progetto Supabase configurato. Per eseguire le prove sono stati usati Node 24 e Python 3.12. Nessun pacchetto da installare per i test del motore. Se si dispone soltanto dello ZIP, i comandi Git non sono applicabili. Per recuperare lo storico da un pacchetto completo usare, in una cartella nuova, i comandi seguenti.
 
 ```sh
 git clone -b feat/prima-versione Undicesimo.bundle Undicesimo
@@ -42,7 +42,7 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Prova | Azione | Risultato previsto |
 | --- | --- | --- |
 | Telefono | Provare larghezze 320 e 390 px, poi desktop | Nome leggibile, azioni raggiungibili, nessuno scorrimento orizzontale, presenze e squadre su schede mobili |
-| Figurine | Aprire #giocatori in una nuova sessione, filtrare per ruolo da definire e ordinare per gol | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
+| Figurine | Aprire ?demo=1#giocatori su localhost, filtrare per ruolo da definire e ordinare per gol | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
 | Scheda | Aprire un profilo senza partite, poi uno con storico e toccare una gara | Il primo mostra zeri e un messaggio. Il secondo apre il referto corretto |
 | Radar | Aprire una scheda senza gare e una con premi pubblicati. Toccare Velocità | Sei 50 iniziali. Solo Scatto aumenta Velocità. Controllare numeri, origine e conteggi |
 | Identità | Salvare soprannome e bio, aprire la rosa, ricaricare e poi cancellare i campi | Il nome per i voti e gli appunti rimane invariato. Il soprannome sparisce dopo il salvataggio dei campi vuoti |
@@ -122,12 +122,21 @@ Per provare i permessi senza dati reali, in una copia di sviluppo installare `np
 
 Per revocare, disabilitare l’utente da Authentication e rimuovere da SQL Editor la riga di `spogliatoio.activation` del solo UID verificato. Revocare le sessioni. Prima di assegnare la scheda a un sostituto rimuovere anche la vecchia associazione da `members`, conservando l’ID sportivo. Per il master controllare separatamente `owner_uid`. La revoca non cancella copie di dati già viste.
 
-Per sospendere il sito condiviso ripubblicare `supabaseConfig = null`. Per bloccare anche l’API revocare l’esecuzione di `public.calcetto(text,jsonb)` al ruolo authenticated. Non riaprire la vecchia API con gli account ancora da attivare. Per tornare alla versione `77855a3` usare codice e copia dati precedenti insieme in un ambiente separato. Gli indici precedenti dei volti sono conservati. La versione precedente può perdere le nuove opzioni se salva un ritratto aggiornato. Nessun nuovo azzeramento.
+Per sospendere il sito pubblicare una pagina di manutenzione su entrambi gli ingressi. Per bloccare anche l’API revocare l’esecuzione di `public.calcetto(text,jsonb)` al ruolo authenticated. Non riaprire la vecchia API con gli account ancora da attivare. Per tornare alla versione `77855a3` usare codice e copia dati precedenti insieme in un ambiente separato. Gli indici precedenti dei volti sono conservati. La versione precedente può perdere le nuove opzioni se salva un ritratto aggiornato. Nessun nuovo azzeramento.
 
 ## Primo accesso di prova e aggiornamento dei tagli
 
-Le pagine condividono il codice, ma solo `gruppo.html` usa il progetto Supabase indicato in config.js. In caso di trasferimento verificare URL, chiave pubblicabile e percorso degli inviti nel generatore. Una chiave di servizio non va mai nel client. Il collegamento della pagina non esegue SQL né crea utenti. La [verifica in sola lettura](../tools/verifica.sql) e la nuova protezione nello strumento degli inviti evitano di reinstallare su un gruppo popolato. Il file generato appartiene all’organizzatore e resta fuori da Git.
+Entrambe le pagine usano il progetto Supabase indicato in config.js. In caso di trasferimento verificare URL, chiave pubblicabile e percorso degli inviti nel generatore. Una chiave di servizio non va mai nel client. Il collegamento della pagina non esegue SQL né crea utenti. La [verifica in sola lettura](../tools/verifica.sql) e la nuova protezione nello strumento degli inviti evitano di reinstallare su un gruppo popolato. Il file generato appartiene all’organizzatore e resta fuori da Git.
 
 Provare la demo da 320, 390 e 1280 px. Controllare i segnaposto, scorrere tutte le lunghezze, provare un taglio nuovo con copricapo, salvare e riaprire la figurina. Verificare che un cambio di filtro non cambi il taglio. Aprire `gruppo.html` in un browser senza sessione e verificare la richiesta delle credenziali. Dopo aver collegato gli account provare l’accesso da due dispositivi, inclusi salvataggio del ritratto, cambio password obbligatorio e assenza dei comandi del master nel profilo giocatore.
 
 Per tornare a `7659b65` salvare lo stato locale e i dati remoti in privato. Il vecchio client non riconosce i tagli dal 16 al 31 e può perderli al salvataggio. Il ritorno alla sola demo rimuove l’ingresso al gruppo dal sito. Per disattivare l’API procedere anche alla revoca descritta sopra. Non cancellare le tabelle.
+
+## Accesso condiviso dalla pagina principale
+
+Nel passaggio da `1d5c81c` non servono installazioni SQL, nuovi inviti o importazioni. Conservare il progetto e le associazioni esistenti. I dati della vecchia demo su Pages restano nel browser di origine. Per recuperarli usare una copia privata dello stato di quella origine. Evitare di importare voti di prova nel gruppo. Impostare la lunghezza minima in Auth come indicato in [Accessi](ACCESSI.md). In caso di modifica del dominio, su quello nuovo occorre accedere di nuovo.
+
+1. Aprire la radice e `gruppo.html` senza sessione. Anche con `?demo=1` su Pages devono comparire login e requisiti. In locale la demo esplicita funziona senza Supabase.
+2. In un ambiente di prova aprire un invito e verificare che prima del cambio non compaiano le schede. Provare cinque caratteri, cifra mancante, simbolo mancante e conferma diversa. Controllare le spunte e provare sei caratteri con cifra e simbolo.
+3. Dalla scheda giocatore salvare avatar e presenza. In un altro browser senza sessione accedere dalla radice con lo stesso account e verificare entrambi i dati. Provare **Account → Cambia password** con password attuale errata e poi corretta. Ripetere l’accesso. Su un dispositivo condiviso uscire prima di passare al master.
+4. Per tornare a `1d5c81c` ripubblicare insieme HTML, moduli e CSS di quella versione e verificare la cache. La pagina principale torna ad aprire i dati locali e il gruppo resta su `gruppo.html`. Il vecchio modulo richiede 14 caratteri per le nuove attivazioni. Il ripristino del client non annulla i cambi password effettuati. Verificare separatamente i criteri del provider prima di modificarli.

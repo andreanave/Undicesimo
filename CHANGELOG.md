@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Gruppo online e password personale · `feat/password-personale`
+
+- Il link principale apre il gruppo Supabase per ritrovare i dati su altri dispositivi. Le sessioni restano distinte. Il percorso `gruppo.html` e gli inviti restano compatibili. La demo richiede `?demo=1` su localhost. Nessuna importazione o cancellazione dei dati locali.
+- Per facilitare il cambio da telefono il minimo passa da 14 a 6 caratteri con almeno una cifra e un simbolo. Requisiti visibili all’ingresso, verifica durante la digitazione e cambio volontario da Account. Il login continua ad accettare le credenziali esistenti. Aggiornate istruzioni private e spiegazione del rating condiviso.
+- Verificati 32 test Node, permessi SQL su PostgreSQL isolato, login mobile e flusso di attivazione, cambio e recupero di avatar e presenza su due browser con servizio simulato. Da verificare in dashboard il minimo di Auth e lo stato dei singoli account. Nessuna modifica remota a utenti e schema. Voto per squadra, verifica dei gol e sostituzioni rapide restano nella demo.
+
 ## Tagli e prova del gruppo · `feat/tagli-e-prova-gruppo`
 
 - Galleria di 32 tagli divisi per lunghezza, con 16 nuove opzioni. Rimosse le combinazioni preimpostate conservando i volti salvati. Logo e immagine del campo lasciano posto a segnaposto.

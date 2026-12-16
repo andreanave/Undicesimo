@@ -1,6 +1,6 @@
 # Due accessi distinti e cambio password obbligatorio
 
-La [pagina del gruppo](https://andreanave.github.io/Undicesimo/gruppo.html) usa Supabase. La [demo](https://andreanave.github.io/Undicesimo/) conserva i dati solo nel browser. Aprire il modulo di login dimostra che il client è configurato. La verifica del gruppo e la creazione degli utenti richiedono il pannello amministrativo. Il vecchio ramo di configurazione Google è superato.
+La [pagina principale](https://andreanave.github.io/Undicesimo/) e [gruppo.html](https://andreanave.github.io/Undicesimo/gruppo.html) usano lo stesso progetto Supabase. Aprire il modulo di login dimostra che il client è configurato. La verifica del gruppo e la creazione degli utenti richiedono il pannello amministrativo. Il vecchio ramo di configurazione Google è superato.
 
 ## Identità
 
@@ -12,10 +12,16 @@ La [pagina del gruppo](https://andreanave.github.io/Undicesimo/gruppo.html) usa 
 
 La funzione di registrazione rifiuta schede occupate, un secondo master e il riutilizzo dello stesso account. La lettura restituisce sempre `me = null` per il master. Il nome utente non assegna privilegi.
 
-## Preparare la prova
+## Gruppo già configurato
+
+1. In Supabase apri **Authentication → Sign In / Providers → Email**. Controlla **Minimum password length** e imposta **6** se necessario. Salva. Se il progetto impone altre regole, come lettere maiuscole obbligatorie, potrebbero essere respinte password accettate dal modulo. Mantieni chiuse le iscrizioni. Non ripetere l’installazione SQL o gli inviti.
+2. L’app mostra i requisiti all’ingresso e li controlla mentre scegli la password personale. Servono almeno 6 caratteri, una cifra e un simbolo. Per il master è consigliata una password unica e più lunga. Chi ha già attivato il profilo può mantenere la password o aprire **Account → Cambia password**, inserire quella attuale e confermare la nuova.
+3. Sul secondo dispositivo apri la pagina principale e usa le stesse credenziali personali. Ogni browser mantiene la propria sessione. **Esci** termina la sessione corrente. I dati salvati nel gruppo restano su Supabase. La demo precedente non viene caricata sul server.
+
+## Prima installazione
 
 1. Usa un progetto Supabase dedicato. Prima di applicare SQL leggi [migrazione e recupero](CONTINUITA.md#attivazione-e-recupero-degli-accessi). La chiave pubblicabile non permette di creare utenti o installare la funzione SQL.
-2. In Authentication abilita il provider Email con password. Disattiva nuove iscrizioni, accessi anonimi e social. Imposta almeno 14 caratteri per le nuove password e controlla i limiti di richiesta. Verifica le regole del progetto con utenti di prova. Per gli indirizzi tecnici non servono email di conferma o inviti via SMTP.
+2. In Authentication abilita il provider Email con password. Disattiva nuove iscrizioni, accessi anonimi e social. Imposta la lunghezza minima a 6 e controlla i limiti di richiesta. Verifica le regole del progetto con utenti di prova. Per gli indirizzi tecnici non servono email di conferma o inviti via SMTP.
 3. Apri il file privato degli inviti sul computer. Copia il primo blocco di verifica in **SQL Editor → New query** e premi **Run**. È la [verifica in sola lettura](../tools/verifica.sql). In caso di esito **Configurare** esegui il blocco **Prima configurazione del database** dello strumento. Installa le funzioni di [supabase.sql](../supabase.sql) e la rosa in uno spazio vuoto. Se compare **Pronto** salta l’installazione. Se compare **Controllare**, un errore o un risultato inatteso, verifica la configurazione precedente prima di scrivere. La verifica controlla la presenza delle strutture, senza certificare il contenuto delle funzioni o la validità dei singoli account.
 4. Controlla in Authentication → Users quali nomi tecnici esistono già. Non sovrascrivere account o associazioni. Se mancano, prepara separatamente il master, la sua scheda giocatore e la scheda del primo amico con la procedura sotto. Verifica prima il cambio password del master e del giocatore. La modalità condivisa supporta avatar e profili, presenze e voto MVP storico. Il voto per colore, il referto con riconciliazione e i cambi rapidi sono ancora locali.
 5. Il codice e la rosa di esempio corrente sono pubblici su Pages. Proteggere le scritture in Supabase non nasconde il codice pubblicato. Prima di caricare informazioni riservate separare i dati privati dagli asset e verificare la visibilità anche nello storico Git.
@@ -26,10 +32,13 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 2. In **Authentication → Users → Add user → Create new user** incolla email e **password tecnica** dello strumento. Attiva Auto Confirm User per questo indirizzo tecnico. Non usare la password breve in dashboard. Non comunicare la password tecnica. Se hai già un utente di prova, verifica l’identità e non sovrascriverlo.
 3. Esegui nel SQL Editor la riga di collegamento generata. La funzione privata `spogliatoio.enroll` richiede un account confermato. Il secondo argomento nullo riserva il ruolo master, altrimenti indica la scheda esistente. Completa il collegamento prima di consegnare l’invito.
 4. Condividi individualmente il link privato di attivazione, il nome utente e la password temporanea. Usa canali separati per link e password. Chi possiede il link potrebbe indovinare la password breve. Tratta il link come una credenziale, non inviarlo nel gruppo o a servizi di anteprima.
-5. Il destinatario apre il link, inserisce nome e password iniziale e sceglie una nuova password personale di almeno 14 caratteri, al massimo 72 byte. La ripete e preme **Salva e accedi**. Se interrompe la procedura, la sessione mostra ancora la richiesta di cambio. Il link rimane valido fino alla sostituzione della credenziale, senza scadenza automatica. Dopo il cambio si entra da [gruppo.html](https://andreanave.github.io/Undicesimo/gruppo.html) senza il frammento di attivazione. I vecchi link di attivazione alla radice vengono reindirizzati a questa pagina. Per cambiare account usa **Esci**.
+5. Il destinatario apre il link, inserisce nome e password iniziale e sceglie una nuova password personale di almeno 6 caratteri con una cifra e un simbolo, al massimo 72 byte. La ripete e preme **Salva e accedi**. Se interrompe la procedura, la sessione mostra ancora la richiesta di cambio. Il link rimane valido fino alla sostituzione della credenziale, senza scadenza automatica. Dopo il cambio si entra da [gruppo.html](https://andreanave.github.io/Undicesimo/gruppo.html) senza il frammento di attivazione. Anche la pagina principale accetta i vecchi link di attivazione. Per cambiare account usa **Esci**.
 6. In caso di smarrimento o link esposto disabilita subito l’account dalla dashboard e revoca il collegamento. Verifica la persona prima di emettere un invito sostitutivo. Il dominio tecnico non riceve posta.
 
 ## Contratto tecnico
+
+- La nuova password deve avere almeno 6 punti di codice Unicode, almeno una cifra ASCII da 0 a 9, almeno un carattere di punteggiatura o simbolo Unicode (categorie P o S, per esempio ! ? #), massimo 72 byte UTF-8. Spazi e lettere accentate non valgono come simboli. La conferma è identica, senza trasformazioni. La regola si applica al primo cambio e ai successivi. La schermata di login accetta le credenziali già esistenti e quelle provvisorie.
+- Cifra e simbolo sono verificati dal client. Solo le regole del provider vincolano le chiamate dirette ad Auth. Il cambio volontario verifica l’identità della sessione e la password attuale prima di aggiornare la credenziale. Il server continua a impedire l’accesso ai dati con la password iniziale.
 
 - `loginId` rimuove spazi esterni e converte in minuscolo. Si ammettono 3–32 caratteri, almeno una lettera ASCII, numeri e separatori interni punto, trattino e underscore. Vietati punti doppi. All’identificativo viene aggiunto `@undicesimo.invalid`. Verificare che il provider del progetto accetti il dominio riservato.
 - La password provvisoria usa un prefisso privato e il doppio del numero di lettere ASCII del nome utente. Punteggiatura e cifre non contano. Il risultato è sempre intero. Il prefisso e gli abbinamenti effettivi restano fuori da Git.

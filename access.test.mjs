@@ -22,8 +22,23 @@ test('Ogni link produce una credenziale distinta anche a parità di lunghezza',a
  assert.notEqual(a,await invitePassword(token,'Sam.Verdi','test16'))
  await assert.rejects(invitePassword('','Sam.Verdi','Test16'))
 })
-test('Cambio obbligatorio con conferma e limiti di lunghezza',()=>{
- for(const a of ['a'.repeat(13),'ü'.repeat(37)])assert.throws(()=>checkPassword(a,a))
- assert.throws(()=>checkPassword('a'.repeat(16),'b'.repeat(16)))
- checkPassword('a'.repeat(14),'a'.repeat(14))
+test('Una password di sei caratteri con cifra e simbolo è valida',()=>{
+ for(const a of ['gira2!','ABcd9#','12_456','città1?','sale8€','palla4.','1!'.repeat(36)])checkPassword(a,a)
+})
+test('Il cambio indica i requisiti mancanti senza confondere spazi e lettere accentate con simboli',()=>{
+ for(const [a,reason] of [['ab1!c',/6 caratteri/],['abc1😀',/6 caratteri/],['abcdef!',/numero/],['abcde2',/speciale/],['àbcd1 ',/speciale/],['ü'.repeat(36)+'1!',/72 byte/]]){
+  assert.throws(()=>checkPassword(a,a),reason)
+ }
+ assert.throws(()=>checkPassword('abcdef2!','abcdef2?'),/coincidono/)
+})
+
+test('Sul sito il gruppo richiede sempre accesso. La demo è esplicita e solo locale',async()=>{
+ const {isDemo}=await import('./config.js')
+ for(const path of ['/','/index.html','/gruppo.html']){
+  for(const query of ['','?demo=1'])assert.equal(isDemo(new URL('https://example.org'+path+query)),false)
+ }
+ for(const host of ['localhost','127.0.0.1','[::1]']){
+  assert.equal(isDemo(new URL('http://'+host+':3000/')),false)
+  assert.equal(isDemo(new URL('http://'+host+':3000/?demo=1')),true)
+ }
 })
