@@ -515,6 +515,9 @@ function watchSetup(){
  <button type="button" class="wide send-watch">Condividi link privato</button>
  <button type="button" class="wide copy-watch">Copia link</button>
  <p class="hint">Tocca un nome e poi Gol o Assist. A fine partita scegli Riepilogo e QR e inquadra il codice con iPhone. Controlla i conteggi prima di salvare.</p>
+ <details class="quick"><summary>Durante l’allenamento</summary>
+ <p>Usa Indietro nel segnapunti. La X in alto chiude la pagina. Se riappare Allenamento, premi due volte la Digital Crown e scegli Messaggi. Prova prima di giocare con la pagina di esempio.</p>
+ <a class="button wide" href="polso.html" target="_blank" rel="noopener">Apri la prova</a></details>
  <details class="quick"><summary>Alternativa con Comandi Rapidi</summary>
  <p>Copia i nomi per la lista del comando e segui la guida.</p><button class="wide names-watch" type="button">Copia i nomi</button>
  <a class="button wide" href="https://github.com/andreanave/Undicesimo/blob/main/docs/APPLE-WATCH.md" target="_blank" rel="noopener">Apri guida</a></details>

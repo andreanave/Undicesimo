@@ -25,7 +25,7 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi
 
 ## Segnapunti da polso
 
-[Prova i pulsanti](https://andreanave.github.io/Undicesimo/polso.html) con dieci giocatori di esempio. Per una gara vera usa **Squadre → Apple Watch · Segnapunti** dal master. Tocca prima il nome, poi **Gol** o **Assist**. Riporta la bozza su iPhone tramite il QR. La [guida per Apple Watch](docs/APPLE-WATCH.md) descrive i limiti del browser, l’alternativa con Comandi Rapidi e il prototipo SwiftUI.
+[Prova i pulsanti](https://andreanave.github.io/Undicesimo/polso.html) con dieci giocatori di esempio. Per una gara vera usa **Squadre → Apple Watch · Segnapunti** dal master. Tocca prima il nome, poi **Gol** o **Assist**. Per cambiare nome usa **← Indietro**. La X chiude la pagina. **Annulla** chiede conferma prima di rimuovere l’ultima azione. Riporta la bozza su iPhone tramite il QR. La [guida per Apple Watch](docs/APPLE-WATCH.md) descrive i limiti del browser, l’alternativa con Comandi Rapidi e il prototipo SwiftUI.
 
 ## Dopo la partita nel gruppo
 

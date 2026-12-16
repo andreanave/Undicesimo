@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Annullamento protetto sul Watch · `feat/protezione-annulla`
+
+- Un tocco accidentale poteva cancellare l’ultima azione. Ora **Annulla** si trova sotto il riepilogo e chiede conferma indicando azione e giocatore. La conferma si attiva dopo 650 ms anche per l’azzeramento. Invariati i due tocchi per registrare gol e assist.
+- Il pulsante **← Indietro** ricorda che la X chiude la pagina. Aggiunte indicazioni per tornare a Messaggi durante un allenamento. Anche il prototipo SwiftUI chiede conferma.
+- Superati 40 test Node, prova PostgreSQL in memoria, test delle conferme su tre dimensioni in Chromium e importazione QR con servizio simulato. Nessuna modifica ai dati del gruppo. Restano da verificare il passaggio da Allenamento a Messaggi sul dispositivo fisico e la compilazione del prototipo SwiftUI, controllato solo nella sintassi.
+
 ## Solo vittoria e segnapunti da polso · `feat/vittoria-e-polso`
 
 - Per evitare controversie sulle singole azioni, il master può salvare il solo esito. Ciascun vincitore riceve un punto, con tetto a 99. Pareggi e sconfitte non sottraggono punti. Nelle nuove gare gol e assist sono solo statistiche. Le gare storiche mantengono la loro formula. Il riepilogo, le figurine e la composizione delle squadre gestiscono gare senza tabellino.

@@ -15,7 +15,11 @@ button:disabled{opacity:.42}
 .player{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-weight:700}
 .row,.undo,.back,.cancel{width:100%;margin-top:5px}
 .row{color:var(--lime);background:#222d11}
-.undo{font-size:.92em}
+.undo{font-size:.92em;background:#19191b;color:#d4d7da;margin-top:10px}
+.back{color:var(--lime);font-weight:750;flex-direction:column;gap:2px}
+.return-note{font-size:.83em;font-weight:500;color:#c3c6c4}
+.cancel[data-key="remove"],.cancel[data-key="clear"]{background:#391d19}
+
 h1{font-size:1.55em;letter-spacing:-.045em;overflow-wrap:anywhere;margin:2px 0 6px}
 h2{font-size:1.18em;margin:8px 0}
 .note{font-size:.83em;color:var(--sub);padding:6px 0;overflow-wrap:anywhere}
@@ -29,6 +33,11 @@ h2{font-size:1.18em;margin:8px 0}
 .stats span{text-align:left;overflow-wrap:anywhere}
 .toast{color:var(--lime);font-size:.85em;background:#1f2c11;border-radius:20px;padding:5px 3px;margin:2px 0}
 @media(min-width:300px){main{padding:16px}.grid{gap:7px}.score{font-size:1em}.header{padding-bottom:10px}.player{border-radius:18px}.row,.undo,.back{margin-top:10px}}
+@media(max-height:175px) and (max-width:260px){
+ h1{font-size:1.3em;margin:0 0 3px}
+ .badge{padding:1px 0}
+ h2{margin:4px 0}
+}
 @media(max-width:260px){
  .player{min-height:clamp(30px,calc(20vh - 11.6px),42px);border-radius:11px}
  .toast{position:absolute;top:100%;left:0;right:0;pointer-events:none}
