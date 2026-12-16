@@ -33,12 +33,15 @@ Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con n
 
 Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
-Nella demo si provano MVP, difesa con parate e gioco di squadra. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
+La scheda raccoglie il numero di gol e sei voci per colore con un solo invio. Ha menu per MVP, difesa, corsa, gioco di squadra, parata e regia. Separare i voti per colore permette di premiare anche la squadra che ha perso. La corsa valorizza il lavoro senza palla. Distinguere difesa e parata dà spazio al turno in porta. La regia premia chi crea occasioni anche senza un assist registrato. Ogni premio va solo al primo del proprio colore. Il risultato rimane collettivo. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
+
+La personalizzazione dell’avatar evita di raccogliere fotografie. Nella demo si può modificare qualunque scheda locale. Con gli account servirà una scrittura limitata al proprio ritratto con controllo lato server separata dalle modifiche a ruolo, rating e dati della gara.
 
 ## Idee da valutare con il gruppo
 
 | Possibilità | Problema da verificare prima di svilupparla |
 | --- | --- |
+| Quota campo e PayPal | Dopo il voto, valutare un collegamento per pagare e un riepilogo riservato all’organizzatore. Tenere pagamenti e punteggi indipendenti |
 | Lista di attesa e subentri | Quanto spesso superiamo i posti? Chi ha precedenza? |
 | Correzione dopo la chiusura | Come gestire voti e rating già pubblicati dopo una modifica? |
 | Scambio manuale di due giocatori | Quali vincoli sfuggono alle varianti automatiche? |

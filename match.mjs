@@ -65,23 +65,47 @@ export function recordedScore(match,rows){
  })
 }
 
-export const categories={
+export const legacyCategories={
  mvp:'MVP',
  defence:'Difesa e parate',
  teamwork:'Gioco di squadra'
 }
+export const categories={
+ mvp:'MVP', defence:'Difesa', running:'Polmoni d’acciaio',
+ teamwork:'Gioco di squadra', keeper:'Parata decisiva', playmaker:'Regia'
+}
+export const awardPoints=key=>key==='mvp'?1:.5
+export const usesBallot=game=>game.scoring===3||game.scoring===2
+export const categoryCounts=(game,key)=>key==='mvp'?game.tally:game.judgments?.[key]
+export function teamWinner(team,counts={}){
+ const high=Math.max(...team.map(id=>counts[id]??0))
+ const leaders=team.filter(id=>counts[id]===high)
+ return high>0&&leaders.length===1?leaders[0]:null
+}
+export function awardsFor(game,id){
+ if(game.scoring!==3||!game.tally)return []
+ const team=game.a.includes(id)?game.a:game.b
+ return Object.keys(categories).filter(key=>teamWinner(team,categoryCounts(game,key))===id)
+}
+
 const participantsOf=game=>[...game.a,...game.b]
 export function submitBallot(game,box,player,{goals,...choices}){
  const participants=participantsOf(game)
- if(!game.done||game.scoring!==2||game.tally)throw Error('Votazione non disponibile.')
+ if(!game.done||!usesBallot(game)||game.tally)throw Error('Votazione non disponibile.')
  if(!participants.includes(player))throw Error('Votano solo i partecipanti.')
  if(box?.claims[player]!==undefined)throw Error('Hai già inviato la scheda.')
  if(!Number.isInteger(goals)||goals<0||goals>99)throw Error('Controlla i gol dichiarati.')
  const next=structuredClone(box??{claims:{},counts:{}})
- for(const key of Object.keys(categories)){
-  const candidate=choices[key]
-  if(!candidate)continue
-  if(candidate===player||!participants.includes(candidate))throw Error('Scegli un altro partecipante.')
+ const paired=game.scoring===3
+ for(const [field,candidate] of Object.entries(choices)){
+  const [key,side]=field.split('-')
+  const valid=paired
+   ? Object.hasOwn(categories,key)&&['a','b'].includes(side)&&field===key+'-'+side
+   : Object.hasOwn(legacyCategories,field)
+  if(!valid)throw Error('Voce della scheda non valida.')
+  if(candidate==='')continue
+  const allowed=paired?game[side]:participants
+  if(candidate===player||!allowed.includes(candidate))throw Error('Scegli un altro partecipante della squadra indicata.')
   const counts=next.counts[key]??={}
   counts[candidate]=(counts[candidate]??0)+1
  }
@@ -94,7 +118,7 @@ export function discrepancies(game,box){
 }
 
 export function finalize(game,box,decisions){
- if(!game.done||game.scoring!==2||game.tally)throw Error('Votazione non disponibile.')
+ if(!game.done||!usesBallot(game)||game.tally)throw Error('Votazione non disponibile.')
  const stats=structuredClone(game.stats)
  for(const id of discrepancies(game,box)){
   if(!['report','claim'].includes(decisions[id]))throw Error('Controlla tutte le differenze.')
@@ -103,10 +127,13 @@ export function finalize(game,box,decisions){
  if(decisions.clearAssists)for(const id of participantsOf(game))stats[id][1]=0
  const score=recordedScore(game,stats)
  const totals=key=>Object.fromEntries(participantsOf(game).map(id=>[id,box?.counts[key]?.[id]??0]))
- return {stats,score,tally:totals('mvp'),judgments:{defence:totals('defence'),teamwork:totals('teamwork')}}
+ const keys=Object.keys(game.scoring===3?categories:legacyCategories)
+ const judgments=Object.fromEntries(keys.filter(key=>key!=='mvp').map(key=>[key,totals(key)]))
+ return {stats,score,tally:totals('mvp'),judgments}
 }
 
-export function contribution({result,row,votes,marks,scoring}){
+export function contribution({result,row,votes,marks,scoring,awards=[]}){
+ if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)
  if(scoring===2)return result+Math.min(1.5,row[0]*.5)+Math.min(1.5,votes*.5)+Math.min(1.5,marks*.5)
  // I referti precedenti conservano la formula con cui sono stati registrati.
  const actions=Math.min(3,row[0]*.85+row[1]*.75+row[2]*.23+row[3]*.43)

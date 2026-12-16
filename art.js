@@ -1,4 +1,5 @@
 const paths={
+ medal:'M5 9a7 7 0 1 0 14 0a7 7 0 1 0-14 0 M8 15l-2 7 6-3 6 3-2-7 M12 6v6M9 9h6',
  home:'M3 10l9-7 9 7v10H15v-7H9v7H3z',
  people:'M16 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2 M13 7a4 4 0 11-8 0 4 4 0 118 0 M17 4q6 3 0 7M18 14q5 1 4 7',
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4M16 3v4',
@@ -14,18 +15,57 @@ const paths={
  shirt:'M8 3Q12 8 16 3L22 6L20 11L17 10V21H7V10L4 11L2 6Z'
 }
 export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+const cuts=[
+ 'M12 23Q5 14 13 10Q11 2 23 5Q39 0 39 13L37 24L33 14Q23 19 16 15Z',
+ 'M12 23Q5 6 23 6Q39 4 38 23L34 16L26 13L16 16Z',
+ 'M12 24Q4 19 10 14Q6 6 15 7Q16 0 23 5Q29 0 33 6Q44 5 39 15Q43 21 37 23L34 15Q23 18 15 15Z',
+ 'M12 24Q8 11 15 8Q28 2 35 9Q40 13 37 23L34 14Q28 10 16 14Z',
+ 'M12 22L10 11L16 13L14 5L22 8L24 2L29 7L35 4L34 11L40 9L37 22L34 16L28 14L21 16L15 14Z',
+ 'M12 23Q6 18 12 11Q16 4 28 6Q41 7 38 23L34 15L25 12L19 17L20 13L14 19ZM18 8Q15 1 24 1Q35 1 32 9Z',
+ 'M12 22Q7 6 25 6Q41 6 38 22L35 14Q19 13 13 17Z',
+ ''
+]
+const beards=[
+ '',
+ 'M12 21L17 29Q25 26 33 29L38 21Q38 39 25 39Q12 39 12 21',
+ 'M12 22L17 30Q25 37 33 30L38 22Q38 38 25 38Q12 38 12 22',
+ 'M17 31Q20 26 25 28Q30 26 33 31L25 29Z',
+ 'M19 30Q25 25 31 30L29 37L25 40L21 37Z'
+]
+export const faceOptions={
+ cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato']],
+ hair:['Capelli',['Bruno','Castano','Nero','Caffè','Ramato','Biondo','Argento'],['#38241b','#74432b','#211d25','#4c3021','#b75a27','#e7b852','#bfc1c6']],
+ skin:['Carnagione',['Miele','Chiara','Bronzo','Pesca','Ambra','Scura','Ebano'],['#efaa70','#ffdbb4','#b67244','#f7be96','#d88d58','#895038','#5e3529']],
+ beard:['Barba',['Senza barba','Piena','Corta','Baffi','Pizzetto']],
+ glasses:['Occhiali',['Nessuno','Tondi','Rettangolari']],
+ freckles:['Lentiggini',['No','Sì']]
+}
+export function faceFor(p){
+ const i=p.look||0
+ const defaults={cut:i%4,hair:i%5,skin:i%5,beard:i%3===0?1:0,glasses:0,freckles:0}
+ for(const [key,[,options]] of Object.entries(faceOptions)){
+  const value=p.face?.[key]
+  if(Number.isInteger(value)&&value>=0&&value<options.length)defaults[key]=value
+ }
+ return defaults
+}
 export function avatar(p,portrait=false){
  if(!p)return icon('people')
- const i=p.look||0,bg=['#ffd68a','#b7dafa','#cdbafb','#b5debe','#ffc2a9','#a4dbdb'][i%6],skin=['#efaa70','#ffcf98','#b67244','#f7b478','#e89d61'][i%5],hair=['#38241b','#5b3820','#251e21','#3b251f','#a45924'][i%5]
+ const i=p.look||0,bg=['#ffd68a','#b7dafa','#cdbafb','#b5debe','#ffc2a9','#a4dbdb'][i%6]
+ const face=faceFor(p),skin=faceOptions.skin[2][face.skin],hair=faceOptions.hair[2][face.hair]
  const opening=`<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
  <rect width="50" height="50" fill="${bg}"/>
  <path fill="${['#174f40','#20518c','#fff3d4','#22293a','#bc4020'][i%5]}" d="M5 52Q6 39 25 38Q44 39 45 52"/>
 `
- const head=` <g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/><rect x="12" y="8" width="26" height="30" rx="12"/><rect x="9" y="21" width="32" height="7" rx="3"/></g>
- <path fill="${hair}" d="${['M12 23Q5 14 13 10Q11 2 23 5Q39 0 39 13L37 24L33 14Q23 19 16 15Z','M12 23Q5 6 23 6Q39 4 38 23L34 16L26 13L16 16Z','M12 24Q4 19 10 14Q6 6 15 7Q16 0 23 5Q29 0 33 6Q44 5 39 15Q43 21 37 23L34 15Q23 18 15 15Z','M12 24Q8 11 15 8Q28 2 35 9Q40 13 37 23L34 14Q28 10 16 14Z'][i%4]}"/>
- ${i%3===0?`<path fill="${hair}" d="M12 21L17 29Q25 26 33 29L38 21Q38 39 25 39Q12 39 12 21"/>`:''}
- <g fill="#38231a"><circle cx="19" cy="22" r="1.6"/><circle cx="31" cy="22" r="1.6"/></g>
+ const head=`<g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/><rect x="12" y="8" width="26" height="30" rx="12"/><rect x="9" y="21" width="32" height="7" rx="3"/></g>
+ <path fill="#502116" opacity=".13" d="M12 21Q15 36 29 36Q35 35 38 26Q36 39 25 38Q10 37 12 21"/>
+ ${cuts[face.cut]?`<path fill="${hair}" d="${cuts[face.cut]}"/>`:''}
+ ${beards[face.beard]?`<path fill="${hair}" d="${beards[face.beard]}"/>`:''}
+ <g fill="#291b18"><circle cx="19" cy="22" r="1.6"/><circle cx="31" cy="22" r="1.6"/></g>
  <path d="M16 19l5 -1m8 0 5 1" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M25 23l-1 3h2" fill="none" stroke="#632b17" opacity=".3" stroke-linecap="round"/>
+ ${face.freckles?`<g fill="${face.skin>=5?'#f7be96':'#793918'}" opacity=".75">${[15,17,19,21,29,31,33,35].map((x,k)=>`<circle cx="${x}" cy="${[25,26.6,25.2,26,26,25.2,26.6,25][k]}" r=".62"/>`).join('')}</g>`:''}
+ ${face.glasses?`<g fill="none" stroke="#25232a" stroke-width="1.15"><path d="M11 21h3M23 22q2-2 4 0M36 21h3"/>${[14,27].map(x=>`<rect x="${x}" y="18.8" width="9" height="7" rx="${face.glasses===1?4:1.6}"/>`).join('')}</g>`:''}
  <path fill="white" d="M21 30h8q-4 6-8 0"/>`
  if(!portrait)return opening+head+'</svg>'
  return `<svg class="portrait" viewBox="0 0 74 66" aria-hidden="true">

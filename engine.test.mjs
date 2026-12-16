@@ -143,3 +143,67 @@ test('Pesi moderati e indipendenti, niente malus per i dati mancanti',()=>{
  assert.equal(contribution({...game,result:-1}),-1)
  assert.deepEqual(finalize(match,null,{}).tally,{a:0,b:0,c:0,d:0})
 })
+
+import {awardsFor,teamWinner,categories} from './match.mjs'
+import {avatar,faceFor,faceOptions} from './art.js'
+
+const paired={...match,scoring:3}
+test('Ogni partecipante può scegliere entrambi i colori per tutte le voci',()=>{
+ const choices={goals:1}
+ for(const key of Object.keys(categories)){
+  choices[key+'-a']='b'
+  choices[key+'-b']='d'
+ }
+ const box=submitBallot(paired,null,'a',choices)
+ assert.equal(Object.keys(box.counts).length,6)
+ const game={...paired,...finalize(paired,box,{})}
+ assert.deepEqual(awardsFor(game,'b'),Object.keys(categories))
+ assert.deepEqual(awardsFor(game,'d'),Object.keys(categories))
+ assert.deepEqual(awardsFor(game,'a'),[])
+ const data={matches:{game},players:{b:{base:50},d:{base:50}}}
+ assert.equal(stats(data,'d').badges,6)
+ assert.equal(contribution(playerHistory(data,'b')[0]),4.5)
+ assert.equal(contribution(playerHistory(data,'d')[0]),2.5)
+})
+test('Il primo per colore riceve il bonus una sola volta e i voti minoritari non danno punti',()=>{
+ const ids=['a','b','c','d','e','f']
+ const game={...paired,a:ids.slice(0,3),b:ids.slice(3),stats:Object.fromEntries(ids.map(id=>[id,[0,0,0,0]]))}
+ let box
+ for(const [id,white,black] of [['a','b','d'],['b','a','d'],['c','a','e'],['d','a','e'],['e','b','']]){
+  box=submitBallot(game,box,id,{goals:0,'mvp-a':white,'mvp-b':black})
+ }
+ const closed={...game,...finalize(game,box,{})}
+ assert.deepEqual(closed.tally,{a:3,b:2,c:0,d:2,e:2,f:0})
+ const data={matches:{closed},players:Object.fromEntries(ids.map(id=>[id,{base:50}]))}
+ assert.deepEqual(ids.map(id=>stats(data,id).rating),[51,50,50,50,50,50])
+ assert.deepEqual(ids.map(id=>stats(data,id).mvp),[1,0,0,0,0,0])
+ assert.equal(teamWinner(game.a,{a:3,b:2,c:2}),'a')
+ assert.equal(teamWinner(game.b,{}),null)
+ assert.equal(teamWinner(game.b,{d:1,e:1}),null)
+})
+test('Voto per colore, autovoto e campi imprevisti vengono controllati prima del salvataggio',()=>{
+ const box=submitBallot(paired,null,'a',{goals:1,'mvp-a':'','defence-b':'d'})
+ for(const choice of [{'mvp-a':'d'},{'mvp-b':'c'},{'keeper-b':'z'},{'keeper-c':'b'},{mvp:'b'},{'extra-a':'b'},{'running-b-x':'d'}]){
+  assert.throws(()=>submitBallot(paired,box,'c',{goals:0,...choice}))
+ }
+ assert.throws(()=>submitBallot(paired,box,'a',{goals:1}))
+ assert.deepEqual(box,{claims:{a:1},counts:{defence:{d:1}}})
+})
+test('Nessuna coccarda prima della pubblicazione, esito uguale per tutti in squadra',()=>{
+ const data={matches:{paired},players:Object.fromEntries(ids(paired).map(id=>[id,{base:50}]))}
+ assert.deepEqual(ids(paired).map(id=>stats(data,id).badges),[0,0,0,0])
+ assert.deepEqual(ids(paired).map(id=>contribution(playerHistory(data,id)[0])),[1.5,1,-1,-1])
+ const closed={...paired,...finalize(paired,null,{})}
+ assert.deepEqual(ids(closed).map(id=>awardsFor(closed,id)),[[],[],[],[]])
+})
+test('Avatar compatibili, valori sconosciuti ignorati, anteprima e figurina personalizzabili',()=>{
+ const p={look:1}
+ const original=faceFor(p)
+ assert.deepEqual(faceFor({...p,face:{hair:999,skin:-1,cut:'abc',beard:1.5}}),original)
+ for(const [key,[,opts]] of Object.entries(faceOptions)){
+  const face={...original,[key]:(original[key]+1)%opts.length}
+  for(const portrait of [true,false]){
+   assert.notEqual(avatar(p,portrait),avatar({...p,face},portrait))
+  }
+ }
+})

@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Coccarde per squadra e avatar · `feat/referto-rapido`
+
+- Il voto unico per categoria lasciava scoperta una squadra e dava punti anche a chi arrivava secondo. Le nuove gare usano sei coppie di menu facoltativi. Ogni colore premia il suo primo classificato. Parità in testa e zero voti lasciano libero il premio. Pesi in prova di 1 punto per MVP e mezzo per ogni altra coccarda.
+- Aggiunte corsa, regia e parata separata dalla difesa. I risultati mostrano i conteggi. La scheda giocatore raccoglie i premi. Il formato precedente resta leggibile e le votazioni già aperte mantengono le proprie regole.
+- Editor SVG locale con taglio, colore dei capelli, carnagione, barba, occhiali e lentiggini. Nessuna foto richiesta. Il campo facoltativo `face` è descritto nelle specifiche. Nessun cambio a Supabase. PayPal rimane un’idea futura.
+- Verificati 16 test Node, incluse maggioranza relativa, parità, voti per entrambi i colori e avatar. In Chromium verificati il flusso da referto a premi e il salvataggio del volto a larghezze da telefono e desktop. Da provare su dispositivo fisico.
+
 ## Referto rapido e giudizi · `feat/referto-rapido`
 
 - Base 50 per tutti e rotazione ogni sei minuti. Rimosso il vincolo dei portieri fissi. Le nuove gare usano solo gol e giudizi per le prestazioni individuali. Gli assist restano facoltativi per ridurre il lavoro a bordo campo.

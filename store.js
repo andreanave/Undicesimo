@@ -1,4 +1,4 @@
-import {migrateLocal,submitBallot,finalize} from './match.mjs'
+import {migrateLocal,submitBallot,finalize,usesBallot} from './match.mjs'
 import {supabaseConfig} from './config.js'
 import {demo} from './engine.mjs'
 export const local=!supabaseConfig
@@ -85,7 +85,7 @@ export function castBallot(mid,player,ballot){
 export async function closeVote(mid,decisions={}){
  if(!local)return change('close',{mid})
  const game=state.data.matches[mid]
- if(game.scoring===2){
+ if(usesBallot(game)){
   const final=finalize(game,state.votes[mid],decisions)
   const copy=structuredClone(state)
   Object.assign(copy.data.matches[mid],final)
