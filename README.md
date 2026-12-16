@@ -13,7 +13,8 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
-Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La presenza dei file SQL non implica che il database sia attivo.
+- [Demo](https://andreanave.github.io/Undicesimo/) con modifiche salvate nel browser e selezione libera del profilo.
+- [Area del gruppo](https://andreanave.github.io/Undicesimo/gruppo.html) con login Supabase. Richiede la [configurazione privata del database e degli utenti](docs/ACCESSI.md). Le due pagine non trasferiscono dati fra loro.
 
 ## Prima partita e rosa
 
@@ -78,11 +79,10 @@ Ogni figurina parte con una sagoma e un punto interrogativo. Al primo avvio dell
 Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** per cambiare il giocatore attivo nella demo, anche per presenze e voti. Tocca **Crea avatar** e poi **Salva avatar**. Chiudendo l’anteprima senza salvare rimani in incognito. Per rimuovere soltanto il tuo ritratto scegli **Modifica avatar → Torna in incognito → Rimuovi avatar**.
 
 - **Viso** per forma, carnagione, naso, sopracciglia, sguardo, colore degli occhi ed espressione.
-- **Capelli** con 16 tagli, 14 colori e 9 opzioni di barba.
+- **Capelli** con 32 tagli, 14 colori e 9 opzioni di barba. Usa le frecce o apri **Sfoglia i 32 tagli**. Scegli Corti, Medi o Lunghi e tocca una miniatura. I copricapi sono nascosti nelle miniature per mostrare bene ogni taglio.
 - **Accessori** per copricapo, occhiali, collane, papillon e fascia da capitano.
 - **Segni** con 12 dettagli combinabili, fra cui lentiggini, cicatrice, stella e tricolore.
 - **Maglia** per cambiare colore e motivo della figurina. Le squadre di gara restano Bianchi e Neri.
-- **Look** per otto combinazioni da provare e ritoccare.
 
 **Sorprendimi** genera un look mantenendo carnagione e segni. **Ripristina** torna all’ultimo avatar salvato. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
@@ -96,9 +96,9 @@ Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://l
 2. In Settings → Pages scegli Deploy from a branch, main, / (root) e salva.
 3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. La raccolta su più telefoni richiederà la modalità condivisa. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
 
-## Accessi del gruppo in preparazione
+## Accessi del gruppo
 
-Il login con password è implementato e disattivato nella demo. La [guida privata per gli accessi](docs/ACCESSI.md) spiega come preparare due identità separate, generare gli inviti e verificare il cambio obbligatorio per chiunque, master incluso. Il codice del generatore è pubblico. Il suo risultato va tenuto fuori dal sito.
+Il login con password è disponibile su `gruppo.html`. La [guida per gli accessi](docs/ACCESSI.md) spiega come preparare due identità separate, generare gli inviti e verificare il cambio obbligatorio per chiunque, master incluso. Il codice del generatore è pubblico. Il suo risultato va tenuto fuori dal sito.
 
 ## Come gestire una partita
 

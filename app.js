@@ -2,7 +2,7 @@ import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categor
 import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys} from './art.js'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -51,6 +51,10 @@ function accessScreen(){
   main.innerHTML=`<section class="gate"><h2>Hai già un account aperto</h2><p>Esci da questa sessione per usare il link di attivazione.</p>${btn('logout','Esci e continua','wide primary')}</section>`
   return
  }
+ if(s.gate==='setup'){
+  main.innerHTML=`<section class="gate"><h2>Gruppo da configurare</h2><p>Chiedi al master di aggiornare il database prima di continuare.</p>${btn('logout','Esci','wide')}</section>`
+  return
+ }
  if(s.gate==='blocked'){
   main.innerHTML=`<section class="gate"><h2>Account da collegare</h2><p>Chiedi al master di controllare il tuo account.</p>${btn('logout','Esci','wide')}</section>`
   return
@@ -87,12 +91,9 @@ function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><span class="logo-slot" aria-hidden="true">Logo</span><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate)return accessScreen()
- if(local&&location.hash.startsWith('#attiva/')){
-  main.innerHTML='<section class="gate"><h2>Attivazione in preparazione</h2><p>Conserva il link privato. Potrai usarlo appena il master avrà attivato il gruppo.</p></section>'
-  return
- }
+ if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
  const list=Object.keys(P)
  main.innerHTML=[
   ()=>m?dashboard():`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
@@ -114,6 +115,7 @@ function dashboard(){
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
+ <div class="photo-slot" aria-hidden="true">Foto di sfondo da aggiungere</div>
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
@@ -316,23 +318,12 @@ function customize(id){
  if(!myProfile(id))return
  const p=P[id],saved=faceFor(p)
  let face={...saved}
- const looks=[
-  ['Il capitano',2,1,0,4,0,3,0,0],
-  ['Sua maestà',3,0,3,2,0,0,5,1],
-  ['Bucaniere',1,0,4,0,0,3,2,0],
-  ['Cupido',5,0,5,3,0,2,4,0],
-  ['Il DJ',8,0,7,6,1,4,5,1],
-  ['Sceriffo',9,0,6,7,4,3,2,0],
-  ['Pallone d’oro',0,1,0,6,5,2,3,2],
-  ['Dopo cena',10,0,1,5,1,4,6,3]
- ].map(([label,hat,captain,glasses,mood,eyes,brow,shirt,neck])=>[label,{hat,captain,glasses,mood,eyes,brow,shirt,neck}])
  const panels=[
   ['Capelli',['cut','hair','beard']],
   ['Accessori',['hat','glasses','neck','captain']],
   ['Segni',[]],
   ['Viso',['shape','skin','nose','brow','eyes','iris','mood']],
-  ['Maglia',['shirt','pattern']],
-  ['Look',[]]
+  ['Maglia',['shirt','pattern']]
  ]
  function control(field){
   const [label,values,colors]=faceOptions[field]
@@ -342,17 +333,17 @@ function customize(id){
    <div role="group" aria-label="${label}">${order.map(index=>`<button type="button" aria-label="${values[index]}" title="${values[index]}" data-field="${field}" data-index="${index}" style="--swatch:${colors[index]}"></button>`).join('')}</div></div>`
   }
   const arrow=(step,action)=>`<button type="button" aria-label="${label}, ${action}" data-field="${field}" data-step="${step}">${icon('right',19)}</button>`
-  return `<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
+  const row=`<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
+  if(field!=='cut')return row
+  return row+`<details class="hair-catalog"><summary>Sfoglia i ${values.length} tagli</summary>
+   <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
+   <div class="hair-grid"></div></details>`
  }
  open('Personalizza avatar',`<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
- ${[3,0,1,2,4,5].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
+ ${[0,3,1,2,4].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="face-options">
   ${panels.map(([,fields],i)=>fields.length?`<div data-pane="${i}" ${i?'hidden':''}>${fields.map(control).join('')}${i===4?'<p class="hint">La maglia della figurina è personale. Per le partite restano i colori Bianchi e Neri.</p>':''}</div>`:'').join('')}
-  <div data-pane="5" hidden>
-   <div class="looks">${looks.map(([label],i)=>`<button type="button" data-look="${i}"><span></span>${label}</button>`).join('')}</div>
-   <p class="hint">Prova un look e personalizzalo. Conservi capelli, barba, carnagione e segni.</p>
-  </div>
   <div data-pane="2" hidden>
    <h3>Segni particolari</h3>
    <p class="hint">Puoi sceglierne più di uno. Tocca di nuovo per toglierlo.</p>
@@ -367,7 +358,26 @@ function customize(id){
   toast('Avatar aggiornato')
  },'Salva avatar')
  const editor=dialog.querySelector('form')
+ const catalog=editor.querySelector('.hair-catalog')
+ const groupForCut=()=>Object.keys(cutGroups).find(k=>cutGroups[k].includes(face.cut))
+ let length=groupForCut()
+ function showCuts(){
+  for(const b of catalog.querySelectorAll('[data-length]'))b.setAttribute('aria-pressed',String(b.dataset.length===length))
+  const grid=catalog.querySelector('.hair-grid')
+  const ids=cutGroups[length]
+  if(grid.dataset.length!==length){
+   grid.dataset.length=length
+   grid.innerHTML=ids.map(i=>`<button type="button" data-field="cut" data-index="${i}"><span></span>${faceOptions.cut[1][i]}</button>`).join('')
+  }
+  for(const b of grid.querySelectorAll('button')){
+   const cut=Number(b.dataset.index)
+   b.setAttribute('aria-pressed',String(face.cut===cut))
+   b.querySelector('span').innerHTML=avatar({...p,face:{...face,cut,hat:0}})
+  }
+ }
+ catalog.ontoggle=()=>{if(catalog.open){length=groupForCut();showCuts()}}
  function paint(){
+  if(catalog.open)showCuts()
   editor.querySelector('.mirror').innerHTML=avatar({...p,face},true)
   for(const node of editor.querySelectorAll('[data-label]')){
    const key=node.dataset.label
@@ -375,11 +385,6 @@ function customize(id){
   }
   for(const b of editor.querySelectorAll('[data-index]')){
    b.setAttribute('aria-pressed',String(face[b.dataset.field]===Number(b.dataset.index)))
-  }
-  for(const b of editor.querySelectorAll('[data-look]')){
-   const preset=looks[b.dataset.look][1]
-   b.querySelector('span').innerHTML=avatar({...p,face:{...face,...preset}})
-   b.setAttribute('aria-pressed',String(Object.keys(preset).every(k=>face[k]===preset[k])))
   }
   for(const b of editor.querySelectorAll('[data-toggle]')){
    const key=b.dataset.field
@@ -391,7 +396,8 @@ function customize(id){
  editor.onclick=e=>{
   const b=e.target.closest('button[type=button]')
   if(!b)return
-  const {field,index,step,panel,look}=b.dataset
+  const {field,index,step,panel}=b.dataset
+  if(b.dataset.length){length=b.dataset.length;showCuts();return}
   if(panel!==undefined){
    for(const node of editor.querySelectorAll('[data-pane]'))node.hidden=node.dataset.pane!==panel
    for(const node of editor.querySelectorAll('[data-panel]'))node.setAttribute('aria-pressed',String(node===b))
@@ -403,11 +409,11 @@ function customize(id){
    for(const key of panels.flatMap(([,fields])=>fields).filter(key=>key!=='skin')){
     face[key]=Math.floor(Math.random()*faceOptions[key][1].length)
    }
-  }else if(look!==undefined)Object.assign(face,looks[look][1])
-  else if(field){
+  }else if(field){
    const n=faceOptions[field][1].length
    face[field]=markKeys.includes(field)?1-face[field]:step?(face[field]+Number(step)+n)%n:Number(index)
   }
+  if(field==='cut'||!field)length=groupForCut()
   paint()
  }
  paint()

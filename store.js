@@ -30,6 +30,10 @@ async function load(){
  const seq=++lastRead
  const data=await rpc('read')
  if(seq!==lastRead)return
+ if(data.gate==='request'||Object.hasOwn(data,'requests')){
+  state.gate='setup'
+  return refresh()
+ }
  const json=JSON.stringify(data)
  if(json===previous)return
  previous=json
@@ -42,7 +46,10 @@ async function change(action,payload){
 }
 export async function connect(render,fail){
  refresh=render
- if(local)return render()
+ if(local){
+  if(location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
+  return render()
+ }
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
  db=createClient(supabaseConfig.url,supabaseConfig.key,{auth:{detectSessionInUrl:false}})
  const {data,error}=await db.auth.getSession()

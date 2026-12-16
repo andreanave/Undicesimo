@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Tagli e prova del gruppo · `feat/tagli-e-prova-gruppo`
+
+- Galleria di 32 tagli divisi per lunghezza, con 16 nuove opzioni. Rimosse le combinazioni preimpostate conservando i volti salvati. Logo e immagine del campo lasciano posto a segnaposto.
+- La demo rimane locale. L’ingresso separato `gruppo.html` usa URL e chiave pubblicabile del progetto. Il [generatore privato](docs/ACCESSI.md) include una verifica in sola lettura e protegge l’installazione iniziale da sovrascritture. Nessuna modifica remota al database o agli utenti durante il rilascio.
+- Verificati test Node, interfaccia a 320, 390 e 1280 px, caricamento della schermata di login, procedura con Auth simulato e verifica SQL in PostgreSQL isolato. Restano da provare l’account Supabase reale e Safari su un dispositivo fisico. La versione condivisa conserva il solo voto MVP storico.
+
 ## Studio avatar e primo accesso · `feat/studio-avatar`
 
 - Sei sezioni, otto look e nuove opzioni per volto, capelli, segni e abbigliamento. I vecchi indici e lo stato in incognito restano validi. I riferimenti sono nella [visione](docs/VISIONE.md).
