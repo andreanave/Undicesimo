@@ -37,7 +37,7 @@ const html=`<!doctype html><html lang="it"><meta charset="UTF-8"><meta name="vie
 <p><b>Configurare</b> indica uno spazio vuoto. Procedi con la configurazione sotto. <b>Pronto</b> indica che puoi saltarla. <b>Controllare</b> richiede di verificare le associazioni esistenti prima di procedere.</p>
 <p>Se il master è già presente, evita di ricrearlo. Conserva sempre le credenziali esistenti finché non hai verificato il gruppo.</p></details></section>
 <section><details><summary>Prima configurazione del database</summary>
-<p>Usa un progetto Supabase dedicato. Conferma che Email sia abilitato, le registrazioni e gli accessi anonimi siano chiusi e la lunghezza minima sia 14. Salva un backup. Questo SQL sostituisce la funzione di accesso precedente e inizializza solo gruppi vuoti. Eventuali vecchi utenti dovranno essere abilitati prima di proseguire.</p>
+<p>Usa un progetto Supabase dedicato. Conferma che Email sia abilitato, le registrazioni e gli accessi anonimi siano chiusi e la lunghezza minima sia 6. Salva un backup. Questo SQL sostituisce la funzione di accesso precedente e inizializza solo gruppi vuoti. Eventuali vecchi utenti dovranno essere abilitati prima di proseguire.</p>
 <p>Esegui una volta nel SQL Editor. Verifica che il master sia assente e che p0 sia la tua scheda. Se i risultati sono diversi, fermati per evitare conflitti.</p>
 <textarea id="init" readonly rows="6"></textarea></details></section>
 <section><h2>1. Prepara un invito</h2>
@@ -52,7 +52,7 @@ const html=`<!doctype html><html lang="it"><meta charset="UTF-8"><meta name="vie
 <p>Non inviare la password tecnica. Usala solo nella dashboard. Prima di procedere controlla la scheda selezionata.</p>
 <label>3. Esegui nel SQL Editor<textarea id="query" readonly rows="3"></textarea></label></section>
 <section><h2>4. Consegna al destinatario</h2><p>Consegna solo dopo il completamento del collegamento in SQL Editor. Per il master apri il link personalmente. Per i giocatori condividi in privato e usa canali separati per link e password. Se sei già entrato, esci o usa un altro browser.</p>
-<label>Link di attivazione<textarea id="link" readonly rows="4"></textarea></label><label>Nome utente<input id="name" readonly></label><label>Password del primo accesso<input id="temp" readonly></label><p>Imposta subito una password personale di almeno 14 caratteri. Dopo il cambio accedi da https://andreanave.github.io/Undicesimo/gruppo.html senza il frammento di attivazione. Il link iniziale non funzionerà più.</p></section>
+<label>Link di attivazione<textarea id="link" readonly rows="4"></textarea></label><label>Nome utente<input id="name" readonly></label><label>Password del primo accesso<input id="temp" readonly></label><p>Imposta subito una password personale di almeno 6 caratteri con un numero e un carattere speciale (es. ! ? #). Dopo il cambio accedi da https://andreanave.github.io/Undicesimo/gruppo.html senza il frammento di attivazione. Il link iniziale non funzionerà più.</p></section>
 </div>
 <script>
 ${code}

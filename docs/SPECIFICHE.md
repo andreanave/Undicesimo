@@ -11,7 +11,7 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 | [match.mjs](../match.mjs) | Migrazione locale, turni, appunti, schede, chiusura e contributo alla forma |
 | [engine.mjs](../engine.mjs) | Calcoli ripetibili a partire dallo storico e creazione dei dati dimostrativi |
 | [store.js](../store.js) | Stato locale oppure autenticazione, lettura e scrittura tramite Supabase |
-| [config.js](../config.js) | Solo il percorso che termina con /gruppo.html carica URL e chiave pubblicabile Supabase. Le altre pagine sono locali |
+| [config.js](../config.js) | Supabase su entrambi gli ingressi. Demo con `?demo=1` solo su localhost, 127.0.0.1 e [::1] |
 | [supabase.sql](../supabase.sql) | Tabelle private, diritti e funzione PostgreSQL |
 | [engine.test.mjs](../engine.test.mjs) | Test automatici delle regole |
 
@@ -23,7 +23,7 @@ Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti 
 
 La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Bianchi e Neri. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Il totale Coccarde comprende i premi sportivi delle gare con `scoring: 3`, inclusi gli MVP. Il contatore MVP comprende anche i titoli storici.
 
-## Dati iniziali senza login
+## Dati iniziali della demo e della prima installazione
 
 [rosa.mjs](../rosa.mjs) contiene gli ID, i nomi pubblici e i numeri iniziali. Il numero di maglia è un intero facoltativo da 1 a 99, univoco nella rosa. I numeri iniziali sono estratti una sola volta e restano stabili fra dispositivi. Le maglie sul campo e le figurine leggono lo stesso campo `number`. La data è fissa e l’orario è locale italiano. Il campo apre la destinazione Maps quando il nome corrisponde a quello iniziale.
 
@@ -175,7 +175,7 @@ costo = differenza delle somme dei rating
 
 ## Contratto dell’API condivisa storica
 
-La modalità è disponibile per la prova su gruppo.html dopo il collegamento degli account. Questo contratto supporta solo il singolo voto MVP e la formula precedente. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
+La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. Questo contratto supporta solo il singolo voto MVP e la formula precedente. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
 
 Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase autenticata. Ad esempio `{"action":"reply","payload":{"mid":"g1","pid":"p1","value":"yes"}}`. Gli identificativi di esempio sono inventati. Le scritture restituiscono true oppure un errore SQL. Una nuova lettura recupera lo stato risultante.
 

@@ -1,6 +1,6 @@
-import {loginId,invitePassword,checkPassword} from './access.mjs'
+import {loginId,invitePassword,checkPassword} from './access.mjs?v=10'
 import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs'
-import {supabaseConfig} from './config.js'
+import {supabaseConfig} from './config.js?v=10'
 import {demo} from './engine.mjs'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
@@ -19,7 +19,7 @@ function readLocal(){
  }
  return saved
 }
-export const state=local?readLocal():{data:{},responses:{},members:{},requests:{},votes:{}}
+export const state=local?readLocal():{gate:'loading',data:{},responses:{},members:{},requests:{},votes:{}}
 let db,refresh,lastRead=0,previous=''
 async function rpc(action,payload={}){
  const {data,error}=await db.rpc('calcetto',{action,payload})
@@ -60,7 +60,9 @@ export async function connect(render,fail){
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
  document.addEventListener('visibilitychange',sync)
- db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
+ db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user.id!==data.session.user.id))location.reload()
+ })
 }
 export async function login(username,password,token){
  const email=loginId(username)
@@ -70,9 +72,18 @@ export async function login(username,password,token){
  if(token)history.replaceState(null,'',location.pathname)
  location.reload()
 }
-export async function changePassword(password,confirm){
+export async function changePassword(password,confirm,current){
  checkPassword(password,confirm)
+ if(current!==undefined){
+  if(current===password)throw Error('Scegli una password diversa da quella attuale.')
+  const {data,error}=await db.auth.getUser()
+  if(error||!data.user?.email||data.user.id!==state.uid)throw Error('Sessione scaduta. Accedi di nuovo.')
+  const verified=await db.auth.signInWithPassword({email:data.user.email,password:current})
+  if(verified.error)throw Error('Verifica la password attuale e riprova.')
+ }
  const {error}=await db.auth.updateUser({password})
+ if(error?.code==='weak_password')throw Error('Supabase richiede una password più sicura. Prova con una più lunga o avvisa il master.')
+ if(error?.code==='same_password')throw Error('Scegli una password diversa da quella attuale.')
  if(error)throw Error('Modifica non riuscita. Scegli una password diversa o accedi di nuovo.')
  location.reload()
 }

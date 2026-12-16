@@ -24,7 +24,19 @@ export async function invitePassword(token,username,temporary){
  const data=new TextEncoder().encode([token,loginId(username),temporary].join(':'))
  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))
 }
+// Solo per la scelta di una nuova password. Gli inviti e le credenziali esistenti restano validi.
+export const passwordMinLength=6
+export const passwordHint=`Almeno ${passwordMinLength} caratteri, un numero e un carattere speciale (es. ! ? #).`
+export function passwordChecks(value){
+ return [
+  [`Almeno ${passwordMinLength} caratteri`,[...value].length>=passwordMinLength],
+  ['Almeno un numero',/[0-9]/.test(value)],
+  ['Un carattere speciale (es. ! ? #)',/[\p{P}\p{S}]/u.test(value)]
+ ]
+}
 export function checkPassword(password,confirm){
+ if(new TextEncoder().encode(password).length>72)throw Error('Password troppo lunga. Usa al massimo 72 byte.')
+ const missing=passwordChecks(password).find(([,valid])=>!valid)
+ if(missing)throw Error(missing[0]+'.')
  if(password!==confirm)throw Error('Le password non coincidono.')
- if(password.length<14||new TextEncoder().encode(password).length>72)throw Error('Scegli almeno 14 caratteri, entro 72 byte.')
 }

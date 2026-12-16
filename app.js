@@ -1,6 +1,7 @@
+import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js'
+import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js?v=10'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -43,8 +44,35 @@ const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
  return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||P[id].role}</em></span>${end}`,'person')
 }
+function newPasswordFields(){
+ return `<label>Nuova password<input name="password" type="password" autocomplete="new-password" minlength="${passwordMinLength}" aria-describedby="password-rules" required></label>
+ <ul id="password-rules" class="password-rules">${passwordChecks('').map(([label])=>`<li><span>○</span> ${label}</li>`).join('')}</ul>
+ <label>Ripeti la password<input name="confirm" type="password" autocomplete="new-password" minlength="${passwordMinLength}" required></label>`
+}
+function observePassword(form){
+ const rows=form.querySelectorAll('.password-rules li')
+ function update(){
+  passwordChecks(form.elements.password.value).forEach(([,valid],i)=>{
+   rows[i].classList.toggle('met',valid)
+   rows[i].firstChild.textContent=valid?'✓':'○'
+  })
+  const error=form.querySelector('[role=alert]')||dialog.querySelector('.error')
+  if(error)error.textContent=''
+ }
+ form.addEventListener('input',update)
+ update()
+}
+function passwordDialog(){
+ if(local||s.gate)return
+ open('Cambia password',`<label>Password attuale<input type="password" name="current" autocomplete="current-password" required></label>${newPasswordFields()}`,
+  f=>changePassword(f.password,f.confirm,f.current),'Salva password')
+ const form=dialog.querySelector('form')
+ observePassword(form)
+ dialog.addEventListener('close',()=>form.reset(),{once:true})
+}
 function accessScreen(){
  dialog.close()
+ if(s.gate==='loading'){main.textContent='Caricamento…';return}
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
@@ -62,16 +90,16 @@ function accessScreen(){
  main.innerHTML=`<section class="signin"><form>
  <div class="kicker">${first?'Ultimo passaggio':token?'Primo accesso':'Undicesimo'}</div>
  <h1>${first?'Scegli la tua password':token?'Attiva il tuo account':'Entra in campo'}</h1>
- ${first?`<p class="hint">Per entrare nel gruppo imposta una password personale di almeno 14 caratteri. Salvala nel gestore password del telefono.</p>
- <label>Nuova password<input name="password" type="password" minlength="14" autocomplete="new-password" required></label>
- <label>Ripeti la password<input name="confirm" type="password" minlength="14" autocomplete="new-password" required></label>`:
+ ${first?newPasswordFields():
  `<label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
- <label>${token?'Password provvisoria':'Password'}<input name="password" type="password" autocomplete="${token?'off':'current-password'}" required></label>`}
+ <label>${token?'Password provvisoria':'Password'}<input name="password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required></label>
+ <div class="password-hint" id="password-hint"><strong>${token?'Al prossimo passaggio scegli la password personale.':'Requisiti per le nuove password'}</strong> ${passwordHint}</div>`}
  <p class="warn" role="alert"></p>
  <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}</button>
- ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Dopo questo passaggio dovrai scegliere una password personale.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
+ ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
  </form></section>`
  const form=$('.signin form')
+ if(first)observePassword(form)
  form.onsubmit=async e=>{
   e.preventDefault()
   const submit=form.querySelector('button.primary')
@@ -91,7 +119,7 @@ function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><span class="logo-slot" aria-hidden="true">Logo</span><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}"><span class="logo-slot" aria-hidden="true">Logo</span><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
  const list=Object.keys(P)
@@ -553,7 +581,7 @@ function result(){
 function openVoteLink(){
  if(!location.hash.startsWith('#vota/')||s.gate)return
  if(mid!==location.hash.slice(6)||!m?.done){
-  return open('Voto non disponibile','<p>Il referto manca su questo dispositivo. Nella demo puoi votare solo nel browser in cui è stato registrato il risultato.</p>')
+  return open('Voto non disponibile',local?'<p>Il referto manca su questo dispositivo. Nella demo puoi votare solo nel browser in cui è stato registrato il risultato.</p>':'<p>Controlla il link o aspetta che il master registri il risultato.</p>')
  }
  view='presenze'
  render()
@@ -660,7 +688,7 @@ function mvp(){
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p>${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -694,14 +722,21 @@ async function run(action,id){
   return profile(id)
  case 'hideAvatar':
   if(!myProfile(id))return
-  return open('Tornare in incognito?',`<p>Rimuovi l’avatar di ${name(id)} da questo browser. Puoi crearne un altro quando vuoi. Tutti gli altri dati rimangono invariati.</p>`,async()=>{
+  return open('Tornare in incognito?',`<p>Rimuovi l’avatar di ${name(id)} dalla scheda${local?' in questo browser':' per tutto il gruppo'}. Puoi crearne un altro quando vuoi. Tutti gli altri dati rimangono invariati.</p>`,async()=>{
    await saveProfile(id,{face:null})
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'password':return passwordDialog()
  case 'logout':return logout()
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
- case 'rules':return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
+ case 'rules':
+  if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p>
+  <h3>Punti per partita</h3><p>Vittoria +1,6 · Pareggio 0 · Sconfitta −1,6</p>
+  <p>Gol +0,85 · Assist +0,75 · Parata +0,23 · Recupero +0,43. Le azioni valgono al massimo 3 punti. Dal totale della gara si sottrae 1 punto.</p>
+  <p>Ogni voto MVP ricevuto vale +0,65, fino a 2 punti. Conta dopo la chiusura del voto.</p>
+  <p>Il rating viene arrotondato tra 1 e 99. Gli XP premiano le presenze e non cambiano il rating.</p>`)
+  return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
  <p>Ogni squadra ha le sue coccarde. Vince chi riceve più voti nella propria squadra per quella voce. In parità o senza voti il premio resta libero. L’MVP vale +1 e ogni altra coccarda +0,5. Si possono vincere più premi.</p>
  <p>Il grafico della scheda usa le ultime 8 gare con coccarde pubblicate. Parte da 50 e arriva a 99. Attacco cresce con i gol, le altre voci con i rispettivi premi. Il grafico non aggiunge altri punti al rating.</p>
@@ -719,7 +754,7 @@ async function run(action,id){
  case 'generate':{
   const group=present(),key=mid
   if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
-  if(m.official&&!confirm('Sostituire le squadre ufficiali con una nuova proposta in questo browser?'))return
+  if(m.official&&!confirm('Sostituire le squadre ufficiali con una nuova proposta '+(local?'in questo browser?':'per tutto il gruppo?')))return
   variant=m.a?.length&&!m.official?variant+1:0
   await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant),{official:false}))
   return toast('Squadre aggiornate')

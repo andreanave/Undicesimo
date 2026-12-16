@@ -1,6 +1,6 @@
 # Undicesimo - L’assistente delle tue partite
 
-Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Le modifiche successive restano nel browser di chi le inserisce.
+Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 
 ## Come orientarsi
 
@@ -13,18 +13,23 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | Ricostruire decisioni, limiti e cambiamenti | [Registro](CHANGELOG.md) |
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
-- [Demo](https://andreanave.github.io/Undicesimo/) con modifiche salvate nel browser e selezione libera del profilo.
-- [Area del gruppo](https://andreanave.github.io/Undicesimo/gruppo.html) con login Supabase. Richiede la [configurazione privata del database e degli utenti](docs/ACCESSI.md). Le due pagine non trasferiscono dati fra loro.
+- [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
+- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [configurazione e inviti](docs/ACCESSI.md).
+- Il master registra il referto, i convocati votano un MVP e il master chiude il voto. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 ## Prima partita e rosa
 
-La pagina si apre sulle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.
+Il gruppo parte dalle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.
 
-I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Scegli profilo seleziona chi stai impersonando sul dispositivo. Non autentica la persona. Per registrare il risultato del gruppo usa un unico dispositivo fino all’attivazione della modalità condivisa. Se qualcuno dà forfait, apri **Squadre → Sostituisci giocatore** prima di confermare il risultato. Scegli chi esce e chi entra. Il sostituto prende colore e turno in porta di chi esce. L’app aggiorna entrambe le presenze. Se avevi iniziato una bozza del referto, ritorna alla formazione originale per recuperarla.
+I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi usa il tuo account giocatore. Per gestire la partita usa quello del master.
+
+## Prove riservate alla demo locale
+
+Nella demo puoi impersonare un giocatore con **Scegli profilo**. Se qualcuno dà forfait, apri **Squadre → Sostituisci giocatore** prima di confermare il risultato. Scegli chi esce e chi entra. Il sostituto prende colore e turno in porta di chi esce. L’app aggiorna entrambe le presenze. Se avevi iniziato una bozza del referto, ritorna alla formazione originale per recuperarla.
 
 La versione precedente con i giocatori inventati rimane separata in memoria. Nessuna partita di prova è attribuita alla nuova rosa. Da Profilo puoi ripristinare la formazione iniziale. Questa operazione elimina le nuove modifiche locali dopo conferma.
 
-## Prova il dopo partita sul telefono
+### Prova il dopo partita nella demo
 
 1. Scegli un profilo convocato. La base di tutti è 50. Da Squadre apri **Turni · 6 min** per la rotazione in porta. L’ordine è suggerito, il timer va impostato a parte.
 2. In **Referto** registra i gol con + e − oppure [importa gli appunti dettati a Siri](docs/APPUNTI.md). Gli assist sono facoltativi. Solo i conteggi validi si salvano in bozza nello stesso browser per quella formazione.
@@ -32,9 +37,9 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
 5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
-Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Prima di coinvolgere il gruppo serviranno gli account con nome utente e password e la nuova gestione lato server. Le notifiche PWA restano da realizzare.
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Per estendere il voto condiviso occorre aggiornare le funzioni sul server. Le notifiche PWA restano da realizzare.
 
-## Premi per squadra
+### Premi per squadra nella demo
 
 Una scheda raccoglie i gol personali e fino a quattordici preferenze sportive. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
 
@@ -58,7 +63,7 @@ Per ogni voce vince chi ha più voti nella propria squadra. Se tre persone votan
 
 ## Album senza login
 
-Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) dopo la pubblicazione. La demo conserva le modifiche nel browser e non comunica con Supabase. Il link apre la stessa sezione su un altro telefono, senza trasferire i profili locali.
+Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) con il tuo account. La demo conserva le modifiche nel browser e non comunica con Supabase.
 
 - Filtra per ruolo e ordina per nome, rating, gol, assist o titoli MVP.
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
@@ -74,7 +79,7 @@ Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il 
 
 ### Personalizza avatar
 
-Ogni figurina parte con una sagoma e un punto interrogativo. Al primo avvio della nuova versione si azzerano solo i vecchi avatar di prova, con [copia locale di recupero](docs/CONTINUITA.md#figurine-in-incognito).
+Ogni figurina parte con una sagoma e un punto interrogativo. Nella demo al primo avvio della versione con le figurine in incognito si azzerano solo i vecchi avatar di prova, con [copia locale di recupero](docs/CONTINUITA.md#figurine-in-incognito).
 
 Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** per cambiare il giocatore attivo nella demo, anche per presenze e voti. Tocca **Crea avatar** e poi **Salva avatar**. Chiudendo l’anteprima senza salvare rimani in incognito. Per rimuovere soltanto il tuo ritratto scegli **Modifica avatar → Torna in incognito → Rimuovi avatar**.
 
@@ -84,28 +89,28 @@ Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** pe
 - **Segni** con 12 dettagli combinabili, fra cui lentiggini, cicatrice, stella e tricolore.
 - **Maglia** per cambiare colore e motivo della figurina. Le squadre di gara restano Bianchi e Neri.
 
-**Sorprendimi** genera un look mantenendo carnagione e segni. **Ripristina** torna all’ultimo avatar salvato. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
+**Sorprendimi** genera un look mantenendo carnagione e segni. **Ripristina** torna all’ultimo avatar salvato. **Salva avatar** aggiorna il ritratto anche per gli altri membri del gruppo quando sei online. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
 ## Prova locale
 
-Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina la rosa iniziale. In demo ogni profilo ha comandi da organizzatore. I dati restano nel browser, anche se il sito è su Pages. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
+Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://localhost:3000/?demo=1. Senza il parametro si usa il gruppo reale. I moduli di index.html richiedono un server. Il menu in alto a destra cambia il profilo attivo, azzera i dati o ripristina la rosa iniziale. In demo ogni profilo ha comandi da organizzatore. I dati della demo restano nel browser. Cambiando browser o cancellando i dati del sito puoi perderli. I dati della demo non migrano in Supabase.
 
 ## Pubblicazione su GitHub Pages
 
 1. Verifica che il ramo main contenga index.html nella radice dopo il merge della prima pull request.
 2. In Settings → Pages scegli Deploy from a branch, main, / (root) e salva.
-3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. La raccolta su più telefoni richiederà la modalità condivisa. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
+3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. Verifica che un browser senza sessione mostri il login. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
 
 ## Accessi del gruppo
 
-Il login con password è disponibile su `gruppo.html`. La [guida per gli accessi](docs/ACCESSI.md) spiega come preparare due identità separate, generare gli inviti e verificare il cambio obbligatorio per chiunque, master incluso. Il codice del generatore è pubblico. Il suo risultato va tenuto fuori dal sito.
+Il login con password è disponibile sulla pagina principale e su `gruppo.html`. La [guida per gli accessi](docs/ACCESSI.md) spiega come preparare due identità separate, generare gli inviti e verificare il cambio obbligatorio per chiunque, master incluso. Il codice del generatore è pubblico. Il suo risultato va tenuto fuori dal sito.
 
 ## Come gestire una partita
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
 - Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
 - Il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
-- Il risultato vale +1 per ciascun vincitore, −1 per ciascun giocatore sconfitto e zero per tutti in caso di pareggio. La demo non garantisce anonimato o verifica dell’identità.
+- Il risultato vale ±1,6 nel gruppo e ±1 nella demo. Il pareggio vale sempre zero. La demo non garantisce anonimato o verifica dell’identità.
 - Da Partite crea la prossima gara. Il voto di una gara precedente resta raggiungibile dallo storico. Il rating usa le ultime otto gare del giocatore con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
 
 ## Verifiche
