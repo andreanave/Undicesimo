@@ -25,9 +25,16 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi
 
 ## Dopo la partita nel gruppo
 
+### Invia una bozza al gruppo
+
+Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L’immagine verticale indica **Da confermare**. Scegli **Condividi immagine** e WhatsApp nel menu del telefono, oppure **Scarica PNG** e allega il file. Verifica destinatari, nomi e campo prima dell’invio. Il gruppo può segnalare eventuali errori prima che tu salvi la partita. Lascia aperto il referto per conservare i dati ancora da confermare.
+
+### Registra il risultato
+
 1. Come master apri **Squadre → Referto**. Inserisci i gol e gli assist confermati. Controlla il risultato e i punti in anteprima.
 2. Premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
 3. Ogni vittoria vale +1, la sconfitta −1, il pareggio 0. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist vale +0,25. Il calcolo conserva i decimali fino all’arrotondamento finale del rating. Le vecchie gare mantengono le proprie regole.
+4. A partita registrata, **Condividi** genera l’immagine con i punti definitivi della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
 
 ## Prove riservate alla demo locale
 

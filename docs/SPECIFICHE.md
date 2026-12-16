@@ -8,6 +8,7 @@ Questo documento descrive il comportamento attuale. Le regole di calcolo valgono
 | --- | --- |
 | [index.html](../index.html), [gruppo.html](../gruppo.html), [style.css](../style.css), [art.js](../art.js) | Pagina, navigazione adattiva, illustrazioni e avatar. Fino a 900 px presenze e squadre occupano schede distinte |
 | [app.js](../app.js) | Pagine, moduli, validazione, convocazioni, condivisione e registrazione della gara |
+| [riepilogo.mjs](../riepilogo.mjs) | Dati della singola gara, composizione PNG e condivisione locale |
 | [match.mjs](../match.mjs) | Migrazione locale, turni, appunti, schede, chiusura e contributo alla forma |
 | [engine.mjs](../engine.mjs) | Calcoli ripetibili a partire dallo storico e creazione dei dati dimostrativi |
 | [store.js](../store.js) | Stato locale oppure autenticazione, lettura e scrittura tramite Supabase |
@@ -98,6 +99,14 @@ Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQ
 Con `scoring: 4` il master registra solo le azioni confermate. La riga è [gol, assist, 0, 0]. Le due squadre devono avere la stessa dimensione, senza duplicati. Gli assist totali non superano i gol della squadra e ogni giocatore può assistere solo i compagni. Non si creano `eligible`, `tally` o `judgments`. Senza `eligible` la funzione SQL rifiuta il voto. I referti storici conservano versione, regole e accesso ai risultati precedenti. Il radar a sei assi resta legato alle gare di versione 3.
 
 Il frammento facoltativo `#referto/ID_GARA/BIANCHI/NERI` apre una bozza per il master. Ogni gruppo elenca le triple `ID:GOL:ASSIST` separate da virgole. Esempio inventato `#referto/g1/a:2:0,b:0:1/c:1:0,d:0:0`. Usare un link privato, perché i dati della bozza sono leggibili nel frammento. Ogni partecipante deve comparire una volta nella squadra corretta. Non si salva nulla aprendo il link. Se il referto esiste, viene mostrato solo il risultato salvato. Una correzione esplicita sostituisce le statistiche sulla stessa gara, con verifica dello stato e della revisione. La classifica è ricalcolata dallo storico.
+
+### Immagine di fine partita
+
+La funzione `matchSummary` riceve un referto di versione 4 già validato. La bozza usa una copia temporanea dei conteggi del modulo, senza modificare lo stato o chiamare `save`. Dopo la registrazione si usano i dati della partita salvata. Le gare storiche e la demo mantengono la condivisione testuale. Il disegno distingue vittoria dei Bianchi, vittoria dei Neri e pareggio.
+
+L’immagine PNG da 1080 × 1800 px include data, ora, campo, punteggio, nomi della rosa, gol, assist e punti della singola partita calcolati con `contribution`. Nessun arrotondamento del rating è applicato ai punti mostrati. L’ordine interno a ciascun colore è decrescente per punti, poi per gol, poi segue la formazione. La dicitura **Da confermare** e il suffisso `-bozza` distinguono le bozze. Il file non include link, identificativi, dati fisici o credenziali.
+
+Il browser compone il PNG con Canvas 2D, il carattere DM Sans e l’illustrazione originale `coppa.png`. Preparare il file prima del tocco di condivisione, perché Web Share richiede un gesto esplicito. `navigator.canShare` verifica il supporto per il file. Offrire sempre il download. Alla chiusura revocare l’URL temporaneo. Nessun caricamento dell’immagine su Supabase o GitHub. Una copia condivisa fuori dal sito è visibile a chi la riceve.
 
 ### Sostituzione prima del referto
 

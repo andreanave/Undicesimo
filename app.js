@@ -1,9 +1,10 @@
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=11'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=12'
 import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js?v=10'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs?v=11'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -156,7 +157,7 @@ function dashboard(){
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
  <div class="actions">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Account master','primary')}
- ${btn('share',icon('whatsapp',20)+'Condividi','share')}</div></div>
+ ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
  ${m.done?results():`<div class="line">${title('people','Presenze')}<strong class="count">${count}<span> / ${m.size}</span></strong></div>
@@ -521,6 +522,7 @@ function result(draft){
  open(match.done?'Correggi referto':'Referto',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
  <div class="live" aria-live="polite"></div>
  ${local?'':'<p class="hint">Vittoria +1 · Pareggio 0 · Sconfitta −1<br>Gol +0,5 fino a +1,5 · Assist +0,25</p>'}
+ ${local?'':'<button type="button" class="wide draft-image">'+icon('picture')+'Condividi bozza</button>'}
  <details class="quick notes"><summary>Importa appunti vocali</summary>
  <p>Detta a Siri un promemoria per ogni gol e incolla qui i testi, uno per riga. Puoi usare la dettatura della tastiera. Per gli omonimi usa il numero.</p>
  <textarea rows="3" placeholder="Gol ${sample}&#10;Gol ${name(match.b[1])}" aria-label="Appunti della partita"></textarea>
@@ -547,6 +549,14 @@ function result(draft){
   if(!local)toast('Referto salvato e classifica aggiornata')
  },local?'Conferma e apri il voto':match.done?'Salva correzioni':'Salva referto')
  const form=dialog.querySelector('form')
+ if(!local)form.querySelector('.draft-image').onclick=()=>{
+  if(!form.reportValidity())return
+  try{
+   sync()
+   const preview={...match,...publishReport(match,rows)}
+   showSummary(matchSummary(preview,P,true)).catch(fail)
+  }catch(e){fail(e)}
+ }
  const notes=form.querySelector('textarea')
  const feedback=form.querySelector('.check-notes')
  const apply=form.querySelector('[data-act=apply-events]')
@@ -801,7 +811,13 @@ async function run(action,id){
  case 'customize':return customize(id)
  case 'edit':return edit(id)
  case 'modify':case 'new':return schedule(action==='modify')
- case 'share':return share()
+ case 'share':{
+  if(!directReport(m))return share()
+  const key=mid
+  return showSummary(matchSummary(m,P),()=>{
+   if(!s.gate&&mid===key)share()
+  })
+ }
  case 'copy':await navigator.clipboard.writeText(matchLink());dialog.close();return toast('Link copiato')
  case 'generate':{
   const group=present(),key=mid

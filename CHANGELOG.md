@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Riepilogo da condividere · `feat/riepilogo-partita`
+
+- Il master può inviare un riepilogo **Da confermare** prima di registrare la partita. Il PNG riporta risultato, marcatori, assist e punti della singola gara. Dopo il salvataggio i membri possono condividere il risultato definitivo oppure il link.
+- Il file è generato sul dispositivo, con download per i browser senza condivisione diretta. La bozza non aggiorna classifica o database. Formati precedenti invariati.
+- Verificati 36 test Node, interfaccia mobile a 320 e 390 px, download PNG, menu di condivisione simulato e assenza di scritture alla creazione della bozza. Da verificare la consegna su WhatsApp in Safari reale.
+
 ## Referto diretto e assist · `feat/referto-senza-voti`
 
 - Il master salva i nuovi referti senza votazioni, in attesa che tutto il gruppo possa partecipare. La versione 4 assegna ±1 per l’esito, zero per il pareggio, +0,5 a gol fino a +1,5 e +0,25 per assist. Punti decimali in anteprima e nel risultato. Voto e pesi storici restano associati ai vecchi referti.

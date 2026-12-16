@@ -386,3 +386,30 @@ test('Il referto diretto rifiuta gruppi scambiati, righe estranee, assist imposs
  assert.throws(()=>publishReport(simple,{a:[1,0]}))
  assert.equal(contribution({result:-1,scoring:4,row:[0,0,9,9],votes:8,awards:['mvp']}),-1)
 })
+
+import {matchSummary} from './riepilogo.mjs'
+test('La bozza usa i punti della gara senza salvare, riordinare la rosa o esportare il profilo',()=>{
+ const players=Object.fromEntries(ids(simple).map(id=>[id,{name:id,bio:'Dettaglio riservato',base:77}]))
+ const game={...simple,...publishReport(simple,{a:[0,1],b:[2,0],c:[1,0],d:[0,0]})}
+ const before=structuredClone(game)
+ const summary=matchSummary(game,players,true)
+ assert.equal(summary.draft,true)
+ assert.equal(summary.outcome,1)
+ assert.equal(summary.assists,1)
+ assert.deepEqual(summary.score,[2,1])
+ assert.deepEqual(summary.teams[0],[{name:'b',goals:2,assists:0,points:2},{name:'a',goals:0,assists:1,points:1.25}])
+ assert.deepEqual(game,before)
+ assert.equal(matchSummary(game,players).draft,false)
+ assert.throws(()=>matchSummary(simple,players))
+ assert.throws(()=>matchSummary(paired,players))
+})
+test('Il riepilogo gestisce pareggi e vittorie dei Neri senza invertire le colonne',()=>{
+ const players=Object.fromEntries(ids(simple).map(id=>[id,{name:id}]))
+ for(const goals of [0,4]){
+  const game={...simple,...publishReport(simple,{a:[0,0],b:[0,0],c:[goals,0],d:[0,0]})}
+  const summary=matchSummary(game,players)
+  assert.equal(summary.outcome,goals?-1:0)
+  assert.deepEqual(summary.score,[0,goals])
+  assert.equal(summary.teams[1][0].points,goals?2.5:0)
+ }
+})
