@@ -19,7 +19,7 @@ Il codice funziona in modalità demo finché `supabaseConfig` vale `null`. La pr
 
 La pagina si apre sulle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.
 
-I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Scegli profilo seleziona chi stai impersonando sul dispositivo. Non autentica la persona. Per registrare il risultato del gruppo usa un unico dispositivo fino all’attivazione della modalità condivisa. Se le presenze cambiano puoi riportarle allo stato iniziale oppure confermare la sostituzione delle formazioni.
+I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Scegli profilo seleziona chi stai impersonando sul dispositivo. Non autentica la persona. Per registrare il risultato del gruppo usa un unico dispositivo fino all’attivazione della modalità condivisa. Se qualcuno dà forfait, apri **Squadre → Sostituisci giocatore** prima di confermare il risultato. Scegli chi esce e chi entra. Il sostituto prende colore e turno in porta di chi esce. L’app aggiorna entrambe le presenze. Se avevi iniziato una bozza del referto, ritorna alla formazione originale per recuperarla.
 
 La versione precedente con i giocatori inventati rimane separata in memoria. Nessuna partita di prova è attribuita alla nuova rosa. Da Profilo puoi ripristinare la formazione iniziale. Questa operazione elimina le nuove modifiche locali dopo conferma.
 
@@ -35,7 +35,7 @@ Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il 
 
 ## Premi per squadra
 
-Una scheda raccoglie i gol personali e fino a quattordici preferenze. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
+Una scheda raccoglie i gol personali e fino a quattordici preferenze sportive. I menu separati includono solo i partecipanti del colore indicato. Conferma con **Invia scheda**. Dopo la chiusura **Risultati voto** mostra i conteggi e le coccarde dei due colori.
 
 | Premio | Domanda |
 | --- | --- |
@@ -46,6 +46,12 @@ Una scheda raccoglie i gol personali e fino a quattordici preferenze. I menu sep
 | Parata decisiva | Chi ha fatto la parata migliore? |
 | Regia | Chi ha creato più occasioni da gol? |
 | Scatto | Chi ha avuto lo scatto più rapido? |
+
+In fondo alla scheda puoi aprire **Premi da spogliatoio**. Le tre domande sono facoltative e valgono zero punti. Per ciascuna puoi indicare un Bianco e un Nero. I premi appaiono in una sezione separata della figurina.
+
+- **In orbita** · Chi ha spedito il pallone più vicino alla Luna?
+- **Premio Oscar** · Chi ha regalato la scena più teatrale?
+- **Terzo tempo** · Chi ha pensato alla pizza già al primo cambio?
 
 Per ogni voce vince chi ha più voti nella propria squadra. Se tre persone votano Alex e due Sam per l’MVP dei Bianchi, solo Alex prende il punto. L’MVP dei Neri viene deciso a parte. A parità in testa o senza voti la coccarda resta libera. Nella demo anche una sola preferenza può bastare quando è l’unica espressa.
 
@@ -63,9 +69,17 @@ Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia.
 
 Con **Nome e bio** puoi impostare un soprannome sulla figurina e una descrizione breve. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
 
+Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il prossimo traguardo. Si parte da Esordiente e si diventa Titolare dopo 5 gare, Veterano dopo 15, Bandiera dopo 30 e Leggenda del campo dopo 50. Gli XP misurano la partecipazione e restano separati dal rating.
+
 ### Personalizza avatar
 
-Apri una figurina in **Giocatori** e tocca **Avatar**. Le frecce cambiano taglio, barba, occhiali e lentiggini. I campioni colorati cambiano capelli e carnagione. L’anteprima è immediata. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
+Apri una figurina in **Giocatori** e tocca **Avatar**. L’anteprima si aggiorna mentre provi le opzioni.
+
+- **Viso** per taglio, colore dei capelli, carnagione e barba.
+- **Accessori** per provare quattro look o scegliere copricapo, occhiali, espressione e fascia da capitano. Puoi portare insieme bandana e fascia.
+- **Segni** per combinare lentiggini, neo, cerotto, fulmine, orecchino e strisce. Tocca di nuovo un segno per toglierlo.
+
+**Sorprendimi** genera un look mantenendo carnagione e segni. **Ripristina** torna all’ultimo avatar salvato. **Salva avatar** aggiorna tutti i ritratti del profilo nel browser. Chiudendo prima di salvare si annullano le modifiche. Nella scheda trovi anche le coccarde vinte per categoria.
 
 ## Prova locale
 

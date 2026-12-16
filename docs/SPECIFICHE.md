@@ -21,7 +21,7 @@ Il browser carica moduli JavaScript senza compilazione. Servono HTTPS o localhos
 
 Il frammento riservato `#giocatori` apre la rosa. Il filtro e l’ordine scelti restano in memoria durante la navigazione. A parità di valore si usa l’ordine alfabetico italiano. Il conteggio nel titolo indica il totale della rosa. La vista predefinita mostra partite, gol, e titoli MVP. Gli ordinamenti per azione sostituiscono il valore centrale per rendere il confronto omogeneo.
 
-La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Bianchi e Neri. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Il totale Coccarde comprende i premi delle gare con `scoring: 3`, inclusi gli MVP. Il contatore MVP comprende anche i titoli storici.
+La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenze nelle formazioni di gare concluse, in ordine di data decrescente. Il bilancio aggrega tutto lo storico. Nelle ultime cinque gare il punteggio mostra prima i gol della squadra del giocatore. Aprendo il referto si torna all’ordine Bianchi e Neri. La variazione è il rating finale meno la base, dopo arrotondamento e limiti. Il totale Coccarde comprende i premi sportivi delle gare con `scoring: 3`, inclusi gli MVP. Il contatore MVP comprende anche i titoli storici.
 
 ## Dati iniziali senza login
 
@@ -58,12 +58,17 @@ Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire 
 
 | Chiave | Valori in ordine | Valore predefinito |
 | --- | --- | --- |
-| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato | look modulo 4 |
+| cut | Ciuffo, riga centrale, ricci, corto, a punta, raccolti, sfumato, rasato, cresta, frangia | look modulo 4 |
 | hair | Bruno, castano, nero, caffè, ramato, biondo, argento | look modulo 5 |
 | skin | Miele, chiara, bronzo, pesca, ambra, scura, ebano | look modulo 5 |
-| beard | Senza barba, piena, corta, baffi, pizzetto | 1 se look è multiplo di 3, altrimenti 0 |
-| glasses | Nessuno, tondi, rettangolari | 0 |
-| freckles | No, sì | 0 |
+| beard | Senza barba, piena, corta, baffi, pizzetto, manubrio | 1 se look è multiplo di 3, altrimenti 0 |
+| glasses | Nessuno, tondi, rettangolari, pixel, pirata, a cuore | 0 |
+| hat | Niente, bandana, fascia Italia, corona, cappellino, aureola, cornetti | 0 |
+| mood | Sorriso, occhiolino, linguaccia, bolla rosa, denti stretti | 0 |
+| captain | Niente, fascia da capitano | 0 |
+| freckles, mole, tape, bolt, earring, stripes | Un campo indipendente per ciascun segno, 0 assente o 1 presente | 0 |
+
+I sei segni sono rispettivamente lentiggini, neo, cerotto, fulmine, orecchino e strisce. I look pronti modificano soltanto `hat`, `captain`, `glasses` e `mood`. La scelta casuale conserva `skin` e i sei segni. Si salvano gli indici finali.
 
 La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifiche restano in memoria temporanea fino alla conferma. L’editor del profilo conserva il campo `face`. Nessun dato estetico influisce sui punteggi.
 
@@ -76,6 +81,10 @@ La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifi
 
 Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQL considera attendibile l’organizzatore quando salva l’intero documento. Per un’importazione verificare riferimenti, dimensioni, disgiunzione delle squadre e somme prima di scrivere.
 
+### Sostituzione prima del referto
+
+Solo l’organizzatore locale può confermare un cambio nella partita attiva senza risultato. L’uscente deve essere schierato, l’entrante deve appartenere alla rosa ed essere fuori da entrambe le formazioni. Sostituire l’ID nello stesso indice della stessa lista. Conservare `official`, l’ordine dei turni in porta e tutte le altre risposte. Scrivere insieme la gara e le risposte `no` per chi esce e `yes` per chi entra. Non trasferire le azioni già annotate a un’altra persona. La chiave della bozza comprende la formazione ordinata. Eventuali altre incongruenze nelle presenze continuano a bloccare il referto.
+
 ### Referto e voti della demo
 
 - Le coppie di portieri seguono gli indici delle due formazioni. La coppia i copre i minuti da 6i incluso a 6(i+1) escluso. Dopo l’ultimo giocatore il ciclo ricomincia.
@@ -83,10 +92,15 @@ Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQ
 - Gli [appunti](APPUNTI.md) accettano una riga per gol o azioni separate da punto e virgola. Si riconoscono “gol” o “goal”, marcatore e facoltativamente “assist” e compagno. Identificare un solo partecipante per nome normalizzato senza accenti e punteggiatura comune oppure per numero. Un errore invalida l’intera anteprima. Le righe duplicate contano ogni volta. L’applicazione sostituisce la bozza.
 - Il link `#vota/ID_GARA` apre la scheda o i totali nel browser che contiene il referto. Senza quel referto appare un avviso. Il link non trasferisce dati.
 - In `votes[ID_GARA]` la mappa `claims` associa il giocatore ai suoi gol interi da 0 a 99. Lo zero vale come risposta e impedisce il doppio invio. La mappa `counts` contiene una mappa ID candidato → intero per categoria. I candidati delle due formazioni sono disgiunti, quindi il colore si ricava dalla gara. Il voto di un Bianco pesa come quello di un Nero.
-- Con `scoring: 3` ogni preferenza del modulo ha chiave `categoria-a` per i Bianchi o `categoria-b` per i Neri. I codici sono `mvp`, `defence`, `running`, `teamwork`, `keeper`, `playmaker`, `sprint`. Una sola scheda per partecipante. Ogni campo ammette zero o un altro partecipante del colore previsto. Lo stesso candidato può ricevere più premi. Una scelta mancante o vuota vale astensione. Rifiutare l’intera scheda per chiavi ignote, autovoto o colore errato.
+- Con `scoring: 3` ogni preferenza del modulo ha chiave `categoria-a` per i Bianchi o `categoria-b` per i Neri. I codici sportivi sono `mvp`, `defence`, `running`, `teamwork`, `keeper`, `playmaker`, `sprint`. Una sola scheda per partecipante. Ogni campo ammette zero o un altro partecipante del colore previsto. Lo stesso candidato può ricevere più premi. Una scelta mancante o vuota vale astensione. Rifiutare l’intera scheda per chiavi ignote, autovoto o colore errato.
+- La versione 3 accetta anche `orbit` (In orbita), `oscar` (Premio Oscar) e `pizza` (Terzo tempo), con le stesse regole per colore. Salvare in `judgments` soltanto le categorie scherzose con almeno un voto. Un campo assente equivale a zero voti. Dopo la pubblicazione ricavare i vincitori con la stessa regola delle coccarde. Contarli a parte in `playerHistory.fun`. Escluderli da premi sportivi, totale giudizi, rating, radar, XP e generazione delle squadre.
 - Con `scoring: 2` rimane il formato precedente con un solo candidato per ciascuna delle tre voci `mvp`, `defence` e `teamwork`, indipendentemente dal colore.
 - Prima della chiusura contano solo i gol del referto. Ogni differenza richiede una scelta tra referto e dichiarazione. Se i totali coincidono o manca una risposta vale il referto. Si ricontrollano i vincoli sugli assist. Se la correzione li viola si può scegliere di azzerare tutti gli assist della partita. Alla chiusura si aggiornano insieme righe, risultato, `tally` per l’MVP e `judgments` per tutte le altre categorie. Si elimina la scheda aggregata temporanea. Il numero dei voti resta consultabile anche per chi non ha vinto.
 - La demo usa un singolo browser e una scheda del browser alla volta. Non offre garanzie di riservatezza. Il vecchio formato locale senza versione mantiene il singolo voto MVP con l’associazione diretta tra profilo e candidato. Per il recupero vedere la [guida di continuità](CONTINUITA.md).
+
+### Partecipazione
+
+Contare tutte le gare concluse (`done`) con il giocatore in formazione, anche a voto aperto. Calcolare 10 XP per gara senza memorizzare un secondo contatore. Il titolo si ricava dalla soglia più alta raggiunta in partite. Le soglie sono 0 Esordiente, 5 Titolare, 15 Veterano, 30 Bandiera e 50 Leggenda del campo. Mostrare la percentuale arrotondata tra soglia attuale e successiva, poi 100% dopo 50 gare. Gli XP non entrano nella classifica o nel bilanciamento.
 
 ### Assegnazione delle coccarde
 
@@ -102,7 +116,7 @@ Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico conclus
 esito = 1 se vittoria, 0 se pareggio, -1 se sconfitta
 per scoring = 3
   azioni = min(1.5, 0.5 × gol)
-  bonus = 1 × MVP vinto + 0.5 × numero di altre coccarde vinte
+  bonus = 1 × MVP vinto + 0.5 × numero di altre coccarde sportive vinte
   contributo = esito + azioni + bonus
 per scoring = 2
   azioni = min(1.5, 0.5 × gol)

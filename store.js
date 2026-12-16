@@ -1,4 +1,4 @@
-import {migrateLocal,submitBallot,finalize,usesBallot} from './match.mjs'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs'
 import {supabaseConfig} from './config.js'
 import {demo} from './engine.mjs'
 export const local=!supabaseConfig
@@ -77,6 +77,15 @@ export async function updateData(fn){
  await change('save',{data:copy,revision:state.revision})
 }
 export async function authorize(uid,id){await change('allow',{uid,pid:id})}
+function saveLocalState(copy){
+ localStorage.setItem(key,JSON.stringify(copy))
+ Object.assign(state,copy)
+ refresh()
+}
+export function substitute(mid,outgoing,incoming){
+ if(!local||!state.admin)throw Error('Cambio disponibile solo per la demo locale.')
+ saveLocalState(withSubstitute(state,mid,outgoing,incoming))
+}
 export function castBallot(mid,player,ballot){
  if(!local)throw Error('Scheda disponibile solo nella demo.')
  const box=submitBallot(state.data.matches[mid],state.votes[mid],player,ballot)
@@ -90,9 +99,7 @@ export async function closeVote(mid,decisions={}){
   const copy=structuredClone(state)
   Object.assign(copy.data.matches[mid],final)
   delete copy.votes[mid]
-  localStorage.setItem(key,JSON.stringify(copy))
-  Object.assign(state,copy)
-  return refresh()
+  return saveLocalState(copy)
  }
  await updateData(d=>{
   const g=d.matches[mid]

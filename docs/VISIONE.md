@@ -39,12 +39,18 @@ Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due pe
 
 La personalizzazione dell’avatar evita di raccogliere fotografie. Nella demo si può modificare qualunque scheda locale. Con gli account servirà una scrittura limitata al proprio ritratto, soprannome e descrizione con controllo lato server, separata dalle modifiche a ruolo, rating e dati della gara.
 
+## Spunti da Fubles
+
+Le [domande frequenti di Fubles](https://www.fubles.com/it/pages/faq) descrivono un servizio per organizzare partite e trovare giocatori in zona. Per una rosa già formata è utile soprattutto risolvere i forfait. La demo consente il cambio manuale all’interno della rosa, conservando il resto delle formazioni. Non c’è un collegamento con Fubles né una ricerca pubblica di giocatori.
+
+Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi della serata. Il rating serve per formare le squadre. I titoli valorizzano le presenze anche di chi segna poco. I premi da spogliatoio sono facoltativi e chiusi inizialmente per mantenere rapido il voto. I segni del volto si possono combinare e rimangono quando si prova un look diverso. Accesso e pagamenti restano sospesi.
+
 ## Idee da valutare con il gruppo
 
 | Possibilità | Problema da verificare prima di svilupparla |
 | --- | --- |
 | Quota campo e PayPal | Dopo il voto, valutare un collegamento per pagare e un riepilogo riservato all’organizzatore. Tenere pagamenti e punteggi indipendenti |
-| Lista di attesa e subentri | Quanto spesso superiamo i posti? Chi ha precedenza? |
+| Lista di attesa automatica | Quanto spesso superiamo i posti? Chi ha precedenza? |
 | Correzione dopo la chiusura | Come gestire voti e rating già pubblicati dopo una modifica? |
 | Scambio manuale di due giocatori | Quali vincoli sfuggono alle varianti automatiche? |
 | Ulteriori riconoscimenti | Si riesce a compilare il referto da telefono senza allungare il dopo partita? |
