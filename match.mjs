@@ -1,0 +1,114 @@
+// Il referto usa sempre gli ID della formazione, anche quando si detta un soprannome.
+export const startingRating=50
+export const shiftMinutes=6
+
+export function migrateLocal(saved){
+ if(!saved || saved.ratingVersion===2)return saved
+ for(const player of Object.values(saved.data.players??{})){
+  player.base=startingRating
+  if(player.role==='Portiere')player.role='Da definire'
+ }
+ saved.ratingVersion=2
+ return saved
+}
+
+export function keeperShifts({a,b}){
+ return a.map((white,i)=>({
+  white, black:b[i], from:i*shiftMinutes, to:(i+1)*shiftMinutes
+ }))
+}
+
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ .replace(/[,.!?:#]/g,' ').replace(/\s+/g,' ').trim()
+
+export function readNotes(text,match,players){
+ const participants=[...match.a,...match.b]
+ function findPlayer(value){
+  const key=value.trim().replace(/^(?:di |numero |maglia )+/,'')
+  const candidates=participants.filter(id=>clean(players[id].name)===key||
+   (players[id].number && String(players[id].number)===key))
+  if(!key||candidates.length!==1)throw Error('Indica un nome completo o il numero di maglia.')
+  return candidates[0]
+ }
+ const events=[]
+ const lines=text.split(/[\n;]+/).map(line=>line.trim()).filter(Boolean)
+ if(!lines.length)throw Error('Inserisci almeno un’azione.')
+ for(const [index,line] of lines.entries()){
+  try{
+   const action=clean(line.replace(/^[\s•–*-]+/,'')).replace(/\bgoal\b/g,'gol')
+   const parsed=/^gol (.+?)(?: (?:su |e )?assist (.+))?$/.exec(action)
+   if(!parsed)throw Error('Inizia con “Gol” e usa una riga per azione.')
+   const scorer=findPlayer(parsed[1])
+   const assist=parsed[2]?findPlayer(parsed[2]):null
+   if(assist && (assist===scorer || match.a.includes(assist)!==match.a.includes(scorer))){
+    throw Error('L’assist deve essere di un compagno del marcatore.')
+   }
+   events.push({scorer,assist})
+  }catch(e){throw Error('Riga '+(index+1)+' · '+e.message)}
+ }
+ return events
+}
+
+export function recordedScore(match,rows){
+ return [match.a,match.b].map(team=>{
+  let goals=0,assists=0
+  for(const id of team){
+   const [g,a]=rows[id]
+   if(![g,a].every(v=>Number.isInteger(v)&&v>=0&&v<=99))throw Error('Verifica i valori del referto.')
+   goals+=g
+   assists+=a
+  }
+  if(assists>goals||team.some(id=>rows[id][1]>goals-rows[id][0])){
+   throw Error('Controlla gli assist. Ogni gol può avere un solo assist, di un compagno.')
+  }
+  return goals
+ })
+}
+
+export const categories={
+ mvp:'MVP',
+ defence:'Difesa e parate',
+ teamwork:'Gioco di squadra'
+}
+const participantsOf=game=>[...game.a,...game.b]
+export function submitBallot(game,box,player,{goals,...choices}){
+ const participants=participantsOf(game)
+ if(!game.done||game.scoring!==2||game.tally)throw Error('Votazione non disponibile.')
+ if(!participants.includes(player))throw Error('Votano solo i partecipanti.')
+ if(box?.claims[player]!==undefined)throw Error('Hai già inviato la scheda.')
+ if(!Number.isInteger(goals)||goals<0||goals>99)throw Error('Controlla i gol dichiarati.')
+ const next=structuredClone(box??{claims:{},counts:{}})
+ for(const key of Object.keys(categories)){
+  const candidate=choices[key]
+  if(!candidate)continue
+  if(candidate===player||!participants.includes(candidate))throw Error('Scegli un altro partecipante.')
+  const counts=next.counts[key]??={}
+  counts[candidate]=(counts[candidate]??0)+1
+ }
+ next.claims[player]=goals
+ return next
+}
+
+export function discrepancies(game,box){
+ return participantsOf(game).filter(id=>box?.claims[id]!==undefined&&box.claims[id]!==game.stats[id][0])
+}
+
+export function finalize(game,box,decisions){
+ if(!game.done||game.scoring!==2||game.tally)throw Error('Votazione non disponibile.')
+ const stats=structuredClone(game.stats)
+ for(const id of discrepancies(game,box)){
+  if(!['report','claim'].includes(decisions[id]))throw Error('Controlla tutte le differenze.')
+  if(decisions[id]==='claim')stats[id][0]=box.claims[id]
+ }
+ if(decisions.clearAssists)for(const id of participantsOf(game))stats[id][1]=0
+ const score=recordedScore(game,stats)
+ const totals=key=>Object.fromEntries(participantsOf(game).map(id=>[id,box?.counts[key]?.[id]??0]))
+ return {stats,score,tally:totals('mvp'),judgments:{defence:totals('defence'),teamwork:totals('teamwork')}}
+}
+
+export function contribution({result,row,votes,marks,scoring}){
+ if(scoring===2)return result+Math.min(1.5,row[0]*.5)+Math.min(1.5,votes*.5)+Math.min(1.5,marks*.5)
+ // I referti precedenti conservano la formula con cui sono stati registrati.
+ const actions=Math.min(3,row[0]*.85+row[1]*.75+row[2]*.23+row[3]*.43)
+ return result*1.6+actions-1+Math.min(2,votes*.65)
+}

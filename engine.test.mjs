@@ -1,15 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {demo,stats,generate,ids,playerHistory} from './engine.mjs'
-test('Stessi presenti, squadre pari e portieri separati',()=>{
+test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
- data.players.p1.role='Portiere';data.players.p6.role='Portiere'
+ assert.ok(players.every(id=>stats(data,id).rating===50))
  for(let i=0;i<10;i++){
   const t=generate(data,players,i)
   assert.deepEqual(ids(t).sort(),players)
   assert.equal(t.a.length,5)
-  assert.notEqual(t.a.includes('p1'),t.a.includes('p6'))
  }
  assert.throws(()=>generate(data,players.slice(1)),/pari/)
 })
@@ -78,4 +77,69 @@ test('Rosa senza storico inventato, numeri distinti e due cinquine ufficiali sta
  assert.deepEqual(Object.keys(responses[data.active]).sort(),ids(match).sort())
  assert.ok(ids(match).every(id=>responses[data.active][id]==='yes'&&stats(data,id).games===0))
  assert.deepEqual(demo().data,data)
+})
+
+import {migrateLocal,keeperShifts,readNotes,recordedScore,submitBallot,discrepancies,finalize,contribution} from './match.mjs'
+test('La migrazione è unica e conserva presenze, profili e partite',()=>{
+ const old=demo()
+ delete old.ratingVersion
+ const original=structuredClone(old)
+ Object.assign(old.data.players.p0,{role:'Portiere',base:75})
+ assert.deepEqual(migrateLocal(old),{...original,ratingVersion:2})
+ old.data.players.p0.base=61
+ assert.equal(migrateLocal(old).data.players.p0.base,61)
+})
+test('Tutti passano in porta una volta ogni ciclo',()=>{
+ const {data}=demo(),match=data.matches[data.active],shifts=keeperShifts(match)
+ assert.deepEqual(shifts.map(t=>t.white),match.a)
+ assert.deepEqual(shifts.map(t=>t.black),match.b)
+ assert.deepEqual(shifts.map(t=>[t.from,t.to]),[[0,6],[6,12],[12,18],[18,24],[24,30]])
+})
+const match={a:['a','b'],b:['c','d'],scoring:2,done:true,stats:{a:[1,0,0,0],b:[0,1,0,0],c:[0,0,0,0],d:[0,0,0,0]},score:[1,0]}
+test('Dettatura per nome o maglia, assist facoltativo, rifiuto di ambiguità e azioni impossibili',()=>{
+ const players={a:{name:'Léo',number:9},b:{name:'Toni',number:8},c:{name:'Sam A.',number:7},d:{name:'Sam B.',number:6},e:{name:'Lia'}}
+ const parse=text=>readNotes(text,match,players)
+ assert.deepEqual(parse('• Gol di Leo, su assist di Toni.\nGoal numero 7; Gol Sam B.'),[
+  {scorer:'a',assist:'b'},{scorer:'c',assist:null},{scorer:'d',assist:null}
+ ])
+ for(const text of ['Gol Lia','Gol Sam','Gol 7 assist Leo','Gol Leo assist 9','Gol',''])assert.throws(()=>parse(text))
+ players.d.name='Toni'
+ assert.throws(()=>parse('Gol Leo\nGol Toni'),/Riga 2/)
+ assert.deepEqual(recordedScore(match,match.stats),[1,0])
+ for(const row of [[0,0],[1,1],[-1,0],[.5,0],[100,0]])assert.throws(()=>recordedScore(match,{...match.stats,a:row}))
+})
+test('Una scheda per partecipante, nessun autovoto, riconciliazione prima del risultato finale',()=>{
+ const box=submitBallot(match,null,'a',{goals:1,mvp:'d',teamwork:'d',defence:'b'})
+ const more=submitBallot(match,box,'c',{goals:2,defence:'b'})
+ assert.deepEqual(discrepancies(match,more),['c'])
+ assert.deepEqual(more.claims,{a:1,c:2})
+ assert.deepEqual(more.counts,{defence:{b:2},teamwork:{d:1},mvp:{d:1}})
+ for(const [id,f] of [['a',{}],['e',{}],['b',{mvp:'b'}],['b',{teamwork:'e'}],['b',{goals:-1}]]){
+  assert.throws(()=>submitBallot(match,more,id,{goals:0,...f}))
+ }
+ assert.throws(()=>finalize(match,more,{}))
+ assert.deepEqual(finalize(match,more,{c:'report'}).score,[1,0])
+ const closed={...match,...finalize(match,more,{c:'claim'})}
+ assert.deepEqual(closed.score,[1,2])
+ assert.deepEqual(match.score,[1,0])
+ assert.throws(()=>submitBallot(closed,more,'b',{goals:0}))
+ assert.throws(()=>finalize(closed,more,{}))
+ const data={matches:{closed},players:{d:{base:50}}}
+ assert.equal(stats(data,'d').mvp,1)
+ assert.equal(stats(data,'d').marks,1)
+ assert.equal(stats(data,'d').rating,52)
+})
+test('Una correzione che lascia un assist senza gol richiede una decisione',()=>{
+ const box=submitBallot(match,null,'a',{goals:0})
+ assert.throws(()=>finalize(match,box,{a:'claim'}),/assist/)
+ assert.deepEqual(finalize(match,box,{a:'claim',clearAssists:true}).score,[0,0])
+})
+test('Pesi moderati e indipendenti, niente malus per i dati mancanti',()=>{
+ const game={result:0,scoring:2,marks:0,votes:0,row:[0,0,0,0]}
+ assert.equal(contribution(game),0)
+ assert.equal(contribution({...game,row:[1,4,0,0]}),.5)
+ assert.equal(contribution({...game,row:[8,0,0,0]}),1.5)
+ assert.equal(contribution({...game,votes:8,marks:7}),3)
+ assert.equal(contribution({...game,result:-1}),-1)
+ assert.deepEqual(finalize(match,null,{}).tally,{a:0,b:0,c:0,d:0})
 })

@@ -1,5 +1,6 @@
+import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,discrepancies} from './match.mjs'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote} from './store.js'
+import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot} from './store.js'
 import {generate,stats,playerHistory,ids,roles,fields,game,nextDate} from './engine.mjs'
 import {avatar,icon,jersey} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -23,10 +24,12 @@ function open(t,html,save,label='Salva'){
  dialog.querySelector('form').onsubmit=async e=>{
   e.preventDefault()
   if(!save)return
-  const b=e.submitter;b.disabled=true
+  dialog.querySelector(".error")?.remove()
+  const b=e.submitter??e.target.querySelector('button:not([type=button])');b.disabled=true
   try{await save(Object.fromEntries(new FormData(e.target)));dialog.close()}catch(err){fail(err)}finally{b.disabled=false}
  }
  if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
 }
 function date(g){
  const d=new Date(g.date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})
@@ -42,7 +45,7 @@ function person(id,end='',sub='',a='profile'){
 }
 function render(){
  P=s.data.players||{};M=s.data.matches||{}
- const hash=location.hash.slice(1)
+ const hash=location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname)}"><img src="logo.svg" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate){
@@ -73,7 +76,7 @@ function dashboard(){
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions">${m.done?btn('vote',icon('cup')+(m.tally?'Risultati MVP':'Vota MVP'),'primary'):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Collega profilo','primary')}
+ <div class="actions">${m.done?btn('vote',icon('cup')+(m.tally?'Risultati voto':m.scoring===2?(s.votes[mid]?.claims[s.me]!==undefined?'Scheda inviata':'Vota e segna gol'):'Vota MVP'),'primary'):s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Collega profilo','primary')}
  ${btn('share',icon('whatsapp',20)+'Condividi','share')}</div></div>
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
@@ -85,7 +88,7 @@ function dashboard(){
  </section><section class="teams">
  <div class="line">${title('pitch',m.official?'Squadre ufficiali':'Squadre')}${!m.done&&s.admin&&!m.official?btn('generate',icon('shuffle',17)+(m.a?.length?'Rigenera':'Genera squadre'),'primary compact'):''}</div>
  ${pitch()}
- ${!m.done&&s.admin&&m.official&&changedAttendance()?btn('generate',icon('shuffle')+'Rigenera squadre','wide'):!m.done&&s.admin&&m.a?.length?btn('result',icon('plus')+'Registra risultato','wide'):''}
+ ${!m.done&&s.admin&&m.official&&changedAttendance()?btn('generate',icon('shuffle')+'Rigenera squadre','wide'):!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  </section></div>`
 }
 function changedAttendance(){
@@ -109,27 +112,27 @@ function pitch(){
  ${stale?'<p class="warn">Presenze cambiate. Rigenera le squadre prima di registrare il risultato.</p>':''}`
 }
 function results(){
- return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish','Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>v+' '+fields[i].toLowerCase()).join(' · '))).join('')
+ return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish',m.scoring===2?'Verifica gol e chiudi il voto':'Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>i===0||v?v+' '+fields[i].toLowerCase():'').filter(Boolean).join(' · '))).join('')
 }
 const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<label>${label}<input name="${key}" type="${type}" value="${esc(v)}" ${extra}></label>`
 function select(label,key,options,current){
  return `<label>${label}<select name="${key}">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
 }
-const roleNames=['Portieri','Difensori','Centrocampisti','Attaccanti','Da definire']
-const roleCodes=['POR','DIF','CEN','ATT','OVR']
+const roleNames=['Difensori','Centrocampisti','Attaccanti','Da definire']
+const roleCodes=['DIF','CEN','ATT','OVR']
 let roleFilter='all',order='name'
-const statIndex={goals:0,assists:1,saves:2,tackles:3}
+const statIndex={goals:0,assists:1}
 function sticker(id,r,metric='name'){
  const p=P[id],i=roles.indexOf(p.role)
- const stat=statIndex[metric]??(i===0?2:0)
- return `<span class="foil position-${i===4?p.look%4:i}">
+ const stat=statIndex[metric]??0
+ return `<span class="foil position-${i===3?p.look%4:i+1}">
   <span class="artwork">
    <span class="overall"><b>${r.rating}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
   <span class="player-name">${name(id)}</span>
-  <span class="player-role">${i===4?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
+  <span class="player-role">${i===3?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
   <span class="mini-stats">${[r.games,r.totals[stat],r.mvp].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],'MVP'][j]}</span>`).join('')}</span>
  </span>`
 }
@@ -141,7 +144,7 @@ function album(list){
  return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
  <div class="album-tools">
  ${select('Ruolo','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
- ${select('Ordina per','order',{name:'Nome',rating:'Rating',mvp:'MVP',goals:'Gol',assists:'Assist',saves:'Parate',tackles:'Recuperi'},order)}
+ ${select('Ordina per','order',{name:'Nome',rating:'Rating',mvp:'MVP',goals:'Gol',assists:'Assist'},order)}
  </div>
  <div class="roster">${entries.map(({id,r})=>btn('profile '+id,sticker(id,r,order),'sticker')).join('')}</div>
  ${!entries.length?`<p>${list.length?'Nessun giocatore in questo ruolo.':'Aggiungi il primo giocatore per iniziare la raccolta.'}</p>`:''}`
@@ -158,24 +161,25 @@ function profile(id){
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
  const delta=r.rating-p.base
  const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
- const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals]
+ const numbers=[r.games,r.wins,r.draws,r.losses,...r.totals.slice(0,2),r.mvp,r.marks]
  const recent=history.slice(0,5).map(({key,result,white,row,mvp})=>{
   const g=M[key]
   const label=result===0?'Pareggio':result>0?'Vittoria':'Sconfitta'
   const counts=row.map((n,i)=>n?n+' '+fields[i].toLowerCase():'').filter(Boolean)
+  for(const [field,group] of Object.entries(g.judgments??{}))if(group[id])counts.push(categories[field]+' × '+group[id])
   const scoreline=(white?g.score:[...g.score].reverse()).join('–')
   return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
  }).join('')
  open('Scheda giocatore',`<div class="featured">${sticker(id,r)}</div>
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
  <h3>Statistiche</h3>
- <div class="numbers">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte',...fields][i]}</span>`).join('')}</div>
+ <div class="numbers">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Giudizi'][i]}</span>`).join('')}</div>
  <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
  ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
  dialog.scrollTop=0
 }
 function edit(id){
- const p=P[id]||{base:75,role:'Da definire'}
+ const p=P[id]||{base:startingRating,role:'Da definire'}
  open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome o soprannome','name',p.name)+
  input('Numero di maglia','number',p.number,'number','min="1" max="99"')+input('Specialità','quality',p.quality,'text','maxlength="60"')+
  select('Ruolo','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)+
@@ -201,20 +205,168 @@ function schedule(modify){
   location.hash=k;page=0;filter='all';render()
  })
 }
+function rotation(){
+ const shifts=keeperShifts(m)
+ open('Turni in porta',`<p>Un cambio ogni ${shiftMinutes} minuti. Dopo ${shifts.at(-1).to} minuti si riparte dalla prima coppia.</p>
+ <div class="turns"><strong>Minuti</strong><strong>Bianchi</strong><strong>Neri</strong>
+ ${shifts.map(t=>`<span>${t.from}–${t.to}′</span><b>${name(t.white)}</b><b>${name(t.black)}</b>`).join('')}</div>
+ <p>Ordine suggerito dalla formazione. Usa il timer dell’orologio per il cambio.</p>`)
+}
 function result(){
  if(changedAttendance())throw Error('Rigenera le squadre.')
- const key=mid,match=m
- open('Registra risultato','<p>Il punteggio si calcola dai gol. Dopo il salvataggio si apre il voto MVP.</p>'+[m.a,m.b].map((team,i)=>`<h3>${i?'Neri':'Bianchi'}</h3>`+team.map(id=>`<div class="stat"><strong>${name(id)}</strong>${fields.map((v,j)=>input(v,id+j,0,'number','min="0" max="99" required')).join('')}</div>`).join('')).join(''),async f=>{
-  const stats={},eligible={}
-  ids(match).forEach(id=>{stats[id]=fields.map((_,j)=>+f[id+j]);eligible[id]=true})
-  const score=[match.a,match.b].map(t=>t.reduce((n,id)=>n+stats[id][0],0))
-  view='presenze'
+ const key=mid,match=m,participants=ids(match)
+ const teams=[match.a,match.b]
+ const draftKey='undicesimo-referto:'+key+':'+JSON.stringify(teams)
+ const previous=local?JSON.parse(localStorage.getItem(draftKey)):null
+ const rows=previous?.rows??Object.fromEntries(participants.map(id=>[id,[0,0,0,0]]))
+ const counter=(id,j)=>`<div class="counter">
+  <button type="button" aria-label="Togli ${fields[j]} a ${name(id)}" data-step="-1">−</button>
+  <input type="number" inputmode="numeric" name="${id}-${j}" aria-label="${fields[j]} di ${name(id)}" min="0" max="99" required value="${rows[id][j]}">
+  <button type="button" aria-label="Aggiungi ${fields[j]} a ${name(id)}" data-step="1">+</button></div>`
+ const group=(team,i,j)=>`<h3 class="side"><i class="c${i}"></i>${i?'Neri':'Bianchi'}</h3>`+team.map(id=>
+  `<div class="score-row">${avatar(P[id])}<strong>${name(id)}</strong>${counter(id,j)}</div>`).join('')
+ const sample=match.a.slice(0,2).map(name).join(' assist ')
+ const assistOn=participants.some(id=>rows[id][1])
+ open('Referto',`<div class="live" aria-live="polite"></div>
+ <details class="quick notes"><summary>Importa appunti vocali</summary>
+ <p>Detta a Siri un promemoria per ogni gol e incolla qui i testi, uno per riga. Puoi usare la dettatura della tastiera. Per gli omonimi usa il numero.</p>
+ <textarea rows="3" placeholder="Gol ${sample}&#10;Gol ${name(match.b[1])}" aria-label="Appunti della partita"></textarea>
+ <div class="check-notes" role="status"></div>
+ ${btn('preview-events','Verifica appunti','wide')}
+ <button type="button" data-act="apply-events" class="primary wide" hidden>Applica al posto dei conteggi</button>
+ </details>
+ <div class="goals">${teams.map((team,i)=>group(team,i,0)).join('')}</div>
+ <details class="quick assists" ${assistOn?'open':''}><summary>Assist facoltativi</summary>${teams.map((team,i)=>group(team,i,1)).join('')}</details>
+ <p class="hint">${local?'Bozza salvata in questo browser. ':''}Controlla i conteggi prima di confermare. Si aprirà il voto.</p>`,async()=>{
+  sync()
+  const score=recordedScore(match,rows)
+  const eligible=Object.fromEntries(participants.map(id=>[id,true]))
+  if(mid!==key||changedAttendance())throw Error('Presenze cambiate. Ricontrolla le squadre.')
   await updateData(d=>{
    const g=d.matches[key]
-   if(g.done||ids(g).join()!==ids(match).join())throw Error('Partita modificata. Riapri il risultato.')
-   Object.assign(g,{stats,eligible,score,done:true})
+   if(g.done||ids(g).join()!==participants.join())throw Error('Partita modificata. Riapri il risultato.')
+   Object.assign(g,{stats:rows,eligible,score,done:true,...(local?{scoring:2}:{})})
   })
+  if(local)localStorage.removeItem(draftKey)
+  view='presenze'
+  render()
  },'Conferma e apri il voto')
+ const form=dialog.querySelector('form')
+ const notes=form.querySelector('textarea')
+ const feedback=form.querySelector('.check-notes')
+ const apply=form.querySelector('[data-act=apply-events]')
+ const preview=form.querySelector('[data-act=preview-events]')
+ const field=(id,j)=>form.elements[id+'-'+j]
+ let events=null
+ function sync(){
+  for(const id of participants)for(const j of [0,1])rows[id][j]=Number(field(id,j).value)
+  const score=teams.map(t=>t.reduce((sum,id)=>sum+rows[id][0],0))
+  form.querySelector('.live').textContent='Bianchi   '+score.join(' – ')+'   Neri'
+  if(local&&form.checkValidity())localStorage.setItem(draftKey,JSON.stringify({rows}))
+ }
+ form.addEventListener('invalid',e=>{
+  const details=e.target.closest('details')
+  if(details)details.open=true
+ },true)
+ form.oninput=e=>{
+  if(e.target===notes){
+   feedback.textContent=''
+   apply.hidden=true
+   preview.hidden=false
+   events=null
+  }else sync()
+ }
+ form.onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button)return
+  if(button.dataset.step){
+   const el=button.parentElement.querySelector('input')
+   el.value=Math.min(99,Math.max(0,+el.value+Number(button.dataset.step)))
+   sync()
+  }
+  if(button===preview){
+   try{
+    events=readNotes(notes.value,match,P)
+    feedback.textContent=events.map(({scorer,assist})=>'Gol '+P[scorer].name+(assist?' · assist '+P[assist].name:'')).join('\n')
+    apply.hidden=false
+    preview.hidden=true
+   }catch(err){feedback.textContent=err.message}
+  }
+  if(button===apply&&events){
+   for(const id of participants)for(const j of [0,1])field(id,j).value=0
+   for(const {scorer,assist} of events){
+    field(scorer,0).value++
+    if(assist)field(assist,1).value++
+   }
+   if(events.some(e=>e.assist))form.querySelector('.assists').open=true
+   sync()
+   notes.value=''
+   apply.hidden=true
+   preview.hidden=false
+   feedback.textContent='Conteggi aggiornati. Controlla il risultato.'
+   form.querySelector('.notes').open=false
+  }
+ }
+ sync()
+ dialog.scrollTop=0
+}
+function openVoteLink(){
+ if(!location.hash.startsWith('#vota/')||s.gate)return
+ if(mid!==location.hash.slice(6)||!m?.done){
+  return open('Voto non disponibile','<p>Il referto manca su questo dispositivo. Nella demo puoi votare solo nel browser in cui è stato registrato il risultato.</p>')
+ }
+ view='presenze'
+ render()
+ run('vote').catch(fail)
+}
+function ballot(){
+ const key=mid,player=s.me,box=s.votes[key]
+ if(m.tally){
+  return open('Risultati del voto',Object.entries(categories).map(([field,label])=>{
+   const counts=field==='mvp'?m.tally:m.judgments[field]
+   const voted=Object.entries(counts).filter(([,n])=>n).sort((a,b)=>b[1]-a[1])
+   return '<h3>'+label+'</h3>'+(voted.map(([id,n])=>person(id,n===1?'1 voto':n+' voti')).join('')||'<p>Nessun voto.</p>')
+  }).join(''))
+ }
+ if(!ids(m).includes(player)){
+  const players={'':'Scegli un partecipante',...Object.fromEntries(ids(m).map(id=>[id,P[id].name]))}
+  return open('Chi sei?',`<p>Demo locale. Puoi provare la scheda di un partecipante in questo browser.</p>${select('Giocatore','me',players,'')}`,async f=>{
+   if(!ids(m).includes(f.me))throw Error('Scegli un partecipante.')
+   await write('me',f.me)
+   setTimeout(()=>run('vote').catch(fail),0)
+  },'Apri scheda')
+ }
+ if(box?.claims[player]!==undefined)return open('Scheda inviata','<p>Hai già risposto. I risultati saranno visibili alla chiusura del voto.</p>')
+ const options={'':'Passo',...Object.fromEntries(ids(m).filter(id=>id!==player).map(id=>
+  [id,P[id].name+' · '+(m.a.includes(id)?'Bianchi':'Neri')]))}
+ const questions={mvp:'Chi ha fatto la differenza?',defence:'Chi ha salvato più gol, anche in porta?',teamwork:'Chi ha fatto giocare meglio gli altri?'}
+ open('Dopo la partita',`<div class="voter">${avatar(P[player])}<strong>${name(player)}</strong><span>${m.a.includes(player)?'Bianchi':'Neri'}</span></div>
+ ${input('Quanti gol hai segnato?','goals',m.stats[player][0],'number','min="0" max="99" inputmode="numeric" required')}
+ <p class="hint">Il referto indica ${m.stats[player][0]} gol. L’organizzatore controllerà eventuali differenze.</p>
+ ${Object.entries(categories).map(([field,label])=>select(label+' · '+questions[field],field,options,'')).join('')}
+ <p class="hint">Puoi scegliere anche un avversario o saltare una voce. Una sola scheda per persona. Nella demo i dati restano su questo dispositivo.</p>`,async f=>{
+  await castBallot(key,player,{...f,goals:Number(f.goals)})
+  toast('Scheda inviata')
+ },'Invia scheda')
+}
+function review(){
+ const key=mid,box=s.votes[key],diff=discrepancies(m,box)
+ const count=Object.keys(box?.claims??{}).length
+ open('Chiudi il voto',`<p>${count} schede su ${ids(m).length}. Dopo la pubblicazione non si può più votare.</p>
+ ${diff.length?'<h3>Gol da verificare</h3>':'<p>Nessuna differenza da verificare.</p>'}
+ ${diff.map(id=>select(P[id].name+' · '+(m.a.includes(id)?'Bianchi':'Neri'),id,{
+  '':'Scegli il conteggio',report:'Referto · '+m.stats[id][0],claim:'Dichiarati · '+box.claims[id]
+ },'')).join('')}
+ ${diff.length&&ids(m).some(id=>m.stats[id][1])?'<label class="clear"><input type="checkbox" name="clearAssists"> Azzera tutti gli assist della gara (se i gol corretti li rendono incompatibili)</label>':''}
+ <p class="live">Bianchi ${m.score.join(' – ')} Neri</p>`,async f=>{
+  await closeVote(key,f)
+  toast('Risultati pubblicati')
+ },'Pubblica risultati')
+ const form=dialog.querySelector('form')
+ form.onchange=()=>{
+  const score=[m.a,m.b].map(team=>team.reduce((total,id)=>total+(form.elements[id]?.value==='claim'?box.claims[id]:m.stats[id][0]),0))
+  form.querySelector('.live').textContent='Bianchi '+score.join(' – ')+' Neri'
+ }
 }
 function mvp(){
  if(m.tally)return open('Voti MVP',Object.entries(m.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>person(id,n+' voti')).join(''))
@@ -227,8 +379,11 @@ function account(){
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${name(s.me)} · ${s.admin?'Organizzatore':'Giocatore'}</p>${btn('logout','Esci')}${s.admin?`<h3>Collega account e giocatori</h3><p>Verifica il codice con il tuo amico prima di accettare.</p>${Object.entries({...s.requests,[s.uid]:'Il mio account',...Object.fromEntries(Object.entries(s.members).filter(([u])=>u!==s.uid).map(([u,id])=>[u,P[id]?.name]))}).map(([uid,t])=>btn('allow '+uid,esc(t)+' · '+esc(uid),'wide')).join('')}`:''}`)
 }
+function matchLink(){
+ return location.href.split('#')[0]+(m.done&&m.scoring===2?'#vota/':'#')+mid
+}
 function share(){
- const url=location.href.split('#')[0]+'#'+mid
+ const url=matchLink()
  const lines=[`⚽ Undicesimo · ${date(m)} alle ${m.time}`,m.place]
  if(m.place===fixture.place)lines.push(fixture.map)
  if(m.official&&!m.done&&!changedAttendance()){
@@ -239,7 +394,7 @@ function share(){
  if(!local)lines.push(m.done?'Vota il tuo MVP!':'Ci sei? Segna la presenza qui')
  lines.push(url)
  const text=lines.join('\n')
- open('Condividi su WhatsApp',`<p>${esc(text)}</p>${local?'<p class="warn">Demo locale. Il link non sincronizza le risposte degli amici. Attiva Supabase per giocare insieme.</p>':''}<a class="button primary wide" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${icon('whatsapp')} Apri WhatsApp</a>${btn('copy',icon('link')+'Copia link','wide')}`)
+ open('Condividi su WhatsApp',`<p>${esc(text)}</p>${local?'<p class="warn">Demo locale. Il link apre i dati salvati nel browser di chi lo riceve. Per votare serve lo stesso dispositivo su cui hai salvato il referto.</p>':''}<a class="button primary wide" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${icon('whatsapp')} Apri WhatsApp</a>${btn('copy',icon('link')+'Copia link','wide')}`)
 }
 async function run(action,id){
  switch(action){
@@ -259,14 +414,17 @@ async function run(action,id){
   return open('Collega profilo',select('Giocatore','pid',{'':'Nessun accesso',...Object.fromEntries(available.map(k=>[k,P[k].name]))},s.members[id]),f=>authorize(id,f.pid||null))
  }
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
- case 'rules':return open('Come funziona il rating?',`<p>Al valore iniziale si aggiunge la forma delle ultime 8 partite. Ogni gara precedente pesa il 18% in meno.</p><p>Vittoria +1,6 · Sconfitta −1,6. Gol +0,85 · Assist +0,75 · Parata +0,23 · Recupero +0,43. Massimo 3 punti per le azioni, meno 1 di riferimento per gara. Voto MVP +0,65 fino a 2 punti.</p><p>La media dei rating è indicata accanto a ogni squadra. Il generatore cerca di dividere i portieri, bilanciare ruoli e rating e variare le coppie, soprattutto quelle che hanno vinto spesso insieme.</p>`)
+ case 'rules':return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
+ <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
+ <p>Alla chiusura, ogni voto vale +0,5. Il limite è +1,5 per l’MVP e +1,5 per difesa e gioco di squadra insieme.</p>
+ <p>Il rating si arrotonda alla fine, tra 1 e 99. I vecchi referti conservano i pesi originali. Il generatore bilancia rating, ruoli e coppie. Tutti si alternano in porta.</p>`)
  case 'attendance':return s.admin?open(name(id),Object.keys(status).slice(0,3).filter(k=>k!=='wait').map(k=>btn(k+' '+id,status[k],answer(id)===k?'primary wide':'wide')).join('')+btn('profile '+id,'Scheda giocatore','wide')):profile(id)
  case 'yes':case 'no':
   await write('responses/'+mid+'/'+(id||s.me),action);dialog.close();return toast('Presenza aggiornata')
  case 'edit':return edit(id)
  case 'modify':case 'new':return schedule(action==='modify')
  case 'share':return share()
- case 'copy':await navigator.clipboard.writeText(location.href.split('#')[0]+'#'+mid);dialog.close();return toast('Link copiato')
+ case 'copy':await navigator.clipboard.writeText(matchLink());dialog.close();return toast('Link copiato')
  case 'generate':{
   const group=present(),key=mid
   if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
@@ -275,14 +433,16 @@ async function run(action,id){
   await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant),{official:false}))
   return toast('Squadre aggiornate')
  }
+ case 'rotation':return rotation()
  case 'result':return result()
- case 'vote':return mvp()
+ case 'vote':return m.scoring===2?ballot():mvp()
  case 'cast':return open('Confermi il voto?',`<p>Voti per ${name(id)}. Non potrai cambiare scelta.</p>`,async()=>{
   if(local&&s.votes[mid]?.[s.me])throw Error('Hai già votato.')
   try{await write('votes/'+mid+'/'+s.me,id)}catch(e){throw Error('Voto non registrato. Verifica accesso, voto precedente o chiusura del sondaggio.')}
   toast('Voto registrato')
  },'Conferma voto')
  case 'finish':{
+  if(m.scoring===2)return review()
   const key=mid
   return open('Chiudi il voto?', '<p>La classifica sarà aggiornata con i voti ricevuti.</p>',()=>closeVote(key),'Pubblica risultati')
  }
@@ -292,5 +452,5 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]')
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
-window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render()}
-connect(render,fail).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
+window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render();openVoteLink()}
+connect(render,fail).then(openVoteLink).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

@@ -12,9 +12,9 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 | --- | --- | --- |
 | Convocazione | Organizzatore | Data, ora locale, campo, posti e link alla gara corretta |
 | Risposte | Giocatore | La sua risposta compare tra le presenze e può cambiare fino al risultato |
-| Formazioni | Organizzatore | Nessun escluso o duplicato, portieri distribuiti e rating medi visibili |
-| Dopo la partita | Organizzatore | Le azioni per persona producono il risultato, poi si apre il voto |
-| Terzo tempo | Partecipante | Un solo voto per un altro partecipante, anche avversario |
+| Formazioni | Organizzatore | Nessun escluso o duplicato, turni in porta di sei minuti e rating medi visibili |
+| Dopo la partita | Organizzatore | Il referto dei gol apre la votazione. Le differenze si risolvono prima della chiusura |
+| Terzo tempo | Partecipante | Una scheda con i propri gol e preferenze facoltative anche per avversari |
 | Settimana seguente | Gruppo | Si ritrovano formazioni e statistiche. Risultati recenti e coppie influiscono sulle proposte |
 
 ## Decisioni di prodotto
@@ -24,17 +24,25 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 - La versione attuale è una demo locale senza login. Il lavoro sugli account rimane separato. Tutti possono usare i comandi da organizzatore esclusivamente nella propria copia.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
 - WhatsApp trasporta il link. Il mittente conferma l’invio e i destinatari rispondono nell’app. Nessun accesso alla cronologia del gruppo.
-- Il rating è un aiuto per mescolare le squadre. Assist, recuperi e parate danno spazio a ruoli diversi. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
+- Il rating è un aiuto per mescolare le squadre. Tutti partono da 50. I gol hanno un tetto. Difesa, parate e gioco di squadra emergono dai giudizi dei partecipanti. Gli assist restano facoltativi perché sono difficili da annotare durante il gioco. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
 - I pesi delle statistiche sono un punto di partenza. Prima di cambiarli confrontare più gare e ascoltare anche chi gioca in porta o in difesa. La valutazione non misura il valore personale.
+
+## Passaggio dalla demo al gruppo
+
+Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
+
+Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
+
+Nella demo si provano MVP, difesa con parate e gioco di squadra. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
 
 ## Idee da valutare con il gruppo
 
 | Possibilità | Problema da verificare prima di svilupparla |
 | --- | --- |
 | Lista di attesa e subentri | Quanto spesso superiamo i posti? Chi ha precedenza? |
-| Correzione del referto | Come gestire voti e rating già pubblicati dopo una modifica? |
+| Correzione dopo la chiusura | Come gestire voti e rating già pubblicati dopo una modifica? |
 | Scambio manuale di due giocatori | Quali vincoli sfuggono alle varianti automatiche? |
-| Note sulle azioni e riconoscimenti per ruolo | Si riesce a compilare il referto da telefono senza allungare il dopo partita? |
+| Ulteriori riconoscimenti | Si riesce a compilare il referto da telefono senza allungare il dopo partita? |
 | Lettura delle risposte WhatsApp | Verificare supporto ufficiale per il gruppo, autorizzazioni, consenso e costi prima di prometterla |
 
 Queste idee sono ancora aperte. Non sono incluse nella prima versione.

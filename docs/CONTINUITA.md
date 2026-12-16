@@ -42,12 +42,15 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Prova | Azione | Risultato previsto |
 | --- | --- | --- |
 | Telefono | Provare larghezze 320 e 390 px, poi desktop | Nome leggibile, azioni raggiungibili, nessuno scorrimento orizzontale, presenze e squadre su schede mobili |
-| Figurine | Aprire #giocatori in una nuova sessione, filtrare per ruolo da definire e ordinare per parate | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
+| Figurine | Aprire #giocatori in una nuova sessione, filtrare per ruolo da definire e ordinare per gol | Accesso diretto senza login. Al primo avvio ogni giocatore parte senza ruolo |
 | Scheda | Aprire un profilo senza partite, poi uno con storico e toccare una gara | Il primo mostra zeri e un messaggio. Il secondo apre il referto corretto |
 | Convocazione | In demo selezionare un profilo presente, passare da 10 a 9 e provare a rigenerare | Rifiuto del numero dispari. Tornando a 10, le formazioni ufficiali restano intatte |
 | Cambio tardivo | Cambiare una presenza dopo la generazione | Segnalazione di formazioni superate e blocco all’apertura del referto |
+| Rotazione | Aprire i turni con due cinquine | Cinque coppie, sei minuti per coppia, ripartenza al minuto 30 |
+| Appunti | Provare un omonimo, correggere con il numero, applicare due volte gli stessi testi | Errore sulla riga ambigua, poi sostituzione senza duplicare i gol |
 | Referto | Immettere tre gol per un solo giocatore dei Bianchi, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
+| Dichiarazioni | Inviare una scheda con gol diversi, riaprire il link, verificare prima della chiusura | Il totale cambia soltanto se si accetta la dichiarazione. I voti sono pubblicati alla fine |
 | Nuova gara | Creare la gara seguente e riaprire il vecchio link | La nuova gara ha presenze vuote. Il vecchio link mostra la gara corretta |
 | Accesso condiviso | Su due telefoni usare due account, richiedere accesso, approvare e poi revocare | Fino all’approvazione nessun dato del gruppo. Da membro si modifica solo la propria risposta. Dopo la revoca la lettura successiva non restituisce il gruppo |
 | Concorrenza | In un progetto di prova inviare un salvataggio con una revisione ormai superata | La funzione rifiuta il salvataggio. Rileggere i dati prima di riprovare |
@@ -62,6 +65,12 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 5. Ricostruire le schermate partendo da smartphone e provare i link già condivisi. Se cambia dominio, conservare un percorso di reindirizzamento che includa il frammento della gara. Il frammento è disponibile nel browser e non viene inviato al server. Aggiornare le origini e le URL OAuth.
 6. Se il nuovo linguaggio richiede un server, pianificare un ambiente di esecuzione separato. GitHub Pages può distribuire solo asset statici.
 
+## Migrazione locale alla base 50
+
+Al primo avvio con dati della rosa privi di `ratingVersion: 2`, il browser copia `undicesimo-rosa-v1` in `undicesimo-rosa-v1-pre50`. Cambia tutte le basi, comprese quelle personalizzate, a 50. Il vecchio ruolo Portiere diventa Da definire. Le modifiche successive alla base sono rispettate. Profili, presenze, partite e voti precedenti rimangono disponibili. Il vecchio spazio con i giocatori inventati resta separato.
+
+Le bozze in `undicesimo-referto:` dipendono da gara e ordine delle squadre. Il ripristino esplicito del gruppo elimina anche bozze e copia precedente. Per tornare alla PR #4 salvare prima privatamente una copia delle chiavi del browser. Dopo aver ripristinato il codice precedente, copiare il valore di `undicesimo-rosa-v1-pre50`, se presente, in `undicesimo-rosa-v1` sullo stesso dominio e ricaricare. La copia precedente non comprende le modifiche successive. Se manca, conservare i nuovi dati separatamente e usare un profilo del browser pulito. Le nuove votazioni aperte non sono compatibili con il client precedente.
+
 ## Migrazione dei dati e ritorno alla versione precedente
 
 Questo è un piano operativo. La prima versione non offre un pulsante per importare o esportare l’intero gruppo.
@@ -69,6 +78,6 @@ Questo è un piano operativo. La prima versione non offre un pulsante per import
 1. **Inventario.** Identificare archivio di origine, versione, dimensioni, responsabile e servizi di autenticazione. Verificare se occorre trasferire dati dimostrativi. Non mescolare le scelte individuali conservate nella demo con i conteggi della modalità condivisa.
 2. **Copia protetta.** Concordare una pausa delle scritture. Usare gli strumenti di backup del fornitore o PostgreSQL per copiare coerentemente schema, funzione, permessi e dati di club, voted e counts. Conservare una copia cifrata fuori da Git. Verificare il ripristino in un ambiente separato. Verificare a parte le identità Auth e le configurazioni OAuth.
 3. **Trasformazione.** Mantenere ID di partite e giocatori. Se cambiano gli UID Auth, riassociare owner_uid, members e requests tramite identità verificate. Non usare il nome come unica prova. Evitare di rinominare lo schema tecnico senza una migrazione. Non salvare i rating come unica fonte perché vengono ricalcolati dallo storico.
-4. **Riconciliazione.** Confrontare quantità di profili, gare, presenze e associazioni. Per ogni gara controllare squadre, azioni e punteggi. Per i voti confrontare il numero di votanti con la somma dei conteggi. Verificare che i voti aperti restino aperti e che chi ha già votato non possa farlo di nuovo. Confrontare rating e risultati delle proposte con l’ordine originale degli ID.
+4. **Riconciliazione.** Confrontare quantità di profili, gare, presenze e associazioni. Per ogni gara controllare squadre, azioni e punteggi. Per le schede facoltative controllare che ogni categoria abbia al massimo tanti voti quanti i partecipanti che hanno risposto. Verificare che i voti aperti restino aperti e che chi ha già votato non possa farlo di nuovo. Confrontare rating e risultati delle proposte con l’ordine originale degli ID.
 5. **Passaggio.** Prima di riaprire le scritture, ripetere le prove di accesso, voto e revoca. Annotare versione pubblicata e differenze verificate. Tenere un solo sistema abilitato alla scrittura.
 6. **Ripristino.** Se falliscono accessi, conteggi o coerenza dello storico, sospendere le scritture. Conservare le eventuali modifiche arrivate nel nuovo sistema e riconciliarle prima di riattivare quello precedente. Ripristinare codice, configurazione, URL OAuth e dati compatibili. Ripetere le verifiche prima della riapertura. Un ripristino del solo codice Git non ripristina i dati Supabase.

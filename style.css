@@ -193,3 +193,32 @@ dialog [data-act="close"]{min-width:44px;min-height:44px;margin:-6px}
  .player{font-size:3.1cqw}
  .player svg{width:9.5cqw}
 }
+.quick{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.quick summary{font-weight:700;cursor:pointer;color:var(--green)}
+.quick[open] summary{margin-bottom:14px}
+.quick p,.hint,.check-notes{font-size:14px;color:#496256}
+.quick textarea{font:inherit;width:100%;border:1px solid #becdc3;padding:10px;border-radius:10px;font-size:16px}
+.check-notes{white-space:pre-line;overflow-wrap:anywhere}
+.live{background:#124e39;color:#fff;text-align:center;padding:12px;border-radius:12px;font-size:18px;font-weight:780;white-space:pre-wrap;position:sticky;top:34px;z-index:2}
+.side,.score-row,.counter{display:flex;align-items:center;gap:8px}
+.side{font-size:17px;margin:14px 0 6px}
+.side i{width:12px;height:12px}
+.score-row{min-height:53px;border-bottom:1px solid var(--line)}
+.score-row strong{flex:1;overflow-wrap:anywhere}
+.score-row .avatar{width:32px;height:32px}
+.counter{gap:0}
+.counter button{background:#e8f4ec;color:var(--green);width:42px;height:42px;padding:0;font-size:22px}
+.counter input{appearance:textfield;border:0;margin:0;padding:5px 0;text-align:center;width:40px;font-weight:800;font-size:18px}
+.counter input::-webkit-inner-spin-button{appearance:none}
+.turns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;overflow-wrap:anywhere}
+.turns>*{padding:10px 3px;border-bottom:1px solid var(--line)}
+.turns strong{background:#edf5ee}
+button[hidden]{display:none}
+@media(max-width:370px){.score-row .avatar{display:none}.live{font-size:16px}}
+.match-tools,.voter,.clear{display:flex;align-items:center;gap:10px}
+.match-tools{margin-top:14px}
+.match-tools button{border:1px solid var(--line);flex:1;padding:12px 4px;white-space:nowrap;font-size:14px;gap:5px}
+.voter{background:#edf5ee;border-radius:12px;padding:10px;margin-bottom:14px;overflow-wrap:anywhere}
+.voter span:last-child{margin-left:auto;font-size:14px}
+.clear input{width:24px;flex-shrink:0}
+@media(max-width:350px){.match-tools button{font-size:12px}.match-tools{gap:4px}}

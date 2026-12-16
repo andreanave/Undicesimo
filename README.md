@@ -22,13 +22,23 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Il comando Sc
 
 La versione precedente con i giocatori inventati rimane separata in memoria. Nessuna partita di prova è attribuita alla nuova rosa. Da Profilo puoi ripristinare la formazione iniziale. Questa operazione elimina le nuove modifiche locali dopo conferma.
 
+## Prova il dopo partita sul telefono
+
+1. Scegli un profilo convocato. La base di tutti è 50. Da Squadre apri **Turni · 6 min** per la rotazione in porta. L’ordine è suggerito, il timer va impostato a parte.
+2. In **Referto** registra i gol con + e − oppure [importa gli appunti dettati a Siri](docs/APPUNTI.md). Gli assist sono facoltativi. Solo i conteggi validi si salvano in bozza nello stesso browser per quella formazione.
+3. Controlla il risultato e apri il voto. **Vota e segna gol** propone il numero del referto e tre preferenze facoltative. Per simulare altri partecipanti cambia il profilo sullo stesso telefono. Il link di voto apre la scheda solo se il referto è disponibile in quel browser.
+4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
+5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. I voti insieme possono arrivare a 3. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
+
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Prima di coinvolgere il gruppo serviranno gli account con nome utente e password e la nuova gestione lato server. Le notifiche PWA restano da realizzare.
+
 ## Album senza login
 
 Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) dopo la pubblicazione. La demo conserva le modifiche nel browser e non comunica con Supabase. Il link apre la stessa sezione su un altro telefono, senza trasferire i profili locali.
 
-- Filtra per ruolo e ordina per nome, rating, gol, assist, parate, recuperi o titoli MVP.
+- Filtra per ruolo e ordina per nome, rating, gol, assist o titoli MVP.
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
-- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Per i portieri la figurina mostra le parate al posto dei gol. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
 
 ## Prova locale
 
@@ -63,9 +73,9 @@ Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nom
 ## Come gestire una partita
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
-- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli (priorità ai portieri) e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
-- Registra le azioni individuali. Il punteggio è la somma dei gol. Ricontrolla prima di confermare, non è prevista la correzione dall’interfaccia. Dopo la conferma ogni partecipante vota una volta, anche per un avversario. Condividi riutilizza il link della gara. Nessun messaggio WhatsApp viene letto o inviato in automatico.
-- Chiudi il voto per pubblicare i conteggi e aggiornare i rating. Se la connessione cade durante la chiusura, ripeti il comando. In caso di parità positiva sono MVP tutti i primi. Supabase registra separatamente i partecipanti che hanno già votato e i conteggi per candidato, senza memorizzare una coppia votante-candidato. Con pochi votanti, osservando il database in tempo reale o tramite log, si possono dedurre preferenze. La demo conserva le scelte nel browser.
+- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
+- Il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
+- In caso di parità positiva sono MVP tutti i primi. I voti di categoria restano separati. La demo non garantisce anonimato o verifica dell’identità.
 - Da Partite crea la prossima gara. Il voto di una gara precedente resta raggiungibile dallo storico. Il rating usa le ultime otto gare del giocatore con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.
 
 ## Verifiche

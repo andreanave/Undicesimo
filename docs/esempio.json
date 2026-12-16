@@ -2,17 +2,18 @@
   "data": {
     "active": "g2",
     "players": {
-      "p1": {"name":"Alex","role":"Portiere","base":80,"look":0},
-      "p2": {"name":"Sam","role":"Portiere","base":80,"look":1},
-      "p3": {"name":"Vale","role":"Attaccante","base":80,"look":2},
-      "p4": {"name":"Dani","role":"Attaccante","base":80,"look":3}
+      "p1": {"name":"Alex","role":"Difensore","base":50,"look":0},
+      "p2": {"name":"Sam","role":"Difensore","base":50,"look":1},
+      "p3": {"name":"Vale","role":"Attaccante","base":50,"look":2},
+      "p4": {"name":"Dani","role":"Attaccante","base":50,"look":3}
     },
     "matches": {
       "g1": {
         "date":"2026-03-05","time":"21:00","place":"Campo A","size":4,
-        "a":["p1","p3"],"b":["p2","p4"],"done":true,
-        "stats":{"p1":[0,0,4,0],"p2":[0,0,4,0],"p3":[1,0,0,0],"p4":[1,0,0,0]},
+        "a":["p1","p3"],"b":["p2","p4"],"done":true,"scoring":2,
+        "stats":{"p1":[0,0,0,0],"p2":[0,0,0,0],"p3":[1,0,0,0],"p4":[1,0,0,0]},
         "score":[1,1],"eligible":{"p1":true,"p2":true,"p3":true,"p4":true},
+        "judgments":{"defence":{"p1":1,"p2":1},"teamwork":{}},
         "tally":{"p1":0,"p2":0,"p3":1,"p4":1}
       },
       "g2":{"date":"2026-03-12","time":"21:00","place":"Campo A","size":4,"a":[],"b":[]}
@@ -20,7 +21,7 @@
   },
   "responses":{"g2":{"p1":"yes","p2":"yes","p3":"yes","p4":"yes"}},
   "expected":{
-    "rating":{"p1":80,"p2":80,"p3":81,"p4":81},
+    "rating":{"p1":51,"p2":51,"p3":51,"p4":51},
     "mvp":{"p1":0,"p2":0,"p3":1,"p4":1},
     "teams":{"a":["p1","p4"],"b":["p2","p3"]}
   }

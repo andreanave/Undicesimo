@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Referto rapido e giudizi · `feat/referto-rapido`
+
+- Base 50 per tutti e rotazione ogni sei minuti. Rimosso il vincolo dei portieri fissi. Le nuove gare usano solo gol e giudizi per le prestazioni individuali. Gli assist restano facoltativi per ridurre il lavoro a bordo campo.
+- Contatori con bozza, importazione di testo dettato, preferenze per tre categorie e verifica dei gol discordanti. Categorie e coefficienti sono una proposta per la demo. Il link al voto richiede lo stesso browser. Nessun accesso condiviso o invio push.
+- Migrazione locale unica con copia precedente. La [guida di continuità](docs/CONTINUITA.md) descrive il recupero. Nessuna modifica lato Supabase.
+- Verificati calcoli, rotazione, dichiarazioni, compatibilità, importazione ed errori con Node. In Chromium verificati migrazione, bozza, link al voto, due profili, chiusura e storico. Controllate larghezze di 320, 390 e 1280 px. Restano da provare la dettatura reale su Apple Watch e il flusso su iPhone.
+
 ## Rosa e squadre ufficiali · 16 dicembre 2026 · `feat/rosa-bianchi-neri`
 
 - Caricati 19 profili con maglie numerate e due squadre da cinque. Il collegamento al campo è disponibile nell’intestazione e nel messaggio WhatsApp. Le etichette delle squadre sono aggiornate fino al referto e alla votazione.

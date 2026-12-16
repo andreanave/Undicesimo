@@ -1,9 +1,20 @@
+import {migrateLocal,submitBallot,finalize} from './match.mjs'
 import {supabaseConfig} from './config.js'
 import {demo} from './engine.mjs'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
-export const state=local?JSON.parse(localStorage.getItem(key))||demo():{data:{},responses:{},members:{},requests:{},votes:{}}
+function readLocal(){
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(!saved)return demo()
+ if(saved.ratingVersion!==2){
+  if(!localStorage.getItem(key+'-pre50'))localStorage.setItem(key+'-pre50',JSON.stringify(saved))
+  migrateLocal(saved)
+  localStorage.setItem(key,JSON.stringify(saved))
+ }
+ return saved
+}
+export const state=local?readLocal():{data:{},responses:{},members:{},requests:{},votes:{}}
 let db,refresh,lastRead=0,previous=''
 async function rpc(action,payload={}){
  const {data,error}=await db.rpc('calcetto',{action,payload})
@@ -66,8 +77,23 @@ export async function updateData(fn){
  await change('save',{data:copy,revision:state.revision})
 }
 export async function authorize(uid,id){await change('allow',{uid,pid:id})}
-export async function closeVote(mid){
+export function castBallot(mid,player,ballot){
+ if(!local)throw Error('Scheda disponibile solo nella demo.')
+ const box=submitBallot(state.data.matches[mid],state.votes[mid],player,ballot)
+ return write('votes/'+mid,box)
+}
+export async function closeVote(mid,decisions={}){
  if(!local)return change('close',{mid})
+ const game=state.data.matches[mid]
+ if(game.scoring===2){
+  const final=finalize(game,state.votes[mid],decisions)
+  const copy=structuredClone(state)
+  Object.assign(copy.data.matches[mid],final)
+  delete copy.votes[mid]
+  localStorage.setItem(key,JSON.stringify(copy))
+  Object.assign(state,copy)
+  return refresh()
+ }
  await updateData(d=>{
   const g=d.matches[mid]
   g.tally=Object.fromEntries(Object.keys(g.eligible).map(id=>[id,0]))
@@ -75,6 +101,8 @@ export async function closeVote(mid){
  })
 }
 export function reset(blank){
+ for(const k of Object.keys(localStorage))if(k.startsWith('undicesimo-referto:'))localStorage.removeItem(k)
+ localStorage.removeItem(key+'-pre50')
  const fresh=demo()
  if(blank)Object.assign(fresh,{data:{},responses:{},me:null})
  localStorage.setItem(key,JSON.stringify(fresh))
