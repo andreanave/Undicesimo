@@ -147,3 +147,9 @@ Nel passaggio da `1d5c81c` non servono installazioni SQL, nuovi inviti o importa
 La versione 4 usa la scrittura esistente del master. Non eseguire SQL di installazione, non modificare account o importare i dati della demo. Prima di pubblicare una bozza privata controllare data, squadre, marcatori e assist. Riaprire dal secondo dispositivo e controllare il referto. Riaprire lo stesso link dopo la conferma deve mostrare il risultato salvato. Una correzione successiva aggiorna lo storico e i calcoli derivati. Verificare anche la mancata autorizzazione al voto in `node tools/check-db.mjs`.
 
 Prima del ritorno a `26b523e` conservare una copia privata dei dati e sospendere le scritture. Il vecchio client leggerebbe i referti diretti con pesi errati e mostrerebbe comandi di voto. Usare una copia isolata precedente alla prima gara di versione 4 oppure mantenere il supporto di lettura e calcolo della nuova versione. Evitare di aggiungere aventi diritto o voti fittizi.
+
+## Verifica delle immagini di fine partita
+
+Su un gruppo di prova, con ruolo master, aprire **Condividi bozza** prima del salvataggio. Verificare che il PNG sia contrassegnato, che nessuna chiamata di scrittura avvenga e che chiudendo l’anteprima si ritrovino i conteggi. Provare due formazioni da 2, 5 e 8 componenti, nomi lunghi, pareggio e vittorie di entrambi i colori. Controllare i segni e le cifre decimali contro i punti del referto.
+
+Provare la condivisione file da telefono, l’annullamento e il download in un browser senza Web Share. A partita registrata verificare che la dicitura di bozza scompaia e che il pulsante del link continui a funzionare. Per tornare a `a72959c` ripubblicare i file statici di quella versione. Nessuna migrazione del database. Le immagini inviate rimangono presso i destinatari.

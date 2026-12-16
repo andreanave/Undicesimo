@@ -1,0 +1,210 @@
+import {contribution,directReport} from './match.mjs?v=11'
+
+// Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
+export function matchSummary(game,players,draft=false){
+ if(!game?.done||!directReport(game))throw Error('Salva prima il referto della partita.')
+ const [a,b]=game.score
+ const outcome=Math.sign(a-b)
+ const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
+  const row=game.stats[id]
+  const points=contribution({scoring:game.scoring,result:i?-outcome:outcome,row})
+  return {name:players[id].name,goals:row[0],assists:row[1],points}
+ }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
+ return {teams,draft,score:[a,b],outcome,date:game.date,time:game.time,place:game.place,
+  assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
+}
+
+const white='#f6f7f4',muted='#afb9b5',mint='#78eabb',coral='#ff968c'
+const shirts=['Bianchi','Neri']
+let font
+async function resources(){
+ font??=new FontFace('Partita','url(dm.ttf)',{weight:'100 1000'})
+ const image=new Image()
+ image.src=new URL('./coppa.png',import.meta.url).href
+ await Promise.all([font.load().then(f=>document.fonts.add(f)),image.decode()])
+ return image
+}
+
+function kit(c,x,y,width,black){
+ c.save()
+ c.translate(x,y)
+ c.scale(width/100,width/100)
+ const fill=c.createLinearGradient(-30,-45,25,48)
+ fill.addColorStop(0,black?'#43494b':'#ffffff')
+ fill.addColorStop(1,black?'#111315':'#cbd4d1')
+ c.fillStyle=fill
+ c.strokeStyle=black?'#949b9c':'#ffffff'
+ c.lineWidth=2
+ c.lineJoin='round'
+ const body=new Path2D('M-14 -43 Q0 -27 14 -43 L32 -37 L50 -15 L34 -1 L26 -10 L27 41 Q0 46 -27 41 L-26 -10 L-34 -1 L-50 -15 L-32 -37Z')
+ c.fill(body)
+ c.stroke(body)
+ c.strokeStyle=black?'#b8c0bd':'#879692'
+ c.lineWidth=3
+ c.stroke(new Path2D('M-16 -42 Q0 -19 16 -42 M-46 -19 L-31 -6 M46 -19 L31 -6'))
+ c.fillStyle=black?'#eee':'#35413f'
+ c.fill(new Path2D('M9 -16 h10 v7 q0 3 -5 5 q-5 -2 -5 -5Z'))
+ c.restore()
+}
+
+function drawCard(s,cup){
+ const canvas=document.createElement('canvas')
+ const width=canvas.width=1080
+ const height=canvas.height=1800
+ const c=canvas.getContext('2d',{alpha:false})
+ c.textBaseline='middle'
+ c.lineCap='round'
+ c.imageSmoothingQuality='high'
+ function text(value,x,y,size,weight,color=white,align='center',limit=1000){
+  c.font=weight+' '+size+'px Partita, sans-serif'
+  c.fillStyle=color
+  c.textAlign=align
+  c.fillText(value,x,y,limit)
+ }
+ function line(x,y,end,color){
+  c.strokeStyle=color
+  c.lineWidth=2
+  c.beginPath()
+  c.moveTo(x,y)
+  c.lineTo(end,y)
+  c.stroke()
+ }
+ function box(x,y,w,h,r,fill,border){
+  c.beginPath()
+  c.roundRect(x,y,w,h,r)
+  c.fillStyle=fill
+  c.fill()
+  if(border){c.lineWidth=2;c.strokeStyle=border;c.stroke()}
+ }
+ c.fillStyle='#101313'
+ c.fillRect(0,0,width,height)
+ const glow=c.createRadialGradient(540,115,10,540,125,640)
+ glow.addColorStop(0,'#2c493d')
+ glow.addColorStop(.55,'#182622')
+ glow.addColorStop(1,'#101313')
+ c.fillStyle=glow
+ c.fillRect(0,0,width,800)
+ // Linee di campo ai margini della testata.
+ c.strokeStyle='#a8e8ce13'
+ c.lineWidth=3
+ for(const x of [-65,1145]){
+  c.beginPath()
+  c.arc(x,304,193,0,Math.PI*2)
+  c.stroke()
+ }
+ c.lineWidth=3
+ c.strokeStyle=mint
+ c.stroke(new Path2D('M55 44h48v32H55z M79 44v32 M55 54h8v12h-8 M103 54h-8v12h8 M86 60a7 7 0 1 1-14 0a7 7 0 1 1 14 0'))
+ text('Undicesimo',120,62,38,800,white,'left')
+ const day=new Date(s.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})
+ text(day+'  ·  '+s.time,1025,63,33,570,muted,'right',470)
+ const [a,b]=s.score
+ if(s.outcome)c.drawImage(cup,437,68,206,206)
+ else{
+  kit(c,475,176,112,false)
+  kit(c,605,176,112,true)
+ }
+ text(s.outcome===0?'Finisce in pareggio!':'Vincono i '+shirts[s.outcome>0?0:1]+'!',540,320,68,830)
+ text(a,482,452,163,870,s.outcome>0?mint:white,'right',200)
+ text(b,598,452,163,870,s.outcome<0?mint:white,'left',200)
+ box(510,436,60,14,7,'#8a9994')
+ for(const i of [0,1]){
+  const x=i?900:180
+  kit(c,x,418,93,i===1)
+  text(shirts[i],x,507,38,720)
+ }
+ text(s.place,540,577,35,510,muted,'center',945)
+ // Le due tabelle occupano sempre lo stesso spazio, anche per 8 contro 8.
+ for(const [i,rows] of s.teams.entries()){
+  const top=627+i*533
+  const won=i?s.outcome<0:s.outcome>0
+  box(44,top,992,508,39,won?'#192823':'#1c2020',won?'#345046':'#303635')
+  kit(c,109,top+54,48,i===1)
+  text(shirts[i],152,top+56,44,790,white,'left')
+  const columns=[530,701,913]
+  for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries())text(v,columns[k],top+55,29,730,muted)
+  line(86,top+103,994,won?'#35463f':'#353b3b')
+  const step=Math.min(100,385/rows.length)
+  const size=Math.min(42,Math.floor(step*.76))
+  const offset=top+103+(385-step*rows.length)/2
+  for(const [j,row] of rows.entries()){
+   const y=offset+step*(j+.5)
+   if(j)line(86,offset+j*step,994,'#ffffff0e')
+   c.font='640 '+size+'px Partita, sans-serif'
+   let name=row.name
+   if(c.measureText(name).width>490){
+    const chars=Array.from(name)
+    while(chars.length&&c.measureText(chars.join('')+'…').width>490)chars.pop()
+    name=chars.join('')+'…'
+   }
+   text(name,89,y+2,size,640,white,'left',365)
+   text(row.goals,columns[0],y+2,size,670)
+   text(row.assists,columns[1],y+2,size,590,'#c4ceca')
+   const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:2})
+   text(points,columns[2],y+2,size,760,row.points>0?mint:row.points<0?coral:muted,'center',170)
+  }
+ }
+ const total=a+b
+ const footer=[total+' gol',s.assists+' assist',s.teams.flat().length+' giocatori']
+ if(s.draft){
+  box(46,1704,344,64,32,'#3b3426')
+  text('DA CONFERMARE',218,1738,31,780,'#ffda93')
+  text(footer.join('  ·  '),1024,1738,32,590,muted,'right',610)
+ }else text(footer.join('    ·    '),540,1735,36,610,muted)
+ return canvas
+}
+
+export async function summaryFile(summary){
+ const canvas=drawCard(summary,await resources())
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+ if(!blob)throw Error('Immagine non disponibile.')
+ return new File([blob],'Undicesimo-'+summary.date+(summary.draft?'-bozza':'')+'.png',{type:'image/png'})
+}
+
+// Dialogo separato per lasciare il referto aperto e intatto sotto l’anteprima.
+export async function showSummary(summary,shareLink){
+ const panel=document.createElement('dialog')
+ panel.className='summary-dialog'
+ panel.setAttribute('aria-label','Riepilogo della partita')
+ panel.innerHTML=`<div class="line"><h2>${summary.draft?'Bozza da confermare':'Fine partita'}</h2>
+  <button type="button" class="plain" aria-label="Chiudi riepilogo">✕</button></div>
+  <p role="status">Preparazione immagine…</p>
+  <img hidden alt="Riepilogo con risultato, gol, assist e punti dei giocatori">
+  <div class="summary-buttons"><button type="button" class="primary" hidden>Condividi immagine</button>
+  <a hidden download>Scarica PNG</a></div>
+  ${shareLink?'<button type="button" class="plain wide">Condividi il link della partita</button>':''}`
+ const status=panel.querySelector('[role=status]')
+ const native=panel.querySelector('.primary')
+ const link=panel.querySelector('a')
+ const preview=panel.querySelector('img')
+ const close=()=>panel.close()
+ panel.querySelector('.line button').onclick=close
+ if(shareLink)panel.querySelector('.wide').onclick=()=>{close();shareLink()}
+ panel.onclose=()=>{
+  if(link.href)URL.revokeObjectURL(link.href)
+  panel.remove()
+ }
+ document.body.append(panel)
+ panel.showModal()
+ try{
+  const file=await summaryFile(summary)
+  if(!panel.open)return
+  link.href=preview.src=URL.createObjectURL(file)
+  link.download=file.name
+  link.hidden=preview.hidden=false
+  const files=[file]
+  if(navigator.share&&navigator.canShare?.({files})){
+   native.hidden=false
+   native.onclick=async()=>{
+    try{await navigator.share({files})}
+    catch(e){
+     if(e.name!=='AbortError')status.textContent='Scarica il PNG e allegalo al messaggio.'
+    }
+   }
+  }
+  status.textContent=summary.draft?'La classifica resta invariata finché non salvi il referto.':
+   native.hidden?'Scarica il PNG e allegalo al messaggio.':'Scegli WhatsApp e il gruppo dal menu di condivisione.'
+ }catch{
+  status.textContent='Immagine non disponibile. Controlla la connessione e riprova.'
+ }
+}
