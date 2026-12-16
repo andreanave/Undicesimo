@@ -1,6 +1,7 @@
 import {PGlite} from '@electric-sql/pglite'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {publishReport} from '../match.mjs'
 const db=new PGlite()
 const run=s=>db.exec(s)
 const one=async(s,params=[])=>Object.values((await db.query(s,params)).rows[0])[0]
@@ -31,8 +32,13 @@ for(const [i,id] of ids.entries()){
  assert.equal(r.admin,i===0)
  if(i===0){
   await assert.rejects(rpc('profile',{bio:'X'}))
+  const game={a:['p0'],b:['p1']}
+  r.data.matches={test:{...game,...publishReport(game,{p0:[1,0],p1:[0,0]})}}
   await rpc('save',{data:r.data,revision:r.revision})
+  await assert.rejects(rpc('save',{data:r.data,revision:r.revision}),/Dati cambiati/)
  }else{
+  assert.deepEqual(r.data.matches.test.score,[1,0])
+  await assert.rejects(rpc('vote',{mid:'test',value:'p1'}),/Operazione non consentita/)
   await assert.rejects(rpc('save',{data:{},revision:r.revision}))
   await assert.rejects(rpc('profile',{base:99}))
   await assert.rejects(rpc('profile',{pid:'p1',bio:'Cambio'}))

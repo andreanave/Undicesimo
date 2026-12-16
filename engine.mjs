@@ -1,4 +1,4 @@
-import {startingRating,contribution,awardsFor,funCategories} from './match.mjs'
+import {startingRating,contribution,awardsFor,funCategories} from './match.mjs?v=11'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']

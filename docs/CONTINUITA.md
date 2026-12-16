@@ -52,7 +52,8 @@ Usare un gruppo di prova e profili inventati. Non azzerare dati reali. I test ma
 | Subentro | Prima del referto scambiare un convocato con una riserva e poi invertire il cambio | Stessa posizione e turno, due risposte aggiornate, bozza originale recuperabile con le stesse formazioni |
 | Premi e presenze | Aggiungere un voto scherzoso e confermare la prima gara | 10 XP al referto. Premio solo dopo la chiusura. Stesso rating e radar di una gara identica senza voto scherzoso |
 | Appunti | Provare un omonimo, correggere con il numero, applicare due volte gli stessi testi | Errore sulla riga ambigua, poi sostituzione senza duplicare i gol |
-| Referto | Immettere tre gol per un solo giocatore dei Bianchi, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
+| Referto diretto | Come master aprire una partita con formazioni confermate e registrare gol e assist | Anteprima, salvataggio e classifica coerenti. Nessun invito al voto. Correggendo resta una sola gara |
+| Referto demo | Immettere tre gol per un solo giocatore dei Bianchi, confermare | Risultato 3 a 0 e voto aperto. Al ricaricamento lo storico resta disponibile |
 | Voto | Tentare autovoto, doppio voto, voto dopo chiusura | Nessun autovoto selezionabile. Un solo voto accettato. Dopo chiusura vengono mostrati i totali |
 | Voto per colore | Due preferenze per voce, astensione, 3–2 nei Bianchi e 2–2 nei Neri | Solo il primo Bianco riceve quel premio. I punti risultato spettano a tutti |
 | Avatar | Combinare lentiggini e neo. Provare una bandana e la fascia al braccio. Provare Sorprendimi e Ripristina. Salvare, modificare il profilo e riaprire | Stesso volto nell’album, nel profilo e sulla scheda di voto. Le modifiche annullate non si applicano |
@@ -140,3 +141,9 @@ Nel passaggio da `1d5c81c` non servono installazioni SQL, nuovi inviti o importa
 2. In un ambiente di prova aprire un invito e verificare che prima del cambio non compaiano le schede. Provare cinque caratteri, cifra mancante, simbolo mancante e conferma diversa. Controllare le spunte e provare sei caratteri con cifra e simbolo.
 3. Dalla scheda giocatore salvare avatar e presenza. In un altro browser senza sessione accedere dalla radice con lo stesso account e verificare entrambi i dati. Provare **Account → Cambia password** con password attuale errata e poi corretta. Ripetere l’accesso. Su un dispositivo condiviso uscire prima di passare al master.
 4. Per tornare a `1d5c81c` ripubblicare insieme HTML, moduli e CSS di quella versione e verificare la cache. La pagina principale torna ad aprire i dati locali e il gruppo resta su `gruppo.html`. Il vecchio modulo richiede 14 caratteri per le nuove attivazioni. Il ripristino del client non annulla i cambi password effettuati. Verificare separatamente i criteri del provider prima di modificarli.
+
+## Referto senza votazione
+
+La versione 4 usa la scrittura esistente del master. Non eseguire SQL di installazione, non modificare account o importare i dati della demo. Prima di pubblicare una bozza privata controllare data, squadre, marcatori e assist. Riaprire dal secondo dispositivo e controllare il referto. Riaprire lo stesso link dopo la conferma deve mostrare il risultato salvato. Una correzione successiva aggiorna lo storico e i calcoli derivati. Verificare anche la mancata autorizzazione al voto in `node tools/check-db.mjs`.
+
+Prima del ritorno a `26b523e` conservare una copia privata dei dati e sospendere le scritture. Il vecchio client leggerebbe i referti diretti con pesi errati e mostrerebbe comandi di voto. Usare una copia isolata precedente alla prima gara di versione 4 oppure mantenere il supporto di lettura e calcolo della nuova versione. Evitare di aggiungere aventi diritto o voti fittizi.
