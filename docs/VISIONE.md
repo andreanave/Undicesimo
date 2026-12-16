@@ -31,13 +31,15 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
 
+Il [master sarà anche giocatore](ACCESSI.md). Un solo UID avrà i poteri di organizzatore e il collegamento alla scheda già presente nella rosa. L’assegnazione manuale di nomi utente e password evita agli amici la gestione delle email. La numerazione progressiva può distinguere gli omonimi. Le password iniziali saranno casuali per evitare che siano deducibili da quelle dei compagni.
+
 Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
 La scheda raccoglie il numero di gol e sette voci per colore con un solo invio. Ha menu per MVP, difesa, corsa, gioco di squadra, parata, regia e scatto. Separare i voti per colore permette di premiare anche la squadra che ha perso. La corsa valorizza il lavoro senza palla. Distinguere difesa e parata dà spazio al turno in porta. La regia premia chi crea occasioni anche senza un assist registrato. Ogni premio va solo al primo del proprio colore. Il risultato rimane collettivo. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
 
 Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due persone con lo stesso rating possono essere complementari. Si usano solo gol e premi osservabili. Le impressioni sullo scatto e sulla resistenza restano distinte. L’eventuale impiego delle caratteristiche nella generazione delle squadre va verificato quando ci sarà abbastanza storico.
 
-La personalizzazione dell’avatar evita di raccogliere fotografie. Nella demo si può modificare qualunque scheda locale. Con gli account servirà una scrittura limitata al proprio ritratto, soprannome e descrizione con controllo lato server, separata dalle modifiche a ruolo, rating e dati della gara.
+La personalizzazione dell’avatar evita di raccogliere fotografie. Ogni giocatore comincia in incognito. Il punto interrogativo lascia posto al ritratto solo quando il giocatore lo salva. Nella demo si può selezionare qualsiasi profilo locale. I comandi per personalizzarlo appaiono solo sulla scheda attiva. Questa selezione serve a simulare l’esperienza di ogni giocatore. Con gli account servirà una scrittura limitata al proprio ritratto, soprannome e descrizione con controllo lato server, separata dalle modifiche a ruolo, rating e dati della gara.
 
 ## Spunti da Fubles
 

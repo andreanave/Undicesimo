@@ -73,7 +73,9 @@ Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il 
 
 ### Personalizza avatar
 
-Apri una figurina in **Giocatori** e tocca **Avatar**. L’anteprima si aggiorna mentre provi le opzioni.
+Ogni figurina parte con una sagoma e un punto interrogativo. Al primo avvio della nuova versione si azzerano solo i vecchi avatar di prova, con [copia locale di recupero](docs/CONTINUITA.md#figurine-in-incognito).
+
+Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** per cambiare il giocatore attivo nella demo, anche per presenze e voti. Tocca **Crea avatar** e poi **Salva avatar**. Chiudendo l’anteprima senza salvare rimani in incognito. Per rimuovere soltanto il tuo ritratto scegli **Modifica avatar → Torna in incognito → Rimuovi avatar**.
 
 - **Viso** per taglio, colore dei capelli, carnagione e barba.
 - **Accessori** per provare quattro look o scegliere copricapo, occhiali, espressione e fascia da capitano. Puoi portare insieme bandana e fascia.
@@ -89,27 +91,11 @@ Esegui `python3 -m http.server 3000` nella radice del progetto e visita http://l
 
 1. Verifica che il ramo main contenga index.html nella radice dopo il merge della prima pull request.
 2. In Settings → Pages scegli Deploy from a branch, main, / (root) e salva.
-3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. Per raccogliere risposte su telefoni diversi completa la configurazione sotto. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
+3. Visita https://andreanave.github.io/Undicesimo/ dopo il deploy. La raccolta su più telefoni richiederà la modalità condivisa. Il sito statico e il codice sono pubblici. Non caricare dati reali, password o chiavi di servizio su GitHub.
 
-## Attivazione del gruppo condiviso
+## Accessi del gruppo in preparazione
 
-La modalità condivisa è sospesa. Per provare l’album non servono le operazioni seguenti. La [PR #2](https://github.com/andreanave/Undicesimo/pull/2) contiene il percorso separato per gli account con password. Le istruzioni storiche di questo ramo riguardano il prototipo iniziale.
-
-1. Crea un progetto Free dedicato su https://supabase.com/dashboard. Scegli una regione europea e conserva la password del database in un gestore password. Non serve inserirla nell’app.
-2. In SQL Editor crea una query, incolla l’intero contenuto di supabase.sql ed esegui Run. Lo script crea tabelle private e una funzione pubblica per utenti autenticati. Il comando finale per nominare l’organizzatore è commentato, si usa al punto 6.
-3. In Authentication → URL Configuration imposta Site URL e Redirect URLs sull’indirizzo esatto del sito, inclusa la barra finale, ad esempio https://andreanave.github.io/Undicesimo/. Per i test locali aggiungi anche http://localhost:3000/.
-4. In Authentication → Providers → Google copia l’URL di callback. Nella Google Cloud Console crea un progetto, configura Google Auth Platform (nome, email di supporto e pubblico esterno) e crea un client OAuth di tipo Applicazione web. Inserisci l’origine del sito, per esempio https://andreanave.github.io, e tra gli URI di reindirizzamento autorizzati incolla la callback di Supabase. Se l’app Google è in test aggiungi gli indirizzi degli amici come utenti di prova. Copia Client ID e Client Secret esclusivamente nella configurazione Google di Supabase, abilita il provider e salva. Guida ufficiale https://supabase.com/docs/guides/auth/social-login/auth-google
-5. Nella finestra Connect del progetto Supabase copia il Project URL e la chiave pubblicabile. In config.js sostituisci null con un oggetto come quello nel commento e aggiorna il sito tramite GitHub. La chiave pubblicabile può essere visibile nel browser. Mai inserire una secret key, service_role o il segreto Google nel codice.
-6. Accedi con Google sul sito. In Supabase → Authentication → Users copia il tuo UID. In SQL Editor esegui separatamente il comando seguente, sostituendo il valore tra apici.
-
-```sql
-update spogliatoio.club set owner_uid='INSERISCI-UID' where id=1;
-```
-
-Ricarica il sito. Questa assegnazione manuale impedisce che un visitatore si nomini amministratore.
-7. Crea le schede in Giocatori. Dal menu Account collega anche il tuo account alla tua scheda. Organizza una partita e usa Condividi per inviare il link. Se il browser interno di WhatsApp impedisce il login Google, apri il link in Safari o Chrome.
-8. Gli amici accedono con Google e richiedono l’ingresso. Controlla con loro il codice UID attraverso un canale fidato, poi in Account associa ogni richiesta alla scheda corretta. Il nome dichiarato non prova l’identità. Per revocare l’accesso seleziona Nessun accesso. I dati già consultati non si possono ritirare.
-9. Prima di fare uso reale prova con due account e dati fittizi. Verifica approvazione, sincronizzazione delle presenze, voto e revoca. L’app aggiorna i dati ogni 15 secondi mentre è visibile e al ritorno in primo piano. Limiti e disponibilità del piano gratuito dipendono dai fornitori. Il client carica lo storico completo, adatto a piccoli gruppi.
+La demo resta senza login. Il prossimo passaggio prevede nome utente e password assegnati dal master. Il master gioca con una sola scheda. Leggi la [procedura prevista per registrare i giocatori](docs/ACCESSI.md) e le verifiche ancora da fare. La precedente procedura con Google è superata. La [PR #2](https://github.com/andreanave/Undicesimo/pull/2) contiene un prototipo separato. Attivare solo la configurazione Supabase di questo ramo riaprirebbe il flusso storico incompleto.
 
 ## Come gestire una partita
 

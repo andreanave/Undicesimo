@@ -46,13 +46,15 @@ Nello schema PostgreSQL `spogliatoio`, la tabella `club` contiene una sola riga 
 | members | Mappa UID autenticato → ID giocatore, con un solo account associato a ciascun profilo |
 | requests | Mappa UID → nome presentato nella richiesta di ingresso |
 
-Profilo. `name` è il nome completo. `role` ammette Difensore, Centrocampista, Attaccante e Da definire. `base` è un intero da 1 a 99. `look` seleziona l’avatar. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
+Profilo. `name` è il nome completo. `role` ammette Difensore, Centrocampista, Attaccante e Da definire. `base` è un intero da 1 a 99. `look` guida la palette della figurina e le opzioni iniziali dell’editor. `quality` è la specialità scherzosa. `height` in cm e `weight` in kg sono facoltativi. Accettare stringhe numeriche o numeri in importazione e trattare la stringa vuota come assenza.
 
 ### Identità della figurina
 
 `nickname` e `bio` sono stringhe opzionali di massimo 18 e 160 unità UTF-16. Il modulo applica questi limiti HTML e rimuove gli spazi esterni. Valore assente o vuoto significa nessuna personalizzazione. Il testo viene mostrato come testo semplice. La figurina mette il soprannome in evidenza e mantiene il nome della rosa leggibile. Il campo `name` resta il riferimento per ordinamento, formazioni, voti e dettatura. L’ID non cambia. La modifica personale riguarda solo soprannome e descrizione. Il numero e la base rimangono nel modulo dell’organizzatore.
 
 ### Avatar
+
+Album, scheda e miniature mostrano la sagoma con punto interrogativo se `face` è assente, vuoto o privo di indici riconosciuti e validi. Anche zero è un indice valido. `look` da solo non rivela il ritratto. Il salvataggio esplicito dall’editor memorizza tutti gli indici. La rimozione confermata elimina solo `face` dal giocatore attivo. Chiudere senza salvare mantiene lo stato precedente. La demo simula l’identità con `me`, liberamente selezionabile. Per gli [accessi futuri](ACCESSI.md) la verifica dovrà essere fatta sul server.
 
 Il campo facoltativo `face` nel profilo è una mappa di indici interi a partire da zero. L’ordine di memorizzazione è quello di `faceOptions` in [art.js](../art.js), indipendente dall’ordine dei campioni nell’interfaccia. Aggiungere nuovi stili in fondo. Gli indici errati o mancanti ricevono il valore predefinito derivato da `look` (zero se assente).
 

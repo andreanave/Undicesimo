@@ -2,7 +2,7 @@ import {startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categor
 import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,authorize,closeVote,castBallot,substitute} from './store.js'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs'
-import {avatar,icon,jersey,faceOptions,faceFor,markKeys} from './art.js'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys} from './art.js'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -211,8 +211,9 @@ function explainAxes({axes}){
   for(const b of panel.querySelectorAll('.axis'))b.setAttribute('aria-pressed',String(b===button))
  }
 }
+const myProfile=id=>local&&s.me===id&&Object.hasOwn(P,id)
 function personal(id){
- if(!local||!P[id])return
+ if(!myProfile(id))return
  const p=P[id]
  open('Soprannome e bio',`<div class="voter">${avatar(p)}<strong>${name(id)}</strong></div>
  ${input('Soprannome sulla figurina','nickname',p.nickname,'text','maxlength="18" autocomplete="off"')}
@@ -258,7 +259,8 @@ function profile(id){
  <div class="featured">${sticker(id,r)}</div>
  <div class="identity"><strong>${name(id)}</strong>
  <span>${p.role==='Da definire'?'Ruolo da definire':esc(p.role)}</span>
- ${local?btn('customize '+id,icon('edit',15)+'Avatar')+btn('personal '+id,icon('edit',15)+'Nome e bio'):''}
+ ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Nome e bio'):
+   local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
  ${radar(skills)}
@@ -274,7 +276,7 @@ function profile(id){
  dialog.scrollTop=0
 }
 function customize(id){
- if(!local||!P[id])return
+ if(!myProfile(id))return
  const p=P[id],saved=faceFor(p)
  let face={...saved}
  const looks=[
@@ -310,7 +312,8 @@ function customize(id){
  </div>
  <div class="studio-tools">
  <button type="button" data-random>${icon('shuffle',16)}Sorprendimi</button>
- <button type="button" data-undo>Ripristina</button></div>`,async()=>{
+ <button type="button" data-undo>Ripristina</button></div>
+ ${hasAvatar(p)?btn('hideAvatar '+id,'Torna in incognito','wide'):''}`,async()=>{
   await updateData(d=>{d.players[id].face={...face}})
   toast('Avatar aggiornato')
  },'Salva avatar')
@@ -630,6 +633,16 @@ async function run(action,id){
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
+ case 'useProfile':
+  if(!local||!Object.hasOwn(P,id))return
+  await write('me',id)
+  return profile(id)
+ case 'hideAvatar':
+  if(!myProfile(id))return
+  return open('Tornare in incognito?',`<p>Rimuovi l’avatar di ${name(id)} da questo browser. Puoi crearne un altro quando vuoi. Tutti gli altri dati rimangono invariati.</p>`,async()=>{
+   await updateData(d=>{delete d.players[id].face})
+   toast('Avatar rimosso')
+  },'Rimuovi avatar')
  case 'account':return account()
  case 'login':return login()
  case 'logout':return logout()

@@ -7,8 +7,12 @@ const key='undicesimo-rosa-v1'
 function readLocal(){
  const saved=JSON.parse(localStorage.getItem(key))
  if(!saved)return demo()
- if(saved.ratingVersion!==2){
-  if(!localStorage.getItem(key+'-pre50'))localStorage.setItem(key+'-pre50',JSON.stringify(saved))
+ if(saved.ratingVersion!==2||saved.avatarVersion===undefined){
+  if(saved.ratingVersion!==2&&!localStorage.getItem(key+'-pre50'))localStorage.setItem(key+'-pre50',JSON.stringify(saved))
+  if(saved.avatarVersion===undefined&&!localStorage.getItem(key+'-old-faces')){
+   const faces=Object.entries(saved.data.players??{}).filter(([,p])=>p.face).map(([id,p])=>[id,p.face])
+   if(faces.length)localStorage.setItem(key+'-old-faces',JSON.stringify(Object.fromEntries(faces)))
+  }
   migrateLocal(saved)
   localStorage.setItem(key,JSON.stringify(saved))
  }
@@ -110,6 +114,7 @@ export async function closeVote(mid,decisions={}){
 export function reset(blank){
  for(const k of Object.keys(localStorage))if(k.startsWith('undicesimo-referto:'))localStorage.removeItem(k)
  localStorage.removeItem(key+'-pre50')
+ localStorage.removeItem(key+'-old-faces')
  const fresh=demo()
  if(blank)Object.assign(fresh,{data:{},responses:{},me:null})
  localStorage.setItem(key,JSON.stringify(fresh))

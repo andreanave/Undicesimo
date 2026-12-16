@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Figurine in incognito · `feat/figurine-incognite`
+
+- Le sagome con punto interrogativo sostituiscono i volti automatici finché il profilo attivo salva un avatar. La demo permette di cambiare profilo dalla figurina e di rimuovere il proprio ritratto.
+- Gli avatar di prova potevano essere assegnati da chiunque. Una migrazione locale unica li archivia separatamente e restituisce le figurine in incognito. [Recupero](docs/CONTINUITA.md#figurine-in-incognito) e regole documentati.
+- [Piano degli accessi](docs/ACCESSI.md) con master anche giocatore, nome utente, password e assegnazione manuale. Login e pagamenti rimangono sospesi. Nessun account creato.
+- Verificati 24 test e percorsi in Chromium con larghezze da telefono e desktop. Da provare su iPhone fisico. I permessi tra dispositivi richiederanno il backend condiviso.
+
 ## Avatar, cambi e premi da spogliatoio · `feat/avatar-terzo-tempo`
 
 - Le lentiggini diventano uno dei sei segni combinabili. Aggiunti quattro look, accessori, espressioni e fascia da capitano. I vecchi indici restano validi.
