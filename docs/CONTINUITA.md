@@ -170,3 +170,9 @@ Il formato 5 usa la funzione di salvataggio del master già installata. Nessuna 
 - Con la prova web controllare che **← Indietro** conservi il registro, il doppio tocco immediato non elimini dati e la conferma rimuova solo l’ultima azione anche dopo il ricaricamento. Verificare anche la conferma separata dell’azzeramento. Con una formazione di prova verificare il QR dopo una correzione.
 - Ripetere sul dispositivo la [prova con Allenamento attivo](APPLE-WATCH.md#prova-con-allenamento-attivo). Sospensione e ripristino dipendono da watchOS. Chiudere eventuali pagine della vecchia versione solo dopo aver trasferito i conteggi utili.
 - Per ripristinare il comportamento precedente ripubblicare i file statici di `4f59af5`. L’annullamento tornerà immediato. Nessun cambio a memoria locale, link, database o permessi.
+
+## Collegamento fisso per il quadrante
+
+1. Installazione opzionale e incrementale con [polso.sql](../polso.sql) dopo il normale schema del gruppo. Non rieseguire la configurazione della rosa. Il sito continua a offrire la demo e il link singolo anche senza questa estensione. Durante una migrazione cambia il collegamento salvato nel comando e crea una nuova chiave dal master. Non esportare il collegamento in chiaro.
+2. Eseguire `node tools/check-db.mjs` con PGlite e `python tools/check-polso.py` con Playwright come indicato sopra. Verificare anche la creazione da Account senza gara attiva, il comando con la stessa formazione, una seconda gara senza azioni e la revoca. Controllare che il QR della prima gara sia respinto nella seconda. Usare dati fittizi.
+3. Per tornare a `16af74d` revocare il link da Account e ripubblicare i file statici precedenti. Per togliere anche le due funzioni eseguire `drop function if exists public.leggi_polso(text)` e `drop function if exists public.gestisci_polso(text)` nel SQL Editor. La tabella privata può rimanere vuota. Nessuna modifica alle partite o alla funzione principale.
