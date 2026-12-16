@@ -3,7 +3,7 @@ import {rosterLink,readCounts} from './polso-core.mjs'
 import {publishOutcome,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=13'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=13'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute} from './store.js?v=10'
+import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch} from './store.js?v=15'
 import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs?v=13'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -505,18 +505,66 @@ function rotation(){
  ${shifts.map(t=>`<span>${t.from}–${t.to}′</span><b>${name(t.white)}</b><b>${name(t.black)}</b>`).join('')}</div>
  <p>Ordine suggerito dalla formazione. Usa il timer dell’orologio per il cambio.</p>`)
 }
+async function watchManager(){
+ if(local||!s.admin)return
+ open('Link fisso Apple Watch',`<p>Usa lo stesso comando rapido ogni settimana. All’apertura il Watch legge le squadre della gara in corso.</p>
+ <p class="hint">Il link è privato. Chi lo possiede può leggere le formazioni anche delle prossime gare, fino alla revoca. Non inviarlo al gruppo.</p>
+ <div class="watch-link"><p role="status">Verifica in corso…</p></div>
+ <details class="quick"><summary>Come configurarlo</summary>
+ <p>Su iPhone apri Comandi Rapidi, modifica Undicesimo e sostituisci l’URL della prova con il link copiato. Lascia invariata l’azione che apre la pagina web.</p>
+ <p>Prima della partita apri il comando dal quadrante e controlla i nomi. Al termine trasferisci il QR al master.</p>
+ <a href="https://github.com/andreanave/Undicesimo/blob/main/docs/APPLE-WATCH.md#link-fisso" target="_blank" rel="noopener noreferrer">Guida e configurazione Supabase</a></details>`)
+ const panel=dialog.querySelector('.watch-link')
+ const active=()=>dialog.open&&panel.isConnected&&s.admin
+ function controls(enabled){
+  panel.innerHTML=`<p role="status">${enabled?'Link attivo. Se lo hai perso puoi sostituirlo.':'Nessun link attivo.'}</p>
+   <button type="button" class="primary wide create-link">${enabled?'Sostituisci link':'Crea link privato'}</button>
+   ${enabled?'<button type="button" class="wide revoke-link">Revoca link</button>':''}`
+  panel.querySelector('.create-link').onclick=()=>{
+   if(!enabled||confirm('Il link attuale smetterà di funzionare. Crearne uno nuovo?'))request('crea')
+  }
+  const revoke=panel.querySelector('.revoke-link')
+  if(revoke)revoke.onclick=()=>{if(confirm('Bloccare le prossime letture dal Watch?'))request('revoca')}
+ }
+ async function request(op){
+  panel.innerHTML='<p role="status">Attendi…</p>'
+  try{
+   const result=await manageWatch(op)
+   if(!active())return
+   if(op!=='crea')return controls(result.attivo)
+   if(!/^[a-f0-9]{64}$/.test(result.chiave))throw Error('Link non disponibile.')
+   const url=new URL('polso.html?v=15',location.href)
+   url.hash='gara/'+result.chiave
+   panel.innerHTML=`<p role="status">Copia il link adesso. Quando chiudi non sarà più visibile.</p>
+    <button type="button" class="primary wide copy-live">Copia link fisso</button>`
+   panel.querySelector('button').onclick=async()=>{
+    const status=panel.querySelector('[role=status]')
+    try{await navigator.clipboard.writeText(url.href);status.textContent='Copiato. Incollalo nel comando rapido Undicesimo.'}
+    catch{
+     const field=document.createElement('textarea')
+     field.readOnly=true;field.value=url.href
+     status.replaceChildren('Seleziona e copia il link privato.',field)
+     field.select()
+    }
+   }
+   dialog.addEventListener('close',()=>panel.replaceChildren(),{once:true})
+  }catch(e){if(active())panel.textContent=e.message}
+ }
+ await request('stato')
+}
 function watchSetup(){
  if(local||!s.admin||!m?.a?.length||m.done||changedAttendance())return
  const url=new URL('polso.html',location.href)
  url.hash=rosterLink(mid,m,P)
  const roster=ids(m).map(id=>P[id].name).join('\n')
- open('Segnapunti da polso',`<p>Invia il link solo a te stesso in Messaggi. Contiene i nomi delle due squadre. Aprilo sull’orologio e fai una prova prima di giocare.</p>
+ open('Segnapunti da polso',`${btn('watch-link','Link fisso Apple Watch','wide')}
+ <p>Per una sola partita invia il link solo a te stesso in Messaggi. Contiene i nomi delle due squadre. Aprilo sull’orologio e fai una prova prima di giocare.</p>
  <a class="button primary wide" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Prova sul telefono</a>
  <button type="button" class="wide send-watch">Condividi link privato</button>
  <button type="button" class="wide copy-watch">Copia link</button>
  <p class="hint">Tocca un nome e poi Gol o Assist. A fine partita scegli Riepilogo e QR e inquadra il codice con iPhone. Controlla i conteggi prima di salvare.</p>
  <details class="quick"><summary>Durante l’allenamento</summary>
- <p>Usa Indietro nel segnapunti. La X in alto chiude la pagina. Se riappare Allenamento, premi due volte la Digital Crown e scegli Messaggi. Prova prima di giocare con la pagina di esempio.</p>
+ <p>Usa Indietro nel segnapunti. La X in alto chiude la pagina. Per rientrare dal quadrante tocca il comando Undicesimo oppure Messaggi se hai aperto il link da lì. Prova prima di giocare con la pagina di esempio.</p>
  <a class="button wide" href="polso.html" target="_blank" rel="noopener">Apri la prova</a></details>
  <details class="quick"><summary>Alternativa con Comandi Rapidi</summary>
  <p>Copia i nomi per la lista del comando e segui la guida.</p><button class="wide names-watch" type="button">Copia i nomi</button>
@@ -829,7 +877,7 @@ function mvp(){
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -907,6 +955,7 @@ async function run(action,id){
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
+ case 'watch-link':return watchManager()
  case 'result':return local?result():outcomeForm()
  case 'detailed':return result()
  case 'vote':if(!directReport(m))return usesBallot(m)?ballot():mvp()

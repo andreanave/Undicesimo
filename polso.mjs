@@ -1,4 +1,4 @@
-import {readRoster,counts,returnCode} from './polso-core.mjs'
+import {readRoster,counts,returnCode,rosterLink} from './polso-core.mjs'
 import qrcode from './vendor/qrcode.mjs'
 
 const board=document.querySelector('#board')
@@ -52,7 +52,8 @@ function summary(){
  show(score()+back()+(demo?'':button('qr','Mostra QR'))+
  ['Bianchi','Neri'].map(team=>`<h2>${team}</h2><div class="stats"><span>Nome</span><b>G</b><b>A</b>`+
  totals().map(([g,a],i)=>side(i)===team?`<span>${name(i)}</span><b>${g}</b><b>${a}</b>`:'').join('')+'</div>').join('')+
- button('back','← Indietro','back')+(events.length?button('reset','Azzera dati','cancel'):''))
+ button('back','← Indietro','back')+
+ (location.hash.startsWith('#gara/')&&canStore?button('reload','Aggiorna squadre'):'')+(events.length?button('reset','Azzera dati','cancel'):''))
 }
 function qr(){
  const target=new URL('./',location.href)
@@ -89,6 +90,7 @@ board.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const k=b.dataset.key
+ if(k==='reload')return location.reload()
  if(/^p\d+$/.test(k))return select(Number(k.slice(1)))
  if(/^e\d+$/.test(k)){
   const n=Number(k.slice(1))
@@ -102,8 +104,8 @@ board.onclick=e=>{
  else list()
 }
 window.onhashchange=()=>location.reload()
-try{
- roster=demo?example:readRoster(location.hash.slice(1))
+function start(current){
+ roster=current
  storageKey='undicesimo-polso-'+roster.tag
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
@@ -112,4 +114,35 @@ try{
   events=saved
  }catch{canStore=false}
  list()
-}catch{board.textContent='Link incompleto. Richiedi il link delle squadre.'}
+}
+function unavailable(message){
+ show('<h2>'+message+'</h2>'+button('reload','Riprova'))
+}
+async function loadCurrent(key){
+ if(!/^[a-f0-9]{64}$/.test(key))return unavailable('Link incompleto')
+ show('<h2>Carico le squadre…</h2>')
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),9000)
+ try{
+  const {supabaseConfig}=await import('./config.js?v=10')
+  const response=await fetch(supabaseConfig.url+'/rest/v1/rpc/leggi_polso',{
+   method:'POST',headers:{apikey:supabaseConfig.key,'Content-Type':'application/json'},
+   body:JSON.stringify({chiave:key}),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'
+  })
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(!data||data.stato==='revocato')return unavailable('Link non valido o revocato')
+  if(data.stato==='pausa')return unavailable('Nessuna gara aperta')
+  if(data.stato==='attesa')return unavailable('Squadre da preparare')
+  if(!data.mid||!data.date||!Array.isArray(data.a)||!Array.isArray(data.b)||
+     data.a.length!==data.b.length||data.names.length!==data.a.length*2)throw Error()
+  const players=Object.fromEntries([...data.a,...data.b].map((id,i)=>[id,{name:data.names[i]}]))
+  start(readRoster(rosterLink(data.mid,data,players)))
+ }catch{unavailable('Squadre non disponibili. Verifica la rete.')}
+ finally{clearTimeout(timeout)}
+}
+if(location.hash.startsWith('#gara/'))loadCurrent(location.hash.slice(6))
+else{
+ try{start(demo?example:readRoster(location.hash.slice(1)))}
+ catch{board.textContent='Link incompleto. Richiedi il link delle squadre.'}
+}

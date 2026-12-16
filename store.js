@@ -160,3 +160,12 @@ export function reset(blank){
  localStorage.setItem(key,JSON.stringify(fresh))
  location.reload()
 }
+
+// RPC facoltativa, separata dai dati condivisi del gruppo.
+export async function manageWatch(operazione){
+ if(local||!state.admin)throw Error('Riservato al master.')
+ const {data,error}=await db.rpc('gestisci_polso',{operazione})
+ if(error?.code==='PGRST202')throw Error('Installa polso.sql in Supabase e riapri questa schermata.')
+ if(error)throw Error('Controlla la connessione e l’accesso master, poi riprova.')
+ return data
+}

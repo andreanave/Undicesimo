@@ -104,7 +104,13 @@ Il frammento facoltativo `#referto/ID_GARA/BIANCHI/NERI` apre una bozza per il m
 
 ### Segnapunti e passaggio di dispositivo
 
-Il modulo `polso-core.mjs` costruisce un link per `polso.html`. Il frammento contiene un identificatore di formazione e i nomi in ordine Bianchi, Neri. L’identificatore è FNV-1a a 32 bit sulle unità UTF-16 di JSON.stringify([ID, date, a, b]), in base 36. I nomi sono JSON UTF-8 in Base64url senza riempimento. Il link codifica i nomi in chiaro e va custodito. Il segnapunti non importa credenziali né il client Supabase. Senza frammento mostra dati di esempio senza esportazione.
+Il modulo `polso-core.mjs` costruisce un link per `polso.html`. Il frammento contiene un identificatore di formazione e i nomi in ordine Bianchi, Neri. L’identificatore è FNV-1a a 32 bit sulle unità UTF-16 di JSON.stringify([ID, date, a, b]), in base 36. I nomi sono JSON UTF-8 in Base64url senza riempimento. Il link codifica i nomi in chiaro e va custodito. Questo collegamento per una singola partita non richiede una lettura da Supabase. Senza frammento mostra dati di esempio senza esportazione.
+
+Il link fisso facoltativo usa il frammento `#gara/CHIAVE`. La funzione `gestisci_polso` verifica il master attivo tramite `calcetto('read')`. Consente le operazioni `stato`, `crea` e `revoca`. A ogni creazione concatena due UUID v4 senza trattini e restituisce la chiave una volta sola. La tabella privata `spogliatoio.polso` conserva solo lo SHA-256 della chiave e l’UID del master per l’unico gruppo. Una sostituzione invalida la chiave precedente.
+
+Al caricamento, il Watch usa la chiave pubblicabile del progetto senza sessione utente. Invia la chiave privata del collegamento nel corpo di un POST a `leggi_polso`. Solo questa funzione è eseguibile da anon per il segnapunti. Verifica impronta, titolarità e stato di attivazione del master. Restituisce `revocato`, `pausa`, `attesa` o la formazione della gara attiva con codice, data, due liste di ID della rosa e nomi ordinati. Le squadre devono avere da 2 a 8 persone ciascuna, in numero uguale, tutte distinte e coincidenti con i presenti. Nessun UID di accesso, profilo, storico o dato di contatto è incluso. La pagina non salva la chiave in localStorage e non la inserisce nel QR. Chi conosce il link può leggere le formazioni fino alla revoca. Evitare di registrare il corpo della richiesta nei log. La revoca non cancella le copie già lette.
+
+Il calcolo dell’identificatore, i conteggi e il QR sono comuni a entrambi i collegamenti. Le formazioni restano ferme durante la partita. Per rileggerle occorre riaprire il comando o richiedere l’aggiornamento nel riepilogo. Un errore non apre la demo né carica formazioni precedenti.
 
 Ogni azione è indice del giocatore × 2, più 1 per un assist. Dopo aver scelto il nome, **← Indietro** torna all’elenco senza aggiungere azioni. La X appartiene al browser del Watch.
 

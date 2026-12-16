@@ -2,6 +2,27 @@
 
 Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. In classifica conta esclusivamente la vittoria.
 
+## Link fisso
+
+Il link fisso è facoltativo. Con il comando rapido già funzionante basta sostituire l’URL della prova una volta sola. Chi conosce il link può leggere anche le formazioni future fino alla revoca. Conservalo nel comando personale. Evita la condivisione del comando, gli screenshot del link e l’invio in chat.
+
+### Configurazione una tantum
+
+1. Nel progetto Supabase che contiene il gruppo già attivo, apri **SQL Editor → New query**. Copia tutto [polso.sql](../polso.sql) e premi **Run**. È sufficiente questo file. Lo script si può ripetere e conserva l’eventuale collegamento esistente. Su un progetto vuoto completa prima la [configurazione di base](ACCESSI.md).
+2. Su iPhone entra in Undicesimo come master e apri **Account → Link fisso Apple Watch → Crea link privato → Copia link fisso**. Il link è visibile solo in questa schermata. Se lo perdi, **Sostituisci link** invalida quello precedente. **Revoca link** blocca le nuove richieste. Una pagina già caricata può conservare la formazione fino alla chiusura.
+3. In **Comandi Rapidi** apri i tre puntini di Undicesimo e incolla il link completo nel campo URL, mantenendo l’azione che visualizza la pagina web. Salva. Se parti da zero, crea un comando con **URL** seguito dall’azione per mostrare la pagina web. In **Dettagli** abilita **Mostra su Apple Watch** e scegli Undicesimo tra le complicazioni di Comandi Rapidi sul quadrante. Vedi la [guida Apple](https://support.apple.com/it-it/guide/shortcuts/apd5888b0858/ios).
+4. Genera le squadre nell’app e apri il comando sul Watch con una connessione attiva. Controlla entrambe le colonne. Se la pagina era rimasta aperta su una gara precedente, scegli **Riepilogo e QR → Aggiorna squadre** dopo aver trasferito i vecchi conteggi. La pagina non sostituisce le squadre mentre giochi.
+5. Registra le azioni sempre sullo stesso dispositivo. Per tornare alla gara tocca Undicesimo sul quadrante. A fine partita usa il QR come descritto sotto. Il master controlla e salva la bozza su iPhone.
+
+### Se la formazione non compare
+
+- **Nessuna gara aperta** indica una partita chiusa o assente. Crea la nuova gara.
+- **Squadre da preparare** indica che mancano le formazioni o le presenze sono cambiate. Verifica e rigenera le squadre da master.
+- **Link non valido o revocato** richiede di verificare il collegamento nel comando. Se serve, sostituiscilo dal master.
+- Se manca la connessione, riprova appena torna la rete. Non chiudere una pagina funzionante con azioni da trasferire. Se cambi formazione si apre un registro diverso.
+
+La prova con Comandi Rapidi sul Series 11 ha confermato il ritorno alla pagina dimostrativa e la persistenza dei conteggi durante l’allenamento. Per il link fisso resta da collaudare la lettura da Supabase sul dispositivo reale.
+
 ## 1. Pagina da Messaggi
 
 1. Da iPhone copia il link della prova e invialo a te stesso in **Messaggi**. Verifica che il messaggio compaia sull’orologio. In alternativa usa un messaggio di posta che puoi aprire sul Watch.
@@ -13,12 +34,12 @@ Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.
 ### Prova con Allenamento attivo
 
 1. Prima di giocare avvia un allenamento sul Watch, apri il link di prova da Messaggi e registra un gol. Prendi nota del punteggio.
-2. Abbassa il polso, aspetta un minuto e sollevalo. Se ricompare Allenamento, premi rapidamente due volte la Digital Crown per aprire le app recenti. Seleziona **Messaggi**. Se manca dalle recenti, aprila dall’elenco delle app.
-3. Controlla se ritrovi la pagina e il punteggio. Prova a segnare un assist e verifica il conteggio nel riepilogo. Torna ad Allenamento dalle app recenti e verifica che la sessione sia ancora in corso.
+2. Abbassa il polso, aspetta un minuto e sollevalo. Dal quadrante usa la complicazione **Messaggi**. Nella griglia dinamica le icone possono cambiare posizione. Se serve ruota la Digital Crown nella griglia per vedere tutte le app.
+3. Controlla se ritrovi la pagina e il punteggio. Prova a segnare un assist e verifica il conteggio nel riepilogo. Torna ad Allenamento dal quadrante e verifica che la sessione sia ancora in corso.
 
-La prova da Messaggi sul Series 11 ha mostrato che è possibile ritrovare la pagina dopo aver abbassato il polso. Il comportamento durante un allenamento è ancora da verificare. Se i conteggi spariscono, passa alla soluzione con Comandi Rapidi prima della partita. Il browser integrato può sospendere le pagine o eliminare la memoria locale. Serve una connessione per il primo caricamento. La pagina non gestisce lo schermo in background.
+La prova da Messaggi sul Series 11 ha mostrato che è possibile ritrovare la pagina dopo aver abbassato il polso. Se i conteggi spariscono, passa alla soluzione con Comandi Rapidi prima della partita. Il browser integrato può sospendere le pagine o eliminare la memoria locale. Serve una connessione per il primo caricamento. La pagina non gestisce lo schermo in background.
 
-### Partita con le tue formazioni
+### Link per una sola partita
 
 1. Con il profilo master su iPhone verifica le presenze e le squadre. Da **Squadre → Apple Watch · Segnapunti** usa **Condividi link privato** oppure **Copia link**. Per la prova sul telefono c’è anche **Prova sul telefono**.
 2. Invia a te stesso il link appena generato. Ogni nuova gara o modifica delle formazioni richiede un nuovo link. Il link contiene i nomi della rosa delle due squadre. Chi lo riceve può leggerli. Non contiene credenziali e non abilita la scrittura in Supabase.

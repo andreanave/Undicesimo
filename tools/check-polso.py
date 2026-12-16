@@ -10,9 +10,9 @@ root = Path(__file__).resolve().parents[1]
 
 def local(route):
     path = urlsplit(route.request.url).path.lstrip('/')
-    if path not in ('polso.html', 'polso.css', 'polso.mjs', 'polso-core.mjs', 'vendor/qrcode.mjs'):
+    if path not in ('config.js', 'polso.html', 'polso.css', 'polso.mjs', 'polso-core.mjs', 'vendor/qrcode.mjs'):
         return route.abort()
-    route.fulfill(path=root / path, content_type='text/javascript' if path.endswith('.mjs') else None)
+    route.fulfill(path=root / path, content_type='text/javascript' if path.endswith(('.mjs','.js')) else None)
 
 
 with sync_playwright() as pw:
@@ -61,5 +61,38 @@ with sync_playwright() as pw:
     page.reload()
     expect(score).to_have_text('0 – 0')
     expect(key('undo')).to_have_count(0)
+    # Simula la sola lettura della formazione e cambia gara senza cambiare URL.
+    data = dict(mid='x', date='2030-01-01', a=['u0','u1'], b=['u2','u3'], names=['Leo','Max','Gio','Eli'])
+    response = data
+    token = 'a' * 64
+
+    def serve(route):
+        assert route.request.method == 'POST'
+        assert route.request.post_data_json == {'chiave': token}
+        assert token not in route.request.url and 'authorization' not in route.request.headers
+        if response == 'offline':
+            return route.abort()
+        route.fulfill(json=response, headers={'Access-Control-Allow-Origin': '*'})
+
+    page.route('**/rest/v1/rpc/leggi_polso', serve)
+    page.goto('https://polso.test/polso.html?v=15#gara/' + token)
+    expect(key('p0')).to_have_text('Leo')
+    key('p0').tap()
+    key('e0').tap()
+    page.reload()
+    expect(score).to_have_text('1 – 0')
+    page.locator('[data-key=summary]').tap()
+    response = {**data, 'mid':'y'}
+    key('reload').tap()
+    expect(score).to_have_text('0 – 0')
+    for response, text in [({'stato':'pausa'}, 'Nessuna gara'), ({'stato':'attesa'}, 'Squadre da preparare'),
+                           ('offline','Verifica la rete'), ({'stato':'revocato'}, 'revocato')]:
+        page.reload()
+        expect(page.locator('h2')).to_contain_text(text)
+        expect(page.locator('.player')).to_have_count(0)
+    response = data
+    key('reload').tap()
+    expect(score).to_have_text('1 – 0')
+    assert token not in page.evaluate('JSON.stringify(localStorage)')
     browser.close()
     print('Segnapunti verificato su tre dimensioni simulate.')

@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Link fisso per il quadrante · `feat/polso-fisso`
+
+- Il master può creare e revocare da Account un collegamento personale per Comandi Rapidi. Le squadre si caricano all’apertura. Rimangono disponibili demo e link singolo. Ogni formazione mantiene i propri conteggi sul dispositivo, con trasferimento via QR.
+- Aggiunta estensione SQL facoltativa separata. Il link consente esclusivamente di leggere la formazione attiva. Nessun accesso master sull’orologio. Aggiornata la guida per usare il quadrante durante un allenamento.
+- Superati 40 test Node, test PostgreSQL in memoria per autorizzazioni e revoca e prove Chromium con servizio simulato per generazione, riapertura, cambio gara, errori di rete e QR. La prova fisica ha riguardato il comando con la demo. Installazione SQL e verifica della lettura reale sono passaggi separati.
+
 ## Annullamento protetto sul Watch · `feat/protezione-annulla`
 
 - Un tocco accidentale poteva cancellare l’ultima azione. Ora **Annulla** si trova sotto il riepilogo e chiede conferma indicando azione e giocatore. La conferma si attiva dopo 650 ms anche per l’azzeramento. Invariati i due tocchi per registrare gol e assist.
