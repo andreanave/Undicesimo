@@ -23,6 +23,14 @@ Il gruppo parte dalle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca i
 
 I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi usa il tuo account giocatore. Per gestire la partita usa quello del master.
 
+## Dalla convocazione alle squadre
+
+1. Come master, a gara conclusa tocca **Organizza la prossima partita**. Controlla la data suggerita, l’ora, il campo e i posti. **Crea partita** apre una nuova convocazione con le presenze vuote.
+2. **Condividi** prepara l’invito. Se mancano risposte e posti da coprire, **Presenze → Promemoria** indica quanti giocatori servono. Usa **Copia messaggio** o **Apri WhatsApp** e scegli il gruppo. L’app non invia nulla da sola.
+3. Con 4–16 presenti in numero pari, entro la capienza del campo, tocca **Prepara squadre**. Usa le frecce per confrontare le varianti e le medie. Tocca un Bianco e un Nero per scambiarli. **Annulla** ripristina lo scambio precedente, la X chiude l’anteprima senza salvare.
+4. **Conferma squadre** rende la formazione ufficiale. Con **Condividi** trovi il messaggio con i nomi delle due squadre. Per modificare la formazione usa **Squadre → Modifica**. Se cambiano le presenze, ricontrolla le squadre prima del referto.
+5. Sul Watch riapri il comando con il link fisso oppure usa **Riepilogo e QR → Aggiorna squadre**. Se usi il link di una sola gara, invia a te stesso quello aggiornato. Un cambio di formazione apre un registro diverso.
+
 ## Segnapunti da polso
 
 [Prova i pulsanti](https://andreanave.github.io/Undicesimo/polso.html) con dieci giocatori di esempio. Per una gara vera il master può usare **Squadre → Apple Watch · Segnapunti** oppure configurare un [link fisso per Comandi Rapidi](docs/APPLE-WATCH.md#link-fisso) da **Account → Link fisso Apple Watch**. Per il link fisso esegui una volta [polso.sql](polso.sql) dopo la configurazione di base. Tocca prima il nome, poi **Gol** o **Assist**. Per cambiare nome usa **← Indietro**. La X chiude la pagina. **Annulla** chiede conferma prima di rimuovere l’ultima azione. Riporta la bozza su iPhone tramite il QR. La [guida per Apple Watch](docs/APPLE-WATCH.md) descrive i limiti del browser, l’alternativa con Comandi Rapidi e il prototipo SwiftUI.

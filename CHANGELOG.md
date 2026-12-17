@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Dalla convocazione alle squadre ufficiali · `feat/convocazioni-e-squadre`
+
+- Il master può ripartire dalla gara appena conclusa. L’app propone la settimana successiva e riprende ora, campo e capienza. Le risposte ripartono da zero. Aggiunti il conteggio dei posti, un promemoria WhatsApp e la copia del messaggio completo.
+- Prima ogni variante sostituiva subito la precedente e rimaneva fuori dal messaggio delle squadre ufficiali. Ora il master confronta le proposte, scambia due avversari e conferma una volta sola. La formazione confermata compare nel messaggio e nel segnapunti alla riapertura. Nessuna modifica a rating, link o schema SQL.
+- Superati 43 test Node e prove in Chromium a 320 e 390 px con servizio simulato. Verificati annullamento, scambio, conferma, presenza ritirata durante l’anteprima, testo WhatsApp, QR e referto. Da verificare su iPhone e Watch reali il giro completo della nuova convocazione. Nessun messaggio inviato.
+
 ## Link fisso per il quadrante · `feat/polso-fisso`
 
 - Il master può creare e revocare da Account un collegamento personale per Comandi Rapidi. Le squadre si caricano all’apertura. Rimangono disponibili demo e link singolo. Ogni formazione mantiene i propri conteggi sul dispositivo, con trasferimento via QR.

@@ -34,7 +34,7 @@ export function stats(data,id){
  })
  return {totals,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
 }
-export function generate(data,players,variant=0){
+export function teamOptions(data,players){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
  const past=Object.values(data.matches||{}).filter(m=>m.done).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
  const ratings=Object.fromEntries(players.map(id=>[id,stats(data,id).rating]))
@@ -61,9 +61,43 @@ export function generate(data,players,variant=0){
  split([players[0]],[],1)
  options.sort((a,b)=>a.cost-b.cost)
  const best=options.filter(o=>o.cost<=options[0].cost+6).slice(0,10)
- const {a,b}=best[variant%best.length]
- return {a,b}
+ return best.map(({a,b})=>({a,b}))
 }
+export function generate(data,players,variant=0){
+ const options=teamOptions(data,players)
+ return options[variant%options.length]
+}
+
+// Scambia due avversari senza modificare la formazione salvata e gli altri turni.
+export function exchange(teams,white,black){
+ if(!teams.a.includes(white)||!teams.b.includes(black))throw Error('Scegli un giocatore per squadra.')
+ return {a:teams.a.map(id=>id===white?black:id),b:teams.b.map(id=>id===black?white:id)}
+}
+
+export function checkTeams(teams,present,capacity){
+ const field=ids(teams)
+ if(field.length<4||field.length>16||field.length>capacity||teams.a.length!==teams.b.length||
+   new Set(field).size!==field.length||field.length!==present.length||!field.every(id=>present.includes(id)))
+  throw Error('Presenze cambiate. Riapri la proposta.')
+}
+
+export function nextFixture(previous,today=nextDate()){
+ if(!previous)return game(nextDate(7))
+ // Le date della gara sono giorni di calendario. Evitiamo lo slittamento all’ora legale.
+ const day=86400000
+ const weeks=Math.max(1,Math.floor((Date.parse(today)-Date.parse(previous.date))/(7*day))+1)
+ const date=new Date(Date.parse(previous.date)+weeks*7*day).toISOString().slice(0,10)
+ const {time,place,size}=previous
+ return {...game(date),time,place,size}
+}
+
+export function attendanceLabel(count,size){
+ const free=size-count
+ if(free===0)return 'Al completo'
+ if(free<0)return -free===1?'1 presente oltre il limite':-free+' presenti oltre il limite'
+ return free===1?'Manca 1 giocatore':'Mancano '+free+' giocatori'
+}
+
 export function nextDate(days=0){
  const d=new Date()
  d.setDate(d.getDate()+days)
