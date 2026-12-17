@@ -1,10 +1,11 @@
+import {parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=1'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
-import {publishOutcome,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=13'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=13'
+import {publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=17'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=17'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch} from './store.js?v=15'
-import {teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=16'
+import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=17'
+import {teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=17'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -174,6 +175,7 @@ function dashboard(){
  ${s.admin&&count<m.size&&Object.keys(P).some(id=>answer(id)==='wait')?btn('reminder',icon('whatsapp',17)+'Promemoria'):''}</div>
  <div class="filters">${['all','yes','wait','no'].map((f,i)=>btn('filter '+f,['Tutti','Presenti','In attesa','Assenti'][i],filter===f?'chosen':'')).join('')}</div>
  ${players.map(id=>person(id,chip(id)+`<span class="pill ${answer(id)}"><i></i>${status[answer(id)]}</span>`,'','attendance')).join('')||'<p>Nessun giocatore</p>'}
+ ${s.admin&&mid===s.data.active&&lineupReady()?btn('paste-attendance','Incolla i presenti','wide')+btn('private-rules','Incompatibilità private','wide'):''}
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
@@ -184,12 +186,39 @@ function dashboard(){
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>`
 }
-function teamPreview(){
+const lineupReady=()=>local||Array.isArray(s.teamRules)
+function pasteAttendance(){
+ if(!s.admin||!m||m.done||mid!==s.data.active||!lineupReady())throw Error('Partita non disponibile.')
+ const key=mid,revision=s.revision
+ open('Incolla i presenti',`<p class="hint">Incolla ${m.size} nomi, uno per riga. Puoi usare il nome completo o #numero di maglia. I presenti vengono salvati solo quando confermi le squadre.</p>
+ <label>Presenti<textarea name="players" rows="8" maxlength="1600" required></textarea></label>`,f=>{
+  if(key!==mid||revision!==s.revision)throw Error('Dati cambiati. Riapri la lista.')
+  const group=parseAttendance(f.players,P,m.size)
+  // Controlla prima di chiudere la lista: se le regole sono incompatibili, il testo resta disponibile.
+  balancedOptions(s.data,group,{rules:s.teamRules??[],rating:score,roles:roles.slice(0,3)})
+  setTimeout(()=>{try{if(key!==mid||revision!==s.revision)throw Error('Dati cambiati. Riapri la lista.');teamPreview(group)}catch(e){fail(e)}},0)
+ },'Vedi le squadre')
+}
+function teamRulesDialog(){
+ if(!s.admin||!lineupReady())throw Error('Operazione riservata al master.')
+ const revision=s.revision
+ const current=(s.teamRules??[]).map(pair=>pair.map(id=>P[id]?'#'+P[id].number:'').join(' / ')).join('\n')
+ open('Incompatibilità private',`<p class="hint">Visibili solo al master. Scrivi una coppia per riga, separando i giocatori con / (esempio: #4 / #12). Questi due giocatori non finiranno nella stessa squadra.</p>
+ <label>Coppie<textarea name="rules" rows="6" maxlength="4000">${esc(current)}</textarea></label>`,async f=>{
+  const pairs=f.rules.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>parseAttendance(line.replaceAll('/','\n'),P,2).sort())
+  if(pairs.length>200||new Set(pairs.map(p=>JSON.stringify(p))).size!==pairs.length)throw Error('Controlla le coppie ripetute o troppo numerose.')
+  await saveTeamRules(pairs,revision)
+  toast('Regole private salvate.')
+ },'Salva regole')
+}
+function teamPreview(importedGroup=null){
  if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
- const group=present(),key=mid,revision=s.revision
+ const group=importedGroup??present(),key=mid,revision=s.revision,rules=s.teamRules??[]
  if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
- const choices=teamOptions(s.data,group)
- const ready=m.a?.length&&!changedAttendance()
+ const choices=lineupReady()?balancedOptions(s.data,group,{rating:score,rules,roles:roles.slice(0,3)}):teamOptions(s.data,group)
+ let currentAllowed=true
+ try{checkPairRules(m,rules)}catch{currentAllowed=false}
+ const ready=!importedGroup&&currentAllowed&&m.a?.length&&!changedAttendance()
  if(ready){
   const same=t=>t.a.every(id=>m.a.includes(id))||t.a.every(id=>m.b.includes(id))
   const previous=choices.findIndex(same)
@@ -210,8 +239,10 @@ function teamPreview(){
  ${m.a?.length?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}`,async()=>{
    if(picked)throw Error('Completa lo scambio o deseleziona il giocatore.')
    if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision)throw Error('Dati cambiati. Riapri la proposta.')
-   checkTeams(draft,present(),m.size)
-   await updateData(d=>Object.assign(d.matches[key],draft,{official:true}))
+   checkTeams(draft,importedGroup??present(),m.size)
+   checkPairRules(draft,rules)
+   if(lineupReady())await saveConfirmedLineup(key,draft,revision,!!importedGroup)
+   else await updateData(d=>Object.assign(d.matches[key],draft,{official:true}))
    view='squadre'
    render()
    toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
@@ -239,8 +270,10 @@ function teamPreview(){
   if(picked?.id===id)picked=null
   else if(!picked||picked.side===side)picked={side,id}
   else{
+   const candidate=side==='a'?exchange(draft,id,picked.id):exchange(draft,picked.id,id)
+   try{checkPairRules(candidate,rules)}catch(err){hint.textContent=err.message;return}
    history.push(draft)
-   draft=side==='a'?exchange(draft,id,picked.id):exchange(draft,picked.id,id)
+   draft=candidate
    picked=null
   }
   paint()
@@ -296,7 +329,7 @@ function pointsLabel(points){
 function results(){
  if(directReport(m)){
   return title('cup','Risultato')+`<h1 class="final-score">${resultLabel(m)}</h1>
-   <p class="hint">${m.scoring===5?'Solo chi vince riceve +1. Pareggio e sconfitta valgono 0.':'Gara storica con la formula precedente.'}</p>
+   <p class="hint">${m.scoring===6?'Vittoria +1 · Pareggio 0 · Sconfitta −1.':m.scoring===5?'Solo chi vince riceve +1. Pareggio e sconfitta valgono 0.':'Gara storica con la formula precedente.'}</p>
    ${s.admin?btn('result','Correggi referto','wide'):''}`+
    ids(m).map(id=>{
     const game=playerHistory(s.data,id).find(g=>g.key===mid)
@@ -780,7 +813,7 @@ function result(draft){
    const outcome=Math.sign(score[0]-score[1])
    form.querySelector('.point-preview').innerHTML='<h3>Punti della partita</h3>'+participants.map(id=>{
     const result=match.a.includes(id)?outcome:-outcome
-    const points=contribution({result,row:rows[id],scoring:5})
+    const points=contribution({result,row:rows[id],scoring:reportScoring(match)})
     return `<div><span>${name(id)}</span><b>${pointsLabel(points)}</b></div>`
    }).join('')
   }
@@ -1027,7 +1060,7 @@ async function run(action,id){
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
  case 'rules':
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
-  <p>Sconfitta e pareggio valgono zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
+  <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
   return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
@@ -1055,6 +1088,8 @@ async function run(action,id){
  case 'answers':
   filter='all';view='presenze';render()
   return main.querySelector('.grid section').scrollIntoView({block:'start'})
+ case 'paste-attendance':return pasteAttendance()
+ case 'private-rules':return teamRulesDialog()
  case 'prepare':case 'generate':return teamPreview()
  case 'substitute':return replacement()
  case 'rotation':return rotation()

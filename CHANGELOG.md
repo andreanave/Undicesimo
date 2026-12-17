@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Presenze da elenco, squadre equilibrate e punteggio · `feat/presenze-e-bilanciamento`
+
+- Il master incolla i nomi dal gruppo e confronta le formazioni prima di salvare. Niente bot. Importazione e formazione si salvano insieme: chi era presente ma non è nella lista torna in attesa, chi aveva già risposto no e non è nella lista mantiene la sua risposta.
+- Il generatore usa rating, ruoli, gol e assist dai referti completi e risultati delle coppie recenti con poco peso quando lo storico è scarso. Le incompatibilità sono salvate separatamente dai dati comuni e accessibili solo al master. Le proposte e gli scambi non possono ignorarle.
+- Nuovi referti: vittoria +1, pareggio 0, sconfitta −1. Gol e assist non cambiano la classifica; le gare già salvate mantengono le regole originali.
+- Per attivare elenco e incompatibilità sul sito condiviso serve rieseguire `supabase.sql` da SQL Editor, prima di pubblicare il frontend. Non ricaricare la rosa. Provare su un database di test prima della produzione.
+
 ## Dalla convocazione alle squadre ufficiali · `feat/convocazioni-e-squadre`
 
 - Il master può ripartire dalla gara appena conclusa. L’app propone la settimana successiva e riprende ora, campo e capienza. Le risposte ripartono da zero. Aggiunti il conteggio dei posti, un promemoria WhatsApp e la copia del messaggio completo.

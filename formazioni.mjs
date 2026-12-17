@@ -1,0 +1,70 @@
+import {outcome} from './match.mjs?v=17'
+const normalize=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
+export function parseAttendance(text,players,count){
+ const rows=text.split(/[\r\n;,]+/).map(s=>s.trim()).filter(Boolean)
+ if(rows.length!==count)throw Error('Inserisci '+count+' presenti, un nome per riga.')
+ const used=new Set()
+ return rows.map((row,index)=>{
+  const raw=row.replace(/^(?:[-–•]\s*|\d+[.)]\s+)/,'')
+  const key=normalize(raw)
+  const number=/^(?:#|maglia\s+)(\d+)$/.exec(key)
+  const matches=Object.entries(players).filter(([,p])=>number?Number(number[1])===Number(p.number):key&&[p.name,p.nickname].some(n=>normalize(n)===key))
+  if(matches.length!==1)throw Error('Riga '+(index+1)+': '+(matches.length?'nome ambiguo. Usa il nome completo o #numero di maglia.':'nessun giocatore trovato. Usa il nome completo o #numero di maglia.'))
+  const id=matches[0][0]
+  if(used.has(id))throw Error('Giocatore ripetuto alla riga '+(index+1)+'.')
+  used.add(id)
+  return id
+ })
+}
+const violates=(a,b,rules)=>rules.some(([x,y])=>(a.includes(x)&&a.includes(y))||(b.includes(x)&&b.includes(y)))
+export function checkPairRules({a,b},rules){
+ if(violates(a,b,rules))throw Error('La formazione viola una regola di incompatibilità.')
+}
+export function pairEvidence(past,id,other){
+ let weight=0,net=0
+ past.forEach((g,i)=>{
+  const side=[g.a,g.b].findIndex(t=>t.includes(id)&&t.includes(other))
+  if(side<0)return
+  const w=.85**i
+  weight+=w
+  net+=w*outcome(g)*(side? -1:1)
+ })
+ return net/(weight+4)
+}
+export function playerSignals(past,id){
+ let count=0,sum=0
+ for(const g of past){
+  const group=[...g.a,...g.b]
+  if(!group.includes(id)||!group.every(p=>Array.isArray(g.stats?.[p])&&g.stats[p].slice(0,2).length===2&&g.stats[p].slice(0,2).every(v=>Number.isFinite(v)&&v>=0)))continue
+  const [goals,assists]=g.stats[id]
+  sum+=Math.min(3,goals)*.8+Math.min(3,assists)*.45
+  count++
+ }
+ return sum/(count+3)
+}
+export function balancedOptions(data,players,{rules=[],rating,roles=[]}){
+ if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
+ if(new Set(players).size!==players.length||players.some(id=>!Object.hasOwn(data.players,id)))throw Error('Controlla i presenti.')
+ const past=Object.values(data.matches??{}).filter(g=>g.done).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
+ const strengths=new Map(players.map(id=>[id,rating(id)+playerSignals(past,id)]))
+ const pairs=new Map(players.map(id=>[id,new Map(players.map(other=>[other,pairEvidence(past,id,other)]))]))
+ const options=[]
+ const hi=players.length/2
+ function split(a,b,index){
+  if(a.length>hi||b.length>hi||violates(a,b,rules))return
+  if(index<players.length){
+   split([...a,players[index]],b,index+1)
+   split(a,[...b,players[index]],index+1)
+   return
+  }
+  const total=(arr,fn)=>arr.reduce((n,id)=>n+fn(id),0)
+  const diff=fn=>Math.abs(total(a,fn)-total(b,fn))
+  const chemistry=t=>t.reduce((n,id,i)=>n+t.slice(i+1).reduce((s,other)=>s+pairs.get(id).get(other),0),0)
+  const cost=diff(id=>strengths.get(id))+roles.reduce((n,role)=>n+2*diff(id=>+(data.players[id].role===role)),0)+1.2*Math.abs(chemistry(a)-chemistry(b))
+  options.push({a,b,cost})
+ }
+ split([players[0]],[],1)
+ options.sort((a,b)=>a.cost-b.cost)
+ if(!options.length)throw Error('Nessuna formazione rispetta tutte le incompatibilità con questi presenti.')
+ return options.filter(o=>o.cost<=options[0].cost+6).slice(0,10).map(({a,b})=>({a,b}))
+}

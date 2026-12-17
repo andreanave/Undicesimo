@@ -11,6 +11,7 @@ create table if not exists spogliatoio.club (
  members jsonb not null default '{}',
  requests jsonb not null default '{}'
 );
+alter table spogliatoio.club add column if not exists team_rules jsonb not null default '[]';
 insert into spogliatoio.club(id) values(1) on conflict do nothing;
 create table if not exists spogliatoio.voted (
  match_id text, player text, primary key(match_id,player)
@@ -72,6 +73,12 @@ declare
  profile jsonb;
  game jsonb;
  totals jsonb;
+ aa jsonb:=payload->'a';
+ bb jsonb:=payload->'b';
+ pairs jsonb:=payload->'pairs';
+ names jsonb;
+ replies jsonb;
+ imported boolean;
 begin
  if u is null then raise exception 'Accesso richiesto'; end if;
  if action='read' then
@@ -98,7 +105,8 @@ begin
  game:=c.data->'matches'->mid;
  if action='read' then
   return jsonb_build_object('gate',null,'uid',u,'admin',admin,'me',me,'data',c.data,
-    'revision',c.revision,'responses',c.responses);
+    'revision',c.revision,'responses',c.responses)
+    || case when admin then jsonb_build_object('teamRules',c.team_rules) else '{}'::jsonb end;
  elsif action='profile' and me is not null then
   if payload is null or jsonb_typeof(payload)<>'object' or payload-'face'-'nickname'-'bio'<>'{}'::jsonb
     or (payload ? 'nickname' and (jsonb_typeof(payload->'nickname')<>'string' or length(payload->>'nickname')>18))
@@ -115,6 +123,41 @@ begin
  elsif action='save' and admin and jsonb_typeof(payload->'data')='object' then
   if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;
   update spogliatoio.club set data=payload->'data',revision=revision+1 where id=1;
+ elsif action='team-rules' and admin then
+  if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;
+  if jsonb_typeof(pairs) is distinct from 'array' or jsonb_array_length(pairs)>200 then raise exception 'Regole non valide'; end if;
+  if exists (select 1 from jsonb_array_elements(pairs) p(pair)
+   where case when jsonb_typeof(pair)<>'array' then true else
+    jsonb_array_length(pair)<>2 or jsonb_typeof(pair->0)<>'string' or jsonb_typeof(pair->1)<>'string'
+    or pair->>0=pair->>1 or not (c.data->'players' ? (pair->>0)) or not (c.data->'players' ? (pair->>1)) end)
+   then raise exception 'Regole non valide'; end if;
+  update spogliatoio.club set team_rules=pairs,revision=revision+1 where id=1;
+ elsif action='lineup' and admin and mid=c.data->>'active' and game is not null and not (game ? 'done') then
+  if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;
+  if jsonb_typeof(aa) is distinct from 'array' or jsonb_typeof(bb) is distinct from 'array'
+   or jsonb_typeof(payload->'imported') is distinct from 'boolean' then raise exception 'Formazione non valida'; end if;
+  imported:=(payload->>'imported')::boolean;
+  names:=aa||bb;
+  if jsonb_array_length(aa)<>jsonb_array_length(bb) or jsonb_array_length(names) not between 4 and 16
+   or jsonb_array_length(names)>coalesce((game->>'size')::int,0)
+   or (imported and jsonb_array_length(names)<>(game->>'size')::int)
+   or (select count(distinct value) from jsonb_array_elements(names))<>jsonb_array_length(names)
+   or exists (select 1 from jsonb_array_elements(names) p(value)
+    where jsonb_typeof(value)<>'string' or not (c.data->'players' ? (value#>>'{}')))
+   then raise exception 'Formazione non valida'; end if;
+  if exists (select 1 from jsonb_array_elements(c.team_rules) p(pair)
+    where (aa ? (pair->>0) and aa ? (pair->>1)) or (bb ? (pair->>0) and bb ? (pair->>1)))
+   then raise exception 'La formazione viola una regola di incompatibilità'; end if;
+  replies:=coalesce(c.responses->mid,'{}'::jsonb);
+  if imported then
+   select coalesce(jsonb_object_agg(key,value),'{}'::jsonb) into replies from jsonb_each(replies) where value<>'"yes"'::jsonb;
+   replies:=replies||(select jsonb_object_agg(id,'yes') from jsonb_array_elements_text(names) p(id));
+  elsif exists(select 1 from jsonb_each_text(replies) p(key,value) where value='yes' and not(names ? key))
+   or exists(select 1 from jsonb_array_elements_text(names) p(id) where replies->>id is distinct from 'yes')
+   then raise exception 'Presenze cambiate, riprova'; end if;
+  update spogliatoio.club
+  set data=jsonb_set(data,array['matches',mid],game||jsonb_build_object('a',aa,'b',bb,'official',true)),
+      responses=c.responses||jsonb_build_object(mid,replies),revision=revision+1 where id=1;
  elsif action='reply' and (admin or me=pid) and c.data->'players' ? pid
   and mid=c.data->>'active' and not (game ? 'done') and val in ('yes','no') then
   update spogliatoio.club set responses=responses||jsonb_build_object(mid,coalesce(responses->mid,'{}')||jsonb_build_object(pid,val)),revision=revision+1 where id=1;

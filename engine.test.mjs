@@ -417,7 +417,7 @@ test('Il riepilogo gestisce pareggi e vittorie dei Neri senza invertire le colon
 import {readRoster,rosterLink,counts,teamCode,returnCode,readCounts} from './polso-core.mjs'
 const rosterTest=Object.fromEntries(ids(simple).map((id,i)=>[id,{name:['Èli','Sam','Al','Jo'][i],base:50}]))
 test('Solo chi vince riceve un punto. I referti senza conteggi non inventano gol o risultati',()=>{
- const game={...simple,...publishOutcome(simple,'a')}
+ const game={...simple,...publishOutcome({...simple,scoring:5},'a')}
  const data={players:rosterTest,matches:{one:game}}
  assert.equal(resultLabel(game),'Vittoria Bianchi')
  assert.equal(game.score,null)
@@ -436,7 +436,7 @@ test('Solo chi vince riceve un punto. I referti senza conteggi non inventano gol
  assert.throws(()=>publishOutcome(paired,'a'))
 })
 test('Il punto vinto resta, senza bonus individuali, penalità o crescita oltre 99',()=>{
- const game={...simple,...publishReport(simple,{a:[5,0],b:[0,4],c:[4,0],d:[0,1]})}
+ const game={...simple,...publishReport({...simple,scoring:5},{a:[5,0],b:[0,4],c:[4,0],d:[0,1]})}
  const data={players:rosterTest,matches:{one:game}}
  assert.deepEqual(ids(game).map(id=>stats(data,id).rating),[51,51,50,50])
  for(let i=0;i<60;i++)data.matches[i]={...game,...publishOutcome(game,'b')}
@@ -494,4 +494,20 @@ test('La proposta migliore conserva il bilanciamento e nessuno scambio cambia la
  assert.throws(()=>checkTeams(draft,group,8))
  assert.throws(()=>checkTeams(draft,[...group.slice(1),'altro'],10))
  assert.throws(()=>checkTeams({...draft,b:draft.a},group,10))
+})
+
+test('Nuove gare: vittoria +1, sconfitta -1, pareggio 0; nessun ricalcolo dello storico',()=>{
+ const first={...simple,...publishOutcome(simple,'a')}
+ const data={players:rosterTest,matches:{first}}
+ assert.equal(first.scoring,6)
+ assert.deepEqual(ids(first).map(id=>stats(data,id).rating),[51,51,49,49])
+ assert.equal(matchSummary(first,rosterTest).teams[1][0].points,-1)
+ const detailed={...simple,...publishReport(simple,{a:[0,0],b:[0,0],c:[1,0],d:[0,0]})}
+ data.matches.reverse=detailed
+ assert.deepEqual(ids(first).map(id=>stats(data,id).rating),[50,50,50,50])
+ data.matches.draw={...simple,...publishOutcome(simple,'draw')}
+ assert.deepEqual(ids(first).map(id=>stats(data,id).rating),[50,50,50,50])
+ const old={...simple,...publishOutcome({...simple,scoring:5},'a')}
+ assert.equal(publishOutcome(old,'b').scoring,5)
+ assert.equal(matchSummary(old,rosterTest).teams[1][0].points,0)
 })

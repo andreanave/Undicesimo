@@ -31,6 +31,8 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi
 4. **Conferma squadre** rende la formazione ufficiale. Con **Condividi** trovi il messaggio con i nomi delle due squadre. Per modificare la formazione usa **Squadre → Modifica**. Se cambiano le presenze, ricontrolla le squadre prima del referto.
 5. Sul Watch riapri il comando con il link fisso oppure usa **Riepilogo e QR → Aggiorna squadre**. Se usi il link di una sola gara, invia a te stesso quello aggiornato. Un cambio di formazione apre un registro diverso.
 
+Il master può usare **Incolla i presenti** con la lista completa dei giocatori (nome completo o `#numero` per riga) e confermare presenze e formazione insieme. **Incompatibilità private** accetta una coppia per riga (esempio: `#4 / #12`); le regole restano invisibili ai giocatori. Sul sito condiviso entrambe le funzioni richiedono l'aggiornamento di [supabase.sql](supabase.sql).
+
 ## Segnapunti da polso
 
 [Prova i pulsanti](https://andreanave.github.io/Undicesimo/polso.html) con dieci giocatori di esempio. Per una gara vera il master può usare **Squadre → Apple Watch · Segnapunti** oppure configurare un [link fisso per Comandi Rapidi](docs/APPLE-WATCH.md#link-fisso) da **Account → Link fisso Apple Watch**. Per il link fisso esegui una volta [polso.sql](polso.sql) dopo la configurazione di base. Tocca prima il nome, poi **Gol** o **Assist**. Per cambiare nome usa **← Indietro**. La X chiude la pagina. **Annulla** chiede conferma prima di rimuovere l’ultima azione. Riporta la bozza su iPhone tramite il QR. La [guida per Apple Watch](docs/APPLE-WATCH.md) descrive i limiti del browser, l’alternativa con Comandi Rapidi e il prototipo SwiftUI.

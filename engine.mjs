@@ -1,4 +1,4 @@
-import {outcome,startingRating,contribution,awardsFor,funCategories} from './match.mjs?v=13'
+import {outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=17'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -29,7 +29,7 @@ export function stats(data,id){
   wins+=+(result>0)
   draws+=+(result===0)
   mvp+=+award
-  if(game.scoring===5)form+=contribution(game)
+  if(modernScoring(game.scoring))form+=contribution(game)
   else if(legacy<8)form+=contribution(game)*.82**legacy++
  })
  return {totals,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
