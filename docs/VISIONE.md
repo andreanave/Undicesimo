@@ -29,7 +29,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 ## Passaggio dalla demo al gruppo
 
-Il flusso previsto parte dal link della gara in WhatsApp. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
+Il flusso parte dal link della gara in WhatsApp. Il master propone la data successiva a cadenza settimanale, prepara un promemoria collettivo e confronta le formazioni in privato. Può scambiare due avversari e sceglie quando pubblicare le squadre. Il Watch con link fisso riceve la formazione salvata alla successiva apertura. Dopo l’accesso con nome utente e password il partecipante ritrova la scheda della gara. Un eventuale avviso PWA richiederà installazione e consenso dove previsti, più un servizio di invio. Conservare il link come accesso principale.
 
 I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazione. L’account master gestisce le partite. Il secondo account usa la scheda personale esistente senza privilegi sportivi. Questa scelta sostituisce l’ipotesi di un solo UID con due ruoli. Ogni attivazione include un link privato casuale perché la password iniziale concordata è prevedibile. Il cambio è obbligatorio anche per il master.
 
@@ -53,7 +53,7 @@ Il giocatore compone il proprio avatar a partire dai singoli dettagli. La galler
 
 Le [domande frequenti di Fubles](https://www.fubles.com/it/pages/faq) descrivono un servizio per organizzare partite e trovare giocatori in zona. Per una rosa già formata è utile soprattutto risolvere i forfait. La demo consente il cambio manuale all’interno della rosa, conservando il resto delle formazioni. Non c’è un collegamento con Fubles né una ricerca pubblica di giocatori.
 
-Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi della serata. Il rating serve per formare le squadre. I titoli valorizzano le presenze anche di chi segna poco. I premi da spogliatoio sono facoltativi e chiusi inizialmente per mantenere rapido il voto. I segni del volto si possono combinare e rimangono quando si prova un look diverso. Accesso e pagamenti restano sospesi.
+Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi della serata. Il rating serve per formare le squadre. I titoli valorizzano le presenze anche di chi segna poco. I premi da spogliatoio sono facoltativi e chiusi inizialmente per mantenere rapido il voto. I segni del volto si possono combinare e rimangono quando si prova un look diverso. Gli accessi sono attivi. I pagamenti restano sospesi.
 
 ## Idee da valutare con il gruppo
 
@@ -62,7 +62,6 @@ Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi d
 | Quota campo e PayPal | Dopo il voto, valutare un collegamento per pagare e un riepilogo riservato all’organizzatore. Tenere pagamenti e punteggi indipendenti |
 | Lista di attesa automatica | Quanto spesso superiamo i posti? Chi ha precedenza? |
 | Correzione dopo la chiusura | Come gestire voti e rating già pubblicati dopo una modifica? |
-| Scambio manuale di due giocatori | Quali vincoli sfuggono alle varianti automatiche? |
 | Ulteriori riconoscimenti | Si riesce a compilare il referto da telefono senza allungare il dopo partita? |
 | Lettura delle risposte WhatsApp | Verificare supporto ufficiale per il gruppo, autorizzazioni, consenso e costi prima di prometterla |
 

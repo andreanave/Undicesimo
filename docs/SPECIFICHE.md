@@ -28,7 +28,7 @@ La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenz
 
 [rosa.mjs](../rosa.mjs) contiene gli ID, i nomi pubblici e i numeri iniziali. Il numero di maglia è un intero facoltativo da 1 a 99, univoco nella rosa. I numeri iniziali sono estratti una sola volta e restano stabili fra dispositivi. Le maglie sul campo e le figurine leggono lo stesso campo `number`. La data è fissa e l’orario è locale italiano. Il campo apre la destinazione Maps quando il nome corrisponde a quello iniziale.
 
-Il valore iniziale è 50 e il ruolo provvisorio è “Da definire”. Questo ruolo non aggiunge penalità di posizione nel generatore. Le posizioni sul disegno non stabiliscono ruoli. La gara con `official=true` mantiene l’ordine delle formazioni ricevute. La rigenerazione richiede presenze cambiate e conferma esplicita, poi la gara perde lo stato ufficiale. Nessuna rigenerazione automatica.
+Il valore iniziale è 50 e il ruolo provvisorio è “Da definire”. Questo ruolo non aggiunge penalità di posizione nel generatore. Le posizioni sul disegno non stabiliscono ruoli. La gara con `official=true` mantiene l’ordine delle formazioni ricevute. Il master può rivedere le proposte anche a presenze invariate. Ogni conferma esplicita salva la formazione scelta come ufficiale. Nessuna rigenerazione automatica.
 
 ## Struttura dei dati
 
@@ -195,6 +195,12 @@ Ordine in senso orario dall’alto, identico a `expected.skills` nel [caso di pr
 
 Per gli assi da 2 a 6 il contributo di gara vale 12 in caso di vittoria della voce e 0 altrimenti. Le gare prive di `sprint` danno zero su quell’asse. Per ogni asse calcolare `min(99, floor(50 + somma(contributo_i × 0.82^i) + 0.5))`. La base del grafico è sempre 50 anche se l’organizzatore cambia quella del rating. Il dettaglio riporta la somma senza pesi dei premi o dei gol ammessi. Il raggio è proporzionale al valore diviso per 99. Non salvare i valori derivati né usarli come ulteriore bonus.
 
+## Convocazione settimanale
+
+Proporre la prima data dello stesso giorno della settimana strettamente successiva sia alla gara attiva conclusa sia alla data locale di oggi. Sommare multipli di sette giorni di calendario per evitare spostamenti per ora legale. Senza una gara di riferimento proporre oggi più sette giorni. Data, ora, campo e capienza sono modificabili. Generare un nuovo UUID e due liste vuote. Nessuna copia di risposte, ufficialità o dati sportivi. La gara viene creata solo al salvataggio.
+
+Il promemoria del master richiede almeno un posto libero e una persona in attesa. Mostra il numero dei presenti e dei posti mancanti senza elencare chi deve rispondere. Il messaggio normale include le squadre ufficiali solo se i presenti coincidono con le formazioni salvate. Entrambi includono il link della gara, senza chiave del Watch. WhatsApp si apre solo su richiesta e l’utente sceglie i destinatari.
+
 ## Generazione delle squadre
 
 1. Prendere i presenti nell’ordine della rosa. L’interfaccia rifiuta presenze oltre la capienza. Il motore richiede un numero pari tra 4 e 16.
@@ -208,7 +214,9 @@ costo = differenza delle somme dei rating
       + 0.6 × somma dei pesi di tutte le coppie interne alle due squadre
 ```
 
-5. Ordinare per costo crescente conservando l’ordine di generazione a parità di costo. Tenere al massimo le prime dieci proposte entro il costo minimo più 6. La prima generazione usa la migliore. Le successive usano l’indice di variante modulo il numero di proposte. L’indice vive nella pagina. Le medie mostrate, con una cifra decimale, servono alla lettura.
+5. Ordinare per costo crescente conservando l’ordine di generazione a parità di costo. Tenere al massimo le prime dieci proposte entro il costo minimo più 6. L’anteprima parte dalla migliore proposta oppure, se coincide con i presenti, dalla formazione salvata. In questo caso rimuovere dalle alternative la stessa divisione anche a colori invertiti. L’indice vive nella pagina. Mostrare le medie con una cifra decimale.
+6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
+7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
 ## Contratto dell’API condivisa storica
 

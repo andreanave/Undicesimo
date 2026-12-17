@@ -176,3 +176,11 @@ Il formato 5 usa la funzione di salvataggio del master già installata. Nessuna 
 1. Installazione opzionale e incrementale con [polso.sql](../polso.sql) dopo il normale schema del gruppo. Non rieseguire la configurazione della rosa. Il sito continua a offrire la demo e il link singolo anche senza questa estensione. Durante una migrazione cambia il collegamento salvato nel comando e crea una nuova chiave dal master. Non esportare il collegamento in chiaro.
 2. Eseguire `node tools/check-db.mjs` con PGlite e `python tools/check-polso.py` con Playwright come indicato sopra. Verificare anche la creazione da Account senza gara attiva, il comando con la stessa formazione, una seconda gara senza azioni e la revoca. Controllare che il QR della prima gara sia respinto nella seconda. Usare dati fittizi.
 3. Per tornare a `16af74d` revocare il link da Account e ripubblicare i file statici precedenti. Per togliere anche le due funzioni eseguire `drop function if exists public.leggi_polso(text)` e `drop function if exists public.gestisci_polso(text)` nel SQL Editor. La tabella privata può rimanere vuota. Nessuna modifica alle partite o alla funzione principale.
+
+## Convocazione e conferma delle squadre
+
+- Eseguire i test di motore e accessi. Verificare che un cambio d’anno o d’ora non cambi il giorno proposto. Controllare da master e giocatore a 320 e 390 px.
+- Da una gara conclusa creare la successiva con dieci posti. Controllare zero presenze e testo dell’invito. Con nove presenti verificare il singolare nel promemoria e il blocco alle proposte. Con dieci presenti controllare che il promemoria scompaia.
+- Confrontare due proposte, scambiare due avversari, annullare e chiudere. Il secondo dispositivo deve continuare a vedere la formazione precedente. Dopo la conferma verificare squadre, messaggio, turni e ricaricamento del link fisso. Non inoltrare i messaggi di prova.
+- Se un giocatore ritira la presenza mentre il master sta scegliendo, bloccare la conferma obsoleta. Non includere le formazioni superate nel messaggio. Il QR precedente deve essere respinto dopo uno scambio.
+- Ripristino statico a `ba6010b`. Il documento e le funzioni Supabase sono compatibili. La versione precedente torna a salvare ogni generazione immediatamente. Le squadre già confermate restano ufficiali.

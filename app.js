@@ -4,7 +4,7 @@ import {publishOutcome,outcomeOnly,resultLabel,publishReport,reportDraft,directR
 import {matchSummary,showSummary} from './riepilogo.mjs?v=13'
 import {fixture} from './rosa.mjs'
 import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch} from './store.js?v=15'
-import {generate,stats,playerHistory,skillProfile,experience,ids,roles,fields,game,nextDate} from './engine.mjs?v=13'
+import {teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=16'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -12,7 +12,7 @@ const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">$
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
-let view,page=location.hash==='#giocatori'?1:0,filter='all',variant=0,P,M,m,mid,timer
+let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 function toast(t){
  $('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4200)
 }
@@ -148,8 +148,14 @@ function afterMatch(){
   s.votes[mid]?.claims[s.me]!==undefined?'Scheda inviata':'Vota e segna gol'
  return btn('vote',icon('cup')+label,'primary')
 }
+function masterShortcut(count){
+ if(local)return btn('account','Scegli profilo','primary')
+ if(m.a?.length&&!changedAttendance())return btn('result',icon('plus',17)+'Referto','primary')
+ if(count>=4&&count%2===0&&count<=m.size)return btn('prepare',icon('shuffle',17)+'Prepara squadre','primary')
+ return btn('answers',icon('people',17)+'Presenze','primary')
+}
 function dashboard(){
- view??=directReport(m)?'presenze':'squadre'
+ view??=directReport(m)||!m.a?.length?'presenze':'squadre'
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
@@ -157,22 +163,99 @@ function dashboard(){
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):btn('account',local?'Scegli profilo':'Account master','primary')}
+ <div class="actions">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
+ ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
  ${m.done?results():`<div class="line">${title('people','Presenze')}<strong class="count">${count}<span> / ${m.size}</span></strong></div>
  <div class="meter">${Array.from({length:m.size},(_,i)=>`<i class="${i<count?'filled':''}"></i>`).join('')}</div>
+ <div class="line callup"><span>${attendanceLabel(count,m.size)}</span>
+ ${s.admin&&count<m.size&&Object.keys(P).some(id=>answer(id)==='wait')?btn('reminder',icon('whatsapp',17)+'Promemoria'):''}</div>
  <div class="filters">${['all','yes','wait','no'].map((f,i)=>btn('filter '+f,['Tutti','Presenti','In attesa','Assenti'][i],filter===f?'chosen':'')).join('')}</div>
  ${players.map(id=>person(id,chip(id)+`<span class="pill ${answer(id)}"><i></i>${status[answer(id)]}</span>`,'','attendance')).join('')||'<p>Nessun giocatore</p>'}
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
- <div class="line">${title('pitch',m.official?'Squadre ufficiali':'Squadre')}${!m.done&&s.admin&&!m.official?btn('generate',icon('shuffle',17)+(m.a?.length?'Rigenera':'Genera squadre'),'primary compact'):''}</div>
+ <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
+ ${!m.done&&s.admin?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
- ${!m.done&&s.admin&&m.official&&changedAttendance()?btn('generate',icon('shuffle')+'Rigenera squadre','wide'):!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
+ ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>`
+}
+function teamPreview(){
+ if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
+ const group=present(),key=mid,revision=s.revision
+ if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
+ const choices=teamOptions(s.data,group)
+ const ready=m.a?.length&&!changedAttendance()
+ if(ready){
+  const same=t=>t.a.every(id=>m.a.includes(id))||t.a.every(id=>m.b.includes(id))
+  const previous=choices.findIndex(same)
+  if(previous>=0)choices.splice(previous,1)
+  choices.unshift({a:m.a,b:m.b})
+ }
+ const ratings=Object.fromEntries(group.map(id=>[id,score(id)]))
+ let option=0,draft=choices[0],picked=null
+ const history=[]
+ open('Prepara le squadre',`<div class="line picker">
+  <button type="button" class="prev" aria-label="Proposta precedente">‹</button>
+  <strong class="proposal" aria-live="polite"></strong>
+  <button type="button" class="next" aria-label="Proposta successiva">›</button>
+ </div>
+ <div class="draft-teams"></div>
+ <div class="line swap-note"><p class="hint" role="status"></p><button type="button" class="undo-swap">Annulla</button></div>
+ <p class="hint">Il numero accanto al colore è il rating medio. Solo tu vedi questa anteprima.</p>
+ ${m.a?.length?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}`,async()=>{
+   if(picked)throw Error('Completa lo scambio o deseleziona il giocatore.')
+   if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision)throw Error('Dati cambiati. Riapri la proposta.')
+   checkTeams(draft,present(),m.size)
+   await updateData(d=>Object.assign(d.matches[key],draft,{official:true}))
+   view='squadre'
+   render()
+   toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
+ },'Conferma squadre')
+ const form=dialog.querySelector('form'),panel=form.querySelector('.draft-teams')
+ const hint=form.querySelector('[role=status]'),undo=form.querySelector('.undo-swap')
+ const save=form.querySelector('.primary')
+ function paint(){
+  const current=ready&&option===0
+  form.querySelector('.proposal').textContent=(current?'In campo':'Proposta '+(option+1-(ready?1:0))+' di '+(choices.length-(ready?1:0)))+(history.length?' · Modificata':'')
+  panel.innerHTML=['a','b'].map((side,i)=>{
+   const team=draft[side]
+   const avg=(team.reduce((total,id)=>total+ratings[id],0)/team.length).toFixed(1).replace('.',',')
+   return `<div><div class="line lineup-title"><span><i class="c${i}"></i> ${teamLabels[side]}</span><b>${avg}</b></div>
+    ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${ratings[id]}</b></button>`).join('')}</div>`
+  }).join('')
+  hint.textContent=picked?'Scegli chi scambiare tra i '+(picked.side==='a'?'Neri':'Bianchi')+'.':'Tocca due avversari per scambiarli.'
+  undo.hidden=!history.length
+  save.disabled=!!picked
+ }
+ panel.onclick=e=>{
+  const player=e.target.closest('button')
+  if(!player)return
+  const {side,id}=player.dataset
+  if(picked?.id===id)picked=null
+  else if(!picked||picked.side===side)picked={side,id}
+  else{
+   history.push(draft)
+   draft=side==='a'?exchange(draft,id,picked.id):exchange(draft,picked.id,id)
+   picked=null
+  }
+  paint()
+ }
+ undo.onclick=()=>{draft=history.pop();picked=null;paint()}
+ function move(step){
+  if(history.length&&!confirm('Lasciare gli scambi e vedere una nuova proposta?'))return
+  option=(option+step+choices.length)%choices.length
+  history.length=0
+  draft=choices[option];picked=null;paint()
+ }
+ form.querySelector('.prev').onclick=()=>move(-1)
+ form.querySelector('.next').onclick=()=>move(1)
+ if(choices.length===1)form.querySelectorAll('.picker button').forEach(b=>b.disabled=true)
+ paint()
 }
 function replacement(){
  const key=mid,field=ids(m),bench=Object.keys(P).filter(id=>!field.includes(id))
@@ -488,15 +571,20 @@ function edit(id){
  })
 }
 function schedule(modify){
- const g=modify?m:game(nextDate(7)),k=modify?mid:crypto.randomUUID()
- open(modify?'Modifica partita':'Nuova partita',input('Data','date',g.date,'date')+input('Ora','time',g.time,'time')+input('Campo','place',g.place)+input('Posti','size',g.size,'number','min="4" max="16" step="2" required'),
+ const g=modify?m:nextFixture(M[s.data.active]),k=modify?mid:crypto.randomUUID()
+ const revision=s.revision
+ open(modify?'Modifica partita':'Nuova partita',(!modify&&M[s.data.active]?'<p class="hint">Stesso giorno della settimana, ora e campo. Controlla la data. Le presenze ripartono da zero.</p>':'')+input('Data','date',g.date,'date')+input('Ora','time',g.time,'time')+input('Campo','place',g.place)+input('Posti','size',g.size,'number','min="4" max="16" step="2" required'),
  async f=>{
   await updateData(d=>{
+   if(modify&&(d.active!==k||d.matches[k]?.done||revision!==s.revision))throw Error('Partita cambiata. Riapri la modifica.')
+   if(!f.place.trim())throw Error('Inserisci il campo.')
    if(!modify&&d.matches[d.active]&&!d.matches[d.active].done)throw Error('Partita già in corso.')
-   d.matches[k]={...(d.matches[k]||{}),...f,size:+f.size};d.active=k
+   d.matches[k]={...(modify?d.matches[k]:g),...f,size:+f.size};d.active=k
   })
-  location.hash=k;page=0;filter='all';render()
- })
+  history.replaceState(null,'','#'+k)
+  page=0;filter='all';view='presenze';render()
+  if(!modify)toast('Partita creata. Usa Condividi per invitare il gruppo.')
+ },modify?'Salva modifiche':'Crea partita')
 }
 function rotation(){
  const shifts=keeperShifts(m)
@@ -882,19 +970,37 @@ function account(){
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
 }
-function share(){
+function share(reminder=false){
  const url=matchLink()
  const lines=[`⚽ Undicesimo · ${date(m)} alle ${m.time}`,m.place]
  if(m.place===fixture.place)lines.push(fixture.map)
- if(m.official&&!m.done&&!changedAttendance()){
+ const count=present().length
+ const official=!reminder&&m.official&&!m.done&&!changedAttendance()
+ if(official){
   lines.push('','SQUADRE UFFICIALI',...['BIANCHI','NERI'].map((team,i)=>
    (i?'⚫ ':'⚪ ')+team+' · '+[m.a,m.b][i].map(id=>P[id].name).join(', ')))
+ }else if(!m.done){
+  lines.push('',`${count}/${m.size} presenti · ${attendanceLabel(count,m.size)}`)
+  if(count<m.size)lines.push(reminder?'Se non hai ancora risposto, ci sei?':'Ci sei? Segna la presenza qui')
+  else lines.push('Se cambiano i tuoi programmi, aggiorna la presenza.')
+ }else{
+  lines.push(resultLabel(m))
+  if(!local&&!directReport(m))lines.push('Vota il tuo MVP!')
  }
- if(m.done)lines.push(resultLabel(m))
- if(!local&&!directReport(m))lines.push(m.done?'Vota il tuo MVP!':'Ci sei? Segna la presenza qui')
  lines.push(url)
  const text=lines.join('\n')
- open('Condividi su WhatsApp',`<p>${esc(text)}</p>${local?'<p class="warn">Demo locale. Il link apre i dati salvati nel browser di chi lo riceve. Per votare serve lo stesso dispositivo su cui hai salvato il referto.</p>':''}<a class="button primary wide" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${icon('whatsapp')} Apri WhatsApp</a>${btn('copy',icon('link')+'Copia link','wide')}`)
+ open(reminder?'Promemoria presenze':'Condividi su WhatsApp',`<p class="share-text">${esc(text)}</p>${local?'<p class="warn">Demo locale. Il link apre i dati salvati nel browser di chi lo riceve.</p>':''}<a class="button primary wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(text)}">${icon('whatsapp')} Apri WhatsApp</a>
+ <button type="button" class="wide copy-message">Copia messaggio</button>${btn('copy',icon('link')+'Copia link','wide')}`)
+ dialog.querySelector('.copy-message').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);dialog.close();toast('Messaggio copiato')}
+  catch{
+   const range=document.createRange()
+   range.selectNodeContents(dialog.querySelector('.share-text'))
+   const selection=window.getSelection()
+   selection.removeAllRanges();selection.addRange(range)
+   fail(Error('Copia il testo selezionato.'))
+  }
+ }
 }
 async function run(action,id){
  switch(action){
@@ -944,14 +1050,12 @@ async function run(action,id){
   })
  }
  case 'copy':await navigator.clipboard.writeText(matchLink());dialog.close();return toast('Link copiato')
- case 'generate':{
-  const group=present(),key=mid
-  if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
-  if(m.official&&!confirm('Sostituire le squadre ufficiali con una nuova proposta '+(local?'in questo browser?':'per tutto il gruppo?')))return
-  variant=m.a?.length&&!m.official?variant+1:0
-  await updateData(d=>Object.assign(d.matches[key],generate(d,group,variant),{official:false}))
-  return toast('Squadre aggiornate')
- }
+ case 'reminder':if(s.admin&&!m.done)return share(true)
+  return
+ case 'answers':
+  filter='all';view='presenze';render()
+  return main.querySelector('.grid section').scrollIntoView({block:'start'})
+ case 'prepare':case 'generate':return teamPreview()
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()

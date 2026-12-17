@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
+import {teamOptions,attendanceLabel,exchange,checkTeams,nextFixture,demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
 test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
@@ -462,4 +462,36 @@ test('Segnapunti. Link dei nomi, azioni, annullamento, importazione associata al
 })
 test('Comandi Rapidi registra assist su una riga indipendente dal gol',()=>{
  assert.deepEqual(readNotes('Gol Èli\nAssist Sam',simple,rosterTest),[{scorer:'a',assist:null},{scorer:null,assist:'b'}])
+})
+
+test('Settimana successiva a cavallo di anno, salta i giorni già passati e non copia il referto',()=>{
+ const previous={date:'2026-12-30',place:'Campo',time:'19:30',size:8,a:['a'],b:['b'],official:true,done:true,score:[2,1]}
+ assert.deepEqual(nextFixture(previous,'2026-12-30'),{
+  date:'2027-01-06',time:'19:30',place:'Campo',size:8,a:[],b:[]
+ })
+ assert.equal(nextFixture(previous,'2027-01-17').date,'2027-01-20')
+ assert.equal(nextFixture({...previous,date:'2027-03-26'},'2027-03-27').date,'2027-04-02')
+})
+test('Posti liberi, pieno e presenze in eccesso',()=>{
+ assert.equal(attendanceLabel(8,10),'Mancano 2 giocatori')
+ assert.equal(attendanceLabel(9,10),'Manca 1 giocatore')
+ assert.equal(attendanceLabel(10,10),'Al completo')
+ assert.equal(attendanceLabel(11,10),'1 presente oltre il limite')
+})
+test('La proposta migliore conserva il bilanciamento e nessuno scambio cambia la rosa di partenza',()=>{
+ const {data}=demo(),group=Object.keys(data.players).slice(0,10)
+ const options=teamOptions(data,group)
+ assert.equal(options.length,10)
+ assert.deepEqual(options[0],generate(data,group))
+ const saved=structuredClone(options[0])
+ const draft=exchange(options[0],saved.a[1],saved.b[2])
+ assert.deepEqual(options[0],saved)
+ assert.equal(draft.a[1],saved.b[2])
+ assert.equal(draft.b[2],saved.a[1])
+ assert.deepEqual(exchange(draft,draft.a[1],draft.b[2]),saved)
+ assert.throws(()=>exchange(draft,draft.a[0],draft.a[1]))
+ checkTeams(draft,group,10)
+ assert.throws(()=>checkTeams(draft,group,8))
+ assert.throws(()=>checkTeams(draft,[...group.slice(1),'altro'],10))
+ assert.throws(()=>checkTeams({...draft,b:draft.a},group,10))
 })
