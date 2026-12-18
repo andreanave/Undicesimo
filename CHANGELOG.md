@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Migrazione per gruppi già configurati · `feat/presenze-e-bilanciamento`
+
+- Dopo la copia verificata, il file dedicato alla PR 17 aggiorna soltanto la colonna delle regole private e la funzione di gruppo. Confronta dati e permessi con la copia. La funzione viene confrontata con il codice del file di installazione durante il test.
+- Provati su PostgreSQL in memoria il blocco in assenza della copia o con dati cambiati, l’annullamento automatico dopo un errore simulato, la doppia esecuzione e il ripristino esplicito. Attendiamo la verifica sul progetto prima di unire il ramo. La rettifica dei punti rimane separata.
+
 ## Verifica ripetibile del backup · `feat/presenze-e-bilanciamento`
 
 - Dopo l’errore 42P01 su `pr17_prova`, la verifica ricostruisce la riga del gruppo direttamente in memoria. Creazione e verifica sono nello stesso blocco SQL.
