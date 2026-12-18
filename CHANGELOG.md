@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Verifica ripetibile del backup · `feat/presenze-e-bilanciamento`
+
+- Dopo l’errore 42P01 su `pr17_prova`, la verifica ricostruisce la riga del gruppo direttamente in memoria. Creazione e verifica sono nello stesso blocco SQL.
+- Una copia identica si può verificare più volte. La procedura si ferma se trova dati diversi o permessi anomali. Aggiunte prove PostgreSQL per questi casi e per la conservazione della copia originale. Resta da confermare l’esito nel SQL Editor del progetto.
+
 ## Copia privata per la PR 17 · `feat/presenze-e-bilanciamento`
 
 - Aggiunti il salvataggio prima della migrazione e il ripristino condizionato alla parità dei dati. La copia rimane nello schema privato e la verifica restituisce solo conteggi, revisione ed esito.
