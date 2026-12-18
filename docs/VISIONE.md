@@ -19,7 +19,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 ## Decisioni di prodotto
 
-- Un gruppo, un organizzatore, una gara da giocare alla volta. Il master può provare un voto per colore con almeno cinque account attivi tra i dieci partecipanti. Restano disponibili nella demo e nelle gare storiche abilitate.
+- Un gruppo, un organizzatore, una gara da giocare alla volta. Il master può aprire il sondaggio con almeno cinque account giocatore attivi tra i dieci partecipanti. Ogni votante ha una preferenza facoltativa per colore e per premio.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
 - La demo locale mantiene il cambio di identità per le prove. Il sito principale e i vecchi link del gruppo usano Supabase. Il giocatore ritrova il proprio profilo dopo il login da qualsiasi telefono. Le prove locali restano escluse dai dati condivisi. Logo e fotografia del campo rimangono segnaposto in attesa della grafica definitiva. Il ridisegno della navigazione e le scorciatoie sono rinviati.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
@@ -37,7 +37,7 @@ I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazi
 
 Il server verifica l’identità e l’appartenenza alle formazioni, accetta una sola scheda per persona e riserva la chiusura al master. I premi si pubblicano alla chiusura. La classifica varia solo con una seconda decisione esplicita. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
-Il master registra i gol e gli assist. Il sondaggio del gruppo propone cinque domande con due scelte facoltative per domanda. Si votano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Sono azioni osservate in partita, anche durante i turni in porta. La scelta per colore dà spazio anche a chi ha perso. Con quattro compagni selezionabili e cinque premi, imporre un nome diverso ogni volta costringerebbe a saltare almeno una voce. Si possono premiare più qualità della stessa persona. La proposta limita l’effetto in classifica al singolo bonus più alto per gara, al massimo mezzo punto contro un punto per la vittoria. Prima di fissare i pesi, verificare con il gruppo la durata del voto e la distribuzione dei premi. La demo conserva le sue domande originali.
+Il master registra i gol e gli assist. Il sondaggio del gruppo propone cinque domande con due scelte facoltative per domanda. Si votano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Sono azioni osservate in partita, anche durante i turni in porta. La scelta per colore dà spazio anche a chi ha perso. Con quattro compagni selezionabili e cinque premi, imporre un nome diverso ogni volta costringerebbe a saltare almeno una voce. Si possono premiare più qualità della stessa persona. La regola concordata per la prova limita l’effetto in classifica al singolo bonus più alto per gara, al massimo mezzo punto contro un punto per la vittoria. Dopo le prime partite, verificare con il gruppo la durata del voto e la distribuzione dei premi. La demo conserva le sue domande originali.
 
 Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due persone con lo stesso rating possono essere complementari. Si usano solo gol e premi osservabili. Le impressioni sullo scatto e sulla resistenza restano distinte. L’eventuale impiego delle caratteristiche nella generazione delle squadre va verificato quando ci sarà abbastanza storico.
 
@@ -67,7 +67,15 @@ Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi d
 
 Queste idee sono ancora aperte. Non sono incluse nella prima versione.
 
+### Idee per il gruppo dopo la prova del voto
 
-### Spunti per la carriera
+Undicesimo è pensato per un gruppo privato che si organizza su WhatsApp e gioca ogni settimana. La priorità è formare squadre equilibrate e lasciare al gruppo un ricordo della partita con meno lavoro possibile. Distribuzione commerciale e gestione di più leghe restano fuori ambito.
 
-La descrizione pubblica di [DeciMatch](https://decimatch.live/) cita gestione della lega, pagelle e carriera. Per Undicesimo il primo passo è rendere verificabile la differenza tra un premio ottenuto e un bonus confermato. La scheda mostra anche la migliore serie di vittorie. Ipotesi da discutere dopo la prova del voto sono un riepilogo mensile del gruppo e un confronto delle coppie con indicazione delle gare giocate insieme, evitando conclusioni su una singola partita.
+La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra intese e rivalità, formazione della settimana, lista di attesa e riepiloghi di lega. La [scheda su App Store](https://apps.apple.com/it/app/decimatch/id6798352113) descrive anche l’andamento della carriera. Sono riferimenti pubblici. I criteri qui sotto sono proposte per Undicesimo, ancora da scegliere e sviluppare.
+
+1. **Equilibrio delle partite, solo master.** Mostrare quante gare con punteggio noto finiscono in pareggio o con un gol di scarto, indicando anche la copertura. Esempio inventato su otto gare, sei con risultato numerico e due con solo esito. Se quattro sono combattute, mostrare “4 su 6 · 2 senza punteggio”. Prima di confrontare le proposte del generatore con le scelte manuali, registrare se la formazione finale è rimasta quella suggerita o è cambiata. Lo storico senza questa informazione resta senza attribuzione. Lo scarto è un indizio, da solo non dimostra l’efficacia del generatore.
+2. **Insieme e contro, sulla figurina.** Scegliere un compagno e leggere separatamente partite, vittorie, pareggi e sconfitte da compagni e da avversari. Bastano le formazioni finali e l’esito. Mostrare sempre il numero di partite e rinviare i primati con pochi dati. Il generatore considera già le coppie. Evitare doppi pesi, ulteriori punti e qualsiasi riferimento alle regole private.
+3. **Il mercoledì in una foto.** Estendere il riepilogo da condividere a mano su WhatsApp con i premi pubblicati per colore. Una persona può vincere più coccarde. Mostrare i bonus soltanto dopo la decisione del master e segnalare se sono ancora in attesa. Niente voti individuali o azioni mancanti presentate come zeri.
+4. **Riserve in ordine di disponibilità.** Se la lista supera dieci, proporre al master di distinguere titolari e riserve in anteprima. In caso di rinuncia riutilizzare il cambio esistente e ricontrollare i vincoli prima della conferma. Nessuna promozione automatica basata sul solo ordine della chat.
+
+Le idee riutilizzano i referti e le preferenze raccolte. Per ora restano rinviati cassa e pagamenti. Non serve aggiungere altre domande, una bacheca da gestire o una seconda competizione.
