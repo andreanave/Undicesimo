@@ -546,3 +546,23 @@ test('Carriera separa premi vinti e bonus confermati, il pareggio interrompe la 
  assert.deepEqual(careerRecord(history),{best:2,awards:2,bonus:1})
  assert.deepEqual(careerRecord([]),{best:0,awards:0,bonus:0})
 })
+
+test('Cinque premi, un solo bonus per giocatore e decimali esatti dopo la decisione',()=>{
+ const poll={phase:'closed',awards:{'mvp-b':'z','attack-b':'z','defence-b':'z','playmaker-b':'z','keeper-b':'z','keeper-a':'y','running-a':'x'}}
+ const game={done:true,date:'2030-01-02',a:['x','y'],b:['z','w'],scoring:6,score:null,stats:null,outcome:1,poll}
+ const data={players:{x:{base:50},y:{base:50},z:{base:50}},matches:{game}}
+ assert.equal(stats(data,'z').rating,49)
+ assert.equal(stats(data,'z').badges,5)
+ poll.phase='skipped'
+ assert.equal(stats(data,'y').rating,51)
+ poll.phase='applied'
+ assert.equal(stats(data,'x').rating,51)
+ assert.equal(stats(data,'x').badges,0)
+ assert.equal(stats(data,'y').rating,51.25)
+ assert.equal(stats(data,'z').rating,49.5)
+ assert.deepEqual(careerRecord(playerHistory(data,'z')),{best:0,awards:5,bonus:.5})
+ data.players.y.base=99
+ data.players.z.base=1
+ assert.equal(stats(data,'y').rating,99)
+ assert.equal(stats(data,'z').rating,1)
+})

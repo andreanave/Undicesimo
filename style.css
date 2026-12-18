@@ -162,6 +162,7 @@ dialog .error{color:#af3520}
 .artwork:after{background:linear-gradient(transparent 78%,var(--dark));opacity:.8}
 .overall,.emblem{position:absolute;top:7cqw;z-index:1;color:var(--trim)}
 .overall{left:6cqw;font-size:6.5cqw;font-weight:850;font-style:italic;letter-spacing:-.3cqw;text-shadow:0 2px 6px #0003}
+.overall b.fraction{font-size:10cqw;letter-spacing:-.4cqw}
 .overall b{display:block;font-size:19cqw;letter-spacing:-1.3cqw;line-height:.96;font-weight:1000}
 .emblem{right:7cqw;top:8cqw}
 .emblem svg{width:15cqw;height:15cqw;stroke-width:1.4}

@@ -1,6 +1,7 @@
 -- Sondaggio facoltativo per nuovi referti 5 contro 5. Eseguire come proprietario.
 -- Aggiunge un'urna privata e una funzione. Nessuna riscrittura del gruppo.
 begin;
+set local lock_timeout='4s';
 do $verifica$
 begin
  if not exists (select 1 from pg_proc where oid='public.calcetto(text,jsonb)'::regprocedure
@@ -9,8 +10,19 @@ begin
     or has_schema_privilege('authenticated','spogliatoio','usage')
     or has_schema_privilege('anon','spogliatoio','usage')
  then raise exception 'Verificare il gruppo, la versione e i permessi prima di installare.'; end if;
+ -- Si può aggiornare la prima bozza solo se non è mai stato aperto un voto.
+ if to_regclass('spogliatoio.urne') is not null or to_regprocedure('public.sondaggio(text,text,jsonb)') is not null then
+  if not exists (select 1 from pg_proc where oid=to_regprocedure('public.sondaggio(text,text,jsonb)')
+    and proowner=current_user::regrole and md5(replace(prosrc,chr(13),'')) in ('a5d8b124f2037d9fb23bcd293e31158b','e745053807644809b1605d4ac6264845'))
+    or not exists (select 1 from pg_class where oid=to_regclass('spogliatoio.urne')
+                   and relkind='r' and relowner=current_user::regrole and relrowsecurity)
+  then raise exception 'Installazione diversa da quella prevista. Fermarsi.'; end if;
+  lock table spogliatoio.urne in access exclusive mode;
+  if exists(select 1 from spogliatoio.urne)
+  then raise exception 'Sondaggio già in uso. Conservare la versione esistente.'; end if;
+ end if;
 end $verifica$;
-create table spogliatoio.urne (
+create table if not exists spogliatoio.urne (
  gara text primary key,
  squadre jsonb not null,
  votanti jsonb not null default '{}',
@@ -20,7 +32,7 @@ create table spogliatoio.urne (
 alter table spogliatoio.urne enable row level security;
 revoke all on spogliatoio.urne from public,anon,authenticated;
 
-create function public.sondaggio(gara_id text, azione text default 'leggi', scheda jsonb default '{}')
+create or replace function public.sondaggio(gara_id text, azione text default 'leggi', scheda jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
  c spogliatoio.club%rowtype;
@@ -79,7 +91,7 @@ begin
   then raise exception 'Voto già inviato o non disponibile'; end if;
   if jsonb_typeof(scheda) is distinct from 'object' then raise exception 'Scheda non valida'; end if;
   for voce,valore in select key,value from jsonb_each(scheda) loop
-   if voce !~ '^(mvp|defence|running|teamwork|keeper|playmaker|sprint|orbit|oscar|pizza)-(a|b)$'
+   if voce !~ '^(mvp|defence|attack|playmaker|keeper)-(a|b)$'
       or jsonb_typeof(valore)<>'string' then raise exception 'Voce non valida'; end if;
    scelta:=valore#>>'{}';
    if scelta='' then continue; end if;
@@ -129,7 +141,7 @@ with presenti as (
  cross join lateral jsonb_each_text(c.responses->(c.data->>'active')) p
  where c.id=1 and p.value='yes' and c.data->'players' ? p.key
 )
-select 'Sondaggio installato' as esito,
+select 'Sondaggio installato' as esito, 5 as categorie,
  not has_table_privilege('authenticated','spogliatoio.urne','select') as urna_privata,
  not has_function_privilege('anon','public.sondaggio(text,text,jsonb)','execute') as accesso_protetto,
  (select count(*) from presenti) as presenti,

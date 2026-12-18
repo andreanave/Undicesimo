@@ -194,9 +194,10 @@ try{
   if(azione==='apri')sample.poll={phase:'open',awards:{}}
   if(azione==='vota'){
    assert.equal(scheda['mvp-a'],'x2')
+   assert.equal(scheda['attack-a'],'x2')
    voted=true
   }
-  if(azione==='chiudi')sample.poll={phase:'closed',awards:{'mvp-a':'x2'}}
+  if(azione==='chiudi')sample.poll={phase:'closed',awards:{'mvp-a':'x2','attack-a':'x2'}}
   if(azione==='assegna')sample.poll.phase='applied'
   if(azione!=='leggi')writes.push(azione)
   return {data:{active,phase:sample.poll?.phase??'ready',voted,submitted:+voted}}
@@ -231,7 +232,11 @@ try{
  await mobile.locator('[name=mvp-a]').waitFor()
  assert.equal(await mobile.locator('[name=mvp-a] option[value=x0]').count(),0)
  assert.equal(await mobile.locator('dialog[open]').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+ assert.equal(await mobile.locator('dialog .question').count(),5)
+ assert.deepEqual(await mobile.locator('dialog select').evaluateAll(nodes=>nodes.map(el=>el.name)),
+  ['mvp','defence','attack','playmaker','keeper'].flatMap(key=>[key+'-a',key+'-b']))
  await mobile.locator('[name=mvp-a]').selectOption('x2')
+ await mobile.locator('[name=attack-a]').selectOption('x2')
  await clickText('Invia la scheda')
  await waitClose()
  assert.ok(voted)
@@ -254,9 +259,10 @@ try{
  await clickText('Assegna tutti i bonus…')
  await clickText('Conferma i bonus')
  await waitClose()
- assert.equal(await playerPoints(),'+2 pt')
+ assert.equal(await playerPoints(),'+1,5 pt')
  await mobile.locator('main [data-act="profile x2"]').first().click()
- assert.deepEqual(await mobile.locator('dialog .record b').allTextContents(),['1','1','+1'])
+ assert.deepEqual(await mobile.locator('dialog .record b').allTextContents(),['1','2','+0,5'])
+ assert.equal(await mobile.locator('dialog .overall b').first().innerText(),'51,5')
  await close()
  assert.deepEqual(writes.slice(-5),['save','apri','vota','chiudi','assegna'])
  assert.deepEqual(failures,[])

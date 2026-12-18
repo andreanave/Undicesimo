@@ -4,7 +4,8 @@
 
 - Il voto facoltativo per i nuovi referti 5 contro 5 sostituisce la sospensione generale. La soglia è di cinque giocatori attivati tra i dieci schierati. Il master apre il voto, condivide il link e pubblica i premi. Una seconda conferma permette di assegnare i bonus proposti o mantenere solo i premi.
 - La scheda Carriera distingue le coccarde dai bonus e mostra la serie migliore. I bonus approvati entrano in referto, classifica e immagine. Le partite precedenti restano escluse dalla nuova procedura.
-- Eseguiti 56 test Node e prove isolate PostgreSQL e Chromium, con simulazione del percorso di voto a 320 px. Testate l’installazione, la rimozione prima dell’uso e la protezione dai ripristini successivi al voto. Da verificare l’installazione reale prima del merge e poi i dispositivi fisici. Seguire la [procedura dedicata](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo).
+- Per abbreviare la scheda del gruppo restano MVP, difensore, attaccante, regista e portiere. Si può scegliere un nome per colore in ogni domanda e ripeterlo in altre voci. Nella bozza la somma dei premi viene sostituita dal solo bonus più alto per giocatore e gara (+0,50 MVP, +0,25 reparto). Il rating conserva i quarti di punto dopo l’arrotondamento storico. Pesi da confermare prima del rilascio.
+- Eseguiti 57 test Node e prove isolate PostgreSQL e Chromium, con simulazione del percorso di voto a 320 px. Verificato anche l’aggiornamento dalla prima bozza con urna vuota e il blocco dopo l’apertura. Testate l’installazione, la rimozione prima dell’uso e la protezione dai ripristini successivi al voto. Da verificare l’installazione reale prima del merge e poi i dispositivi fisici. Seguire la [procedura dedicata](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo).
 
 ## Campo aggiornato alle presenze · `fix/presenti-in-campo`
 

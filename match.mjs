@@ -86,8 +86,14 @@ export const categories={
  mvp:'MVP', defence:'Difesa', running:'Polmoni d’acciaio',
  teamwork:'Gioco di squadra', keeper:'Parata decisiva', playmaker:'Regia', sprint:'Scatto'
 }
+// Le categorie del gruppo sono indipendenti dalla scheda storica della demo.
+export const surveyCategories={
+ mvp:'MVP', defence:'Miglior difensore', attack:'Miglior attaccante',
+ playmaker:'Miglior regista', keeper:'Miglior portiere'
+}
 export const funCategories={orbit:'In orbita',oscar:'Premio Oscar',pizza:'Terzo tempo'}
 const ballotCategories={...categories,...funCategories}
+export const surveyPoints=key=>key==='mvp' ? .5 : Object.hasOwn(surveyCategories,key) ? .25 : 0
 export const awardPoints=key=>key==='mvp'?1:Object.hasOwn(categories,key) ? .5 : 0
 export const usesBallot=game=>game.scoring===3||game.scoring===2
 export const categoryCounts=(game,key)=>key==='mvp'?game.tally:game.judgments?.[key]
@@ -96,10 +102,10 @@ export function teamWinner(team,counts={}){
  const leaders=team.filter(id=>counts[id]===high)
  return high>0&&leaders.length===1?leaders[0]:null
 }
-export function awardsFor(game,id,group=categories){
+export function awardsFor(game,id,group=game.scoring===6?surveyCategories:categories){
  if(game.scoring===6&&['closed','applied','skipped'].includes(game.poll?.phase)){
   const side=game.a.includes(id)?'a':'b'
-  return Object.keys(group).filter(key=>game.poll.awards?.[key+'-'+side]===id)
+  return Object.keys(group).filter(key=>Object.hasOwn(surveyCategories,key)&&game.poll.awards?.[key+'-'+side]===id)
  }
  if(game.scoring!==3||!game.tally)return []
  const team=game.a.includes(id)?game.a:game.b
@@ -201,8 +207,8 @@ export function reportDraft(match,parts){
 }
 
 export function awardBonus(game,id,preview=false){
- if(!preview&&game.poll?.phase!=='applied')return 0
- return awardsFor(game,id).reduce((sum,key)=>sum+awardPoints(key),0)
+ if(game.scoring!==6||(!preview&&game.poll?.phase!=='applied'))return 0
+ return Math.max(0,...awardsFor(game,id).map(surveyPoints))
 }
 export function contribution({result,row,votes,marks,scoring,awards=[],bonus=0}){
  if(scoring===6)return (result>0?1:result<0?-1:0)+bonus
