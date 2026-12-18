@@ -200,6 +200,14 @@ node tools/check-formazioni-ui.mjs
 
 Il test di aggiornamento usa PostgreSQL in memoria, utenti inventati e una gara aperta. Installa lo schema precedente e il supporto Watch, prepara referti 4 e 5, applica due volte lo schema candidato, verifica la parità dei dati e ripristina la funzione originale. Toglie la colonna nuova solo in questa copia isolata, prima di registrare regole. Reinstalla e verifica la separazione fra giocatore, master e Watch. Il test Chromium usa dati fittizi e una simulazione del servizio. Non dimostra lo stato del progetto remoto.
 
+### Copia privata prima della PR 17
+
+Dopo la verifica in lettura su un gruppo già configurato, sospendere le modifiche e aprire [pr17-backup.sql](../tools/pr17-backup.sql) nel SQL Editor del progetto corretto. Eseguire il file intero una sola volta. Il controllo si ferma se la colonna esiste già, le funzioni non corrispondono alla base, i permessi dello schema sono aperti o la copia esiste. Il blocco in lettura della tabella dura solo per la transazione.
+
+La copia in `spogliatoio.pr17_backup` contiene la riga del gruppo, le definizioni delle due funzioni, proprietari, permessi e stato RLS delle tabelle interessate. Il test ricostruisce la riga in una tabella temporanea e confronta i dati. Conservare la copia privata nel progetto fino alla verifica del rilascio. Condividere solo la riga finale con esito, revisione, numero di giocatori e numero di gare. Il backup è mirato alla migrazione. Per una perdita dell’intero progetto serve una copia indipendente che comprenda anche Auth e le altre tabelle.
+
+In caso di annullamento dopo la migrazione e prima di nuove scritture, [pr17-ripristino.sql](../tools/pr17-ripristino.sql) richiede lo stesso ruolo proprietario della copia. Verifica che il gruppo sia identico e che la colonna nuova sia vuota. Controlla funzioni e permessi, ripristina la definizione precedente di `calcetto` e rimuove la colonna appena introdotta. Una differenza inattesa interrompe la transazione. Questo script non sovrascrive i dati del gruppo. Non eseguirlo durante il normale aggiornamento.
+
 ### Sequenza di rilascio
 
 1. Verificare progetto, ruolo amministrativo, stato della PR e commit di base. Concordare una pausa delle scritture. Verificare la disponibilità di una copia privata ripristinabile del progetto. Salvare fuori dal repository le definizioni correnti di `public.calcetto(text,jsonb)` e `spogliatoio.enroll(text,text)` con `pg_get_functiondef`, proprietari, permessi, stato di RLS e presenza precedente di `team_rules`. Confrontare lo schema con la base provata. Se differisce, ripetere la prova su una copia compatibile prima di procedere.
