@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Verifica su Apple Watch · `feat/presenze-e-bilanciamento`
+
+- Il master conferma che il link si apre dal quadrante tramite Comandi Rapidi sul Series 11. Aggiornate la guida Watch e la consegna. Per la PR 17 restano da provare le nuove formazioni e il passaggio della bozza su iPhone. Nessuna modifica al codice o al collegamento.
+
 ## Rendimento e rettifica di un singolo referto · `feat/presenze-e-bilanciamento`
 
 - La scheda distingue gol mancanti e zero gol, mostra la percentuale di vittorie e indica il numero di gare su cui calcola ogni media. Aggiornati anche album, classifica e correzione manuale.

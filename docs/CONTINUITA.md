@@ -219,4 +219,4 @@ Operazione indipendente da installazione, migrazione e avvio. Eseguirla soltanto
 
 ### Prove manuali ancora separate
 
-Su iPhone con dati di prova verificare incolla, uscita senza conferma, incompatibilità, salvataggio e anteprima punti. Sul Watch fisico controllare apertura dal quadrante, nuove formazioni, persistenza durante l’allenamento e QR. Riconciliare la bozza sull’iPhone senza registrare una gara fittizia nel gruppo reale.
+Su iPhone con dati di prova verificare incolla, uscita senza conferma, incompatibilità, salvataggio e anteprima punti. Il master ha già verificato sul Watch Series 11 l’apertura del link tramite il comando rapido dal quadrante. Riutilizzarlo per controllare le nuove formazioni confermate e il QR. Riconciliare la bozza sull’iPhone senza registrare una gara fittizia nel gruppo reale.
