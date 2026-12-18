@@ -82,11 +82,34 @@ export async function changePassword(password,confirm,current){
   const verified=await db.auth.signInWithPassword({email:data.user.email,password:current})
   if(verified.error)throw Error('Verifica la password attuale e riprova.')
  }
- const {error}=await db.auth.updateUser({password})
+ const {data:updated,error}=await db.auth.updateUser({password})
  if(error?.code==='weak_password')throw Error('Supabase richiede una password più sicura. Prova con una più lunga o avvisa il master.')
  if(error?.code==='same_password')throw Error('Scegli una password diversa da quella attuale.')
  if(error)throw Error('Modifica non riuscita. Scegli una password diversa o accedi di nuovo.')
+ if(current===undefined&&updated?.user?.id){
+  try{sessionStorage.setItem('undicesimo-benvenuto',updated.user.id)}catch{}
+ }
  location.reload()
+}
+export async function username(){
+ const {data,error}=await db.auth.getUser()
+ if(error||!data.user?.email?.endsWith('@undicesimo.invalid')||data.user.id!==state.uid||!state.me)
+  throw Error('Sessione non disponibile. Esci e accedi di nuovo.')
+ return data.user.email.split('@')[0]
+}
+export async function renameLogin(value){
+ const next=loginId(value).split('@')[0]
+ if(next===await username())return next
+ const {data,error}=await db.functions.invoke('nome-utente',{body:{username:next}})
+ if(error||data?.code!=='ok'){
+  const info=await error?.context?.json?.().catch(()=>null)
+  if(info?.code==='taken')throw Error('Nome già utilizzato. Prova con un altro.')
+  if(['session','recent'].includes(info?.code))throw Error('Per sicurezza esci e accedi di nuovo, poi vai in Account → Nome utente.')
+  throw Error('Cambio non confermato. Controlla il nome in Account prima di riprovare.')
+ }
+ // Il cambio può essere riuscito anche se la risposta di rinnovo della sessione si perde.
+ try{await db.auth.refreshSession()}catch{}
+ return next
 }
 export async function logout(){
  const {error}=await db.auth.signOut({scope:'local'})

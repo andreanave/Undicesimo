@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Primo accesso del giocatore · `feat/primo-accesso-giocatore`
+
+- Il master può generare una versione privata dello strumento con sole schede giocatore e verifica delle disponibilità. Il flusso di invito rimane compatibile con il sito esistente.
+- Dopo il cambio obbligatorio della password si può mantenere o modificare il nome usato per entrare e aprire l’editor avatar. Opzione disponibile anche in Account. La funzione server aggiorna l’indirizzo tecnico dello stesso UID per i soli giocatori attivi con accesso recente.
+- Superati 60 test Node, prove PostgreSQL in memoria, invito su origine locale e Chromium a 320 e 390 px con identità simulate. Da provare la funzione con Supabase Auth reale in ambiente separato e il percorso su iPhone. Nessuna modifica a Watch, referti o punteggi. [Rilascio e recupero](docs/CONTINUITA.md#nome-utente-del-giocatore).
+
 ## Sondaggio dopo la partita · `feat/sondaggio-fine-gara`
 
 - Il voto facoltativo per i nuovi referti 5 contro 5 sostituisce la sospensione generale. La soglia è di cinque giocatori attivati tra i dieci schierati. Il master apre il voto, condivide il link e pubblica i premi. Una seconda conferma permette di assegnare i bonus proposti o mantenere solo i premi.

@@ -4,7 +4,7 @@ import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=19'
 import {fixture} from './rosa.mjs'
-import {survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=19'
+import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=20'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -91,7 +91,7 @@ function accessScreen(){
   return
  }
  main.innerHTML=`<section class="signin"><form>
- <div class="kicker">${first?'Ultimo passaggio':token?'Primo accesso':'Undicesimo'}</div>
+ <div class="kicker">${first?'Primo accesso':token?'Primo accesso':'Undicesimo'}</div>
  <h1>${first?'Scegli la tua password':token?'Attiva il tuo account':'Entra in campo'}</h1>
  ${first?newPasswordFields():
  `<label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
@@ -1135,10 +1135,44 @@ function mvp(){
  if(!ids(m).includes(s.me))throw Error('Votano solo i partecipanti.')
  open('Chi è stato il migliore?',`<p>Un solo voto, anche per un avversario. Il gruppo vedrà solo i totali. In modalità Supabase il conteggio è separato dall’elenco dei votanti.</p>${ids(m).filter(id=>id!==s.me).map(id=>person(id,icon('cup'),m.a.includes(id)?'Bianchi':'Neri','cast')).join('')}`)
 }
+function avatarStep(){
+ open('La tua figurina',`<p>In campo sei <b>${name(s.me)}</b>. Puoi personalizzare la tua figurina adesso o dalla tua scheda quando vuoi.</p>
+ ${btn('customize '+s.me,hasAvatar(P[s.me])?'Modifica avatar':'Crea avatar','primary wide')}
+ ${btn('close','Più tardi','wide')}`)
+}
+async function usernameDialog(first=false){
+ if(local||s.gate||s.admin||!s.me)return
+ const id=s.me
+ const current=await username()
+ if(id!==s.me||s.gate)return
+ open(first?'Benvenuto in squadra':'Nome utente',`
+ <p>In campo sei <b>${name(id)}</b>. Il nome utente serve per accedere. La figurina, i punti e la password rimangono gli stessi.</p>
+ <label>Nome utente per accedere<input name="username" value="${esc(current)}" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" autocomplete="username"></label>
+ <p class="hint">Da 3 a 32 caratteri, almeno una lettera. Usa lettere senza accenti e numeri. Puoi inserire punti, trattini e trattini bassi all’interno. Maiuscole e minuscole sono equivalenti.</p>
+ <p class="hint">Se lo cambi, dal prossimo accesso usa il nuovo nome.</p>
+ ${first?btn('avatar-step','Tieni '+esc(current),'wide'):''}`, async f=>{
+  const saved=await renameLogin(f.username)
+  toast('Nome per accedere · '+saved)
+  if(first&&s.me===id)setTimeout(avatarStep,0)
+ },first?'Salva e continua':'Salva nome utente')
+}
+function start(){
+ if(!local&&!s.gate){
+  let pending
+  try{
+   pending=sessionStorage.getItem('undicesimo-benvenuto')
+   sessionStorage.removeItem('undicesimo-benvenuto')
+  }catch{}
+  if(pending&&pending===s.uid&&s.me&&!s.admin&&!location.hash){
+   return usernameDialog(true).catch(fail)
+  }
+ }
+ openMatchLink()
+}
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1195,6 +1229,9 @@ async function run(action,id){
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'username':return usernameDialog()
+ case 'avatar-step':if(!local&&s.me&&!s.admin)return avatarStep()
+  return
  case 'password':return passwordDialog()
  case 'logout':return logout()
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
@@ -1260,4 +1297,4 @@ document.addEventListener('click',e=>{
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
 window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
-connect(render,fail).then(openMatchLink).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
+connect(render,fail).then(start).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
