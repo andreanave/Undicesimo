@@ -387,3 +387,7 @@ textarea[name=bio]{display:block;margin:6px 0 0;width:100%;padding:10px;border:1
 dialog .picker,dialog .lineup-title,dialog .swap-note{margin-bottom:0}
 dialog .lineup-title{padding-block:14px}
 dialog .picker button:disabled,.draft-teams~button:disabled{opacity:.55}
+
+.shirt-preview{display:grid;place-items:center;background:linear-gradient(125deg,#156349,#10392e);border-radius:16px;padding:10px}
+.shirt-preview svg{filter:drop-shadow(0 5px 6px #00291b50)}
+.shirt-preview text{fill:var(--ink);font-weight:850;text-anchor:middle}

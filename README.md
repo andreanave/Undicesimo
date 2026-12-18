@@ -14,7 +14,7 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
-- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [configurazione e inviti](docs/ACCESSI.md).
+- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [come invitare nuovi giocatori](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo). Il [nome di accesso personalizzabile](docs/ACCESSI.md#nome-utente-personale) richiede la funzione Supabase dedicata prima del rilascio.
 - Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Il master può aprire il sondaggio facoltativo sui nuovi referti 5 contro 5 dopo l’installazione del modulo dedicato. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.
@@ -114,7 +114,7 @@ Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.githu
 
 Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
 
-Con **Nome e bio** puoi impostare un soprannome sulla figurina e una descrizione breve. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
+Nella nuova versione, da **Account → Nome sulla maglia e bio** o **La mia scheda → Maglia e bio** puoi scegliere il nome sulla figurina e sotto la maglia in campo, vedere l’anteprima e aggiungere una breve descrizione. Per cambiare le credenziali usa **Account → Cambia nome utente** oppure **Cambia password**. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
 
 Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il prossimo traguardo. Si parte da Esordiente e si diventa Titolare dopo 5 gare, Veterano dopo 15, Bandiera dopo 30 e Leggenda del campo dopo 50. Gli XP misurano la partecipazione e restano separati dal rating.
 

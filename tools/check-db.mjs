@@ -16,6 +16,11 @@ await run(sql)
 await run(`update spogliatoio.club set data='{"players":{"p0":{"name":"Alex"},"p1":{"name":"Sam"}}}';
 select spogliatoio.enroll('staff.test',null);
 select spogliatoio.enroll('alex.test','p0');`)
+const list=readFileSync('tools/schede-inviti.sql','utf8')
+assert.deepEqual((await run(list))[0].rows,[
+ {scheda:'p0',giocatore:'Alex',stato:'Già collegata'},
+ {scheda:'p1',giocatore:'Sam',stato:'Libera'}
+])
 await assert.rejects(run("select spogliatoio.enroll('altro.test','p0');"),/Scheda non disponibile/)
 await assert.rejects(run("select spogliatoio.enroll('altro.test',null);"),/Master già assegnato/)
 const rpc=(action='read',payload={})=>one('select public.calcetto($1,$2)',[action,JSON.stringify(payload)])
@@ -30,6 +35,11 @@ for(const [i,id] of ids.entries()){
  if(i===2){assert.equal(r.gate,'blocked');break}
  assert.equal(r.me,i===0?null:'p0')
  assert.equal(r.admin,i===0)
+ if(i===1){
+  await assert.rejects(run(list))
+  await run(`reset role;update auth.users set email='nuovo.test@undicesimo.invalid' where id='${id}';set role authenticated`)
+  assert.deepEqual(await rpc(),r)
+ }
  if(i===0){
   await assert.rejects(rpc('profile',{bio:'X'}))
   const game={a:['p0'],b:['p1']}
@@ -67,6 +77,14 @@ for(const [i,id] of ids.entries()){
   await assert.rejects(rpc('profile',{pid:'p1',bio:'Cambio'}))
   await rpc('profile',{face:{hat:4,cut:8},nickname:'Ciao'})
   assert.equal((await rpc()).data.players.p0.face.hat,4)
+  await assert.rejects(rpc('profile',{name:'Nuovo'}))
+  await assert.rejects(rpc('profile',{nickname:'x'.repeat(19)}))
+  await rpc('profile',{nickname:'Falco'})
+  const edited=await rpc()
+  assert.equal(edited.data.players.p0.nickname,'Falco')
+  assert.equal(edited.data.players.p0.name,'Alex')
+  assert.equal(edited.data.players.p0.face.hat,4)
+  assert.deepEqual(edited.data.matches,r.data.matches)
   await rpc('profile',{face:null})
   assert.equal((await rpc()).data.players.p0.face,undefined)
   await run('reset role;delete from spogliatoio.activation where uid=auth.uid();set role authenticated')
