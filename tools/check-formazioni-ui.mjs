@@ -55,6 +55,11 @@ try{
  await mobile.exposeFunction('rpcDemo',({action,payload})=>{
   if(action==='read')return {data:state}
   writes.push(action)
+  if(action==='reply'){
+   state.responses.game[payload.pid]=payload.value
+   state.revision++
+   return {data:true}
+  }
   if(action!=='lineup'||!payload.imported||payload.revision!==12)throw Error('Scrittura inattesa')
   const {a,b}=payload
   Object.assign(state.data.matches.game,{a,b,official:true})
@@ -143,6 +148,32 @@ try{
  assert.equal(await mobile.locator('[data-act="private-rules"],[data-act="paste-attendance"]').count(),0)
  assert.deepEqual(writes,['lineup'])
  assert.deepEqual(failures,[])
+ state.admin=true
+ state.me=null
+ state.teamRules=[['x0','x1']]
+ state.data.matches.game={date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,
+  a:['x0','x2','x4','x6'],b:['x1','x3','x5','x7'],official:true}
+ state.responses.game=Object.fromEntries(Array.from({length:8},(_,i)=>['x'+i,'yes']))
+ const original=structuredClone(state.data)
+ await mobile.reload()
+ await mobile.locator('[data-act="view presenze"]').click()
+ await mobile.locator('[data-act="attendance x8"]').click()
+ await mobile.locator('[data-act="yes x8"]').click()
+ await mobile.locator('[data-act="view squadre"]').click()
+ await mobile.locator('.field [data-act="profile x8"]').waitFor()
+ assert.equal(await mobile.locator('.field .player').count(),9)
+ assert.match(await mobile.locator('.teams').innerText(),/5 contro 4/)
+ assert.equal(await mobile.locator('.teams .match-tools,.teams [data-act="watch"],.teams [data-act="generate"]').count(),0)
+ assert.deepEqual(state.data,original)
+ assert.deepEqual(writes,['lineup','reply'])
+ state.admin=false
+ state.me='x0'
+ delete state.teamRules
+ await mobile.reload()
+ await mobile.locator('.pending-roster [data-act="profile x8"]').waitFor()
+ assert.equal(await mobile.locator('.pending-roster button').count(),9)
+ assert.deepEqual(failures,[])
+ console.log('OK nono presente, anteprima master e attesa giocatori senza scritture sulle squadre')
  console.log('OK gruppo simulato a 320 px, anteprima senza RPC di scrittura, conferma unica, esiti v5/v6 e vista giocatore')
 }finally{
  await browser?.close()

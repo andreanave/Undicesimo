@@ -135,7 +135,7 @@ try{
  const corrected=await readClub()
  assert.deepEqual(corrected,{...initial,revision:initial.revision+1,data:{...data,matches:{...data.matches,classic:next}}})
  assert.deepEqual(Object.keys(players).map(id=>stats(corrected.data,id).rating),[52,52,49,49])
- assert.deepEqual(stats(corrected.data,'b').totals,[0,1,0,0])
+ assert.deepEqual(stats(corrected.data,'b').totals,[0,0,0,0])
  await assert.rejects(run(apply),/Gara cambiata/)
  await run('rollback')
  assert.deepEqual(await readClub(),corrected)

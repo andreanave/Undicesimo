@@ -19,6 +19,8 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.
 
+Se cambiano i presenti, il master vede una disposizione provvisoria in **Squadre**, anche a 9 su 10. Solo la conferma esplicita pubblica le formazioni per il gruppo e il segnapunti.
+
 ## Prima partita e rosa
 
 Il gruppo parte dalle squadre ufficiali del 16 dicembre 2026 alle 20:00. Tocca il campo per aprire Google Maps. Il pulsante Condividi prepara il messaggio con le due formazioni e il link del campo. L’invio è manuale.

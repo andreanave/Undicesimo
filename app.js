@@ -1,4 +1,4 @@
-import {parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=1'
+import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=2'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=17'
@@ -191,7 +191,7 @@ function dashboard(){
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
- ${!m.done&&s.admin?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
+ ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
@@ -319,11 +319,21 @@ function changedAttendance(){
  return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
 }
 function pitch(){
- let teams=[m.a||[],m.b||[]],ready=teams[0].length
- if(!ready)return '<div class="field empty">Le squadre appariranno qui</div><p>Per generarle servono almeno 4 presenze, in numero pari.</p>'
+ const stale=!m.done&&(changedAttendance()||!m.a?.length)
+ let teams=[m.a,m.b],note=''
+ if(stale){
+  const group=present()
+  const draft=s.admin&&lineupReady()?provisionalTeams(m,group,s.teamRules??[],score):null
+  if(!draft){
+   const reason=group.length>m.size?'Controlla il numero di presenti.':
+    group.length<2||!s.admin?'In attesa delle squadre ufficiali.':'Nessuna proposta disponibile. Controlla le regole e le presenze.'
+   return `<p class="hint">${reason}</p><div class="pending-roster">${group.map(id=>person(id,chip(id),'Presente')).join('')}</div>`
+  }
+  teams=[draft.a,draft.b]
+  note=`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
+ }
  const avg=t=>(t.reduce((n,id)=>n+score(id),0)/t.length).toFixed(1).replace('.',',')
- const stale=!m.done&&changedAttendance()
- return `<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Neri':'Bianchi'} <b>${avg(t)}</b></span>`).join('')}</div>
+ return note+`<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Neri':'Bianchi'} <b>${avg(t)}</b></span>`).join('')}</div>
  <div class="field"><div class="lines"><i></i><i></i></div>
  ${teams.map((t,i)=>{
   const sorted=m.official?t:[...t].sort((a,b)=>roles.indexOf(P[a].role)-roles.indexOf(P[b].role))
@@ -332,8 +342,7 @@ function pitch(){
    const [x,y]=coords[k]
    return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${name(id)}</span></button>`
   }).join('')
- }).join('')}</div>
- ${stale?'<p class="warn">Presenze cambiate. Controlla le sostituzioni o rigenera le squadre prima del referto.</p>':''}`
+ }).join('')}</div>`
 }
 function pointsLabel(points){
  return (points>0?'+':'')+(points||0).toLocaleString('it-IT')

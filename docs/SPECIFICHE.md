@@ -28,7 +28,9 @@ La scheda usa gli stessi dati del rating. `playerHistory` restituisce le presenz
 
 [rosa.mjs](../rosa.mjs) contiene gli ID, i nomi pubblici e i numeri iniziali. Il numero di maglia è un intero facoltativo da 1 a 99, univoco nella rosa. I numeri iniziali sono estratti una sola volta e restano stabili fra dispositivi. Le maglie sul campo e le figurine leggono lo stesso campo `number`. La data è fissa e l’orario è locale italiano. Il campo apre la destinazione Maps quando il nome corrisponde a quello iniziale.
 
-Il valore iniziale è 50 e il ruolo provvisorio è “Da definire”. Questo ruolo non aggiunge penalità di posizione nel generatore. Le posizioni sul disegno non stabiliscono ruoli. La gara con `official=true` mantiene l’ordine delle formazioni ricevute. Il master può rivedere le proposte anche a presenze invariate. Ogni conferma esplicita salva la formazione scelta come ufficiale. Nessuna rigenerazione automatica.
+Il valore iniziale è 50 e il ruolo provvisorio è “Da definire”. Questo ruolo non aggiunge penalità di posizione nel generatore. Le posizioni sul disegno non stabiliscono ruoli. La gara con `official=true` mantiene l’ordine delle formazioni ricevute. Il master può rivedere le proposte anche a presenze invariate. Ogni conferma esplicita salva la formazione scelta come ufficiale. La formazione salvata cambia solo alla conferma.
+
+Se le presenze non coincidono con la formazione, il master vede una disposizione temporanea dei presenti da 2 fino alla capienza. Ogni lato può avere al massimo metà dei presenti arrotondata per eccesso. Tra le soluzioni valide si minimizzano prima i cambi di colore e poi la differenza tra le medie dei rating. Si rispettano i vincoli privati anche con un numero dispari. In assenza di soluzioni, in soprannumero o per i giocatori si mostra l’elenco neutro. Nessun aggiornamento automatico delle formazioni ufficiali, dei turni o del link Watch.
 
 ## Struttura dei dati
 
@@ -96,7 +98,7 @@ Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQ
 
 ### Referto diretto del gruppo
 
-**Statistiche parziali dopo una rettifica.** Un'operazione amministrativa separata può convertire il singolo referto autorizzato nel formato 6 con `outcome=1` e `score=null`. Se mancavano i conteggi, `stats` rimane null. In presenza di conteggi tutte le righe diventano [null, assist, parate, recuperi]. Il primo valore indica gol sconosciuti. Lo zero rimane un dato misurato. L'esito sostituisce il contributo precedente. La gara conta per presenze, esiti e coppie. Il bilanciamento ignora tutte le sue azioni, compresi gli assist, perché il tabellino è incompleto. L’immagine mostra il solo esito. Salvare di nuovo il solo esito conserva le righe parziali. Per ripristinare un tabellino completo sono richiesti tutti i gol.
+**Rettifica della sola gara autorizzata.** Conservare le formazioni e la vittoria dei Bianchi nel formato 6 con `outcome=1`, `score=null` e `stats=null`. Gol e assist non entrano nelle schede né nel bilanciamento. Il contributo sostituisce quello precedente. Le righe parziali con gol sconosciuti di una precedente versione restano leggibili per compatibilità.
 
 **Rendimento nel profilo.** La percentuale di vittorie è arrotondata all’intero su tutte le presenze concluse. Calcolare separatamente i totali e il numero di gare con gol noti e con assist noti. Per ogni media dividere il totale per il suo numero di gare, con al massimo due decimali. Senza osservazioni mostrare un trattino. Esempio con due gare, [null, 1, 0, 0] e [2, 0, 0, 0], la media è 2 gol su una gara e 0,5 assist su due gare. Le medie descrivono il rendimento e non modificano il rating.
 
