@@ -36,8 +36,28 @@ for(const [i,id] of ids.entries()){
   r.data.matches={test:{...game,...publishReport(game,{p0:[1,0],p1:[0,0]})},solo:{...game,...publishOutcome(game,'a')}}
   await rpc('save',{data:r.data,revision:r.revision})
   await assert.rejects(rpc('save',{data:r.data,revision:r.revision}),/Dati cambiati/)
+  const current=await rpc()
+  await rpc('save',{revision:current.revision,data:{...current.data,active:'new',players:{...current.data.players,p2:{name:'Lia'},p3:{name:'Teo'}},matches:{...current.data.matches,new:{size:4,a:[],b:[]}}}})
+  const ready=await rpc()
+  await rpc('team-rules',{revision:ready.revision,pairs:[['p0','p1']]})
+  const withRules=await rpc()
+  assert.deepEqual(withRules.teamRules,[['p0','p1']])
+  assert.equal(Object.hasOwn(withRules.data,'teamRules'),false)
+  await assert.rejects(rpc('lineup',{revision:withRules.revision,mid:'new',a:['p0','p1'],b:['p2','p3'],imported:true}),/incompatibilit/)
+  await assert.rejects(rpc('lineup',{revision:ready.revision,mid:'new',a:['p0','p2'],b:['p1','p3'],imported:true}),/Dati cambiati/)
+  assert.equal((await rpc()).responses.new,undefined)
+  await rpc('lineup',{revision:withRules.revision,mid:'new',a:['p0','p2'],b:['p1','p3'],imported:true})
+  const saved=await rpc()
+  assert.equal(saved.responses.new.p3,'yes')
+  assert.equal(saved.data.matches.new.official,true)
+  await rpc('save',{revision:saved.revision,data:{...saved.data,active:'solo'}})
+
  }else{
   assert.deepEqual(r.data.matches.test.score,[1,0])
+  assert.equal(Object.hasOwn(r,'teamRules'),false)
+  await assert.rejects(rpc('team-rules',{revision:r.revision,pairs:[]}),/Operazione non consentita/)
+  await assert.rejects(rpc('lineup',{revision:r.revision,mid:'new',a:['p0','p2'],b:['p1','p3'],imported:true}),/Operazione non consentita/)
+
   assert.equal(r.data.matches.solo.stats,null)
   assert.equal(r.data.matches.solo.outcome,1)
   await assert.rejects(rpc('vote',{mid:'solo',value:'p1'}),/Operazione non consentita/)

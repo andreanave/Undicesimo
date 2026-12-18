@@ -1,7 +1,7 @@
 import {loginId,invitePassword,checkPassword} from './access.mjs?v=10'
-import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=17'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs'
+import {demo} from './engine.mjs?v=17'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -38,6 +38,7 @@ async function load(){
  if(json===previous)return
  previous=json
  if(data.gate)Object.assign(state,{data:{},me:null,admin:false,responses:{},votes:{}})
+ if(!data.admin)delete state.teamRules
  Object.assign(state,data)
  refresh()
 }
@@ -111,6 +112,23 @@ export async function updateData(fn){
  fn(copy)
  if(local)return write('data',copy)
  await change('save',{data:copy,revision:state.revision})
+}
+export async function saveTeamRules(pairs,revision){
+ if(!state.admin)throw Error('Operazione riservata al master.')
+ if(local)return write('teamRules',pairs)
+ return change('team-rules',{pairs,revision})
+}
+export async function saveConfirmedLineup(mid,teams,revision,imported){
+ if(!state.admin)throw Error('Operazione riservata al master.')
+ if(!local)return change('lineup',{mid,...teams,revision,imported})
+ const copy=structuredClone(state)
+ if(imported){
+  const replies=Object.fromEntries(Object.entries(copy.responses[mid]??{}).filter(([,v])=>v!=='yes'))
+  for(const id of [...teams.a,...teams.b])replies[id]='yes'
+  copy.responses[mid]=replies
+ }
+ Object.assign(copy.data.matches[mid],teams,{official:true})
+ saveLocalState(copy)
 }
 export async function saveProfile(id,patch){
  if(!id||state.me!==id)throw Error('Cambia prima il profilo attivo.')

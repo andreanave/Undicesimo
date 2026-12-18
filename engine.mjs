@@ -1,4 +1,4 @@
-import {outcome,startingRating,contribution,awardsFor,funCategories} from './match.mjs?v=13'
+import {outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=17'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -20,19 +20,24 @@ export function playerHistory(data,id){
 }
 export function stats(data,id){
  const p=data.players[id],games=playerHistory(data,id)
+ const reports=[0,0]
  let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,form=0,legacy=0,detailed=0
  games.forEach(game=>{
   const {result,row,mvp:award}=game
   marks+=game.marks
   badges+=game.awards.length
-  if(row){totals=totals.map((v,j)=>v+row[j]);detailed++}
+  if(row){
+   totals=totals.map((v,j)=>v+(row[j]??0))
+   for(const j of [0,1])if(Number.isInteger(row[j]))reports[j]++
+   if(Number.isInteger(row[0])&&Number.isInteger(row[1]))detailed++
+  }
   wins+=+(result>0)
   draws+=+(result===0)
   mvp+=+award
-  if(game.scoring===5)form+=contribution(game)
+  if(modernScoring(game.scoring))form+=contribution(game)
   else if(legacy<8)form+=contribution(game)*.82**legacy++
  })
- return {totals,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
+ return {totals,reports,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
 }
 export function teamOptions(data,players){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')

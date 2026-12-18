@@ -1,6 +1,6 @@
 # Registrare le azioni da Apple Watch
 
-Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. In classifica conta esclusivamente la vittoria.
+Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. Per i nuovi referti conta l’esito della squadra (+1, 0, −1). Il master salva il risultato da iPhone.
 
 ## Link fisso
 
@@ -21,7 +21,7 @@ Il link fisso è facoltativo. Con il comando rapido già funzionante basta sosti
 - **Link non valido o revocato** richiede di verificare il collegamento nel comando. Se serve, sostituiscilo dal master.
 - Se manca la connessione, riprova appena torna la rete. Non chiudere una pagina funzionante con azioni da trasferire. Se cambi formazione si apre un registro diverso.
 
-La prova con Comandi Rapidi sul Series 11 ha confermato il ritorno alla pagina dimostrativa e la persistenza dei conteggi durante l’allenamento. Per il link fisso resta da collaudare la lettura da Supabase sul dispositivo reale.
+La prova con Comandi Rapidi sul Series 11 ha confermato il ritorno alla pagina dimostrativa e la persistenza dei conteggi durante l’allenamento. Il master ha confermato sul Series 11 anche l’apertura del link generato tramite il comando rapido dal quadrante. Conservare il comando esistente. Per la PR 17 resta da verificare che lo stesso link mostri le nuove formazioni confermate e che il QR riporti la bozza corretta su iPhone.
 
 ## 1. Pagina da Messaggi
 

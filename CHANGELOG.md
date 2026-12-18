@@ -1,5 +1,38 @@
 # Registro del progetto
 
+## Migrazione per gruppi già configurati · `feat/presenze-e-bilanciamento`
+
+- Dopo la copia verificata, il file dedicato alla PR 17 aggiorna soltanto la colonna delle regole private e la funzione di gruppo. Confronta dati e permessi con la copia. La funzione viene confrontata con il codice del file di installazione durante il test.
+- Provati su PostgreSQL in memoria il blocco in assenza della copia o con dati cambiati, l’annullamento automatico dopo un errore simulato, la doppia esecuzione e il ripristino esplicito. Attendiamo la verifica sul progetto prima di unire il ramo. La rettifica dei punti rimane separata.
+
+## Verifica ripetibile del backup · `feat/presenze-e-bilanciamento`
+
+- Dopo l’errore 42P01 su `pr17_prova`, la verifica ricostruisce la riga del gruppo direttamente in memoria. Creazione e verifica sono nello stesso blocco SQL.
+- Una copia identica si può verificare più volte. La procedura si ferma se trova dati diversi o permessi anomali. Aggiunte prove PostgreSQL per questi casi e per la conservazione della copia originale. Resta da confermare l’esito nel SQL Editor del progetto.
+
+## Copia privata per la PR 17 · `feat/presenze-e-bilanciamento`
+
+- Aggiunti il salvataggio prima della migrazione e il ripristino condizionato alla parità dei dati. La copia rimane nello schema privato e la verifica restituisce solo conteggi, revisione ed esito.
+- Provati su PostgreSQL in memoria la ricostruzione della riga, il rifiuto della seconda copia, il ripristino della funzione, la mancata lettura dal giocatore e il blocco del ripristino dopo nuove scritture. Verifiche sul progetto reale ancora da completare.
+
+## Verifica su Apple Watch · `feat/presenze-e-bilanciamento`
+
+- Il master conferma che il link si apre dal quadrante tramite Comandi Rapidi sul Series 11. Aggiornate la guida Watch e la consegna. Per la PR 17 restano da provare le nuove formazioni e il passaggio della bozza su iPhone. Nessuna modifica al codice o al collegamento.
+
+## Rendimento e rettifica di un singolo referto · `feat/presenze-e-bilanciamento`
+
+- La scheda distingue gol mancanti e zero gol, mostra la percentuale di vittorie e indica il numero di gare su cui calcola ogni media. Aggiornati anche album, classifica e correzione manuale.
+- Preparata una rettifica separata per applicare la regola +1/−1 alla sola gara autorizzata. I gol contestati e il punteggio numerico diventano sconosciuti. Eventuali assist rimangono nel profilo. Le azioni della gara incompleta restano escluse dal bilanciamento. Il comando offline genera anche il ripristino, senza scrivere sul database.
+- Superati 54 test Node e le prove PostgreSQL in memoria, inclusi doppia applicazione bloccata e recupero della gara. Chromium con dati inventati a 320 e 390 px ha verificato anche le schede a 320 px. Nessuna rettifica sui dati reali. Seguire la [sequenza di rilascio](docs/CONTINUITA.md#sequenza-di-rilascio) e solo dopo la [procedura dedicata](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale). Restano le prove sui dispositivi fisici.
+
+## Presenze da elenco, squadre equilibrate e punteggio · `feat/presenze-e-bilanciamento`
+
+- Il master incolla i nomi dal gruppo e confronta le formazioni prima di salvare. Niente bot. Importazione e formazione si salvano insieme: chi era presente ma non è nella lista torna in attesa, chi aveva già risposto no e non è nella lista mantiene la sua risposta.
+- Il generatore usa rating, ruoli, gol e assist dai referti completi e risultati delle coppie recenti con poco peso quando lo storico è scarso. Le incompatibilità sono salvate separatamente dai dati comuni e accessibili solo al master. Le proposte e gli scambi non possono ignorarle.
+- Nuovi referti: vittoria +1, pareggio 0, sconfitta −1. Gol e assist non cambiano la classifica; le gare già salvate mantengono le regole originali.
+- Revisione della PR 17. Allineati il testo e l’anteprima di Solo esito alla formula del referto. Una correzione di versione 4 conserva i conteggi e la formula storica. Il vecchio salvataggio delle formazioni aperte verifica le incompatibilità. Gestiti anche giocatori senza maglia.
+- Superati 51 test Node, prove Chromium a 320 e 390 px con servizio simulato e prove di installazione, migrazione e ripristino in PostgreSQL in memoria. Produzione e dispositivi fisici da verificare. Seguire la [procedura di rilascio](docs/CONTINUITA.md#aggiornamento-della-pr-17) prima di unire la PR. Non ricaricare la rosa.
+
 ## Dalla convocazione alle squadre ufficiali · `feat/convocazioni-e-squadre`
 
 - Il master può ripartire dalla gara appena conclusa. L’app propone la settimana successiva e riprende ora, campo e capienza. Le risposte ripartono da zero. Aggiunti il conteggio dei posti, un promemoria WhatsApp e la copia del messaggio completo.

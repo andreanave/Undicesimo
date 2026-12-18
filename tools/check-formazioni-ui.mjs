@@ -1,0 +1,150 @@
+import {chromium} from 'playwright-core'
+import {spawn} from 'node:child_process'
+import {setTimeout as delay} from 'node:timers/promises'
+import assert from 'node:assert/strict'
+const port=18764,base='http://127.0.0.1:'+port
+const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'})
+let browser
+try{
+ for(let i=0;i<60;i++){
+  if(await fetch(base).then(r=>r.ok,()=>false))break
+  await delay(50)
+ }
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/bin/chromium',args:['--no-sandbox']})
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const failures=[]
+ page.on('pageerror',err=>failures.push(err.message))
+ await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort())
+ const players=Object.fromEntries(Array.from({length:12},(_,i)=>['x'+i,{name:'Giocatore finto '+(i+1),number:i+1,base:50,role:'Da definire'}]))
+ await page.addInitScript(data=>localStorage.setItem('undicesimo-rosa-v1',JSON.stringify(data)),{
+  admin:true,me:null,ratingVersion:2,avatarVersion:1,
+  data:{players,matches:{demo:{date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,a:[],b:[]}},active:'demo'},
+  responses:{demo:{x11:'no'}},votes:{}
+ })
+ await page.goto(base+'/?demo=1')
+ await page.getByRole('button',{name:'Incompatibilità private'}).click()
+ await page.getByLabel('Coppie').fill('#1 / #2')
+ await page.getByRole('button',{name:'Salva regole'}).click()
+ await page.getByRole('button',{name:'Incolla i presenti'}).click()
+ await page.getByLabel('Presenti',{exact:true}).fill(Array.from({length:10},(_,i)=>'#'+(i+1)).join('\n'))
+ await page.getByRole('button',{name:'Vedi le squadre'}).click()
+ await page.getByRole('heading',{name:'Prepara le squadre'}).waitFor()
+ const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('undicesimo-rosa-v1')))
+ assert.deepEqual((await read()).responses.demo,{x11:'no'})
+ const a=await page.locator('.draft-teams [data-side="a"]').evaluateAll(bs=>bs.map(b=>b.dataset.id))
+ const b=await page.locator('.draft-teams [data-side="b"]').evaluateAll(bs=>bs.map(b=>b.dataset.id))
+ assert.equal(a.length,5);assert.equal(b.length,5)
+ assert.notEqual(a.includes('x0'),a.includes('x1'))
+ await page.getByRole('button',{name:'Conferma squadre'}).click()
+ await page.getByRole('heading',{name:'Squadre ufficiali'}).waitFor()
+ const saved=await read()
+ assert.deepEqual(saved.data.matches.demo.a,a)
+ assert.deepEqual(saved.data.matches.demo.b,b)
+ assert.equal(saved.responses.demo.x11,'no')
+ assert.equal(Object.values(saved.responses.demo).filter(x=>x==='yes').length,10)
+ assert.deepEqual(failures,[])
+ console.log('OK interfaccia a 390 px: lista fittizia, regola privata, nessuna scrittura in anteprima, due squadre da cinque e conferma')
+ // Secondo contesto con RPC simulate, senza scritture verso l'esterno.
+ const mobile=await browser.newPage({viewport:{width:320,height:780},isMobile:true,hasTouch:true})
+ mobile.setDefaultTimeout(5000)
+ mobile.on('pageerror',err=>failures.push(err.message))
+ const state={admin:true,uid:'staff',me:null,gate:null,revision:12,teamRules:[['x0','x1']],
+  data:{players,matches:{game:{date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,a:[],b:[]}},active:'game'},
+  responses:{game:{x11:'no',x10:'yes'}}}
+ const writes=[]
+ await mobile.exposeFunction('rpcDemo',({action,payload})=>{
+  if(action==='read')return {data:state}
+  writes.push(action)
+  if(action!=='lineup'||!payload.imported||payload.revision!==12)throw Error('Scrittura inattesa')
+  const {a,b}=payload
+  Object.assign(state.data.matches.game,{a,b,official:true})
+  state.responses.game=Object.fromEntries([...a,...b].map(id=>[id,'yes']))
+  state.revision++
+  return {data:true}
+ })
+ await mobile.route('**/*',route=>{
+  const url=route.request().url()
+  if(url.startsWith(base+'/'))return route.continue()
+  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+   contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
+   body:`export const createClient=()=>({
+    auth:{getSession:async()=>({data:{session:{user:{id:'staff'}}}}),onAuthStateChange:()=>{}},
+    rpc:(_,args)=>window.rpcDemo(args)})`
+  })
+  return route.abort()
+ })
+ await mobile.goto(base+'/')
+ const paste=async()=>{
+  await mobile.locator('[data-act="paste-attendance"]').click()
+  await mobile.locator('[name="players"]').fill(Array.from({length:10},(_,i)=>'#'+(i+1)).join('\n'))
+  await mobile.getByText('Vedi le squadre',{exact:true}).click()
+  await mobile.locator('.draft-teams').waitFor()
+ }
+ const close=()=>mobile.locator('dialog[open] [data-act="close"]').click()
+ await paste()
+ await close()
+ assert.deepEqual(writes,[])
+ await paste()
+ assert.deepEqual(writes,[])
+ await mobile.getByText('Conferma squadre',{exact:true}).click()
+ await mobile.locator('dialog[open]').waitFor({state:'detached'})
+ assert.deepEqual(writes,['lineup'])
+ await mobile.locator('.teams [data-act="result"]').click()
+ const preview=async(side,points)=>{
+  await mobile.locator('[name=side][value='+side+']').check()
+  const labels=await mobile.locator('.award-list b').allTextContents()
+  assert.deepEqual(labels,points.map((n,i)=>(i?'Neri':'Bianchi')+' · '+n+' a testa'))
+ }
+ await preview('a',['+1','-1'])
+ await preview('b',['-1','+1'])
+ await preview('draw',['0','0'])
+ await close()
+ Object.assign(state.data.matches.game,{done:true,outcome:1,scoring:5,stats:null,score:null})
+ await mobile.reload()
+ await mobile.getByText('Correggi referto',{exact:true}).click()
+ await preview('a',['+1','0'])
+ await close()
+ const game=state.data.matches.game
+ const id=game.b[0]
+ game.scoring=6
+ game.stats=Object.fromEntries([...game.a,...game.b].map(x=>[x,[null,x===id?1:0,0,0]]))
+ await mobile.reload()
+ await mobile.getByText('Correggi referto',{exact:true}).click()
+ await preview('a',['+1','-1'])
+ await mobile.locator('[data-act="detailed"]').click()
+ await mobile.locator('[name="'+id+'-0"]').waitFor()
+ assert.equal(await mobile.locator('[name="'+id+'-0"]').inputValue(),'')
+ assert.equal(await mobile.locator('[name="'+id+'-1"]').inputValue(),'1')
+ await close()
+ state.admin=false
+ state.me='x0'
+ delete state.teamRules
+ await mobile.reload()
+ const playerSelector='[data-act="profile '+id+'"]'
+ await mobile.locator(playerSelector).first().waitFor()
+ assert.doesNotMatch(await mobile.locator('main').innerText(),/null gol|[0-9]+ gol/i)
+ await mobile.locator(playerSelector).first().click()
+ const profile=mobile.locator('dialog[open]')
+ await profile.locator('.performance').waitFor()
+ assert.deepEqual(await profile.locator('.numbers:not(.performance) b').allTextContents(),['1','0','0','1','–','1'])
+ assert.deepEqual(await profile.locator('.performance b').allTextContents(),['0%','–','1'])
+ assert.match(await profile.locator('[data-act="report game"]').innerText(),/1 assist · -1 pt/)
+ assert.equal(await profile.evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+ await close()
+ await mobile.locator('[data-act="page 3"]').click()
+ assert.doesNotMatch(await mobile.locator(playerSelector).innerText(),/gol/i)
+ await mobile.locator('[data-act="page 1"]').click()
+ assert.equal(await mobile.locator(playerSelector+' .mini-stats b').nth(1).innerText(),'–')
+ console.log('OK scheda, classifica, album e correzione senza gol a 320 px')
+ await mobile.locator('[data-act="page 0"]').click()
+ delete state.data.matches.game.done
+ await mobile.reload()
+ await mobile.locator('.callup').waitFor()
+ assert.equal(await mobile.locator('[data-act="private-rules"],[data-act="paste-attendance"]').count(),0)
+ assert.deepEqual(writes,['lineup'])
+ assert.deepEqual(failures,[])
+ console.log('OK gruppo simulato a 320 px, anteprima senza RPC di scrittura, conferma unica, esiti v5/v6 e vista giocatore')
+}finally{
+ await browser?.close()
+ server.kill()
+}

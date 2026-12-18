@@ -150,8 +150,10 @@ export function finalize(game,box,decisions){
 }
 
 // Dal formato 5 il risultato può essere noto anche senza tabellino.
-export const directReport=game=>game.scoring===4||game.scoring===5
-export const outcomeOnly=game=>game.scoring===5&&game.score===null
+export const modernScoring=scoring=>scoring===5||scoring===6
+export const reportScoring=game=>game.scoring===4||game.scoring===5?game.scoring:6
+export const directReport=game=>game.scoring===4||modernScoring(game.scoring)
+export const outcomeOnly=game=>modernScoring(game.scoring)&&game.score===null
 export const outcome=game=>outcomeOnly(game)?game.outcome:Math.sign(game.score[0]-game.score[1])
 export function resultLabel(game){
  if(!outcomeOnly(game))return 'Bianchi '+game.score.join(' – ')+' Neri'
@@ -165,15 +167,17 @@ function checkTeams(match){
 }
 export function publishOutcome(match,side){
  checkTeams(match)
+ if(reportScoring(match)===4)throw Error('Questo referto storico richiede i conteggi.')
  if(!['a','b','draw'].includes(side))throw Error('Scegli una squadra o il pareggio.')
- return {done:true,scoring:5,outcome:side==='a'?1:side==='b'?-1:0,score:null,stats:null}
+ const stats=outcomeOnly(match)?match.stats??null:null
+ return {done:true,scoring:reportScoring(match),outcome:side==='a'?1:side==='b'?-1:0,score:null,stats}
 }
 export function publishReport(match,rows){
  const players=checkTeams(match)
  if(Object.keys(rows).length!==players.length||players.some(id=>!Array.isArray(rows[id])))throw Error('Controlla le formazioni.')
  const score=recordedScore(match,rows)
  const stats=Object.fromEntries(players.map(id=>[id,[rows[id][0],rows[id][1],0,0]]))
- return {stats,score,done:true,scoring:5,outcome:Math.sign(score[0]-score[1])}
+ return {stats,score,done:true,scoring:reportScoring(match),outcome:Math.sign(score[0]-score[1])}
 }
 
 // Frammento privato di anteprima. I due gruppi devono corrispondere alle formazioni salvate.
@@ -193,6 +197,7 @@ export function reportDraft(match,parts){
 }
 
 export function contribution({result,row,votes,marks,scoring,awards=[]}){
+ if(scoring===6)return result>0?1:result<0?-1:0
  if(scoring===5)return result>0?1:0
  if(scoring===4)return result+Math.min(1.5,row[0]*.5)+row[1]*.25
  if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)

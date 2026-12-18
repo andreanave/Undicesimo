@@ -89,16 +89,20 @@ La stessa funzione disegna il volto SVG in miniatura e sulla figurina. Le modifi
 
 1. **Convocazione.** Data locale `date` in formato AAAA-MM-GG, ora `time` in HH:mm, campo `place`, capienza pari `size` tra 4 e 16, liste `a` e `b` vuote. La proprietà `done` deve essere assente. Il server distingue l’assenza dalla presenza con valore falso.
 2. **Formazioni.** Le liste contengono gli ID dei Bianchi e dei Neri. Le risposte possono ancora cambiare. Se i presenti non corrispondono più alle formazioni, l’interfaccia chiede di rigenerare prima di aprire il referto.
-3. **Risultato confermato.** `done=true`. Nei referti con conteggi ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Bianchi, somma gol Neri]. Con `scoring: 4` o `scoring: 5` la gara termina qui. Nei formati con votazione `eligible` associa a ogni partecipante il valore true e il voto è aperto se manca `tally`.
+3. **Risultato confermato.** `done=true`. Nei referti con conteggi ogni partecipante ha una riga di `stats` nell’ordine fisso [gol, assist, parate, recuperi], quattro interi tra 0 e 99. `score` contiene [somma gol Bianchi, somma gol Neri]. Con `scoring: 4`, `scoring: 5` o `scoring: 6` la gara termina qui. Nei formati con votazione `eligible` associa a ogni partecipante il valore true e il voto è aperto se manca `tally`.
 4. **Voto chiuso.** `tally` associa a ogni partecipante il totale dei voti. Valori mancanti negli esempi storici equivalgono a zero. Le regole del premio dipendono dalla versione del referto. Nessun titolo se tutti hanno zero voti.
 
 Il generatore e i moduli applicano i vincoli sportivi nel client. La funzione SQL considera attendibile l’organizzatore quando salva l’intero documento. Per un’importazione verificare riferimenti, dimensioni, disgiunzione delle squadre e somme prima di scrivere.
 
 ### Referto diretto del gruppo
 
-Il formato corrente usa `scoring: 5`. Il master sceglie l’esito o registra le azioni confermate. Nel primo caso `score` e `stats` sono null e `outcome` indica 1 per la vittoria dei Bianchi, −1 per quella dei Neri, 0 per il pareggio. Il segno indica il colore, indipendentemente dai punti. Il collegamento `#esito/ID_GARA/a` precompila Bianchi, con `b` per Neri e `draw` per il pareggio. Non salva automaticamente. La gara conta nello storico delle presenze, esiti e coppie. Senza statistiche le schede mostrano trattini al posto di gol e assist se non ci sono altri referti con conteggi.
+**Statistiche parziali dopo una rettifica.** Un'operazione amministrativa separata può convertire il singolo referto autorizzato nel formato 6 con `outcome=1` e `score=null`. Se mancavano i conteggi, `stats` rimane null. In presenza di conteggi tutte le righe diventano [null, assist, parate, recuperi]. Il primo valore indica gol sconosciuti. Lo zero rimane un dato misurato. L'esito sostituisce il contributo precedente. La gara conta per presenze, esiti e coppie. Il bilanciamento ignora tutte le sue azioni, compresi gli assist, perché il tabellino è incompleto. L’immagine mostra il solo esito. Salvare di nuovo il solo esito conserva le righe parziali. Per ripristinare un tabellino completo sono richiesti tutti i gol.
 
-In un referto completo di versione 5 o storica 4 l’esito si ricava dalla differenza fra i gol. Una correzione esplicita salvata dal master usa il formato corrente e sostituisce il referto della stessa gara. La riga è [gol, assist, 0, 0]. Le due squadre devono avere la stessa dimensione, senza duplicati. Gli assist totali non superano i gol della squadra e ogni giocatore può assistere solo i compagni. Non si creano `eligible`, `tally` o `judgments`. Senza `eligible` la funzione SQL rifiuta il voto. I referti storici conservano versione, regole e accesso ai risultati precedenti. Il radar a sei assi resta legato alle gare di versione 3.
+**Rendimento nel profilo.** La percentuale di vittorie è arrotondata all’intero su tutte le presenze concluse. Calcolare separatamente i totali e il numero di gare con gol noti e con assist noti. Per ogni media dividere il totale per il suo numero di gare, con al massimo due decimali. Senza osservazioni mostrare un trattino. Esempio con due gare, [null, 1, 0, 0] e [2, 0, 0, 0], la media è 2 gol su una gara e 0,5 assist su due gare. Le medie descrivono il rendimento e non modificano il rating.
+
+Il formato corrente usa `scoring: 6`. Le gare senza conteggi sono supportate dal formato 5. Il master sceglie l’esito o registra le azioni confermate. Nel primo caso `score` e `stats` sono null e `outcome` indica 1 per la vittoria dei Bianchi, −1 per quella dei Neri, 0 per il pareggio. Il segno indica il colore, indipendentemente dai punti. Il collegamento `#esito/ID_GARA/a` precompila Bianchi, con `b` per Neri e `draw` per il pareggio. Non salva automaticamente. La gara conta nello storico delle presenze, esiti e coppie. Senza statistiche le schede mostrano trattini al posto di gol e assist se non ci sono altri referti con conteggi.
+
+In un referto completo di versione 4, 5 o 6 l’esito si ricava dalla differenza fra i gol. Una correzione esplicita del master mantiene la versione della gara. Il formato 4 richiede i conteggi perché usa gol e assist per calcolare i punti. La riga è [gol, assist, 0, 0]. Le due squadre devono avere la stessa dimensione, senza duplicati. Gli assist totali non superano i gol della squadra e ogni giocatore può assistere solo i compagni. Non si creano `eligible`, `tally` o `judgments`. Senza `eligible` la funzione SQL rifiuta il voto. I referti storici conservano versione, regole e accesso ai risultati precedenti. Il radar a sei assi resta legato alle gare di versione 3.
 
 Il frammento facoltativo `#referto/ID_GARA/BIANCHI/NERI` apre una bozza per il master. Ogni gruppo elenca le triple `ID:GOL:ASSIST` separate da virgole. Esempio inventato `#referto/g1/a:2:0,b:0:1/c:1:0,d:0:0`. Usare un link privato, perché i dati della bozza sono leggibili nel frammento. Ogni partecipante deve comparire una volta nella squadra corretta. Non si salva nulla aprendo il link. Se il referto esiste, viene mostrato solo il risultato salvato. Una correzione esplicita sostituisce le statistiche sulla stessa gara, con verifica dello stato e della revisione. La classifica è ricalcolata dallo storico.
 
@@ -120,7 +124,7 @@ La memoria locale usa `undicesimo-polso-` seguito dall’identificatore. Può no
 
 ### Immagine di fine partita
 
-La funzione `matchSummary` riceve un referto diretto di versione 4 o 5 già validato. Con il solo esito si omettono punteggio numerico e statistiche individuali. La bozza usa una copia temporanea dei conteggi del modulo, senza modificare lo stato o chiamare `save`. Dopo la registrazione si usano i dati della partita salvata. Le gare storiche e la demo mantengono la condivisione testuale. Il disegno distingue vittoria dei Bianchi, vittoria dei Neri e pareggio.
+La funzione `matchSummary` riceve un referto diretto di versione 4, 5 o 6 già validato. Con il solo esito si omettono punteggio numerico e statistiche individuali. La bozza usa una copia temporanea dei conteggi del modulo, senza modificare lo stato o chiamare `save`. Dopo la registrazione si usano i dati della partita salvata. Le gare storiche e la demo mantengono la condivisione testuale. Il disegno distingue vittoria dei Bianchi, vittoria dei Neri e pareggio.
 
 L’immagine PNG da 1080 × 1800 px include data, ora, campo, punteggio, nomi della rosa, gol, assist e punti della singola partita calcolati con `contribution`. Nessun arrotondamento del rating è applicato ai punti mostrati. L’ordine interno a ciascun colore è decrescente per punti, poi per gol, poi segue la formazione. La dicitura **Da confermare** e il suffisso `-bozza` distinguono le bozze. Il file non include link, identificativi, dati fisici o credenziali.
 
@@ -155,10 +159,12 @@ Le gare precedenti con versione 2 o senza versione mantengono l’MVP unico per 
 
 ## Calcolo del rating
 
-Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico concluso del giocatore. Per la componente storica della forma ordinare solo le gare precedenti alla versione 5 per data decrescente. A parità di data il codice conserva l’ordine di ingresso, senza usare l’ora. Una migrazione deve fissare un ordine compatibile. Considerare solo le prime otto, con indice i da 0 a 7.
+Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico concluso del giocatore. Per la componente storica della forma ordinare solo le gare con versione precedente alla 5 per data decrescente. A parità di data il codice conserva l’ordine di ingresso, senza usare l’ora. Una migrazione deve fissare un ordine compatibile. Considerare solo le prime otto, con indice i da 0 a 7.
 
 ```text
 esito = 1 se vittoria, 0 se pareggio, -1 se sconfitta
+per scoring = 6
+  contributo = esito
 per scoring = 5
   contributo = 1 se il giocatore ha vinto, altrimenti 0
 per scoring = 4
@@ -174,7 +180,7 @@ per scoring = 2
 per gare precedenti senza scoring
   azioni = min(3, 0.85 × gol + 0.75 × assist + 0.23 × parate + 0.43 × recuperi)
   contributo = 1.6 × esito + azioni - 1 + min(2, 0.65 × voti MVP)
-forma = somma dei contributi della versione 5 + somma storica di contributo × 0.82^i
+forma = somma dei contributi delle versioni 5 e 6 + somma storica di contributo × 0.82^i
 rating = limita tra 1 e 99 il valore floor(base + forma + 0.5)
 ```
 
@@ -202,6 +208,8 @@ Proporre la prima data dello stesso giorno della settimana strettamente successi
 Il promemoria del master richiede almeno un posto libero e una persona in attesa. Mostra il numero dei presenti e dei posti mancanti senza elencare chi deve rispondere. Il messaggio normale include le squadre ufficiali solo se i presenti coincidono con le formazioni salvate. Entrambi includono il link della gara, senza chiave del Watch. WhatsApp si apre solo su richiesta e l’utente sceglie i destinatari.
 
 ## Generazione delle squadre
+
+La procedura seguente descrive il generatore storico di compatibilità (`teamOptions`). Per i gruppi aggiornati si applica [Generazione per il gruppo](#generazione-per-il-gruppo).
 
 1. Prendere i presenti nell’ordine della rosa. L’interfaccia rifiuta presenze oltre la capienza. Il motore richiede un numero pari tra 4 e 16.
 2. Esaminare tutte le divisioni a metà mantenendo il primo giocatore nei Bianchi. Per gli altri tentare prima Bianchi e poi Neri. Questo evita di contare due volte la stessa divisione a colori invertiti.
@@ -236,3 +244,13 @@ Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase
 Le scritture bloccano la riga del gruppo durante la transazione. Save, profile, reply e close incrementano revision, così come la registrazione privata di un account. Il voto registra la partecipazione in `voted(match_id, player)` e incrementa `counts(match_id, candidate, total)`. Le rispettive chiavi primarie sono le prime due colonne. Chiudere la gara conserva entrambe le tabelle.
 
 Le tabelle hanno RLS attiva e lo schema privato non è accessibile ai ruoli del client. La funzione con privilegi del proprietario verifica i permessi. L’organizzatore rimane una figura di fiducia. Non esiste una tabella con il collegamento diretto votante-candidato, ma tempi, log e piccoli numeri possono rendere deducibili alcune scelte. Il formato locale precedente conserva l’associazione diretta nel browser.
+
+### Generazione per il gruppo
+
+La lista importata deve corrispondere alla capienza. Un nome o soprannome identifica una persona solo se univoco. Si può usare anche #numero. La pagina mantiene la bozza in memoria. Solo la conferma chiama `lineup` con ID gara, squadre, revisione e flag `imported`. Con l’importazione, i presenti esclusi tornano in attesa, gli assenti esclusi restano assenti. Senza importazione il server richiede che gli ID coincidano con tutti e soli i presenti. Il salvataggio è atomico.
+
+`team-rules` accetta dal master un elenco di coppie di ID diversi esistenti, con controllo di revisione. La colonna `club.team_rules` è separata da `data`. Solo la lettura del master include `teamRules`. Il Watch e i profili dei giocatori non ricevono le regole. Generazione, scambi e salvataggio verificano le incompatibilità. Anche il comando storico `save` verifica le nuove formazioni della gara aperta. Se nessuna suddivisione è possibile, la proposta si interrompe.
+
+Il generatore considera le ultime otto gare concluse del gruppo, dalla più recente. Per un giocatore contano solo le gare giocate con una riga di gol e assist valida per ciascun partecipante. Sommare per queste gare `0,8 × min(gol, 3) + 0,45 × min(assist, 3)` e dividere per il numero di gare valide più 3. Aggiungere questo valore al rating solo durante la generazione.
+
+Per ogni coppia considerare le sole partite da compagni. Il peso di una gara di indice i nello storico del gruppo è `0,85^i`, partendo da zero. Dividere la somma degli esiti pesati dal lato della coppia per la somma dei pesi più 4. Sommare i valori delle coppie interne a ciascuna squadra una volta sola. Il costo è la differenza assoluta di forza complessiva, più due volte le differenze assolute di numerosità dei tre ruoli definiti, più 1,2 volte la differenza assoluta fra le somme delle coppie. Mantenere il primo presente nei Bianchi ed esplorare tutte le divisioni pari ammesse. Mostrare al massimo dieci soluzioni entro il minimo più 6, ordinate per costo crescente.
