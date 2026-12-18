@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Rendimento e rettifica di un singolo referto · `feat/presenze-e-bilanciamento`
+
+- La scheda distingue gol mancanti e zero gol, mostra la percentuale di vittorie e indica il numero di gare su cui calcola ogni media. Aggiornati anche album, classifica e correzione manuale.
+- Preparata una rettifica separata per applicare la regola +1/−1 alla sola gara autorizzata. I gol contestati e il punteggio numerico diventano sconosciuti. Eventuali assist rimangono nel profilo. Le azioni della gara incompleta restano escluse dal bilanciamento. Il comando offline genera anche il ripristino, senza scrivere sul database.
+- Superati 54 test Node e le prove PostgreSQL in memoria, inclusi doppia applicazione bloccata e recupero della gara. Chromium con dati inventati a 320 e 390 px ha verificato anche le schede a 320 px. Nessuna rettifica sui dati reali. Seguire la [sequenza di rilascio](docs/CONTINUITA.md#sequenza-di-rilascio) e solo dopo la [procedura dedicata](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale). Restano le prove sui dispositivi fisici.
+
 ## Presenze da elenco, squadre equilibrate e punteggio · `feat/presenze-e-bilanciamento`
 
 - Il master incolla i nomi dal gruppo e confronta le formazioni prima di salvare. Niente bot. Importazione e formazione si salvano insieme: chi era presente ma non è nella lista torna in attesa, chi aveva già risposto no e non è nella lista mantiene la sua risposta.

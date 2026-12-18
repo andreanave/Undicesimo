@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {stats} from '../engine.mjs'
+import {prepare} from './rettifica.mjs'
 
 const before=execFileSync('git',['show','7386c15678a73a46d14f2820bed76fd33ab58e03:supabase.sql'],{encoding:'utf8'})
 const after=readFileSync('supabase.sql','utf8')
@@ -83,5 +84,25 @@ try{
  await run('reset role;set role anon')
  await assert.rejects(call())
  assert.deepEqual(await readWatch(),originalWatch)
+ // Operazione separata dalla migrazione. Prova di andata e ritorno su un referto con conteggi.
+ await run('reset role')
+ const saved=await snapshot()
+ const {next,apply,restore}=prepare(classic,{id:'classic',date:classic.date,whites:classic.a,blacks:classic.b})
+ const readClub=()=>get('select to_jsonb(c) from spogliatoio.club c where id=1')
+ const initial=await readClub()
+ await run(apply)
+ const corrected=await readClub()
+ assert.deepEqual(corrected,{...initial,revision:initial.revision+1,data:{...data,matches:{...data.matches,classic:next}}})
+ assert.deepEqual(Object.keys(players).map(id=>stats(corrected.data,id).rating),[52,52,49,49])
+ assert.deepEqual(stats(corrected.data,'b').totals,[0,1,0,0])
+ await assert.rejects(run(apply),/Gara cambiata/)
+ await run('rollback')
+ assert.deepEqual(await readClub(),corrected)
+ await run(restore)
+ assert.deepEqual(await readClub(),{...initial,revision:initial.revision+2})
+ saved['spogliatoio.club'][0].revision+=2
+ assert.deepEqual(await snapshot(),saved)
+ assert.deepEqual(await readWatch(),originalWatch)
+ console.log('OK rettifica separata, nessun duplicato, ripristino della singola gara')
  console.log('OK aggiornamento da main, dati invariati, ripristino, seconda installazione, permessi, Watch e vincoli')
 }finally{await db.close()}

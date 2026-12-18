@@ -104,9 +104,39 @@ try{
  await mobile.getByText('Correggi referto',{exact:true}).click()
  await preview('a',['+1','0'])
  await close()
+ const game=state.data.matches.game
+ const id=game.b[0]
+ game.scoring=6
+ game.stats=Object.fromEntries([...game.a,...game.b].map(x=>[x,[null,x===id?1:0,0,0]]))
+ await mobile.reload()
+ await mobile.getByText('Correggi referto',{exact:true}).click()
+ await preview('a',['+1','-1'])
+ await mobile.locator('[data-act="detailed"]').click()
+ await mobile.locator('[name="'+id+'-0"]').waitFor()
+ assert.equal(await mobile.locator('[name="'+id+'-0"]').inputValue(),'')
+ assert.equal(await mobile.locator('[name="'+id+'-1"]').inputValue(),'1')
+ await close()
  state.admin=false
  state.me='x0'
  delete state.teamRules
+ await mobile.reload()
+ const playerSelector='[data-act="profile '+id+'"]'
+ await mobile.locator(playerSelector).first().waitFor()
+ assert.doesNotMatch(await mobile.locator('main').innerText(),/null gol|[0-9]+ gol/i)
+ await mobile.locator(playerSelector).first().click()
+ const profile=mobile.locator('dialog[open]')
+ await profile.locator('.performance').waitFor()
+ assert.deepEqual(await profile.locator('.numbers:not(.performance) b').allTextContents(),['1','0','0','1','–','1'])
+ assert.deepEqual(await profile.locator('.performance b').allTextContents(),['0%','–','1'])
+ assert.match(await profile.locator('[data-act="report game"]').innerText(),/1 assist · -1 pt/)
+ assert.equal(await profile.evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+ await close()
+ await mobile.locator('[data-act="page 3"]').click()
+ assert.doesNotMatch(await mobile.locator(playerSelector).innerText(),/gol/i)
+ await mobile.locator('[data-act="page 1"]').click()
+ assert.equal(await mobile.locator(playerSelector+' .mini-stats b').nth(1).innerText(),'–')
+ console.log('OK scheda, classifica, album e correzione senza gol a 320 px')
+ await mobile.locator('[data-act="page 0"]').click()
  delete state.data.matches.game.done
  await mobile.reload()
  await mobile.locator('.callup').waitFor()

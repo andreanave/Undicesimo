@@ -169,7 +169,8 @@ export function publishOutcome(match,side){
  checkTeams(match)
  if(reportScoring(match)===4)throw Error('Questo referto storico richiede i conteggi.')
  if(!['a','b','draw'].includes(side))throw Error('Scegli una squadra o il pareggio.')
- return {done:true,scoring:reportScoring(match),outcome:side==='a'?1:side==='b'?-1:0,score:null,stats:null}
+ const stats=outcomeOnly(match)?match.stats??null:null
+ return {done:true,scoring:reportScoring(match),outcome:side==='a'?1:side==='b'?-1:0,score:null,stats}
 }
 export function publishReport(match,rows){
  const players=checkTeams(match)
