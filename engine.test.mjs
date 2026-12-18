@@ -511,3 +511,32 @@ test('Nuove gare: vittoria +1, sconfitta -1, pareggio 0; nessun ricalcolo dello 
  assert.equal(publishOutcome(old,'b').scoring,5)
  assert.equal(matchSummary(old,rosterTest).teams[1][0].points,0)
 })
+
+test('Le correzioni mantengono versione e punti originali anche nei referti con gol',()=>{
+ const rows={a:[2,0],b:[0,1],c:[0,0],d:[0,0]}
+ for(const scoring of [4,5,6]){
+  const game={...simple,done:true,scoring}
+  const corrected={...game,...publishReport(game,rows)}
+  assert.equal(corrected.scoring,scoring)
+  const summary=matchSummary(corrected,rosterTest)
+  assert.equal(summary.teams[0][0].points,scoring===4?2:1)
+  assert.equal(summary.teams[1][0].points,scoring===5?0:-1)
+  if(scoring===4)assert.throws(()=>publishOutcome(game,'a'),/conteggi/)
+  else assert.equal(publishOutcome(game,'a').scoring,scoring)
+ }
+})
+test('Con storico misto un nuovo referto aggiunge solo il suo esito',()=>{
+ const rows={a:[2,0],b:[0,1],c:[0,0],d:[0,0]}
+ const data={players:rosterTest,matches:{
+  classic:{...simple,date:'2030-01-01',...publishReport({...simple,scoring:4},rows)},
+  old:{...simple,date:'2030-01-08',...publishOutcome({...simple,scoring:5},'a')}
+ }}
+ const before=structuredClone(data)
+ const ratings=()=>ids(simple).map(id=>stats(data,id).rating)
+ const initial=ratings()
+ data.matches.new={...simple,date:'2030-01-15',...publishOutcome(simple,'b')}
+ assert.deepEqual(ratings(),initial.map((n,i)=>n+(i<2?-1:1)))
+ delete data.matches.new
+ assert.deepEqual(data,before)
+ assert.deepEqual(ratings(),initial)
+})

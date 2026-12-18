@@ -122,6 +122,17 @@ begin
   update spogliatoio.club set data=jsonb_set(data,array['players',me],profile),revision=revision+1 where id=1;
  elsif action='save' and admin and jsonb_typeof(payload->'data')='object' then
   if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;
+  -- Anche i client precedenti usano save per modificare le squadre.
+  -- Un aggiornamento estraneo alle formazioni non invalida le gare già salvate.
+  mid:=payload->'data'->>'active';
+  game:=payload->'data'->'matches'->mid;
+  if game is not null and (game->'a' is distinct from c.data->'matches'->mid->'a'
+     or game->'b' is distinct from c.data->'matches'->mid->'b'
+     or mid is distinct from c.data->>'active') and not (game ? 'done')
+     and exists (select 1 from jsonb_array_elements(c.team_rules) p(pair)
+      where (game->'a' ? (pair->>0) and game->'a' ? (pair->>1))
+         or (game->'b' ? (pair->>0) and game->'b' ? (pair->>1)))
+   then raise exception 'La formazione viola una regola di incompatibilità'; end if;
   update spogliatoio.club set data=payload->'data',revision=revision+1 where id=1;
  elsif action='team-rules' and admin then
   if (payload->>'revision')::bigint is distinct from c.revision then raise exception 'Dati cambiati, riprova'; end if;

@@ -44,6 +44,76 @@ try{
  assert.equal(Object.values(saved.responses.demo).filter(x=>x==='yes').length,10)
  assert.deepEqual(failures,[])
  console.log('OK interfaccia a 390 px: lista fittizia, regola privata, nessuna scrittura in anteprima, due squadre da cinque e conferma')
+ // Secondo contesto con RPC simulate, senza scritture verso l'esterno.
+ const mobile=await browser.newPage({viewport:{width:320,height:780},isMobile:true,hasTouch:true})
+ mobile.setDefaultTimeout(5000)
+ mobile.on('pageerror',err=>failures.push(err.message))
+ const state={admin:true,uid:'staff',me:null,gate:null,revision:12,teamRules:[['x0','x1']],
+  data:{players,matches:{game:{date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,a:[],b:[]}},active:'game'},
+  responses:{game:{x11:'no',x10:'yes'}}}
+ const writes=[]
+ await mobile.exposeFunction('rpcDemo',({action,payload})=>{
+  if(action==='read')return {data:state}
+  writes.push(action)
+  if(action!=='lineup'||!payload.imported||payload.revision!==12)throw Error('Scrittura inattesa')
+  const {a,b}=payload
+  Object.assign(state.data.matches.game,{a,b,official:true})
+  state.responses.game=Object.fromEntries([...a,...b].map(id=>[id,'yes']))
+  state.revision++
+  return {data:true}
+ })
+ await mobile.route('**/*',route=>{
+  const url=route.request().url()
+  if(url.startsWith(base+'/'))return route.continue()
+  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+   contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
+   body:`export const createClient=()=>({
+    auth:{getSession:async()=>({data:{session:{user:{id:'staff'}}}}),onAuthStateChange:()=>{}},
+    rpc:(_,args)=>window.rpcDemo(args)})`
+  })
+  return route.abort()
+ })
+ await mobile.goto(base+'/')
+ const paste=async()=>{
+  await mobile.locator('[data-act="paste-attendance"]').click()
+  await mobile.locator('[name="players"]').fill(Array.from({length:10},(_,i)=>'#'+(i+1)).join('\n'))
+  await mobile.getByText('Vedi le squadre',{exact:true}).click()
+  await mobile.locator('.draft-teams').waitFor()
+ }
+ const close=()=>mobile.locator('dialog[open] [data-act="close"]').click()
+ await paste()
+ await close()
+ assert.deepEqual(writes,[])
+ await paste()
+ assert.deepEqual(writes,[])
+ await mobile.getByText('Conferma squadre',{exact:true}).click()
+ await mobile.locator('dialog[open]').waitFor({state:'detached'})
+ assert.deepEqual(writes,['lineup'])
+ await mobile.locator('.teams [data-act="result"]').click()
+ const preview=async(side,points)=>{
+  await mobile.locator('[name=side][value='+side+']').check()
+  const labels=await mobile.locator('.award-list b').allTextContents()
+  assert.deepEqual(labels,points.map((n,i)=>(i?'Neri':'Bianchi')+' · '+n+' a testa'))
+ }
+ await preview('a',['+1','-1'])
+ await preview('b',['-1','+1'])
+ await preview('draw',['0','0'])
+ await close()
+ Object.assign(state.data.matches.game,{done:true,outcome:1,scoring:5,stats:null,score:null})
+ await mobile.reload()
+ await mobile.getByText('Correggi referto',{exact:true}).click()
+ await preview('a',['+1','0'])
+ await close()
+ state.admin=false
+ state.me='x0'
+ delete state.teamRules
+ delete state.data.matches.game.done
+ await mobile.reload()
+ await mobile.locator('.callup').waitFor()
+ assert.equal(await mobile.locator('[data-act="private-rules"],[data-act="paste-attendance"]').count(),0)
+ assert.deepEqual(writes,['lineup'])
+ assert.deepEqual(failures,[])
+ console.log('OK gruppo simulato a 320 px, anteprima senza RPC di scrittura, conferma unica, esiti v5/v6 e vista giocatore')
 }finally{
  await browser?.close()
  server.kill()

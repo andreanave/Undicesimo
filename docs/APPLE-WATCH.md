@@ -1,6 +1,6 @@
 # Registrare le azioni da Apple Watch
 
-Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. In classifica conta esclusivamente la vittoria.
+Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. Per i nuovi referti conta l’esito della squadra (+1, 0, −1). Il master salva il risultato da iPhone.
 
 ## Link fisso
 

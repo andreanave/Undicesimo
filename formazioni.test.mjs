@@ -30,3 +30,6 @@ test('Gol e assist vengono solo dai referti completi',()=>{
  assert.deepEqual(playerSignals([complete,incomplete],'a'),playerSignals([complete],'a'))
  assert.ok(playerSignals([complete],'a')>playerSignals([complete],'b'))
 })
+test('La maglia zero non deve selezionare un giocatore senza numero',()=>{
+ assert.throws(()=>parseAttendance('#0;#2;#3;#4',{...players,a:{name:'Ada',number:null}},4),/nessun giocatore/)
+})

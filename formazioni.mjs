@@ -8,7 +8,7 @@ export function parseAttendance(text,players,count){
   const raw=row.replace(/^(?:[-–•]\s*|\d+[.)]\s+)/,'')
   const key=normalize(raw)
   const number=/^(?:#|maglia\s+)(\d+)$/.exec(key)
-  const matches=Object.entries(players).filter(([,p])=>number?Number(number[1])===Number(p.number):key&&[p.name,p.nickname].some(n=>normalize(n)===key))
+  const matches=Object.entries(players).filter(([,p])=>number?p.number!=null&&Number(number[1])>0&&Number(number[1])===Number(p.number):key&&[p.name,p.nickname].some(n=>normalize(n)===key))
   if(matches.length!==1)throw Error('Riga '+(index+1)+': '+(matches.length?'nome ambiguo. Usa il nome completo o #numero di maglia.':'nessun giocatore trovato. Usa il nome completo o #numero di maglia.'))
   const id=matches[0][0]
   if(used.has(id))throw Error('Giocatore ripetuto alla riga '+(index+1)+'.')

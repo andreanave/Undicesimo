@@ -154,7 +154,7 @@ Su un gruppo di prova, con ruolo master, aprire **Condividi bozza** prima del sa
 
 Provare la condivisione file da telefono, l’annullamento e il download in un browser senza Web Share. A partita registrata verificare che la dicitura di bozza scompaia e che il pulsante del link continui a funzionare. Per tornare a `a72959c` ripubblicare i file statici di quella versione. Nessuna migrazione del database. Le immagini inviate rimangono presso i destinatari.
 
-## Solo vittoria e prove da polso
+## Solo vittoria e prove da polso (storico del formato 5)
 
 Il formato 5 usa la funzione di salvataggio del master già installata. Nessuna reinstallazione o migrazione SQL. Aggiornare le pagine già aperte prima di registrare il primo esito senza tabellino. I vecchi client si aspettano sempre un punteggio numerico. I referti precedenti restano invariati. Una loro correzione esplicita ricalcola quella gara nella nuova versione.
 
@@ -184,3 +184,30 @@ Il formato 5 usa la funzione di salvataggio del master già installata. Nessuna 
 - Confrontare due proposte, scambiare due avversari, annullare e chiudere. Il secondo dispositivo deve continuare a vedere la formazione precedente. Dopo la conferma verificare squadre, messaggio, turni e ricaricamento del link fisso. Non inoltrare i messaggi di prova.
 - Se un giocatore ritira la presenza mentre il master sta scegliendo, bloccare la conferma obsoleta. Non includere le formazioni superate nel messaggio. Il QR precedente deve essere respinto dopo uno scambio.
 - Ripristino statico a `ba6010b`. Il documento e le funzioni Supabase sono compatibili. La versione precedente torna a salvare ogni generazione immediatamente. Le squadre già confermate restano ufficiali.
+
+## Aggiornamento della PR 17
+
+### Prove automatiche prima della pubblicazione
+
+La base del test è il commit `7386c15`. Occorre la cronologia Git che lo contiene. Con Node 24, PGlite 0.6.3, playwright-core, Python 3 e Chromium locale, dalla radice eseguire i comandi seguenti. Se necessario, indicare il percorso dell’eseguibile con la variabile CHROMIUM.
+
+```sh
+node --test --test-isolation=none *.test.mjs
+node tools/check-db.mjs
+node tools/check-upgrade17.mjs
+node tools/check-formazioni-ui.mjs
+```
+
+Il test di aggiornamento usa PostgreSQL in memoria, utenti inventati e una gara aperta. Installa lo schema precedente e il supporto Watch, prepara referti 4 e 5, applica due volte lo schema candidato, verifica la parità dei dati e ripristina la funzione originale. Toglie la colonna nuova solo in questa copia isolata, prima di registrare regole. Reinstalla e verifica la separazione fra giocatore, master e Watch. Il test Chromium usa dati fittizi e una simulazione del servizio. Non dimostra lo stato del progetto remoto.
+
+### Sequenza di rilascio
+
+1. Verificare progetto, ruolo amministrativo, stato della PR e commit di base. Concordare una pausa delle scritture. Verificare la disponibilità di una copia privata ripristinabile del progetto. Salvare fuori dal repository le definizioni correnti di `public.calcetto(text,jsonb)` e `spogliatoio.enroll(text,text)` con `pg_get_functiondef`, proprietari, permessi, stato di RLS e presenza precedente di `team_rules`. Confrontare lo schema con la base provata. Se differisce, ripetere la prova su una copia compatibile prima di procedere.
+2. Verificare in sola lettura che la riga del gruppo esista già. Conservare impronte dei dati, delle risposte, dei collegamenti e della rosa per il confronto. Non copiare dati reali in Git. Applicare `supabase.sql` nella transazione prevista, senza script di inizializzazione della rosa o reset. Non rieseguire `polso.sql`.
+3. Ricontrollare impronte, revisioni, permessi e funzionamento delle letture. Solo il master deve ricevere `teamRules`. Verificare l’assenza di modifiche alle gare prima di unire la PR. Se una verifica fallisce interrompere il rilascio.
+4. Prima di nuove scritture, per tornare indietro usare in transazione le definizioni e i permessi salvati dal progetto, verificando che combacino con lo stato precedente. Rimuovere la colonna solo se appena introdotta e ancora vuota, altrimenti conservarla inaccessibile ai client. Non eseguire rollback distruttivi su dati nuovi. Confrontare nuovamente le impronte. Dopo il primo referto 6, il vecchio client non è compatibile con le nuove gare, specialmente con un esito senza tabellino. In questo caso mantenere il lettore del formato 6 e correggere in avanti.
+5. Solo dopo l’esito positivo sul progetto reale, unire il ramo e verificare la distribuzione Pages del commit risultante. Aggiornare le pagine aperte prima di registrare un risultato.
+
+### Prove manuali ancora separate
+
+Su iPhone con dati di prova verificare incolla, uscita senza conferma, incompatibilità, salvataggio e anteprima punti. Sul Watch fisico controllare apertura dal quadrante, nuove formazioni, persistenza durante l’allenamento e QR. Riconciliare la bozza sull’iPhone senza registrare una gara fittizia nel gruppo reale.

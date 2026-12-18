@@ -151,7 +151,7 @@ export function finalize(game,box,decisions){
 
 // Dal formato 5 il risultato può essere noto anche senza tabellino.
 export const modernScoring=scoring=>scoring===5||scoring===6
-export const reportScoring=game=>game.scoring===5||game.scoring===4?5:6
+export const reportScoring=game=>game.scoring===4||game.scoring===5?game.scoring:6
 export const directReport=game=>game.scoring===4||modernScoring(game.scoring)
 export const outcomeOnly=game=>modernScoring(game.scoring)&&game.score===null
 export const outcome=game=>outcomeOnly(game)?game.outcome:Math.sign(game.score[0]-game.score[1])
@@ -167,6 +167,7 @@ function checkTeams(match){
 }
 export function publishOutcome(match,side){
  checkTeams(match)
+ if(reportScoring(match)===4)throw Error('Questo referto storico richiede i conteggi.')
  if(!['a','b','draw'].includes(side))throw Error('Scegli una squadra o il pareggio.')
  return {done:true,scoring:reportScoring(match),outcome:side==='a'?1:side==='b'?-1:0,score:null,stats:null}
 }

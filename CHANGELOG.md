@@ -5,7 +5,8 @@
 - Il master incolla i nomi dal gruppo e confronta le formazioni prima di salvare. Niente bot. Importazione e formazione si salvano insieme: chi era presente ma non è nella lista torna in attesa, chi aveva già risposto no e non è nella lista mantiene la sua risposta.
 - Il generatore usa rating, ruoli, gol e assist dai referti completi e risultati delle coppie recenti con poco peso quando lo storico è scarso. Le incompatibilità sono salvate separatamente dai dati comuni e accessibili solo al master. Le proposte e gli scambi non possono ignorarle.
 - Nuovi referti: vittoria +1, pareggio 0, sconfitta −1. Gol e assist non cambiano la classifica; le gare già salvate mantengono le regole originali.
-- Per attivare elenco e incompatibilità sul sito condiviso serve rieseguire `supabase.sql` da SQL Editor, prima di pubblicare il frontend. Non ricaricare la rosa. Provare su un database di test prima della produzione.
+- Revisione della PR 17. Allineati il testo e l’anteprima di Solo esito alla formula del referto. Una correzione di versione 4 conserva i conteggi e la formula storica. Il vecchio salvataggio delle formazioni aperte verifica le incompatibilità. Gestiti anche giocatori senza maglia.
+- Superati 51 test Node, prove Chromium a 320 e 390 px con servizio simulato e prove di installazione, migrazione e ripristino in PostgreSQL in memoria. Produzione e dispositivi fisici da verificare. Seguire la [procedura di rilascio](docs/CONTINUITA.md#aggiornamento-della-pr-17) prima di unire la PR. Non ricaricare la rosa.
 
 ## Dalla convocazione alle squadre ufficiali · `feat/convocazioni-e-squadre`
 

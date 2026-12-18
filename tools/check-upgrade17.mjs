@@ -1,0 +1,87 @@
+// Prova indipendente da Supabase. Il database vive solo per questo processo.
+import {PGlite} from '@electric-sql/pglite'
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {stats} from '../engine.mjs'
+
+const before=execFileSync('git',['show','7386c15678a73a46d14f2820bed76fd33ab58e03:supabase.sql'],{encoding:'utf8'})
+const after=readFileSync('supabase.sql','utf8')
+const watch=readFileSync('polso.sql','utf8')
+const db=new PGlite()
+const run=s=>db.exec(s)
+const get=async(s,params=[])=>Object.values((await db.query(s,params)).rows[0])[0]
+const call=(action='read',payload={})=>get('select public.calcetto($1,$2)',[action,JSON.stringify(payload)])
+const user=async n=>run(`reset role;set test.uid='00000000-0000-0000-0000-00000000000${n}';set role authenticated`)
+const snapshot=async()=>{
+ await run('reset role')
+ const saved={}
+ for(const t of ['auth.users','spogliatoio.club','spogliatoio.activation','spogliatoio.voted','spogliatoio.counts','spogliatoio.polso']){
+  saved[t]=await get(`select jsonb_agg(to_jsonb(r)-'team_rules' order by to_jsonb(r)) from ${t} r`)
+ }
+ return saved
+}
+const fn="select pg_get_functiondef('public.calcetto(text,jsonb)'::regprocedure)"
+try{
+ await run(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,encrypted_password text,deleted_at timestamptz,banned_until timestamptz);
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;
+ insert into auth.users values ('00000000-0000-0000-0000-000000000001','staff@undicesimo.invalid',now(),'first',null,null),
+ ('00000000-0000-0000-0000-000000000002','test@undicesimo.invalid',now(),'first',null,null);`)
+ await run(before)
+ await run(watch)
+ const match={date:'2030-01-02',a:['a','b'],b:['c','d'],size:4,official:true}
+ const players=Object.fromEntries(['a','b','c','d'].map(name=>[name,{name,base:50}]))
+ const old={...match,done:true,scoring:5,score:null,stats:null,outcome:1}
+ const classic={...match,date:'2029-12-26',done:true,scoring:4,score:[1,0],
+  stats:{a:[1,0,0,0],b:[0,1,0,0],c:[0,0,0,0],d:[0,0,0,0]}}
+ const data={active:'next',players,matches:{old,classic,next:{...match,date:'2030-01-09'}}}
+ await db.query("update spogliatoio.club set data=$1,responses=$2",[JSON.stringify(data),JSON.stringify({next:{a:'yes',b:'yes',c:'yes',d:'yes'}})])
+ await run(`select spogliatoio.enroll('staff',null);select spogliatoio.enroll('test','a');
+ update auth.users set encrypted_password='changed';`)
+ await user(1)
+ const token=(await get("select public.gestisci_polso('crea')")).chiave
+ const original=await snapshot()
+ const definition=await get(fn)
+ const readWatch=()=>get('select public.leggi_polso($1)',[token])
+ const originalWatch=await readWatch()
+ assert.equal(originalWatch.mid,'next')
+ assert.equal(await get("select count(*)::int from information_schema.columns where table_schema='spogliatoio' and table_name='club' and column_name='team_rules'"),0)
+ await run(after)
+ await run(after)
+ assert.deepEqual(await snapshot(),original)
+ assert.deepEqual(await readWatch(),originalWatch)
+ await user(1)
+ const state=await call()
+ assert.deepEqual(state.teamRules,[])
+ assert.deepEqual(state.data,data)
+ assert.deepEqual(Object.keys(players).map(id=>stats(state.data,id).rating),[53,52,49,49])
+ // Ripristino prima di nuove scritture. La definizione proviene dallo stesso database.
+ await run('reset role;begin;'+definition+';alter table spogliatoio.club drop column team_rules;commit;')
+ assert.equal(await get(fn),definition)
+ assert.deepEqual(await snapshot(),original)
+ assert.deepEqual(await readWatch(),originalWatch)
+ await user(1)
+ assert.equal(Object.hasOwn(await call(),'teamRules'),false)
+ await run('reset role')
+ await run(after)
+ assert.deepEqual(await snapshot(),original)
+ await user(1)
+ await call('team-rules',{revision:state.revision,pairs:[['a','c']]})
+ const current=await call()
+ const invalid={...match,a:['a','c'],b:['b','d']}
+ await assert.rejects(call('save',{revision:current.revision,data:{...data,matches:{...data.matches,next:invalid}}}),/incompatibilità/)
+ await assert.rejects(call('lineup',{revision:current.revision,mid:'next',a:invalid.a,b:invalid.b,imported:true}),/incompatibilità/)
+ assert.deepEqual((await call()).data,data)
+ await user(2)
+ const member=await call()
+ assert.equal(member.me,'a')
+ assert.deepEqual(member.data,data)
+ assert.equal('teamRules' in member,false)
+ await assert.rejects(get('select team_rules from spogliatoio.club'))
+ await assert.rejects(call('team-rules',{revision:current.revision,pairs:[]}))
+ await run('reset role;set role anon')
+ await assert.rejects(call())
+ assert.deepEqual(await readWatch(),originalWatch)
+ console.log('OK aggiornamento da main, dati invariati, ripristino, seconda installazione, permessi, Watch e vincoli')
+}finally{await db.close()}

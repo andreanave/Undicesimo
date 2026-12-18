@@ -202,7 +202,7 @@ function pasteAttendance(){
 function teamRulesDialog(){
  if(!s.admin||!lineupReady())throw Error('Operazione riservata al master.')
  const revision=s.revision
- const current=(s.teamRules??[]).map(pair=>pair.map(id=>P[id]?'#'+P[id].number:'').join(' / ')).join('\n')
+ const current=(s.teamRules??[]).map(pair=>pair.map(id=>P[id]?.number?'#'+P[id].number:P[id]?.name??'').join(' / ')).join('\n')
  open('Incompatibilità private',`<p class="hint">Visibili solo al master. Scrivi una coppia per riga, separando i giocatori con / (esempio: #4 / #12). Questi due giocatori non finiranno nella stessa squadra.</p>
  <label>Coppie<textarea name="rules" rows="6" maxlength="4000">${esc(current)}</textarea></label>`,async f=>{
   const pairs=f.rules.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>parseAttendance(line.replaceAll('/','\n'),P,2).sort())
@@ -707,14 +707,20 @@ function watchSetup(){
  send.hidden=!navigator.share
  send.onclick=()=>navigator.share({url:url.href}).catch(e=>{if(e.name!=='AbortError')fail(e)})
 }
+function reportHint(match){
+ const version=reportScoring(match)
+ if(version===4)return 'Referto storico. Restano i punti per esito, gol e assist.'
+ return version===5?'Vittoria +1 · Pareggio 0 · Sconfitta 0.':'Vittoria +1 · Pareggio 0 · Sconfitta −1.'
+}
 function outcomeForm(side){
  if(!s.admin||local||!m?.a?.length||(m.done&&!directReport(m)))throw Error('Referto non disponibile.')
  if(!m.done&&changedAttendance())throw Error('Controlla le presenze prima di registrare il risultato.')
  const key=mid,match=m
+ if(match.scoring===4)return result()
  const selected=side||(outcomeOnly(match)?match.outcome===1?'a':match.outcome===-1?'b':'draw':'')
  const options={a:'Bianchi',b:'Neri',draw:'Pareggio'}
  open('Solo esito',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
- <p>Chi ha vinto? Un punto a ogni vincitore. Zero per gli altri.</p>
+ <p>Chi ha vinto? ${reportHint(match)}</p>
  <div class="outcomes">${Object.entries(options).map(([v,label])=>
   `<label><input type="radio" name="side" value="${v}" required ${selected===v?'checked':''}><span>${label}</span></label>`).join('')}</div>
  <div class="award-list"></div>
@@ -734,8 +740,11 @@ function outcomeForm(side){
  const form=dialog.querySelector('form')
  function update(){
   const winner=form.elements.side.value
-  form.querySelector('.award-list').innerHTML=['a','b'].map(t=>
-   `<p><b>${options[t]}${winner?winner===t?' · +1 a testa':' · 0 punti':''}</b><br>${match[t].map(name).join(' · ')}</p>`).join('')
+  const report=winner?publishOutcome(match,winner):null
+  form.querySelector('.award-list').innerHTML=['a','b'].map(t=>{
+   const points=report?contribution({scoring:report.scoring,result:report.outcome*(t==='a'?1:-1)}):null
+   return `<p><b>${options[t]}${report?' · '+pointsLabel(points)+' a testa':''}</b><br>${match[t].map(name).join(' · ')}</p>`
+  }).join('')
  }
  update()
  form.onchange=update
@@ -763,7 +772,7 @@ function result(draft){
  const assistOn=participants.some(id=>rows[id][1])
  open(match.done?'Correggi referto':'Referto',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
  <div class="live" aria-live="polite"></div>
- ${local?'':'<p class="hint">Solo vittoria +1 · Gol e assist sono statistiche. Se non conosci il risultato esatto, usa Solo esito.</p>'}
+ ${local?'':`<p class="hint">${reportHint(match)} ${match.scoring===4?'':'Gol e assist sono statistiche. Se non conosci il risultato esatto, usa Solo esito.'}</p>`}
  ${local?'':'<button type="button" class="wide draft-image">'+icon('picture')+'Condividi bozza</button>'}
  <details class="quick notes"><summary>Importa appunti o Comandi Rapidi</summary>
  <p>Incolla una riga per azione. Usa Gol o Assist seguito dal nome della rosa. Per gli omonimi usa il numero.</p>

@@ -1,6 +1,6 @@
 # Come leggere il valore di un giocatore
 
-**Gruppo online** · Dalla versione 5 ogni vincitore riceve un punto. Pareggio e sconfitta valgono zero. Le azioni individuali servono solo per le statistiche.
+**Gruppo online** · Nella versione 6 ogni vittoria vale +1, il pareggio 0 e la sconfitta −1. Nella versione 5 la sconfitta continua a valere 0. Per questi due formati le azioni individuali contribuiscono alle statistiche e al bilanciamento delle squadre.
 
 **Storico** · I referti di versione 4 assegnano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist confermato vale +0,25. Le votazioni e il grafico descritti sotto riguardano il formato sperimentale di versione 3.
 

@@ -31,7 +31,7 @@ I dieci convocati sono presenti, gli altri nove restano in attesa. Quando giochi
 4. **Conferma squadre** rende la formazione ufficiale. Con **Condividi** trovi il messaggio con i nomi delle due squadre. Per modificare la formazione usa **Squadre → Modifica**. Se cambiano le presenze, ricontrolla le squadre prima del referto.
 5. Sul Watch riapri il comando con il link fisso oppure usa **Riepilogo e QR → Aggiorna squadre**. Se usi il link di una sola gara, invia a te stesso quello aggiornato. Un cambio di formazione apre un registro diverso.
 
-Il master può usare **Incolla i presenti** con la lista completa dei giocatori (nome completo o `#numero` per riga) e confermare presenze e formazione insieme. **Incompatibilità private** accetta una coppia per riga (esempio: `#4 / #12`); le regole restano invisibili ai giocatori. Sul sito condiviso entrambe le funzioni richiedono l'aggiornamento di [supabase.sql](supabase.sql).
+Il master può usare **Incolla i presenti** con la lista completa dei giocatori (nome completo o `#numero` per riga) e confermare presenze e formazione insieme. **Incompatibilità private** accetta una coppia per riga (esempio: `#4 / #12`); le regole restano invisibili ai giocatori. Per aggiornare un gruppo già attivo, seguire la [procedura di migrazione e recupero](docs/CONTINUITA.md#aggiornamento-della-pr-17).
 
 ## Segnapunti da polso
 
@@ -47,7 +47,7 @@ Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L�
 
 1. Come master apri **Squadre → Referto**. Scegli Bianchi, Neri o pareggio. Se mancano dati affidabili premi **Salva solo esito**. Il punteggio numerico e le statistiche individuali restano assenti.
 2. Se conosci tutti i gol scegli **Inserisci anche gol e assist**, verifica il totale e premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
-3. Ogni vincitore guadagna +1 fino a 99. Sconfitta e pareggio valgono 0. Gol e assist non cambiano il rating. I referti precedenti conservano la formula originaria fino a un’eventuale nuova conferma.
+3. Per i nuovi referti si applicano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Il rating resta tra 1 e 99. Gol e assist aiutano il bilanciamento delle squadre. I referti precedenti conservano la loro formula anche in caso di correzione.
 4. A partita registrata, **Condividi** genera l’immagine con i punti definitivi della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
 
 ## Prove riservate alla demo locale
