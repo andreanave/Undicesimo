@@ -4,7 +4,7 @@ import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=19'
 import {fixture} from './rosa.mjs'
-import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=20'
+import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=21'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -29,8 +29,10 @@ function open(t,html,save,label='Salva'){
   e.preventDefault()
   if(!save)return
   dialog.querySelector(".error")?.remove()
-  const b=e.submitter??e.target.querySelector('button:not([type=button])');b.disabled=true
-  try{await save(Object.fromEntries(new FormData(e.target)));dialog.close()}catch(err){fail(err)}finally{b.disabled=false}
+  const buttons=[...e.target.querySelectorAll('button:not([type=button])')]
+  if(buttons.some(b=>b.disabled))return
+  buttons.forEach(b=>b.disabled=true)
+  try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
  }
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
@@ -340,7 +342,8 @@ function pitch(){
   const coords=t.length===5?[[10,50],[24,21],[24,79],[39,34],[39,66]]:sorted.map((_,k)=>[10+14*(k%3),100*(Math.floor(k/3)+1)/(Math.ceil((t.length-k%3)/3)+1)])
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
-   return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${name(id)}</span></button>`
+   const label=esc(P[id].nickname||P[id].name)
+   return `<button class="player" title="${name(id)}" aria-label="${P[id].nickname?label+' · ':''}${name(id)}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${label}</span></button>`
   }).join('')
  }).join('')}</div>`
 }
@@ -445,16 +448,41 @@ function explainAxes({axes}){
  }
 }
 const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
-function personal(id){
+function personal(id,first=false){
  if(!myProfile(id))return
  const p=P[id]
- open('Soprannome e bio',`<div class="voter">${avatar(p)}<strong>${name(id)}</strong></div>
- ${input('Soprannome sulla figurina','nickname',p.nickname,'text','maxlength="18" autocomplete="off"')}
- <label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>
- <p class="hint">Entrambi i campi sono facoltativi. Per le squadre resta il nome della rosa. La maglia si gestisce da Modifica profilo.</p>`,async f=>{
-  await saveProfile(id,{nickname:f.nickname.trim(),bio:f.bio.trim()})
-  setTimeout(()=>profile(id),0)
- },'Salva scheda')
+ open(first?'La tua figurina':'Nome sulla maglia e bio',`
+ <div class="shirt-preview" aria-hidden="true">
+ <svg viewBox="0 0 200 156" width="176" height="138">
+  <path fill="#fff" d="M75 5Q100 19 125 5L159 17L195 58L163 83L146 67V146Q100 155 54 146V67L37 83L5 58L41 17Z"/>
+  <path stroke="#166444" fill="none" stroke-width="6" d="M75 8Q100 33 125 8M12 52L42 76M188 52L158 76"/>
+  <text x="100" y="46" font-size="16" data-print></text>
+  <text x="100" y="119" font-size="64">${esc(p.number||'–')}</text>
+ </svg></div>
+ ${input('Nome sulla maglia','nickname',p.nickname,'text','maxlength="18" autocomplete="off" placeholder="'+name(id)+'"')}
+ <p class="hint">Il gruppo lo vedrà sulla figurina e in campo. Lascia vuoto per usare ${name(id)}. Il nome utente per accedere resta privato.</p>
+ ${first?'':`<label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>`}`,async (f,button)=>{
+  const nickname=f.nickname.trim()
+  const patch={}
+  if(nickname!==(p.nickname||''))patch.nickname=nickname
+  if(!first&&f.bio.trim()!==(p.bio||''))patch.bio=f.bio.trim()
+  if(Object.keys(patch).length)await saveProfile(id,patch)
+  if(!first)return setTimeout(()=>profile(id),0)
+  if(!button?.hasAttribute('data-finish'))setTimeout(()=>customize(id),0)
+ },first?'Salva e personalizza avatar':'Salva scheda')
+ const form=dialog.querySelector('form')
+ if(first)form.insertAdjacentHTML('beforeend','<button type="submit" class="wide" data-finish>Salva e termina</button>')
+ const print=form.querySelector('[data-print]')
+ const update=()=>{
+  print.textContent=form.elements.nickname.value.trim()||p.name
+  print.removeAttribute('textLength')
+  if(print.getComputedTextLength()>86){
+   print.setAttribute('lengthAdjust','spacingAndGlyphs')
+   print.setAttribute('textLength','86')
+  }
+ }
+ form.elements.nickname.oninput=update
+ update()
 }
 function career(games){
  const {xp,title,next,remaining,percent}=experience(games)
@@ -491,7 +519,7 @@ function profile(id){
  <div class="featured">${sticker(id,r)}</div>
  <div class="identity"><strong>${name(id)}</strong>
  <span>${p.role==='Da definire'?'Ruolo da definire':esc(p.role)}</span>
- ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Nome e bio'):
+ ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e bio'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
@@ -1135,26 +1163,23 @@ function mvp(){
  if(!ids(m).includes(s.me))throw Error('Votano solo i partecipanti.')
  open('Chi è stato il migliore?',`<p>Un solo voto, anche per un avversario. Il gruppo vedrà solo i totali. In modalità Supabase il conteggio è separato dall’elenco dei votanti.</p>${ids(m).filter(id=>id!==s.me).map(id=>person(id,icon('cup'),m.a.includes(id)?'Bianchi':'Neri','cast')).join('')}`)
 }
-function avatarStep(){
- open('La tua figurina',`<p>In campo sei <b>${name(s.me)}</b>. Puoi personalizzare la tua figurina adesso o dalla tua scheda quando vuoi.</p>
- ${btn('customize '+s.me,hasAvatar(P[s.me])?'Modifica avatar':'Crea avatar','primary wide')}
- ${btn('close','Più tardi','wide')}`)
-}
 async function usernameDialog(first=false){
  if(local||s.gate||s.admin||!s.me)return
  const id=s.me
  const current=await username()
  if(id!==s.me||s.gate)return
- open(first?'Benvenuto in squadra':'Nome utente',`
- <p>In campo sei <b>${name(id)}</b>. Il nome utente serve per accedere. La figurina, i punti e la password rimangono gli stessi.</p>
+ open(first?'Benvenuto in squadra':'Cambia nome utente',`
+ <p>Nella rosa sei <b>${name(id)}</b>. Il nome utente serve per accedere. La figurina, i punti e la password rimangono gli stessi.</p>
  <label>Nome utente per accedere<input name="username" value="${esc(current)}" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" autocomplete="username"></label>
  <p class="hint">Da 3 a 32 caratteri, almeno una lettera. Usa lettere senza accenti e numeri. Puoi inserire punti, trattini e trattini bassi all’interno. Maiuscole e minuscole sono equivalenti.</p>
  <p class="hint">Se lo cambi, dal prossimo accesso usa il nuovo nome.</p>
- ${first?btn('avatar-step','Tieni '+esc(current),'wide'):''}`, async f=>{
-  const saved=await renameLogin(f.username)
+ ${first?btn('shirt-step','Tieni '+esc(current),'wide'):'<label>Password attuale<input type="password" name="current" autocomplete="current-password" required></label>'}`, async f=>{
+  const saved=await renameLogin(f.username,f.current)
   toast('Nome per accedere · '+saved)
-  if(first&&s.me===id)setTimeout(avatarStep,0)
+  if(first&&s.me===id)setTimeout(()=>personal(id,true),0)
  },first?'Salva e continua':'Salva nome utente')
+ const form=dialog.querySelector('form')
+ dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
 function start(){
  if(!local&&!s.gate){
@@ -1172,7 +1197,7 @@ function start(){
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1230,7 +1255,7 @@ async function run(action,id){
   },'Rimuovi avatar')
  case 'account':return account()
  case 'username':return usernameDialog()
- case 'avatar-step':if(!local&&s.me&&!s.admin)return avatarStep()
+ case 'shirt-step':if(!local&&s.me&&!s.admin)return personal(s.me,true)
   return
  case 'password':return passwordDialog()
  case 'logout':return logout()
