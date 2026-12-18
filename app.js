@@ -1,11 +1,11 @@
-import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=2'
+import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
-import {publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=17'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=17'
+import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=19'
 import {fixture} from './rosa.mjs'
-import {state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=17'
-import {teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=17'
+import {survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=19'
+import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -42,7 +42,7 @@ function date(g){
 const answer=id=>s.responses?.[mid]?.[id]||'wait'
 const present=()=>Object.keys(P).filter(id=>answer(id)==='yes')
 const score=id=>stats(s.data,id).rating
-const chip=id=>`<span class="rating">${score(id)}</span>`
+const chip=id=>`<span class="rating">${score(id).toLocaleString('it-IT')}</span>`
 const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
  return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||P[id].role}</em></span>${end}`,'person')
@@ -269,7 +269,7 @@ function teamPreview(importedGroup=null){
    const team=draft[side]
    const avg=(team.reduce((total,id)=>total+ratings[id],0)/team.length).toFixed(1).replace('.',',')
    return `<div><div class="line lineup-title"><span><i class="c${i}"></i> ${teamLabels[side]}</span><b>${avg}</b></div>
-    ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${ratings[id]}</b></button>`).join('')}</div>`
+    ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${ratings[id].toLocaleString('it-IT')}</b></button>`).join('')}</div>`
   }).join('')
   hint.textContent=picked?'Scegli chi scambiare tra i '+(picked.side==='a'?'Neri':'Bianchi')+'.':'Tocca due avversari per scambiarli.'
   undo.hidden=!history.length
@@ -351,6 +351,7 @@ function results(){
  if(directReport(m)){
   return title('cup','Risultato')+`<h1 class="final-score">${resultLabel(m)}</h1>
    <p class="hint">${m.scoring===6?'Vittoria +1 · Pareggio 0 · Sconfitta −1.':m.scoring===5?'Solo chi vince riceve +1. Pareggio e sconfitta valgono 0.':'Gara storica con la formula precedente.'}</p>
+   ${surveyButton()}
    ${s.admin?btn('result','Correggi referto','wide'):''}`+
    ids(m).map(id=>{
     const game=playerHistory(s.data,id).find(g=>g.key===mid)
@@ -373,7 +374,7 @@ function sticker(id,r,metric='name'){
  const stat=statIndex[metric]??0
  return `<span class="foil position-${i===3?p.look%4:i+1}">
   <span class="artwork">
-   <span class="overall"><b>${r.rating}</b><span>${roleCodes[i]}</span></span>
+   <span class="overall"><b class="${Number.isInteger(r.rating)?'':'fraction'}">${r.rating.toLocaleString('it-IT')}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
@@ -471,15 +472,17 @@ function profile(id){
   const count=history.filter(g=>g[field].includes(key)).length
   return count?`<span class="award">${icon('medal',17)} ${label} × ${count}</span>`:''
  }).join('')
- const cabinet=cabinetFor(categories,'awards')
+ const record=careerRecord(history)
+ const cabinet=cabinetFor(local?categories:{...categories,...surveyCategories},'awards')
  const jokes=cabinetFor(funCategories,'fun')
- const recent=history.slice(0,5).map(({key,result,white,row,mvp,awards,fun})=>{
+ const recent=history.slice(0,5).map(({key,result,white,row,mvp,awards,fun,bonus})=>{
   const g=M[key]
   const label=result===0?'Pareggio':result>0?'Vittoria':'Sconfitta'
   const counts=(row||[]).map((n,i)=>n?n+' '+fields[i].toLowerCase():'').filter(Boolean)
-  if(directReport(g))counts.push(pointsLabel(contribution({result,row,scoring:g.scoring}))+' pt')
+  if(directReport(g))counts.push(pointsLabel(contribution({result,row,bonus,scoring:g.scoring}))+' pt')
   else if(g.scoring===3)counts.push(...awards.map(key=>categories[key]+' '+bonusLabel(key)))
   else for(const [field,group] of Object.entries(g.judgments??{}))if(group[id])counts.push(legacyCategories[field]+' × '+group[id])
+  if(g.scoring===6)counts.push(...awards.map(key=>surveyCategories[key]))
   counts.push(...fun.map(key=>funCategories[key]))
   const scoreline=outcomeOnly(g)?'':(white?g.score:[...g.score].reverse()).join('–')
   return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
@@ -493,10 +496,16 @@ function profile(id){
  </div></div>
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
  ${radar(skills)}
- <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${delta>0?'+':''}${delta}</div>
+ <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
  <h3>Statistiche</h3>
  <div class="numbers${local?'':' compact-stats'}">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
  ${performanceStats(r)}
+ ${!local&&history.length?`<h3>Carriera</h3>
+ <div class="numbers compact-stats record">
+ <span><b>${record.best}</b>Vittorie di fila</span>
+ <span><b>${record.awards}</b>Premi sportivi</span>
+ <span><b>${pointsLabel(record.bonus)}</b>Bonus voti</span></div>
+ <p class="hint">Migliore serie di vittorie e bonus confermati dal master.</p>`:''}
  ${career(r.games)}
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
  ${jokes?`<h3>Premi da spogliatoio</h3><div class="cabinet jokes">${jokes}</div>`:''}
@@ -730,6 +739,7 @@ function watchSetup(){
  send.onclick=()=>navigator.share({url:url.href}).catch(e=>{if(e.name!=='AbortError')fail(e)})
 }
 function reportHint(match){
+ if(match.poll?.phase==='applied')return 'Punti esito +1 / 0 / −1. I bonus già assegnati restano validi.'
  const version=reportScoring(match)
  if(version===4)return 'Referto storico. Restano i punti per esito, gol e assist.'
  return version===5?'Vittoria +1 · Pareggio 0 · Sconfitta 0.':'Vittoria +1 · Pareggio 0 · Sconfitta −1.'
@@ -753,6 +763,7 @@ function outcomeForm(side){
   await updateData(d=>{
    const g=d.matches[key]
    if(JSON.stringify(g)!==JSON.stringify(match))throw Error('Partita cambiata. Riapri il referto.')
+   if(!g.done&&g.a.length===5&&g.b.length===5)g.surveyEnabled=true
    Object.assign(g,publishOutcome(g,f.side))
   })
   view='presenze'
@@ -765,7 +776,7 @@ function outcomeForm(side){
   const report=winner?publishOutcome(match,winner):null
   form.querySelector('.award-list').innerHTML=['a','b'].map(t=>{
    const points=report?contribution({scoring:report.scoring,result:report.outcome*(t==='a'?1:-1)}):null
-   return `<p><b>${options[t]}${report?' · '+pointsLabel(points)+' a testa':''}</b><br>${match[t].map(name).join(' · ')}</p>`
+   return `<p><b>${options[t]}${report?' · '+pointsLabel(points)+(match.poll?.phase==='applied'?' di base':' a testa'):''}</b><br>${match[t].map(name).join(' · ')}</p>`
   }).join('')
  }
  update()
@@ -814,6 +825,7 @@ function result(draft){
    if(JSON.stringify(g)!==JSON.stringify(match))throw Error('Partita modificata. Riapri il referto.')
    const report=local?{stats:rows,score:recordedScore(match,rows),done:true,scoring:3,
     eligible:Object.fromEntries(participants.map(id=>[id,true]))}:publishReport(match,rows)
+   if(!local&&!g.done&&g.a.length===5&&g.b.length===5)g.surveyEnabled=true
    Object.assign(g,report)
   })
   if(local)localStorage.removeItem(draftKey)
@@ -849,7 +861,7 @@ function result(draft){
    const outcome=Math.sign(score[0]-score[1])
    form.querySelector('.point-preview').innerHTML='<h3>Punti della partita</h3>'+participants.map(id=>{
     const result=match.a.includes(id)?outcome:-outcome
-    const points=contribution({result,row:rows[id],scoring:reportScoring(match)})
+    const points=contribution({result,bonus:awardBonus(match,id),row:rows[id],scoring:reportScoring(match)})
     return `<div><span>${name(id)}</span><b>${pointsLabel(points)}</b></div>`
    }).join('')
   }
@@ -930,7 +942,10 @@ function openMatchLink(){
  }
  view='presenze'
  render()
- if(directReport(m))return
+ if(directReport(m)){
+  if(surveyButton())surveyDialog().catch(fail)
+  return
+ }
  run('vote').catch(fail)
 }
 const teamLabels={a:'Bianchi',b:'Neri'}
@@ -946,14 +961,103 @@ const questions={
  oscar:'Chi ha regalato la scena più teatrale?',
  pizza:'Chi ha pensato alla pizza già al primo cambio?'
 }
+const surveyQuestions={
+ mvp:'Chi ha fatto la differenza?',
+ defence:'Chi ha fermato più azioni pericolose?',
+ attack:'Chi ha creato più pericoli in attacco?',
+ playmaker:'Chi ha fatto girare meglio la palla?',
+ keeper:'Chi si è distinto nei turni in porta?'
+}
 const bonusLabel=key=>awardPoints(key)?'+'+String(awardPoints(key)).replace('.',','):'Per ridere'
-function pairedQuestions(player,group=categories){
+const surveyLabel=key=>pointsLabel(surveyPoints(key))
+function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel){
  return Object.entries(group).map(([field,label])=>`<fieldset class="question">
- <legend>${label} <small>${bonusLabel(field)}</small></legend><p>${questions[field]}</p>
+ <legend>${label} <small>${points(field)}</small></legend><p>${prompts[field]}</p>
  <div class="sides">${Object.entries(teamLabels).map(([side,team],i)=>{
   const choices={'':'Passo',...Object.fromEntries(m[side].filter(id=>id!==player).map(id=>[id,P[id].name]))}
   return select(`<i class="c${i}"></i>${team}`,field+'-'+side,choices,'')
  }).join('')}</div></fieldset>`).join('')
+}
+function surveyButton(){
+ if(local||!m.surveyEnabled||m.scoring!==6||(!s.admin&&!ids(m).includes(s.me)))return ''
+ const phase=m.poll?.phase
+ if(!s.admin&&!phase)return ''
+ const label=!phase?'Sondaggio di fine partita':phase==='open'?(s.admin?'Gestisci sondaggio':'Vota i premi'):
+  phase==='closed'&&s.admin?'Premi · Decidi i bonus':'Premi della partita'
+ const note={closed:'Premi pubblicati · Bonus in attesa',skipped:'Solo premi · Nessun bonus',applied:'Bonus inclusi nei punti della gara'}
+ return btn('survey',icon('cup')+label,'primary wide')+(note[phase]?`<p class="hint">${note[phase]}</p>`:'')
+}
+async function surveyDialog(){
+ if(!surveyButton())throw Error('Sondaggio non disponibile.')
+ const key=mid
+ const phase=m.poll?.phase
+ if(phase&&phase!=='open')return surveyAwards()
+ const info=await survey(key)
+ if(mid!==key||!m?.surveyEnabled||s.gate)return
+ if(info.phase==='ready'){
+  const ready=info.active>=5
+  return open('Sondaggio di fine partita',`<p><b>${info.active} su 10</b> giocatori hanno completato il primo accesso.</p>
+   <p>${ready?'Puoi aprire il voto. I premi saranno visibili dopo la chiusura. Deciderai separatamente se assegnare i bonus.':'Servono almeno 5 account attivi tra i dieci in campo. Riapri qui dopo le attivazioni.'}</p>`,
+   ready?async()=>{await survey(key,'apri');toast('Voto aperto. Da Gestisci sondaggio puoi copiare il link.')} : null,'Apri il voto')
+ }
+ if(info.phase!=='open')return surveyAwards()
+ if(s.admin){
+  const url=location.href.split('#')[0]+'#vota/'+key
+  open('Gestisci sondaggio',`<p><b>${info.submitted} schede ricevute</b> · ${info.active} account attivi</p>
+   <p class="hint">Condividi il link con chi ha giocato. Riapri questa finestra per aggiornare il conteggio.</p>
+   <input readonly aria-label="Link del sondaggio" value="${esc(url)}">
+   <button type="button" class="wide copy-survey">Copia link del voto</button>
+   <a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent('⚽ Vota i premi di '+date(m)+' · '+url)}">Condividi su WhatsApp</a>
+   ${info.submitted?btn('survey-confirm chiudi','Chiudi il voto…','wide'):''}`)
+  dialog.querySelector('.copy-survey').onclick=async()=>{
+   try{await navigator.clipboard.writeText(url);toast('Link copiato')}
+   catch{dialog.querySelector('input').select();fail(Error('Copia il link selezionato.'))}
+  }
+  return
+ }
+ if(info.voted)return open('Scheda inviata','<p>Al termine del voto troverai qui i premi.</p>')
+ open('Vota i premi',`<p class="ballot-tip">Scegli un nome per colore oppure lascia “Passo”. Puoi ripetere un nome. Una sola scheda, senza autovoto. Se il master conferma, per ciascuno conta solo il bonus più alto.</p>
+ ${pairedQuestions(s.me,surveyCategories,surveyQuestions,surveyLabel)}`,
+ async choices=>{
+  if(!Object.values(choices).some(Boolean))throw Error('Scegli almeno un giocatore.')
+  await survey(key,'vota',choices)
+  toast('Scheda inviata')
+ },'Invia la scheda')
+}
+function surveyAwards(){
+ const poll=m.poll
+ if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
+ const pending=poll.phase==='closed'
+ const title=poll.phase==='applied'?'Bonus assegnati':pending?'Bonus in attesa':'Premi senza bonus'
+ const cards=Object.entries(surveyCategories).map(([field,label])=>{
+  const sides=['a','b'].map(side=>poll.awards[field+'-'+side])
+  if(!sides.some(Boolean))return ''
+  return `<div class="award-card"><h3>${label}</h3><div class="sides">${sides.map((id,i)=>
+    `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong></span>`).join('')}</div></div>`
+ }).join('')
+ const preview=ids(m).filter(id=>awardBonus(m,id,true)).map(id=>
+  `<p class="line"><strong>${name(id)}</strong><b>${pointsLabel(awardBonus(m,id,true))} pt</b></p>`).join('')
+ const decide=pending&&s.admin
+ open('Premi della partita',`<p><b>${title}</b></p>
+  ${decide?`<h3>Bonus proposti</h3>${preview||'Nessun bonus disponibile.'}
+   ${preview?btn('survey-confirm assegna','Assegna tutti i bonus…','primary wide'):''}
+   ${btn('survey-confirm salta','Mantieni solo i premi…','wide')}`:''}
+  <p class="hint">Per ogni giocatore conta solo il bonus più alto, se confermato dal master. Un vincitore per colore. In parità o senza voti il premio resta libero.</p>
+  ${cards||'<p>Nessun vincitore.</p>'}`)
+}
+function confirmSurvey(action){
+ const key=mid
+ const choices={
+  chiudi:['Pubblicare i premi?','Si chiuderà il voto. Con poche schede può essere facile intuire le scelte. Deciderai i bonus dopo la pubblicazione.','Chiudi e pubblica'],
+  assegna:['Confermare tutti i bonus?','La classifica includerà i bonus mostrati. Questa scelta è definitiva.','Conferma i bonus'],
+  salta:['Lasciare solo i premi?','I premi resteranno visibili senza punti aggiuntivi. Questa scelta è definitiva.','Conferma senza bonus']
+ }
+ if(!s.admin||!Object.hasOwn(choices,action))return
+ const [title,message,label]=choices[action]
+ open(title,`<p>${message}</p>`,async()=>{
+  await survey(key,action)
+  toast(action==='chiudi'?'Premi pubblicati':action==='assegna'?'Bonus assegnati':'Premi confermati senza bonus')
+ },label)
 }
 function awardResults(){
  const renderGroup=group=>Object.entries(group).filter(([field])=>categoryCounts(m,field)).map(([field,label])=>{
@@ -1097,6 +1201,7 @@ async function run(action,id){
  case 'rules':
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
+  <p>Puoi vincere più premi. Se il master conferma, per ogni partita conta solo il bonus più alto. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
   return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
@@ -1133,6 +1238,8 @@ async function run(action,id){
  case 'watch-link':return watchManager()
  case 'result':return local?result():outcomeForm()
  case 'detailed':return result()
+ case 'survey':return surveyDialog()
+ case 'survey-confirm':return confirmSurvey(id)
  case 'vote':if(!directReport(m))return usesBallot(m)?ballot():mvp()
   return
  case 'cast':return open('Confermi il voto?',`<p>Voti per ${name(id)}. Non potrai cambiare scelta.</p>`,async()=>{

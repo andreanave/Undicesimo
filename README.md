@@ -15,7 +15,7 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
 - Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [configurazione e inviti](docs/ACCESSI.md).
-- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Le votazioni sono sospese per i nuovi referti del gruppo. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
+- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Il master può aprire il sondaggio facoltativo sui nuovi referti 5 contro 5 dopo l’installazione del modulo dedicato. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.
 
@@ -52,7 +52,17 @@ Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L�
 1. Come master apri **Squadre → Referto**. Scegli Bianchi, Neri o pareggio. Se mancano dati affidabili premi **Salva solo esito**. Il punteggio numerico e le statistiche individuali restano assenti.
 2. Se conosci tutti i gol scegli **Inserisci anche gol e assist**, verifica il totale e premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
 3. Per i nuovi referti si applicano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Il rating resta tra 1 e 99. Gol e assist aiutano il bilanciamento delle squadre. I referti precedenti conservano la loro formula anche in caso di correzione.
-4. A partita registrata, **Condividi** genera l’immagine con i punti definitivi della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
+4. A partita registrata, **Condividi** genera l’immagine con i punti attuali della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
+
+### Sondaggio del gruppo
+
+1. Dopo aver salvato un nuovo referto 5 contro 5 apri **Risultato → Sondaggio di fine partita**. Per aprire il voto servono almeno cinque giocatori delle formazioni che abbiano completato il primo accesso. Il master è separato dal profilo giocatore.
+2. Scegli **Apri il voto**, poi **Gestisci sondaggio → Copia link del voto**. Puoi inviarlo nel gruppo WhatsApp. Ogni partecipante può compilare una sola scheda. Basta una scelta. Le cinque domande riguardano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Per ciascuna puoi votare un Bianco e un Nero, escluso te stesso. Puoi ripetere un nome in più domande o lasciare “Passo” su entrambi i lati.
+3. Controlla il numero di schede e conferma **Chiudi e pubblica**. La classifica resta invariata. In parità o senza voti la coccarda resta libera.
+4. In **Premi · Decidi i bonus** puoi rimandare la scelta chiudendo la finestra, confermare tutti i bonus sportivi oppure tenere solo i premi. La scelta confermata è definitiva. MVP vale +0,50 e un premio di reparto +0,25. Per ciascun giocatore vale solo il bonus più alto della partita. Tutti i premi vinti restano visibili.
+5. Condividi una nuova immagine dopo l’eventuale applicazione dei bonus. In **Giocatori → Carriera** trovi la migliore serie di vittorie, i premi sportivi e i bonus realmente assegnati.
+
+Vedi [installazione e recupero](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo) e [regole del sondaggio](docs/SPECIFICHE.md#sondaggio-condiviso).
 
 ## Prove riservate alla demo locale
 
@@ -68,7 +78,7 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
 5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
-Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Per estendere il voto condiviso occorre aggiornare le funzioni sul server. Le notifiche PWA restano da realizzare.
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Le notifiche PWA restano da realizzare.
 
 ### Premi per squadra nella demo
 

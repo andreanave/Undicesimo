@@ -1,4 +1,4 @@
-import {outcome} from './match.mjs?v=17'
+import {outcome} from './match.mjs?v=19'
 const normalize=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
 export function parseAttendance(text,players,count){
  const rows=text.split(/[\r\n;,]+/).map(s=>s.trim()).filter(Boolean)

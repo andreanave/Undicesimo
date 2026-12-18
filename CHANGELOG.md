@@ -1,5 +1,13 @@
 # Registro del progetto
 
+## Sondaggio dopo la partita · `feat/sondaggio-fine-gara`
+
+- Il voto facoltativo per i nuovi referti 5 contro 5 sostituisce la sospensione generale. La soglia è di cinque giocatori attivati tra i dieci schierati. Il master apre il voto, condivide il link e pubblica i premi. Una seconda conferma permette di assegnare i bonus proposti o mantenere solo i premi.
+- La scheda Carriera distingue le coccarde dai bonus e mostra la serie migliore. I bonus approvati entrano in referto, classifica e immagine. Le partite precedenti restano escluse dalla nuova procedura.
+- Per abbreviare la scheda del gruppo restano MVP, difensore, attaccante, regista e portiere. Si può scegliere un nome per colore in ogni domanda e ripeterlo in altre voci. Per la prima prova è confermato il solo bonus più alto per giocatore e gara (+0,50 MVP, +0,25 reparto). Il rating conserva i quarti di punto dopo l’arrotondamento storico. Restano da verificare installazione e permessi sul progetto prima del rilascio.
+- La [visione](docs/VISIONE.md#idee-per-il-gruppo-dopo-la-prova-del-voto) raccoglie gli spunti dal confronto con DeciMatch per il solo uso tra amici. Sono ipotesi da discutere. Il confronto non modifica il generatore o il calcolo dei punti.
+- Eseguiti 57 test Node e prove isolate PostgreSQL e Chromium, con simulazione del percorso di voto a 320 px. Verificato anche l’aggiornamento dalla prima bozza con urna vuota e il blocco dopo l’apertura. Testate l’installazione, la rimozione prima dell’uso e la protezione dai ripristini successivi al voto. Da verificare l’installazione reale prima del merge e poi i dispositivi fisici. Seguire la [procedura dedicata](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo).
+
 ## Campo aggiornato alle presenze · `fix/presenti-in-campo`
 
 - Il campo mostrava ancora la vecchia formazione dopo un cambio. Ora il master vede un’anteprima anche a nove. I giocatori vedono tutti i presenti senza esposizione delle regole. La conferma resta riservata al master con squadre pari.

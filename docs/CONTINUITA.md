@@ -233,3 +233,11 @@ Su iPhone con dati di prova verificare incolla, uscita senza conferma, incompati
 ### Prova del nono presente
 
 Con otto presenti già divisi in due squadre da quattro, confermare una nona persona e aprire Squadre come master. Verificare che appaiano nove maglie in anteprima e che il segnapunti rimanga in attesa. Come giocatore controllare i nove nomi in attesa di conferma. Con dieci presenti il master usa Prepara e conferma esplicitamente le squadre. Per tornare alla schermata precedente si possono ripristinare i file statici del commit `14bda05`. Lo schema non cambia.
+
+
+### Sondaggio facoltativo del gruppo
+
+1. Partire dal client `93f3c64` e dal database con la PR 17 verificata. Eseguire i test di continuità, aggiungendo `node tools/check-sondaggio.mjs`. La prova PostgreSQL in memoria installata su dati fittizi verifica la parità del gruppo, la soglia, i ruoli, gli autovoti, gli invii doppi, i vincitori, le decisioni e il recupero.
+2. I cinque premi e i pesi sono confermati per la prova. Eseguire nel SQL Editor del progetto corretto il file [sondaggio.sql](../sondaggio.sql) intero di questa revisione (STEP 6). Aggiunge un’urna privata e una funzione protetta. Se è già installata la prima bozza di `0c064a4`, l’aggiornamento della funzione è ammesso solo con lo stesso proprietario, versione riconosciuta e urna vuota. È possibile ripetere lo script prima della prima apertura. Se c’è un sondaggio avviato o una versione sconosciuta, fermarsi e conservare i dati. Nessuna riscrittura di rosa, partite o collegamenti. Richiedere esito di installazione, `categorie = 5`, urna privata e accesso protetto entrambi veri. I due conteggi finali sono indicativi sulle risposte della gara attiva.
+3. Solo dopo la conferma SQL pubblicare il client. Verificare su telefono il salvataggio del referto, il link WhatsApp e il voto da un account giocatore. La soglia effettiva si calcola alla richiesta del master sui dieci giocatori schierati. Il Watch mantiene il collegamento. Verificare a parte le nuove formazioni e il QR.
+4. In caso di rinuncia prima della prima apertura ripristinare il client precedente e usare [annulla-sondaggio.sql](../tools/annulla-sondaggio.sql) con lo stesso ruolo. Lo script si blocca se esistono urne o stati di voto. Dopo l’utilizzo conservare il lettore dei bonus, non eliminare i dati e preparare una correzione in avanti.

@@ -155,7 +155,7 @@ Contare tutte le gare concluse (`done`) con il giocatore in formazione, anche a 
 
 ### Assegnazione delle coccarde
 
-Per ogni voce calcolare separatamente il massimo dei voti tra i giocatori di `a` e di `b`. Gli ID mancanti valgono zero. Per ogni colore assegnare la coccarda solo se il massimo è positivo e appartiene a un unico candidato. Si usa la maggioranza relativa, senza soglia minima. Con 3, 2 e 2 voti vince il primo. Con 2, 2 e 1 il premio rimane libero. Il colore opposto è indipendente. I totali pubblicati sono la fonte per ricostruire i premi. Nessun premio prima della pubblicazione.
+Per ogni voce calcolare separatamente il massimo dei voti tra i giocatori di `a` e di `b`. Gli ID mancanti valgono zero. Per ogni colore assegnare la coccarda solo se il massimo è positivo e appartiene a un unico candidato. Si usa la maggioranza relativa, senza soglia minima. Con 3, 2 e 2 voti vince il primo. Con 2, 2 e 1 il premio rimane libero. Il colore opposto è indipendente. Per la versione 3 si usano i totali pubblicati. Per la versione 6 si leggono direttamente i vincitori pubblicati. Nessun premio prima della pubblicazione.
 
 Le gare precedenti con versione 2 o senza versione mantengono l’MVP unico per l’intera gara, con tutti i primi a pari merito se il massimo è positivo. Conservano la loro formula anche per i candidati senza titolo.
 
@@ -166,7 +166,7 @@ Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico conclus
 ```text
 esito = 1 se vittoria, 0 se pareggio, -1 se sconfitta
 per scoring = 6
-  contributo = esito
+  contributo = esito + bonus del sondaggio solo se applicati
 per scoring = 5
   contributo = 1 se il giocatore ha vinto, altrimenti 0
 per scoring = 4
@@ -182,11 +182,12 @@ per scoring = 2
 per gare precedenti senza scoring
   azioni = min(3, 0.85 × gol + 0.75 × assist + 0.23 × parate + 0.43 × recuperi)
   contributo = 1.6 × esito + azioni - 1 + min(2, 0.65 × voti MVP)
-forma = somma dei contributi delle versioni 5 e 6 + somma storica di contributo × 0.82^i
-rating = limita tra 1 e 99 il valore floor(base + forma + 0.5)
+forma = somma dei contributi delle versioni 5 e 6 esclusi i bonus + somma storica di contributo × 0.82^i
+premi = somma dei bonus applicati della versione 6 (uno al massimo per gara)
+rating = limita tra 1 e 99 il valore floor(base + forma + 0.5) + premi
 ```
 
-Arrotondare una volta sola alla fine. In assenza di partite vale la base. Con la versione 4, una vittoria con quattro gol e un assist vale 2,75 punti. Con base 50 e nessun’altra gara, la figurina mostra 53. Con la versione 3, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. In questo esempio di versione 3 gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
+Arrotondare una volta sola prima di aggiungere i bonus del sondaggio di gruppo. I quarti di punto si conservano anche nella figurina e nel bilanciamento. In assenza di partite vale la base. Con la versione 4, una vittoria con quattro gol e un assist vale 2,75 punti. Con base 50 e nessun’altra gara, la figurina mostra 53. Con la versione 3, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. In questo esempio di versione 3 gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
 
 ## Grafico a sei assi
 
@@ -228,9 +229,20 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Sondaggio condiviso
+
+La prima registrazione con il nuovo client di una gara del gruppo con cinque per lato aggiunge `surveyEnabled=true`. Nessun recupero automatico sulle gare concluse. La funzione `public.sondaggio(gara_id, azione, scheda)` verifica la sessione tramite `public.calcetto` e serializza le richieste bloccando la riga del gruppo. La scrittura generale del gruppo resta affidata al master, come per i referti.
+
+- `leggi` controlla la fase e l’eventuale invio personale. Solo il master vede i numeri degli attivi e degli invii. La soglia si valuta all’apertura sulle formazioni finali, escludendo account non collegati, eliminati, sospesi, con password iniziale e l’identità master.
+- `apri` richiede il master e almeno cinque account giocatore attivi tra i dieci. Lo stato passa da `ready` a `open`. Il link è `#vota/ID_GARA`. Non parte alcun messaggio automatico.
+- `vota` accetta una sola scheda per profilo partecipante. Le sole categorie sono MVP (`mvp`), miglior difensore (`defence`), miglior attaccante (`attack`), miglior regista (`playmaker`) e miglior portiere (`keeper`). Per ognuna si può scegliere al massimo un giocatore per lato, `a` per i Bianchi e `b` per i Neri. Un campo vuoto o mancante equivale a “Passo”. Lo stesso giocatore può essere scelto più volte in categorie diverse. Esempio inventato `{"attack-a":"z3","mvp-a":"z3","mvp-b":"z5"}`. Sono escluse schede vuote, autovoti, avversari sul lato errato e campi sconosciuti. Lo schema privato conserva separatamente l’insieme dei votanti e conteggi aggregati per categoria e colore. Gli utenti del sito, incluso il master, non possono leggere le scelte individuali. Con poche schede sono possibili deduzioni. Il gestore del database ha privilegi tecnici ulteriori.
+- `chiudi` richiede almeno una scheda e il master. Salva solo il vincitore unico di ciascuna voce in `poll.awards` con `poll.phase=closed`. In assenza di preferenze o in parità omette la voce. Svuota i conteggi e l’elenco dei votanti. I premi restano visibili nel profilo indipendentemente dai punti.
+- `assegna` o `salta` possono seguire solo la chiusura, una sola volta e solo dal master. In `applied` si applica per giocatore il massimo tra 0, 0,50 per MVP e 0,25 per ciascun reparto vinto. In `skipped`, in attesa o senza sondaggio, il bonus è zero. Con base 50, sconfitta, MVP e premio portiere approvati si ottiene 49,50 e si conservano due coccarde. Una vittoria con due premi di reparto approvati porta a 51,25. Si calcola lo stesso contributo per il referto, il profilo e il riepilogo.
+- La scheda conta i premi sportivi, somma i bonus dei sondaggi applicati e calcola la serie massima di vittorie sulle presenze concluse. Pareggio e sconfitta interrompono la serie. L’assenza non la interrompe.
+
 ## Contratto dell’API condivisa storica
 
-La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. I nuovi referti usano `save` senza voti. Per le gare storiche abilitate il server supporta il singolo voto MVP. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
+La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. I nuovi referti usano `save` senza voti. Per le gare storiche abilitate il server supporta il singolo voto MVP. La nuova scheda usa la funzione separata descritta sopra.
 
 Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase autenticata. Ad esempio `{"action":"reply","payload":{"mid":"g1","pid":"p1","value":"yes"}}`. Gli identificativi di esempio sono inventati. Le scritture restituiscono true oppure un errore SQL. Una nuova lettura recupera lo stato risultante.
 
