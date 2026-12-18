@@ -60,7 +60,9 @@ export async function rename(req:Request,env:(key:string)=>string|undefined,send
   })
   const result=await changed.json().catch(()=>null)
   if(!changed.ok){
-   if(['email_exists','user_already_exists'].includes(result?.error_code??result?.code))return reply(409,'taken')
+   // Alcune versioni di Auth propagano il codice PostgreSQL di violazione di unicità.
+   const conflict=['email_exists','user_already_exists','23505']
+   if([result?.error_code,result?.code].some(code=>conflict.includes(String(code))))return reply(409,'taken')
    return reply(502,'auth')
   }
   if(result?.id!==user.id||result.email!==email)return reply(502,'auth')

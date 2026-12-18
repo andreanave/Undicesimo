@@ -13,7 +13,7 @@ async function scenario({input={username:' Nuovo.7 '},actor=active,identity=user
   calls.push({url,...options})
   if(url.endsWith('/auth/v1/user'))return Response.json(identity,{status:authorized?200:401})
   if(url.endsWith('/rpc/calcetto'))return Response.json(actor)
-  if(duplicate)return Response.json({error_code:'email_exists',msg:'private'},{status:422})
+  if(duplicate)return Response.json({...duplicate,msg:'private'},{status:duplicate.error_code?422:500})
   return Response.json({...identity,email:JSON.parse(options.body).email})
  })
  return {calls,response,body:await response.json(),authorization}
@@ -47,10 +47,21 @@ test('Stessi vincoli sul nome, duplicati senza dati personali e nessuna scrittur
   const {response}=await scenario({input:{username}})
   assert.equal(response.status,username==='abc '?200:400)
  }
- const duplicate=await scenario({duplicate:true})
+ const duplicate=await scenario({duplicate:{error_code:'email_exists'}})
  assert.deepEqual(duplicate.body,{code:'taken'})
  assert.equal(duplicate.response.status,409)
  const same=await scenario({input:{username:'VECCHIO'}})
  assert.equal(same.calls.length,2)
  assert.equal(same.response.status,200)
+})
+
+test('Auth può segnalare un duplicato con il codice di unicità e stato 500',async()=>{
+ for(const code of ['23505',23505]){
+  const conflict=await scenario({duplicate:{code}})
+  assert.equal(conflict.response.status,409)
+  assert.deepEqual(conflict.body,{code:'taken'})
+ }
+ const unknown=await scenario({duplicate:{code:'unexpected_failure'}})
+ assert.equal(unknown.response.status,502)
+ assert.deepEqual(unknown.body,{code:'auth'})
 })

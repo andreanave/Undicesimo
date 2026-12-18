@@ -5,7 +5,7 @@
 - Il master può generare una versione privata dello strumento con sole schede giocatore e verifica delle disponibilità. Il flusso di invito rimane compatibile con il sito esistente.
 - Dopo il cambio obbligatorio della password si può mantenere o modificare il nome usato per entrare e aprire l’editor avatar. Opzione disponibile anche in Account. La funzione server aggiorna l’indirizzo tecnico dello stesso UID per i soli giocatori attivi con accesso recente.
 - L’opzione **Cambia nome utente** in Account richiede la password attuale. Al primo accesso si può scegliere separatamente il nome sulla maglia con anteprima e aprire l’avatar o rimandare. Si riusa il soprannome esistente sulla figurina e sul campo. Nessuna migrazione di profili o credenziali.
-- Superati 60 test Node, prove PostgreSQL in memoria, invito su origine locale e Chromium a 320 e 390 px con identità simulate. Da provare la funzione con Supabase Auth reale in ambiente separato e il percorso su iPhone. Nessuna modifica a Watch, referti o punteggi. [Rilascio e recupero](docs/CONTINUITA.md#nome-utente-del-giocatore).
+- Superati 61 test Node, prove PostgreSQL in memoria, invito su origine locale e Chromium a 320 e 390 px con identità simulate. Prova aggiuntiva con Supabase Auth in rete isolata, PostgreSQL, PostgREST e Deno. Il cambio nome conserva UID e dati, il vecchio accesso viene rifiutato e il nuovo può votare. Corretto il caso di nome occupato segnalato da Auth come codice di unicità 23505. Restano da verificare il progetto ospitato e il percorso su iPhone. Nessuna modifica a Watch, referti o punteggi. [Rilascio e recupero](docs/CONTINUITA.md#nome-utente-del-giocatore).
 
 ## Sondaggio dopo la partita · `feat/sondaggio-fine-gara`
 
