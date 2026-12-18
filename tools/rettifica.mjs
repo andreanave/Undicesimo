@@ -21,9 +21,7 @@ export function correctReport(game,expected){
     !isDeepStrictEqual(game.score,recordedScore(game,game.stats)))throw Error('Tabellino da controllare.')
  }
  if(outcome(game)!==1||(game.outcome!==undefined&&game.outcome!==1))throw Error('La vittoria dei Bianchi non risulta confermata.')
- const corrected={...structuredClone(game),scoring:6,outcome:1,score:null}
- for(const row of Object.values(corrected.stats??{}))row[0]=null
- return corrected
+ return {...structuredClone(game),scoring:6,outcome:1,score:null,stats:null}
 }
 
 // Confronto esatto del singolo referto sotto lock. Il ripristino non sovrascrive le altre gare.

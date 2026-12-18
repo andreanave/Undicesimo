@@ -11,25 +11,25 @@ const players=Object.fromEntries(['a','b','c','d'].map(name=>[name,{name,base:50
 const game={date:expected.date,a:['b','a'],b:['c','d'],scoring:5,done:true,outcome:1,
  score:[3,1],stats:{a:[2,1,0,0],b:[1,2,0,0],c:[1,0,0,0],d:[0,1,0,0]}}
 
-test('La rettifica sostituisce i punti della singola gara ed esclude i gol anche dal bilanciamento',()=>{
+test('La rettifica sostituisce i punti della singola gara ed esclude gol e assist anche dal bilanciamento',()=>{
  const before=structuredClone(game)
  const {next}=prepare(game,expected)
  assert.deepEqual(game,before)
  const data={players,matches:{g1:next}}
  assert.deepEqual(Object.keys(players).map(id=>stats(data,id).rating),[51,51,49,49])
  assert.deepEqual(Object.keys(players).map(id=>contribution(playerHistory(data,id)[0])),[1,1,-1,-1])
- assert.deepEqual(stats(data,'a').reports,[0,1])
- assert.deepEqual(stats(data,'a').totals,[0,1,0,0])
+ assert.deepEqual(stats(data,'a').reports,[0,0])
+ assert.deepEqual(stats(data,'a').totals,[0,0,0,0])
  assert.equal(stats(data,'a').detailed,0)
  assert.equal(playerSignals([next],'a'),0)
  assert.deepEqual(publishOutcome(next,'a').stats,next.stats)
  const summary=matchSummary(next,players)
  assert.equal(summary.score,null)
- assert.ok(summary.teams.flat().every(p=>p.goals===null))
+ assert.ok(summary.teams.flat().every(p=>p.goals===null&&p.assists===null))
  assert.deepEqual(summary.teams.flat().map(p=>p.points),[1,1,-1,-1])
  data.matches.other={...game,date:'2029-12-26'}
- assert.deepEqual(stats(data,'a').reports,[1,2])
- assert.deepEqual(stats(data,'a').totals,[2,2,0,0])
+ assert.deepEqual(stats(data,'a').reports,[1,1])
+ assert.deepEqual(stats(data,'a').totals,[2,1,0,0])
  assert.equal(stats(data,'a').rating,52)
  assert.equal(stats(data,'c').rating,49)
  assert.equal(playerSignals([next,game],'a'),playerSignals([game],'a'))

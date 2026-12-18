@@ -33,3 +33,19 @@ test('Gol e assist vengono solo dai referti completi',()=>{
 test('La maglia zero non deve selezionare un giocatore senza numero',()=>{
  assert.throws(()=>parseAttendance('#0;#2;#3;#4',{...players,a:{name:'Ada',number:null}},4),/nessun giocatore/)
 })
+
+import {provisionalTeams} from './formazioni.mjs'
+test('Nove presenti, otto confermati. Il nuovo entra senza spostare gli altri né salvare',()=>{
+ const group=Array.from({length:9},(_,i)=>'z'+i)
+ const match={size:10,a:group.slice(0,4),b:group.slice(4,8)}
+ const before=structuredClone(match)
+ const result=provisionalTeams(match,group,[['z8','z0']],()=>50)
+ assert.deepEqual(result,{a:match.a,b:[...match.b,'z8']})
+ assert.deepEqual(match,before)
+ const replaced=provisionalTeams(match,group.slice(1),[],()=>50)
+ assert.deepEqual(replaced,{a:['z1','z2','z3','z8'],b:match.b})
+ assert.equal(provisionalTeams(match,group,[['z0','z1'],['z1','z2'],['z2','z0']],()=>50),null)
+ const empty=provisionalTeams({a:[],b:[],size:10},group,[],()=>50)
+ assert.deepEqual([empty.a.length,empty.b.length],[5,4])
+ assert.deepEqual([...empty.a,...empty.b].sort(),group)
+})

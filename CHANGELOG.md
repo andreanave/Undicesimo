@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Campo aggiornato alle presenze · `fix/presenti-in-campo`
+
+- Il campo mostrava ancora la vecchia formazione dopo un cambio. Ora il master vede un’anteprima anche a nove. I giocatori vedono tutti i presenti senza esposizione delle regole. La conferma resta riservata al master con squadre pari.
+- Rettifica storica su richiesta esplicita. Per evitare equivoci anche gli assist sono esclusi insieme ai gol. I referti successivi conservano le proprie statistiche. Nessuna correzione automatica al caricamento.
+- Superati 55 test Node, prove Chromium a 320 e 390 px con aggiunta del nono presente e verifiche su PostgreSQL in memoria, inclusi ripristino e doppia esecuzione. Resta la verifica con dati reali. Nessuna migrazione per la vista del campo.
+
 ## Migrazione per gruppi già configurati · `feat/presenze-e-bilanciamento`
 
 - Dopo la copia verificata, il file dedicato alla PR 17 aggiorna soltanto la colonna delle regole private e la funzione di gruppo. Confronta dati e permessi con la copia. La funzione viene confrontata con il codice del file di installazione durante il test.

@@ -68,3 +68,33 @@ export function balancedOptions(data,players,{rules=[],rating,roles=[]}){
  if(!options.length)throw Error('Nessuna formazione rispetta tutte le incompatibilità con questi presenti.')
  return options.filter(o=>o.cost<=options[0].cost+6).slice(0,10).map(({a,b})=>({a,b}))
 }
+
+// Anteprima privata del campo. Mantiene i colori già assegnati quando possibile.
+export function provisionalTeams(match,group,rules,rating){
+ if(group.length<2||group.length>Math.min(match.size,16)||new Set(group).size!==group.length)return null
+ const limit=Math.ceil(group.length/2)
+ const keep=side=>match[side].filter(id=>group.includes(id))
+ const a=keep('a'),b=keep('b')
+ const players=[...new Set([...a,...b,...group])]
+ const scores=new Map(players.map(id=>[id,rating(id)]))
+ let best=null,changes=Infinity,gap=Infinity
+ function split(left,right,moved){
+  if(moved>changes||left.length>limit||right.length>limit||violates(left,right,rules))return
+  const i=left.length+right.length
+  if(i<players.length){
+   const id=players[i]
+   split([...left,id],right,moved+Number(b.includes(id)))
+   split(left,[...right,id],moved+Number(a.includes(id)))
+   return
+  }
+  const avg=team=>team.reduce((total,id)=>total+scores.get(id),0)/team.length
+  const diff=Math.abs(avg(left)-avg(right))
+  if(moved<changes||diff<gap){
+   best={a:left,b:right}
+   changes=moved
+   gap=diff
+  }
+ }
+ split([],[],0)
+ return best
+}
