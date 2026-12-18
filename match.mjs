@@ -97,6 +97,10 @@ export function teamWinner(team,counts={}){
  return high>0&&leaders.length===1?leaders[0]:null
 }
 export function awardsFor(game,id,group=categories){
+ if(game.scoring===6&&['closed','applied','skipped'].includes(game.poll?.phase)){
+  const side=game.a.includes(id)?'a':'b'
+  return Object.keys(group).filter(key=>game.poll.awards?.[key+'-'+side]===id)
+ }
  if(game.scoring!==3||!game.tally)return []
  const team=game.a.includes(id)?game.a:game.b
  return Object.keys(group).filter(key=>teamWinner(team,categoryCounts(game,key))===id)
@@ -196,8 +200,12 @@ export function reportDraft(match,parts){
  return publishReport(match,rows).stats
 }
 
-export function contribution({result,row,votes,marks,scoring,awards=[]}){
- if(scoring===6)return result>0?1:result<0?-1:0
+export function awardBonus(game,id,preview=false){
+ if(!preview&&game.poll?.phase!=='applied')return 0
+ return awardsFor(game,id).reduce((sum,key)=>sum+awardPoints(key),0)
+}
+export function contribution({result,row,votes,marks,scoring,awards=[],bonus=0}){
+ if(scoring===6)return (result>0?1:result<0?-1:0)+bonus
  if(scoring===5)return result>0?1:0
  if(scoring===4)return result+Math.min(1.5,row[0]*.5)+row[1]*.25
  if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)

@@ -1,4 +1,4 @@
-import {contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=17'
+import {awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=19'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false){
@@ -6,7 +6,7 @@ export function matchSummary(game,players,draft=false){
  const outcome=matchOutcome(game)
  const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
   const row=game.stats?.[id]
-  const points=contribution({scoring:game.scoring,result:i?-outcome:outcome,row})
+  const points=contribution({bonus:awardBonus(game,id),scoring:game.scoring,result:i?-outcome:outcome,row})
   return {name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
  return {teams,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,

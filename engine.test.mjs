@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {teamOptions,attendanceLabel,exchange,checkTeams,nextFixture,demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
+import {careerRecord,teamOptions,attendanceLabel,exchange,checkTeams,nextFixture,demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
 test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
@@ -539,4 +539,10 @@ test('Con storico misto un nuovo referto aggiunge solo il suo esito',()=>{
  delete data.matches.new
  assert.deepEqual(data,before)
  assert.deepEqual(ratings(),initial)
+})
+
+test('Carriera separa premi vinti e bonus confermati, il pareggio interrompe la serie',()=>{
+ const history=[1,1,0,1,-1,1].map((result,i)=>({result,awards:i<2?['mvp']:[],bonus:i===0?1:0}))
+ assert.deepEqual(careerRecord(history),{best:2,awards:2,bonus:1})
+ assert.deepEqual(careerRecord([]),{best:0,awards:0,bonus:0})
 })

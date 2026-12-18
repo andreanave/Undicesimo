@@ -19,7 +19,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 ## Decisioni di prodotto
 
-- Un gruppo, un organizzatore, una gara da giocare alla volta. Le votazioni restano sospese per i nuovi referti finché tutto il gruppo non potrà partecipare. Restano disponibili nella demo e nelle gare storiche abilitate.
+- Un gruppo, un organizzatore, una gara da giocare alla volta. Il master può provare un voto per colore con almeno cinque account attivi tra i dieci partecipanti. Restano disponibili nella demo e nelle gare storiche abilitate.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
 - La demo locale mantiene il cambio di identità per le prove. Il sito principale e i vecchi link del gruppo usano Supabase. Il giocatore ritrova il proprio profilo dopo il login da qualsiasi telefono. Le prove locali restano escluse dai dati condivisi. Logo e fotografia del campo rimangono segnaposto in attesa della grafica definitiva. Il ridisegno della navigazione e le scorciatoie sono rinviati.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
@@ -33,11 +33,11 @@ Il flusso parte dal link della gara in WhatsApp. Il master propone la data succe
 
 I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazione. L’account master gestisce le partite. Il secondo account usa la scheda personale esistente senza privilegi sportivi. Questa scelta sostituisce l’ipotesi di un solo UID con due ruoli. Ogni attivazione include un link privato casuale perché la password iniziale concordata è prevedibile. Il cambio è obbligatorio anche per il master.
 
-### Proposta per la futura riattivazione del voto
+### Prova del voto di fine gara
 
-Il server dovrà verificare l’identità e l’appartenenza alle formazioni, accettare una sola scheda per persona, tenere separati i gol dichiarati e i conteggi dei voti, impedire la lettura anticipata dei totali e riservare la chiusura all’organizzatore. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
+Il server verifica l’identità e l’appartenenza alle formazioni, accetta una sola scheda per persona e riserva la chiusura al master. I premi si pubblicano alla chiusura. La classifica varia solo con una seconda decisione esplicita. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
-La scheda raccoglie il numero di gol e sette voci per colore con un solo invio. Ha menu per MVP, difesa, corsa, gioco di squadra, parata, regia e scatto. Separare i voti per colore permette di premiare anche la squadra che ha perso. La corsa valorizza il lavoro senza palla. Distinguere difesa e parata dà spazio al turno in porta. La regia premia chi crea occasioni anche senza un assist registrato. Ogni premio va solo al primo del proprio colore. Il risultato rimane collettivo. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
+Il master registra i gol e gli assist. La scheda raccoglie sette voci sportive per colore con un solo invio. Ha menu per MVP, difesa, corsa, gioco di squadra, parata, regia e scatto. Separare i voti per colore permette di premiare anche la squadra che ha perso. La corsa valorizza il lavoro senza palla. Distinguere difesa e parata dà spazio al turno in porta. La regia premia chi crea occasioni anche senza un assist registrato. Ogni premio va solo al primo del proprio colore. Il risultato rimane collettivo. L’obiettivo è rispondere in meno di mezzo minuto anche quando non si ricordano tutte le azioni. Prima di fissare le voci e i pesi, verificare con il gruppo se le domande risultano chiare e se premiano persone diverse.
 
 Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due persone con lo stesso rating possono essere complementari. Si usano solo gol e premi osservabili. Le impressioni sullo scatto e sulla resistenza restano distinte. L’eventuale impiego delle caratteristiche nella generazione delle squadre va verificato quando ci sarà abbastanza storico.
 
@@ -66,3 +66,8 @@ Per il gruppo teniamo distinti il rendimento sportivo, la costanza e i ricordi d
 | Lettura delle risposte WhatsApp | Verificare supporto ufficiale per il gruppo, autorizzazioni, consenso e costi prima di prometterla |
 
 Queste idee sono ancora aperte. Non sono incluse nella prima versione.
+
+
+### Spunti per la carriera
+
+La descrizione pubblica di [DeciMatch](https://decimatch.live/) cita gestione della lega, pagelle e carriera. Per Undicesimo il primo passo è rendere verificabile la differenza tra un premio ottenuto e un bonus confermato. La scheda mostra anche la migliore serie di vittorie. Ipotesi da discutere dopo la prova del voto sono un riepilogo mensile del gruppo e un confronto delle coppie con indicazione delle gare giocate insieme, evitando conclusioni su una singola partita.

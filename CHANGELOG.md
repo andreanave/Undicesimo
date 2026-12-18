@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Sondaggio dopo la partita · `feat/sondaggio-fine-gara`
+
+- Il voto facoltativo per i nuovi referti 5 contro 5 sostituisce la sospensione generale. La soglia è di cinque giocatori attivati tra i dieci schierati. Il master apre il voto, condivide il link e pubblica i premi. Una seconda conferma permette di assegnare i bonus proposti o mantenere solo i premi.
+- La scheda Carriera distingue le coccarde dai bonus e mostra la serie migliore. I bonus approvati entrano in referto, classifica e immagine. Le partite precedenti restano escluse dalla nuova procedura.
+- Eseguiti 56 test Node e prove isolate PostgreSQL e Chromium, con simulazione del percorso di voto a 320 px. Testate l’installazione, la rimozione prima dell’uso e la protezione dai ripristini successivi al voto. Da verificare l’installazione reale prima del merge e poi i dispositivi fisici. Seguire la [procedura dedicata](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo).
+
 ## Campo aggiornato alle presenze · `fix/presenti-in-campo`
 
 - Il campo mostrava ancora la vecchia formazione dopo un cambio. Ora il master vede un’anteprima anche a nove. I giocatori vedono tutti i presenti senza esposizione delle regole. La conferma resta riservata al master con squadre pari.

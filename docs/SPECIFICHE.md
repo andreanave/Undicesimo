@@ -166,7 +166,7 @@ Le partite giocate, vittorie, azioni e titoli MVP usano tutto lo storico conclus
 ```text
 esito = 1 se vittoria, 0 se pareggio, -1 se sconfitta
 per scoring = 6
-  contributo = esito
+  contributo = esito + bonus del sondaggio solo se applicati
 per scoring = 5
   contributo = 1 se il giocatore ha vinto, altrimenti 0
 per scoring = 4
@@ -228,9 +228,20 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Sondaggio condiviso
+
+La prima registrazione con il nuovo client di una gara del gruppo con cinque per lato aggiunge `surveyEnabled=true`. Nessun recupero automatico sulle gare concluse. La funzione `public.sondaggio(gara_id, azione, scheda)` verifica la sessione tramite `public.calcetto` e serializza le richieste bloccando la riga del gruppo. La scrittura generale del gruppo resta affidata al master, come per i referti.
+
+- `leggi` controlla la fase e l’eventuale invio personale. Solo il master vede i numeri degli attivi e degli invii. La soglia si valuta all’apertura sulle formazioni finali, escludendo account non collegati, eliminati, sospesi, con password iniziale e l’identità master.
+- `apri` richiede il master e almeno cinque account giocatore attivi tra i dieci. Lo stato passa da `ready` a `open`. Il link è `#vota/ID_GARA`. Non parte alcun messaggio automatico.
+- `vota` accetta una sola scheda per profilo partecipante. Ogni chiave unisce una categoria e il lato a o b. Esempio inventato `{"running-a":"z3","mvp-b":"z5"}`. Sono escluse schede vuote, autovoti, avversari sul lato errato e campi sconosciuti. Lo schema privato conserva separatamente l’insieme dei votanti e conteggi aggregati per categoria e colore. Gli utenti del sito, incluso il master, non possono leggere le scelte individuali. Con poche schede sono possibili deduzioni. Il gestore del database ha privilegi tecnici ulteriori.
+- `chiudi` richiede almeno una scheda e il master. Salva solo il vincitore unico di ciascuna voce in `poll.awards` con `poll.phase=closed`. In assenza di preferenze o in parità omette la voce. Svuota i conteggi e l’elenco dei votanti. I premi restano visibili nel profilo indipendentemente dai punti.
+- `assegna` o `salta` possono seguire solo la chiusura, una sola volta e solo dal master. In `applied` ogni MVP vale 1 e ciascuna delle altre sei categorie sportive vale 0,5, con massimo 4. In `skipped`, in attesa o senza sondaggio, il bonus è zero. I premi scherzosi non hanno valore in classifica. Il totale del rating si arrotonda una volta, mentre referto e immagine mostrano il mezzo punto esatto.
+- La scheda conta i premi sportivi, somma i bonus dei sondaggi applicati e calcola la serie massima di vittorie sulle presenze concluse. Pareggio e sconfitta interrompono la serie. L’assenza non la interrompe.
+
 ## Contratto dell’API condivisa storica
 
-La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. I nuovi referti usano `save` senza voti. Per le gare storiche abilitate il server supporta il singolo voto MVP. Per portare la nuova scheda su più telefoni occorrono nuove operazioni verificate lato server, come indicato nella [visione](VISIONE.md).
+La modalità è attiva sulla pagina principale e su gruppo.html per gli account collegati. Gli errori di rete non attivano la demo. I nuovi referti usano `save` senza voti. Per le gare storiche abilitate il server supporta il singolo voto MVP. La nuova scheda usa la funzione separata descritta sopra.
 
 Chiamare `public.calcetto(action text, payload jsonb)` con una sessione Supabase autenticata. Ad esempio `{"action":"reply","payload":{"mid":"g1","pid":"p1","value":"yes"}}`. Gli identificativi di esempio sono inventati. Le scritture restituiscono true oppure un errore SQL. Una nuova lettura recupera lo stato risultante.
 

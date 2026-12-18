@@ -1,7 +1,7 @@
 import {loginId,invitePassword,checkPassword} from './access.mjs?v=10'
-import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=17'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=19'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=17'
+import {demo} from './engine.mjs?v=19'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -185,5 +185,13 @@ export async function manageWatch(operazione){
  const {data,error}=await db.rpc('gestisci_polso',{operazione})
  if(error?.code==='PGRST202')throw Error('Installa polso.sql in Supabase e riapri questa schermata.')
  if(error)throw Error('Controlla la connessione e l’accesso master, poi riprova.')
+ return data
+}
+
+export async function survey(gara_id,azione='leggi',scheda={}){
+ if(local)throw Error('Sondaggio riservato al gruppo.')
+ const {data,error}=await db.rpc('sondaggio',{gara_id,azione,scheda})
+ if(error)throw Error(error.code==='PGRST202'?'Il sondaggio non è ancora attivo nel gruppo.':error.message)
+ await load()
  return data
 }

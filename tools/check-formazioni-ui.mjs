@@ -55,6 +55,11 @@ try{
  await mobile.exposeFunction('rpcDemo',({action,payload})=>{
   if(action==='read')return {data:state}
   writes.push(action)
+  if(action==='save'){
+   Object.assign(state.data.matches.game,payload.data.matches.game)
+   state.revision++
+   return {data:true}
+  }
   if(action==='reply'){
    state.responses.game[payload.pid]=payload.value
    state.revision++
@@ -74,7 +79,7 @@ try{
    contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
    body:`export const createClient=()=>({
     auth:{getSession:async()=>({data:{session:{user:{id:'staff'}}}}),onAuthStateChange:()=>{}},
-    rpc:(_,args)=>window.rpcDemo(args)})`
+    rpc:(method,args)=>method==='sondaggio'?window.surveyDemo(args):window.rpcDemo(args)})`
   })
   return route.abort()
  })
@@ -131,7 +136,7 @@ try{
  await mobile.locator(playerSelector).first().click()
  const profile=mobile.locator('dialog[open]')
  await profile.locator('.performance').waitFor()
- assert.deepEqual(await profile.locator('.numbers:not(.performance) b').allTextContents(),['1','0','0','1','–','1'])
+ assert.deepEqual(await profile.locator('.numbers:not(.performance):not(.record) b').allTextContents(),['1','0','0','1','–','1'])
  assert.deepEqual(await profile.locator('.performance b').allTextContents(),['0%','–','1'])
  assert.match(await profile.locator('[data-act="report game"]').innerText(),/1 assist · -1 pt/)
  assert.equal(await profile.evaluate(el=>el.scrollWidth<=el.clientWidth),true)
@@ -175,6 +180,87 @@ try{
  assert.deepEqual(failures,[])
  console.log('OK nono presente, anteprima master e attesa giocatori senza scritture sulle squadre')
  console.log('OK gruppo simulato a 320 px, anteprima senza RPC di scrittura, conferma unica, esiti v5/v6 e vista giocatore')
+ // Sondaggio separato dal referto e decisione esplicita solo dopo la chiusura.
+ const sample=state.data.matches.game
+ sample.a.push('x8')
+ sample.b.push('x9')
+ state.responses.game.x9='yes'
+ state.admin=true
+ state.me=null
+ state.teamRules=[]
+ let active=4,voted=false
+ await mobile.exposeFunction('surveyDemo',({gara_id,azione,scheda})=>{
+  assert.equal(gara_id,'game')
+  if(azione==='apri')sample.poll={phase:'open',awards:{}}
+  if(azione==='vota'){
+   assert.equal(scheda['mvp-a'],'x2')
+   voted=true
+  }
+  if(azione==='chiudi')sample.poll={phase:'closed',awards:{'mvp-a':'x2'}}
+  if(azione==='assegna')sample.poll.phase='applied'
+  if(azione!=='leggi')writes.push(azione)
+  return {data:{active,phase:sample.poll?.phase??'ready',voted,submitted:+voted}}
+ })
+ await mobile.reload()
+ await mobile.locator('.teams [data-act="result"]').click()
+ await mobile.locator('[name=side][value=a]').check()
+ const clickText=text=>mobile.getByRole('button',{name:text,exact:true}).click()
+ const waitClose=()=>mobile.locator('dialog[open]').waitFor({state:'detached'})
+ await clickText('Salva solo esito')
+ await waitClose()
+ assert.equal(sample.surveyEnabled,true)
+ await clickText('Sondaggio di fine partita')
+ await mobile.getByText('4 su 10',{exact:true}).waitFor()
+ assert.equal(await mobile.getByText('Apri il voto',{exact:true}).count(),0)
+ await close()
+ active=5
+ await clickText('Sondaggio di fine partita')
+ await clickText('Apri il voto')
+ await waitClose()
+ await clickText('Gestisci sondaggio')
+ const url=await mobile.getByLabel('Link del sondaggio').inputValue()
+ assert.equal(url,base+'/#vota/game')
+ await close()
+ state.admin=false
+ state.me='x0'
+ delete state.teamRules
+ await mobile.goto(base+'/')
+ await mobile.reload()
+ await mobile.locator('.final-score').waitFor()
+ await mobile.goto(url)
+ await mobile.locator('[name=mvp-a]').waitFor()
+ assert.equal(await mobile.locator('[name=mvp-a] option[value=x0]').count(),0)
+ assert.equal(await mobile.locator('dialog[open]').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+ await mobile.locator('[name=mvp-a]').selectOption('x2')
+ await clickText('Invia la scheda')
+ await waitClose()
+ assert.ok(voted)
+ state.admin=true
+ state.me=null
+ state.teamRules=[]
+ await mobile.goto(base+'/')
+ await mobile.reload()
+ await clickText('Gestisci sondaggio')
+ await clickText('Chiudi il voto…')
+ await clickText('Chiudi e pubblica')
+ await waitClose()
+ const playerPoints=()=>mobile.locator('main [data-act="profile x2"] .rating').first().innerText()
+ assert.equal(await playerPoints(),'+1 pt')
+ await clickText('Premi · Decidi i bonus')
+ await clickText('Assegna tutti i bonus…')
+ await close()
+ assert.equal(await playerPoints(),'+1 pt')
+ await clickText('Premi · Decidi i bonus')
+ await clickText('Assegna tutti i bonus…')
+ await clickText('Conferma i bonus')
+ await waitClose()
+ assert.equal(await playerPoints(),'+2 pt')
+ await mobile.locator('main [data-act="profile x2"]').first().click()
+ assert.deepEqual(await mobile.locator('dialog .record b').allTextContents(),['1','1','+1'])
+ await close()
+ assert.deepEqual(writes.slice(-5),['save','apri','vota','chiudi','assegna'])
+ assert.deepEqual(failures,[])
+ console.log('OK voto da link, soglia 4/5, premi, rinvio e assegnazione bonus a 320 px')
 }finally{
  await browser?.close()
  server.kill()
