@@ -8,8 +8,6 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 
 ## Dalla convocazione al risultato
 
-**Ramo in bozza.** Le riserve e gli avvisi della versione 25 richiedono l’aggiornamento Supabase descritto nella guida. La versione 24 resta utilizzabile senza questi due moduli.
-
 - Se incolli più nomi dei posti disponibili, verifica le spunte dei titolari e le riserve. Salva solo quando sei soddisfatto delle squadre. Per un forfait apri **Presenze → Conferma un cambio**.
 - Nella figurina apri **Insieme e contro**. In **Partite** il master trova anche **Equilibrio delle partite**. Con **Condividi** dopo la chiusura del voto scarichi la foto con i premi.
 - Su iPhone apri l'app dalla schermata Home, entra come giocatore e scegli **Account → Notifiche della partita → Attiva su questo dispositivo**. Servono iOS 16.4 o successivo e il consenso di sistema. Per disattivare usa lo stesso menu. Il master usa **Avvisa i convocati** nella schermata delle squadre ufficiali o in **Gestisci sondaggio**, poi conferma. Nessuna notifica automatica alla chiusura del voto.

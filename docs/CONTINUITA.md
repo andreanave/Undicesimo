@@ -311,11 +311,13 @@ La versione 24 segue la PR 22. L'aggiornamento gruppi è stato applicato e confr
 
 La versione 24 modifica solo i file del sito. Eseguire i test Node e le prove browser elencate nella sezione precedente. Aprire due figurine dal telefono e confrontare compagni e avversari. Controllare che il master veda le gare prive di punteggio separatamente in Partite. In una gara fittizia con voto chiuso verificare la foto con bonus in sospeso, confermati e saltati. Pubblicare con merge in main, controllare la build Pages del commit e confrontare HTML, moduli e CSS. Per tornare indietro ripubblicare i file della PR 22. Non modificare Supabase.
 
-Riserve e avvisi richiedono un rilascio distinto. Le prove del primo accesso e dello scorrimento in WebKit e Chromium restano separate dalla verifica fisica in Safari e nella PWA. La scorciatoia del Watch già provata dall'organizzatore rimane valida.
+Per le riserve e gli avvisi vedi la versione 25 sotto. Le prove del primo accesso e dello scorrimento in WebKit e Chromium restano separate dalla verifica fisica in Safari e nella PWA. La scorciatoia del Watch già provata dall'organizzatore rimane valida.
 
 ## Riserve e avvisi
 
-**In bozza e senza aggiornamenti del database ospitato.** La versione 25 richiede autorizzazione esplicita per distribuire su Supabase le tabelle private Web Push, le funzioni SQL con privilegi elevati e la funzione Edge `avvisi`. Mantenere il sito alla 24 finché l'installazione di questo modulo non è completata e verificata.
+**Supabase aggiornato per la PR 24.** La migrazione `convocazioni_riserve_e_avvisi_v25` comprende i due file SQL indicati sotto. La funzione Edge `avvisi` è attiva con verifica JWT. Il controllo di origine HTTP ha restituito 204 e una richiesta senza sessione ha restituito 401. I controlli delle autorizzazioni e il confronto con la copia privata hanno confermato che i dati precedenti sono invariati. Nessun dispositivo è stato iscritto durante il rilascio. Restano da provare il recapito fisico e l'apertura dalla schermata di blocco.
+
+Per replicare l'installazione in un altro ambiente già aggiornato alla versione 24, procedere come segue. Non ripetere questi passaggi sul progetto già migrato.
 
 1. Confrontare lo stato di main e della PR con la base dopo gruppi e statistiche. Controllare che non esistano già moduli omonimi e verificare una copia privata con recupero provato. Non ripetere l'installazione di base o di gruppi. Le nuove funzioni vengono create in aggiunta alle precedenti.
 2. In isolamento eseguire `node --test --test-isolation=none *.test.mjs`, `node tools/check-gruppi.mjs` e `deno run --allow-env tools/check-avvisi.ts` con Deno 2 e la dipendenza dichiarata. Eseguire i controlli grafici della versione gruppi. I test delle notifiche simulano sia il dispositivo sia il destinatario. Non contattano servizi push reali.

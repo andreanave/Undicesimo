@@ -296,7 +296,7 @@ Implementazione nel ramo `feat/gruppi-e-profili`. Dipende da [gruppi.sql](../gru
 
 ## Statistiche, riserve e avvisi
 
-Il client 24 introduce il radar aggiornato, il confronto e i premi. La versione 25 in bozza richiede i moduli aggiuntivi per le riserve, la provenienza delle formazioni e gli avvisi. Le funzioni pure sono in `stagione.mjs`, `engine.mjs` e `riepilogo.mjs`. Le statistiche usano i dati del solo gruppo attivo. [Dettagli del radar](VALUTAZIONI.md#i-sei-assi).
+Il client 24 introduce il radar aggiornato, il confronto e i premi. La versione 25 richiede i moduli aggiuntivi per le riserve, la provenienza delle formazioni e gli avvisi. Le funzioni pure sono in `stagione.mjs`, `engine.mjs` e `riepilogo.mjs`. Le statistiche usano i dati del solo gruppo attivo. [Dettagli del radar](VALUTAZIONI.md#i-sei-assi).
 
 **Insieme e contro.** Considerare solo gare concluse con entrambi i giocatori in campo. Moltiplicare l’esito dei Bianchi per +1 se la scheda aperta è dei Bianchi, −1 altrimenti. Accumulare separatamente presenze, vittorie, pareggi e sconfitte per stesso colore e colore opposto. Nessun minimo di gare, nessun bonus.
 

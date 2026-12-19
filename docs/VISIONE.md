@@ -79,7 +79,7 @@ La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra i
 2. **Insieme e contro.** Dalla figurina si sceglie una persona. Le partite, vittorie, pareggi e sconfitte sono distinti tra compagni e avversari. I risultati si leggono dal punto di vista della scheda aperta. Nessuna classifica delle coppie e nessuna indicazione sulle incompatibilità private.
 3. **La partita in una foto.** Dopo la chiusura del sondaggio il PNG mostra i premi per colore. In parità o senza voti compare un trattino. Soltanto i bonus confermati entrano nei punti.
 
-### In bozza per la versione 25
+### Riserve e notifiche della versione 25
 
 1. **Riserve.** Il master decide chi gioca dopo aver letto la lista completa. Chi si rende disponibile a posti esauriti entra in coda. Per subentrare serve la conferma del master e devono restare rispettati i vincoli delle squadre.
 2. **Avvisi su richiesta.** Il giocatore sceglie per quali gruppi ricevere notifiche su questo dispositivo. Il master può avvisare i convocati della formazione e del voto. La condivisione manuale resta disponibile.
