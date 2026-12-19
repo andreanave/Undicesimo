@@ -261,3 +261,46 @@ In una rete Docker interna temporanea sono stati usati GoTrue v2.177.0, PostgreS
 2. Con Playwright Core e Chromium installati come sopra eseguire `node tools/check-identita.mjs`. Usa un’origine simulata sotto `/Undicesimo/`, utenze inventate e file locali. Controlla entrambe le pagine di ingresso, destinazione di avvio, dimensioni e margine dell’icona ritagliabile, visibilità della password, navigazione e scheda alle larghezze 320, 390 e 1280, quindi genera il PNG e controlla la zona dello stemma. La variabile facoltativa `CAPTURES` indica una cartella esterna alla repository per le schermate di prova.
 3. Il tema non richiede SQL. Prima di pubblicare il ramo completo verificare sul progetto ospitato il sondaggio della PR 19 e la funzione della PR 20 con le rispettive procedure di recupero. Per evitare versioni pubbliche intermedie integrare prima il tema nel ramo degli accessi e poi questo nel ramo del sondaggio. Ripetere i test sul risultato rispetto a `main` prima del merge finale. Non ricaricare la rosa. Per annullare solo il tema ripristinare i file statici della versione precedente al tema, mantenendo le modifiche successive a dati e accessi.
 4. Su Pages controllare che manifest, logo, fogli di stile e PNG siano serviti dal percorso corretto. Su iPhone provare [l’installazione](../README.md#installare-undicesimo-sul-telefono), l’apertura dalla Home, l’accesso, il margine sopra la barra dei gesti, la rotazione e la condivisione del riepilogo. Verificare a parte su Apple Watch l’apertura con il comando esistente, il ritorno alle squadre e la conferma prima di annullare. Le simulazioni Chromium non certificano la resa nativa o l’aggiornamento delle icone conservate da iOS.
+
+## Gruppi e profili
+
+Ramo `feat/gruppi-e-profili`, base `b1d1b0e`. La migrazione è separata dalla pubblicazione. Prima di procedere controllare il ramo effettivo, i permessi e lo stato del progetto Supabase di destinazione. Il ramo non richiede una nuova funzione Edge o chiavi diverse.
+
+### Prova isolata
+
+Usare Node 24, PGlite e Playwright Core con Chromium e WebKit installati. I test usano identità, squadre e inviti fittizi.
+
+```sh
+node --test --test-isolation=none *.test.mjs
+node tools/check-gruppi.mjs
+CHROMIUM=/usr/bin/chromium node tools/check-gruppi-ui.mjs
+WEBKIT=1 node tools/check-gruppi-ui.mjs
+CHROMIUM=/usr/bin/chromium python3 tools/check-polso.py
+node tools/ritorno-gruppi.mjs > ../ritorno-gruppi.sql
+```
+
+La prova database installa la base in memoria, confronta il gruppo prima e dopo migrazione, prova il ritorno, riapplica la modifica e verifica permessi, duplicati, iscrizioni, urne e chiavi del polso. Il controllo grafico alterna master e giocatore a 320, 390 e 430 pixel. Confronta il ritratto prima e dopo venti scorrimenti e verifica uniformità dei pulsanti, storico, cambio gruppo e rifiuto di un numero occupato. `CAPTURES` indica una cartella privata facoltativa per le schermate.
+
+### Aggiornare un gruppo esistente
+
+1. Prima di intervenire preparare un backup privato verificato di schema, funzioni, permessi, tabelle di `spogliatoio` e riferimenti agli account. Provare il ripristino in isolamento. Conservare separatamente il file di ritorno generato dal ramo testato. Non procedere senza recupero verificato. Fermare le scritture durante il passaggio.
+2. Verificare che siano già installati accessi, squadre, Watch e sondaggio della base. Confrontare prima e dopo i seguenti controlli, in privato. Il primo deve riportare un unico gruppo di ID 1. Nel secondo confrontare le impronte delle righe escludendo solo le nuove colonne. Non salvare risultati nella repository.
+
+```sql
+select id,revision,(select count(*) from jsonb_object_keys(c.data->'players')) as rosa,
+       (select count(*) from jsonb_object_keys(c.data->'matches')) as gare,
+       md5((to_jsonb(c)-'settings')::text) as stato
+from spogliatoio.club c order by id;
+
+select (select count(*) from spogliatoio.polso) as polsi,
+       (select md5(coalesce(jsonb_agg(to_jsonb(p) order by p.id)::text,'')) from spogliatoio.polso p) as chiavi,
+       (select md5(coalesce(jsonb_agg(to_jsonb(u)-'club_id' order by u.gara)::text,'')) from spogliatoio.urne u) as urne;
+```
+
+3. Eseguire una volta [gruppi.sql](../gruppi.sql) come transazione unica. Il controllo iniziale confronta le quattro funzioni pubbliche attese e l'accesso allo schema privato. Una rosa con duplicati o formati non validi interrompe la transazione. Indagare l'errore prima di riprovare. Per scegliere il nome iniziale inserire dopo `begin;` nella copia privata ad esempio `set local undicesimo.nome_gruppo='Aurora';`. Altrimenti compare “Il mio gruppo”, modificabile dal master. Il mercoledì è il giorno proposto. Campo e ora iniziali provengono dalla gara attiva. **Non rieseguire l'installazione di base, il caricamento della rosa, le vecchie migrazioni o rettifiche.**
+4. Ripetere i controlli, verificare che le urne esistenti siano tutte nel gruppo 1, che il primo account master veda le impostazioni e che un giocatore non riceva regole private o schede collegate. Verificare il vecchio collegamento del Watch in lettura senza rigenerarlo. Solo dopo esito positivo unire il ramo e verificare su Pages che HTML, moduli e CSS puntino alla versione 23. Le immagini statiche invariate restano alla 22.
+5. Se la migrazione fallisce, annullare la transazione. Se è già confermata ma **prima di nuove scritture**, verificare che i controlli coincidano e le preferenze non siano state personalizzate. Ripristinare il sito precedente se necessario, eseguire il file di ritorno e ricontrollare. Il ritorno elimina le impostazioni del gruppo. Blocca la presenza di altri gruppi, chiavi o urne aggiuntive per altri gruppi e del campo età. Dopo l'uso dei nuovi profili correggere in avanti. Non forzare la rimozione di gruppi per far passare il controllo.
+
+### Prove manuali ancora necessarie
+
+Usare un gruppo di prova e account autorizzati. Su iPhone provare Safari e la PWA, tastiera numerica, selettori data e ora, invito e ritorno alla partita, avatar durante lo scorrimento, margini dello storico, pulsanti e cambio gruppo. Su due telefoni provare contemporaneamente lo stesso numero libero. Solo una scheda deve salvarlo. Sul Watch con allenamento attivo riprendere la scorciatoia già provata, verificare il vecchio gruppo e il QR verso iPhone. Provare un link distintamente generato per il secondo gruppo senza sostituire quello del primo. Le simulazioni browser non verificano il comportamento del dispositivo fisico.

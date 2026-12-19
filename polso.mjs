@@ -55,8 +55,11 @@ function summary(){
  button('back','← Indietro','back')+
  (location.hash.startsWith('#gara/')&&canStore?button('reload','Aggiorna squadre'):'')+(events.length?button('reset','Azzera dati','cancel'):''))
 }
+const requested=new URLSearchParams(location.search).get('gruppo')
+const group=/^[1-9][0-9]{0,8}$/.test(requested)?Number(requested):1
 function qr(){
  const target=new URL('./',location.href)
+ if(group>1)target.searchParams.set('gruppo',group)
  target.hash='polso/'+returnCode(roster.tag,totals())
  const code=qrcode(0,'M')
  code.addData(target.href)
@@ -106,7 +109,7 @@ board.onclick=e=>{
 window.onhashchange=()=>location.reload()
 function start(current){
  roster=current
- storageKey='undicesimo-polso-'+roster.tag
+ storageKey='undicesimo-polso-'+(group>1?'g'+group+':':'')+roster.tag
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
   if(!Array.isArray(saved))throw Error()

@@ -190,7 +190,12 @@ export function hasAvatar(p){
   return Number.isInteger(index)&&index>=0&&index<options.length
  })
 }
-const badge='<image href="logo.svg?v=22" x="45" y="51" width="9" height="10" aria-hidden="true"/>'
+// Stemma autonomo anche quando WebKit ricompone una figurina dopo lo scorrimento.
+const badge=`<g transform="translate(45 51)" aria-hidden="true">
+ <path d="M.6.6 3 1.7V5a1.5 1.5 0 0 0 3 0V1.7L8.4.6V5.5a3.9 3.9 0 0 1-7.8 0Z" fill="#42b76a" stroke="#f4fffe" stroke-width=".5"/>
+ <circle cx="4.5" cy="5" r="2.1" fill="#fff" stroke="#102033" stroke-width=".5"/>
+ <path d="M4.5 4l1 .7-.4 1.1H4l-.5-1.1Z" fill="#102033"/>
+</g>`
 function incognito(portrait){
  const head=`<path d="M25 3C14 3 10 11 11 21Q8 21 10 27L13 29Q15 35 19 37V42L25 46L31 42V37Q35 35 37 29L40 27Q42 21 39 21C40 11 36 3 25 3Z" fill="#102738" stroke="#fff9" stroke-width="1"/>
  <path d="M19 16C19 9 31 9 31 16C31 21 25 20 25 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
@@ -199,7 +204,7 @@ function incognito(portrait){
  if(!portrait)return `<svg class="avatar incognito" viewBox="0 0 50 50" ${label}>
  <rect width="50" height="50" fill="#d2e7df"/>${head}
  <path d="M3 52Q4 44 19 39L25 43L31 39Q46 44 47 52" fill="#102738"/></svg>`
- return `<svg class="portrait incognito" viewBox="0 0 74 66" ${label}>
+ return `<svg class="portrait incognito" width="74" height="66" viewBox="0 0 74 66" ${label}>
  <g transform="translate(12 0)">${head}</g>
  <path d="M2 66L7 50Q9 47 13 46L30 40L37 46L44 40L61 46Q65 47 67 50L72 66" fill="#102738" stroke="#fff9" stroke-width="1"/>
  <path d="M10 50L26 44M10 54L26 48M48 44L64 50M48 48L64 54M29 41L37 48L45 41" fill="none" stroke="var(--kit)" stroke-width="2"/>
@@ -268,7 +273,7 @@ export function avatar(p,portrait=false){
  ${hats[face.hat]}
  ${mouths[face.mood]}`
  if(!portrait)return opening+head+`<g transform="translate(1 19) scale(.65 .48)">${shirt}${extra}</g>`+(face.captain?captainBand(false):'')+'</svg>'
- return `<svg class="portrait" viewBox="0 0 74 66" aria-hidden="true">
+ return `<svg class="portrait" width="74" height="66" viewBox="0 0 74 66" aria-hidden="true">
  ${shirt}
  <path d="M19 66L14 52L13 66M55 66L60 52L61 66" opacity=".16"/>
  <path d="M10 49L28 42M64 49L46 42M9 52L27 45M65 52L47 45" stroke="var(--trim)" stroke-width="1.25"/>

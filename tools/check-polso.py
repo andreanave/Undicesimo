@@ -93,6 +93,11 @@ with sync_playwright() as pw:
     response = data
     key('reload').tap()
     expect(score).to_have_text('1 – 0')
+    # A parità di rosa e ID gara, i dati di due gruppi devono restare distinti.
+    page.goto('https://polso.test/polso.html?v=23&gruppo=2#gara/' + token)
+    expect(score).to_have_text('0 – 0')
+    page.goto('https://polso.test/polso.html?v=23#gara/' + token)
+    expect(score).to_have_text('1 – 0')
     assert token not in page.evaluate('JSON.stringify(localStorage)')
     browser.close()
     print('Segnapunti verificato su tre dimensioni simulate.')

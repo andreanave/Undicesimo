@@ -1,18 +1,22 @@
+import {days,weeklyGame,shirtNumber,takenNumbers,speciality} from './gruppi.mjs?v=23'
 import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=22'
 import {fixture} from './rosa.mjs'
-import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=21'
-import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=22'
+import {saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=23'
+import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=23'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=23'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
-const brand='<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span>'
+const brand=()=>`<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>${esc(s.settings?.name||'L’assistente delle tue partite')}</small></span>`
+const clubName=()=>s.settings?.name||'Il tuo gruppo'
+const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back')
+const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</span>Passaggio ${n} di 3</div><div class="step-meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</div>`
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 function toast(t){
@@ -36,6 +40,8 @@ function open(t,html,save,label='Salva'){
   try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
  }
  if(!dialog.open)dialog.showModal()
+ dialog.querySelector('h2').tabIndex=-1
+ dialog.querySelector('h2').focus({preventScroll:true})
  dialog.scrollTop=0
 }
 function date(g){
@@ -90,6 +96,10 @@ function accessScreen(){
   return
  }
  if(s.gate==='blocked'){
+  if(new URLSearchParams(location.search).has('gruppo')){
+   main.innerHTML=`<section class="gate"><h2>Gruppo non disponibile</h2><p>Verifica il link o chiedi al master di collegarti a questo gruppo.</p><a class="button wide primary" href="${esc(location.pathname)}">Apri il mio gruppo</a>${btn('logout','Esci','wide')}</section>`
+   return
+  }
   main.innerHTML=`<section class="gate"><h2>Account da collegare</h2><p>Chiedi al master di controllare il tuo account.</p>${btn('logout','Esci','wide')}</section>`
   return
  }
@@ -147,19 +157,25 @@ function render(){
  const hash=/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}">${brand}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate)return accessScreen()
- if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
+ if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
  const list=Object.keys(P)
- main.innerHTML=[
-  ()=>m?dashboard():`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
+ main.innerHTML=(page===0&&location.hash==='#'+mid?back('page 2','Torna alle partite'):'')+[
+  ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
-  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&(!M[s.data.active]||M[s.data.active].done)?btn('new',icon('plus')+'Nuova partita','primary'):''}</div><section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>btn('match '+k,`<span class="who">${date(M[k])} ${M[k].date.slice(0,4)}<em>${esc(M[k].place)} · ${M[k].time}</em></span>${M[k].done?outcomeOnly(M[k])?resultLabel(M[k]):M[k].score.join(' – '):'In programma'}${icon('right')}`,'person')).join('')||'Nessuna partita'}</section>`,
+  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&(!M[s.data.active]||M[s.data.active].done)?btn('new',icon('plus')+'Nuova partita','primary'):''}</div><section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div><section>${list.sort((a,b)=>score(b)-score(a)).map((id,i)=>{
    const r=stats(s.data,id)
    return person(id,chip(id),'#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
+}
+function matchRow(key,g){
+ const result=g.done?(outcomeOnly(g)?resultLabel(g):g.score.join(' – ')):'In programma'
+ return btn('match '+key,`<span class="game-date">${date(g)} ${g.date.slice(0,4)}</span>
+ <span class="game-status ${g.done?'finished':''}">${esc(result)}</span>
+ <span class="game-place"><time>${esc(g.time)}</time>${esc(g.place)}</span>${icon('right')}`,'game-row')
 }
 function venue(g){
  const place=esc(g.place)
@@ -188,7 +204,7 @@ function dashboard(){
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
+ <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
@@ -353,7 +369,7 @@ function pitch(){
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
    const label=esc(P[id].nickname||P[id].name)
-   return `<button class="player" title="${name(id)}" aria-label="${P[id].nickname?label+' · ':''}${name(id)}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${label}</span></button>`
+   return `<button class="player" title="${name(id)}" aria-label="${P[id].nickname?label+' · ':''}${name(id)}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||'–',!i)}<span>${label}</span></button>`
   }).join('')
  }).join('')}</div>`
 }
@@ -374,9 +390,9 @@ function results(){
  }
  return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish',usesBallot(m)?'Verifica gol e chiudi il voto':'Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>i===0||v?v+' '+fields[i].toLowerCase():'').filter(Boolean).join(' · '))).join('')
 }
-const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<label>${label}<input name="${key}" type="${type}" value="${esc(v)}" ${extra}></label>`
+const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<label>${label}<input name="${key}" type="${type}" ${type==='number'?'inputmode="numeric"':''} value="${esc(v??'')}" ${extra}></label>`
 function select(label,key,options,current){
- return `<label>${label}<select name="${key}">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+ return `<label>${label}<select name="${key}">${Object.entries(options).map(([v,t])=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
 }
 const roleNames=['Difensori','Centrocampisti','Attaccanti','Da definire']
 const roleCodes=['DIF','CEN','ATT','OVR']
@@ -426,7 +442,7 @@ function radar({axes,games}){
  const polygon=level=>axes.map(({value},i)=>point(i,level??value).join(',')).join(' ')
  const positions=[[50,8],[86,30],[86,70],[50,92],[14,70],[14,30]]
  return `<div class="radar">
- <div class="radar-title"><strong>Caratteristiche</strong><span>${games===1?'1 gara':games+' gare'}</span></div>
+ <div class="radar-title"><strong>Caratteristiche</strong><span>${!games?'Base 50':games===1?'1 gara valutata':games+' gare valutate'}</span></div>
  <div class="web">
  <svg viewBox="0 0 320 268" aria-hidden="true">
  <g stroke="#c2f4db" stroke-opacity=".22" fill="none">
@@ -442,7 +458,7 @@ function radar({axes,games}){
  </svg>
  ${axes.map(({key,label,value},i)=>`<button type="button" class="axis" data-axis="${key}" aria-pressed="false" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${label}<b>${value}</b></button>`).join('')}
  </div>
- <div class="axis-info" aria-live="polite">${games?'Base 50 · Tocca una voce per i dettagli.':!local?'Le caratteristiche partono da 50. Solo la vittoria dà punti.':'Tutte le voci partono da 50. Il grafico si aggiorna alla chiusura del voto.'}</div>
+ <div class="axis-info" aria-live="polite">${games?'Base 50 · Tocca una voce per i dettagli.':!local?'Le caratteristiche partono da 50. Le gare con solo esito non modificano il grafico.':'Tutte le voci partono da 50. Il grafico si aggiorna alla chiusura del voto.'}</div>
  </div>`
 }
 function explainAxes({axes}){
@@ -457,33 +473,63 @@ function explainAxes({axes}){
   for(const b of panel.querySelectorAll('.axis'))b.setAttribute('aria-pressed',String(b===button))
  }
 }
+function numberField(p,required=false){
+ return input('Numero di maglia','number',p.number,'text','inputmode="numeric" pattern="[1-9][0-9]?" maxlength="2" placeholder="1–99" autocomplete="off" '+(required?'required':''))
+}
+function availableShirts(form,id){
+ const field=form.elements.number, message=form.querySelector('[data-number-status]')
+ const update=()=>{
+  const used=takenNumbers(P,id)
+  const taken=used.has(+field.value)
+  field.setCustomValidity(taken?'Numero già assegnato nel gruppo.':'')
+  message.textContent=taken?'Già assegnato. Prova con '+Array.from({length:99},(_,i)=>i+1).filter(n=>!used.has(n)).slice(0,4).join(', ')+'.':
+   field.value&&field.validity.valid?(+field.value===P[id]?.number?'Numero attuale':'Disponibile in '+clubName()):'Scegli da 1 a 99.'
+  message.classList.toggle('warn',taken)
+ }
+ field.addEventListener('input',update)
+ update()
+}
 const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
 function personal(id,first=false){
  if(!myProfile(id))return
  const p=P[id]
  open(first?'La tua figurina':'Nome sulla maglia e bio',`
+ ${first?step(2)+back('setup') :back('profile '+id,'Scheda')}
  <div class="shirt-preview" aria-hidden="true">
  <svg viewBox="0 0 200 156" width="176" height="138">
   <path fill="#fff" d="M75 5Q100 19 125 5L159 17L195 58L163 83L146 67V146Q100 155 54 146V67L37 83L5 58L41 17Z"/>
   <path stroke="#166444" fill="none" stroke-width="6" d="M75 8Q100 33 125 8M12 52L42 76M188 52L158 76"/>
   <text x="100" y="46" font-size="16" data-print></text>
-  <text x="100" y="119" font-size="64">${esc(p.number||'–')}</text>
+  <text data-print-number x="100" y="119" font-size="64">${esc(p.number||'–')}</text>
  </svg></div>
  ${input('Nome sulla maglia','nickname',p.nickname,'text','maxlength="18" autocomplete="off" placeholder="'+name(id)+'"')}
  <p class="hint">Il gruppo lo vedrà sulla figurina e in campo. Lascia vuoto per usare ${name(id)}. Il nome utente per accedere resta privato.</p>
+ <div class="profile-inputs">
+ ${numberField(p,true)}
+ ${input('Età (facoltativa)','age',p.age,'number','min="1" max="120" placeholder="Anni"')}
+ </div>
+ <div data-number-status role="status" class="number-note"></div>
+ ${select('Ruolo preferito','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)}
+ <p class="hint">Il numero vale per ${esc(clubName())}. Se indichi l’età, i compagni di questo gruppo la vedranno. In porta si va a turno.</p>
  ${first?'':`<label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>`}`,async (f,button)=>{
   const nickname=f.nickname.trim()
   const patch={}
+  const number=shirtNumber(f.number,P,id)
+  if(number!==p.number)patch.number=number
+  if((+f.age||null)!==(p.age??null))patch.age=+f.age||null
+  if(f.role!==p.role)patch.role=f.role
   if(nickname!==(p.nickname||''))patch.nickname=nickname
   if(!first&&f.bio.trim()!==(p.bio||''))patch.bio=f.bio.trim()
   if(Object.keys(patch).length)await saveProfile(id,patch)
   if(!first)return setTimeout(()=>profile(id),0)
-  if(!button?.hasAttribute('data-finish'))setTimeout(()=>customize(id),0)
+  if(!button?.hasAttribute('data-finish'))setTimeout(()=>customize(id,true),0)
  },first?'Salva e personalizza avatar':'Salva scheda')
  const form=dialog.querySelector('form')
  if(first)form.insertAdjacentHTML('beforeend','<button type="submit" class="wide" data-finish>Salva e termina</button>')
+ availableShirts(form,id)
  const print=form.querySelector('[data-print]')
  const update=()=>{
+  form.querySelector('[data-print-number]').textContent=form.elements.number.value||'–'
   print.textContent=form.elements.nickname.value.trim()||p.name
   print.removeAttribute('textLength')
   if(print.getComputedTextLength()>86){
@@ -491,6 +537,7 @@ function personal(id,first=false){
    print.setAttribute('textLength','86')
   }
  }
+ form.elements.number.oninput=update
  form.elements.nickname.oninput=update
  update()
 }
@@ -504,7 +551,8 @@ function profile(id){
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
  const skills=skillProfile(history)
  const delta=r.rating-p.base
- const detail=[p.quality,p.height&&p.height+' cm',p.weight&&p.weight+' kg'].filter(Boolean).map(esc).join(' · ')
+ const strength=speciality(history)
+ const detail=[p.age&&(p.age===1?'1 anno':p.age+' anni'),strength&&'Specialità · '+strength].filter(Boolean).map(esc).join(' · ')
  const numbers=[r.games,r.wins,r.draws,r.losses,actionTotal(r,0),actionTotal(r,1),...(local?[r.mvp,r.badges]:[])]
  const cabinetFor=(group,field)=>Object.entries(group).map(([key,label])=>{
   const count=history.filter(g=>g[field].includes(key)).length
@@ -525,6 +573,9 @@ function profile(id){
   const scoreline=outcomeOnly(g)?'':(white?g.score:[...g.score].reverse()).join('–')
   return btn('report '+key,`<span class="outcome ${result===0?'draw':result>0?'win':'loss'}">${label[0]}</span><span class="who">${label} ${scoreline} · ${white?'Bianchi':'Neri'}<em>${date(g)} ${g.date.slice(0,4)}</em>${counts.length?`<em>${counts.join(' · ')}</em>`:''}</span>${mvp?'<span class="award">MVP</span>':''}${icon('right')}`,'person')
  }).join('')
+ const sequence=[...main.querySelectorAll('.roster .sticker')].map(b=>b.dataset.act.slice(8))
+ const index=sequence.indexOf(id)
+ const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
  open('Scheda giocatore',`<div class="player-intro">
  <div class="featured">${sticker(id,r)}</div>
  <div class="identity"><strong>${name(id)}</strong>
@@ -532,6 +583,7 @@ function profile(id){
  ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e bio'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
+ ${slides}
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
  ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
@@ -552,7 +604,7 @@ function profile(id){
  explainAxes(skills)
  dialog.scrollTop=0
 }
-function customize(id){
+function customize(id,first=false){
  if(!myProfile(id))return
  const p=P[id],saved=faceFor(p)
  let face={...saved}
@@ -577,7 +629,7 @@ function customize(id){
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
    <div class="hair-grid"></div></details>`
  }
- open('Personalizza avatar',`<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
+ open('Personalizza avatar',`${first?step(3)+back('shirt-step','Maglia'):back('profile '+id,'Scheda')}<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
  ${[0,3,1,2,4].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="face-options">
@@ -594,6 +646,7 @@ function customize(id){
  ${hasAvatar(p)?btn('hideAvatar '+id,'Torna in incognito','wide'):''}`,async()=>{
   await saveProfile(id,{face:{...face}})
   toast('Avatar aggiornato')
+  if(first)setTimeout(()=>profile(id),0)
  },'Salva avatar')
  const editor=dialog.querySelector('form')
  const catalog=editor.querySelector('.hair-catalog')
@@ -659,23 +712,24 @@ function customize(id){
 function edit(id){
  const p=P[id]||{base:startingRating,role:'Da definire'}
  open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome o soprannome','name',p.name)+
- input('Numero di maglia','number',p.number,'number','min="1" max="99"')+input('Specialità','quality',p.quality,'text','maxlength="60"')+
+ numberField(p)+'<div class="number-note" data-number-status role="status"></div>'+
  select('Ruolo','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)+
  input('Rating iniziale','base',p.base,'number','min="1" max="99" required')+
- input('Altezza (cm)','height',p.height,'number','min="50" max="260"')+input('Peso (kg)','weight',p.weight,'number','min="20" max="300"'),
+ '<p class="hint">Il giocatore può cambiare numero e ruolo nella sua scheda. Le specialità derivano dai premi di reparto.</p>',
  async f=>{
  if(!f.name.trim())throw Error('Inserisci il nome.')
- if(f.number&&Object.entries(P).some(([k,p])=>k!==id&&+p.number===+f.number))throw Error('Numero di maglia già assegnato.')
+ const number=shirtNumber(f.number,P,id)
  const key=id||crypto.randomUUID()
  if(page===1&&roleFilter!==f.role)roleFilter='all'
- await updateData(d=>d.players[key]={...d.players[key],...f,name:f.name.trim(),number:+f.number||null,base:+f.base,look:p.look??Object.keys(P).length})
+ await updateData(d=>d.players[key]={...d.players[key],...f,name:f.name.trim(),number,base:+f.base,look:p.look??Object.keys(P).length})
  if(local&&!s.me)await write('me',key)
  })
+ availableShirts(dialog.querySelector('form'),id)
 }
 function schedule(modify){
- const g=modify?m:nextFixture(M[s.data.active]),k=modify?mid:crypto.randomUUID()
+ const g=modify?m:s.settings?weeklyGame(s.settings,M[s.data.active]):nextFixture(M[s.data.active]),k=modify?mid:crypto.randomUUID()
  const revision=s.revision
- open(modify?'Modifica partita':'Nuova partita',(!modify&&M[s.data.active]?'<p class="hint">Stesso giorno della settimana, ora e campo. Controlla la data. Le presenze ripartono da zero.</p>':'')+input('Data','date',g.date,'date')+input('Ora','time',g.time,'time')+input('Campo','place',g.place)+input('Posti','size',g.size,'number','min="4" max="16" step="2" required'),
+ open(modify?'Modifica partita':'Nuova partita',(!modify&&M[s.data.active]?'<p class="hint">Controlla il giorno, l’ora e il campo proposti. Le presenze ripartono da zero.</p>':'')+input('Data','date',g.date,'date','required')+input('Ora','time',g.time,'time','required')+input('Campo','place',g.place,'text','required maxlength="80"')+input('Posti','size',g.size,'number','min="4" max="16" step="2" required'),
  async f=>{
   await updateData(d=>{
    if(modify&&(d.active!==k||d.matches[k]?.done||revision!==s.revision))throw Error('Partita cambiata. Riapri la modifica.')
@@ -723,7 +777,8 @@ async function watchManager(){
    if(!active())return
    if(op!=='crea')return controls(result.attivo)
    if(!/^[a-f0-9]{64}$/.test(result.chiave))throw Error('Link non disponibile.')
-   const url=new URL('polso.html?v=15',location.href)
+   const url=new URL('polso.html?v=23',location.href)
+   if(s.club>1)url.searchParams.set('gruppo',s.club)
    url.hash='gara/'+result.chiave
    panel.innerHTML=`<p role="status">Copia il link adesso. Quando chiudi non sarà più visibile.</p>
     <button type="button" class="primary wide copy-live">Copia link fisso</button>`
@@ -745,6 +800,7 @@ async function watchManager(){
 function watchSetup(){
  if(local||!s.admin||!m?.a?.length||m.done||changedAttendance())return
  const url=new URL('polso.html',location.href)
+ if(s.club>1)url.searchParams.set('gruppo',s.club)
  url.hash=rosterLink(mid,m,P)
  const roster=ids(m).map(id=>P[id].name).join('\n')
  open('Segnapunti da polso',`${btn('watch-link','Link fisso Apple Watch','wide')}
@@ -1179,6 +1235,7 @@ async function usernameDialog(first=false){
  const current=await username()
  if(id!==s.me||s.gate)return
  open(first?'Benvenuto in squadra':'Cambia nome utente',`
+ ${first?step(1):back('account','Account')}
  <p>Nella rosa sei <b>${name(id)}</b>. Il nome utente serve per accedere. La figurina, i punti e la password rimangono gli stessi.</p>
  <label>Nome utente per accedere<input name="username" value="${esc(current)}" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" autocomplete="username"></label>
  <p class="hint">Da 3 a 32 caratteri, almeno una lettera. Usa lettere senza accenti e numeri. Puoi inserire punti, trattini e trattini bassi all’interno. Maiuscole e minuscole sono equivalenti.</p>
@@ -1198,16 +1255,74 @@ function start(){
    pending=sessionStorage.getItem('undicesimo-benvenuto')
    sessionStorage.removeItem('undicesimo-benvenuto')
   }catch{}
-  if(pending&&pending===s.uid&&s.me&&!s.admin&&!location.hash){
+  if(pending&&pending===s.uid&&s.me&&!s.admin){
+   if(location.hash){
+    const resume=()=>setTimeout(()=>{
+     if(dialog.open)dialog.addEventListener('close',resume,{once:true})
+     else openMatchLink()
+    },50)
+    dialog.addEventListener('close',resume,{once:true})
+   }
    return usernameDialog(true).catch(fail)
   }
  }
  openMatchLink()
 }
+function groups(){
+ if(!s.club||!s.settings)return
+ const g=s.settings
+ open('I tuoi gruppi',back('account','Account')+`
+ <div class="club-card"><span class="kicker">Gruppo attivo</span><strong>${esc(g.name)}</strong>
+ <span>${days[g.day]} · ${esc(g.time)}</span><span>${esc(g.place)}</span></div>
+ ${s.clubs.filter(c=>c.id!==s.club).map(c=>btn('switch '+c.id,'Apri '+esc(c.name)+icon('right'),'wide')).join('')}
+ ${s.admin?btn('clubEdit','Modifica gruppo','wide')+
+ (s.clubs.length>1?btn('clubAdd','Assegna a un altro gruppo','wide'):'')+btn('clubNew',icon('plus')+'Crea gruppo','primary wide'):''}`)
+}
+function switchGroup(id){
+ if(!s.clubs?.some(c=>c.id===id))return
+ const url=new URL(location.pathname,location.origin)
+ url.searchParams.set('gruppo',id)
+ location.assign(url.href)
+}
+function groupForm(create){
+ if(!s.admin||!s.club)return
+ const revision=s.revision
+ const g=create?{name:'',day:3,time:'20:00',place:''}:s.settings
+ open(create?'Crea gruppo':'Modifica gruppo',back('groups','Gruppi')+
+ input('Nome del gruppo','name',g.name,'text','required maxlength="36"')+
+ input('Campo abituale','place',g.place,'text','required maxlength="80"')+
+ select('Giorno','day',Object.fromEntries(days.entries()),String(g.day))+
+ input('Ora','time',g.time,'time','required')+
+ '<p class="hint">Questi valori sono proposti per le nuove partite. Puoi cambiarli per una singola gara.</p>',async f=>{
+  const settings={...f,name:f.name.trim(),place:f.place.trim(),day:+f.day}
+  if(!settings.name||!settings.place)throw Error('Inserisci il nome del gruppo e il campo.')
+  if(s.clubs.some(c=>(create||c.id!==s.club)&&c.name.toLowerCase()===settings.name.toLowerCase()))throw Error('Nome del gruppo già utilizzato.')
+  const created=await saveClub(settings,create,revision)
+  if(create)location.assign(location.pathname+'?gruppo='+created)
+  else setTimeout(groups,0)
+ },create?'Crea e apri':'Salva gruppo')
+}
+function addMember(){
+ if(!s.admin||!s.club||s.clubs.length<2)return
+ const targets=Object.fromEntries(s.clubs.filter(c=>c.id!==s.club).map(c=>[c.id,c.name]))
+ const available=(s.linked??[]).filter(id=>P[id]).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))
+ if(!available.length)return open('Assegna giocatore',back('groups','Gruppi')+'<p>Apri il gruppo di origine di un giocatore con account collegato.</p>')
+ open('Assegna giocatore',back('groups','Gruppi')+
+ select('Giocatore di '+esc(clubName()),'pid',{'':'Seleziona',...Object.fromEntries(available.map(id=>[id,P[id].name]))},'')+
+ select('Aggiungi anche a','target',targets,Object.keys(targets)[0])+
+ '<p class="hint">L’utente avrà accesso alla rosa e alle partite del gruppo scelto. Riparte da 50, senza numero. Della sua scheda viene copiato solo il nome.</p>',async f=>{
+  if(!available.includes(f.pid))throw Error('Seleziona il giocatore.')
+  await assignClub(f.pid,+f.target)
+  toast('Giocatore aggiunto a '+targets[f.target])
+ },'Conferma assegnazione')
+}
+
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ ${s.me?btn('setup','Configura il profilo','wide'):''}
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1247,9 +1362,9 @@ function share(reminder=false){
 async function run(action,id){
  switch(action){
  case 'close':return dialog.close()
- case 'page':page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
+ case 'page':window.scrollTo(0,0);page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();window.scrollTo(0,0);return run('match',id)
- case 'match':view='presenze';page=0;filter='all';location.hash=id;return render()
+ case 'match':window.scrollTo(0,0);view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
@@ -1264,6 +1379,12 @@ async function run(action,id){
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'groups':return groups()
+ case 'switch':return switchGroup(+id)
+ case 'clubNew':return groupForm(true)
+ case 'clubEdit':return groupForm(false)
+ case 'clubAdd':return addMember()
+ case 'setup':return usernameDialog(true)
  case 'username':return usernameDialog()
  case 'shirt-step':if(!local&&s.me&&!s.admin)return personal(s.me,true)
   return
