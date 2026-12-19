@@ -1,5 +1,26 @@
 # Registro del progetto
 
+## Stemma, tema e installazione sul telefono · `feat/identita-pwa`
+
+- Sostituiti i segnaposto con la U vettoriale e le linee del campo. Fondo blu notte, pulsanti verde lime e menta, navigazione mobile in basso, accesso con password visibile su richiesta. Lo stemma compare anche sulle figurine, nel PNG della gara e all’avvio del segnapunti.
+- Manifest con percorso relativo, icone dedicate per iPhone, Android e browser, script per rigenerarle. Nessuna modifica a calcoli, salvataggi, gestione del Watch o schema.
+- Superati 61 test Node e controlli locali su inviti, primo accesso, squadre, sondaggio, permessi, aggiornamento e recupero con dati fittizi. Chromium ha verificato le icone, il PNG, il tema a 320/390/1280 px e il segnapunti su tre dimensioni simulate. Restano le prove sulla versione ospitata e sui dispositivi reali. [Rilascio e recupero](docs/CONTINUITA.md#identità-e-installazione).
+
+## Primo accesso del giocatore · `feat/primo-accesso-giocatore`
+
+- Il master può generare una versione privata dello strumento con sole schede giocatore e verifica delle disponibilità. Il flusso di invito rimane compatibile con il sito esistente.
+- Dopo il cambio obbligatorio della password si può mantenere o modificare il nome usato per entrare e aprire l’editor avatar. Opzione disponibile anche in Account. La funzione server aggiorna l’indirizzo tecnico dello stesso UID per i soli giocatori attivi con accesso recente.
+- L’opzione **Cambia nome utente** in Account richiede la password attuale. Al primo accesso si può scegliere separatamente il nome sulla maglia con anteprima e aprire l’avatar o rimandare. Si riusa il soprannome esistente sulla figurina e sul campo. Nessuna migrazione di profili o credenziali.
+- Superati 61 test Node, prove PostgreSQL in memoria, invito su origine locale e Chromium a 320 e 390 px con identità simulate. Prova aggiuntiva con Supabase Auth in rete isolata, PostgreSQL, PostgREST e Deno. Il cambio nome conserva UID e dati, il vecchio accesso viene rifiutato e il nuovo può votare. Corretto il caso di nome occupato segnalato da Auth come codice di unicità 23505. Restano da verificare il progetto ospitato e il percorso su iPhone. Nessuna modifica a Watch, referti o punteggi. [Rilascio e recupero](docs/CONTINUITA.md#nome-utente-del-giocatore).
+
+## Sondaggio dopo la partita · `feat/sondaggio-fine-gara`
+
+- Il voto facoltativo per i nuovi referti 5 contro 5 sostituisce la sospensione generale. La soglia è di cinque giocatori attivati tra i dieci schierati. Il master apre il voto, condivide il link e pubblica i premi. Una seconda conferma permette di assegnare i bonus proposti o mantenere solo i premi.
+- La scheda Carriera distingue le coccarde dai bonus e mostra la serie migliore. I bonus approvati entrano in referto, classifica e immagine. Le partite precedenti restano escluse dalla nuova procedura.
+- Per abbreviare la scheda del gruppo restano MVP, difensore, attaccante, regista e portiere. Si può scegliere un nome per colore in ogni domanda e ripeterlo in altre voci. Per la prima prova è confermato il solo bonus più alto per giocatore e gara (+0,50 MVP, +0,25 reparto). Il rating conserva i quarti di punto dopo l’arrotondamento storico. Restano da verificare installazione e permessi sul progetto prima del rilascio.
+- La [visione](docs/VISIONE.md#idee-per-il-gruppo-dopo-la-prova-del-voto) raccoglie gli spunti dal confronto con DeciMatch per il solo uso tra amici. Sono ipotesi da discutere. Il confronto non modifica il generatore o il calcolo dei punti.
+- Eseguiti 57 test Node e prove isolate PostgreSQL e Chromium, con simulazione del percorso di voto a 320 px. Verificato anche l’aggiornamento dalla prima bozza con urna vuota e il blocco dopo l’apertura. Testate l’installazione, la rimozione prima dell’uso e la protezione dai ripristini successivi al voto. Da verificare l’installazione reale prima del merge e poi i dispositivi fisici. Seguire la [procedura dedicata](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo).
+
 ## Campo aggiornato alle presenze · `fix/presenti-in-campo`
 
 - Il campo mostrava ancora la vecchia formazione dopo un cambio. Ora il master vede un’anteprima anche a nove. I giocatori vedono tutti i presenti senza esposizione delle regole. La conferma resta riservata al master con squadre pari.

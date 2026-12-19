@@ -1,4 +1,4 @@
-import {contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=17'
+import {awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=19'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false){
@@ -6,22 +6,23 @@ export function matchSummary(game,players,draft=false){
  const outcome=matchOutcome(game)
  const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
   const row=game.stats?.[id]
-  const points=contribution({scoring:game.scoring,result:i?-outcome:outcome,row})
+  const points=contribution({bonus:awardBonus(game,id),scoring:game.scoring,result:i?-outcome:outcome,row})
   return {name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
  return {teams,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
   assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
 }
 
-const white='#f6f7f4',muted='#afb9b5',mint='#78eabb',coral='#ff968c'
+const white='#f5f8ff',muted='#afbdd0',mint='#b5ed65',coral='#ff968c'
 const shirts=['Bianchi','Neri']
 let font
 async function resources(){
  font??=new FontFace('Partita','url(dm.ttf)',{weight:'100 1000'})
- const image=new Image()
+ const image=new Image(),crest=new Image()
+ crest.src=new URL('./logo.svg?v=22',import.meta.url).href
  image.src=new URL('./coppa.png',import.meta.url).href
- await Promise.all([font.load().then(f=>document.fonts.add(f)),image.decode()])
- return image
+ await Promise.all([font.load().then(f=>document.fonts.add(f)),image.decode(),crest.decode()])
+ return {cup:image,crest}
 }
 
 function kit(c,x,y,width,black){
@@ -46,7 +47,7 @@ function kit(c,x,y,width,black){
  c.restore()
 }
 
-function drawCard(s,cup){
+function drawCard(s,{cup,crest}){
  const canvas=document.createElement('canvas')
  const width=canvas.width=1080
  const height=canvas.height=1800
@@ -75,12 +76,12 @@ function drawCard(s,cup){
   c.fill()
   if(border){c.lineWidth=2;c.strokeStyle=border;c.stroke()}
  }
- c.fillStyle='#101313'
+ c.fillStyle='#0c1220'
  c.fillRect(0,0,width,height)
  const glow=c.createRadialGradient(540,115,10,540,125,640)
- glow.addColorStop(0,'#2c493d')
- glow.addColorStop(.55,'#182622')
- glow.addColorStop(1,'#101313')
+ glow.addColorStop(0,'#184436')
+ glow.addColorStop(.55,'#132735')
+ glow.addColorStop(1,'#0c1220')
  c.fillStyle=glow
  c.fillRect(0,0,width,800)
  // Linee di campo ai margini della testata.
@@ -91,10 +92,8 @@ function drawCard(s,cup){
   c.arc(x,304,193,0,Math.PI*2)
   c.stroke()
  }
- c.lineWidth=3
- c.strokeStyle=mint
- c.stroke(new Path2D('M55 44h48v32H55z M79 44v32 M55 54h8v12h-8 M103 54h-8v12h8 M86 60a7 7 0 1 1-14 0a7 7 0 1 1 14 0'))
- text('Undicesimo',120,62,38,800,white,'left')
+ c.drawImage(crest,54,30,54,61)
+ text('UNDICESIMO',124,63,36,860,white,'left')
  const day=new Date(s.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})
  text(day+'  ·  '+s.time,1025,63,33,570,muted,'right',470)
  const [a,b]=s.score??[]
@@ -122,13 +121,13 @@ function drawCard(s,cup){
  for(const [i,rows] of s.teams.entries()){
   const top=627+i*533
   const won=i?s.outcome<0:s.outcome>0
-  box(44,top,992,508,39,won?'#192823':'#1c2020',won?'#345046':'#303635')
+  box(44,top,992,508,39,won?'#122c2e':'#141e30',won?'#306254':'#2c3b50')
   kit(c,109,top+54,48,i===1)
   text(shirts[i],152,top+56,44,790,white,'left')
   const columns=[530,701,913]
   if(!s.score)text('PUNTI',columns[2],top+55,29,730,muted)
   else for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries())text(v,columns[k],top+55,29,730,muted)
-  line(86,top+103,994,won?'#35463f':'#353b3b')
+  line(86,top+103,994,won?'#295048':'#304158')
   const step=Math.min(100,385/rows.length)
   const size=Math.min(42,Math.floor(step*.76))
   const offset=top+103+(385-step*rows.length)/2

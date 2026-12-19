@@ -1,4 +1,4 @@
-import {outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=17'
+import {awardBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=19'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -13,15 +13,25 @@ export function playerHistory(data,id){
    const votes=game.tally?.[id]||0
    const awards=awardsFor(game,id)
    const fun=awardsFor(game,id,funCategories)
-   const mvp=game.scoring===3?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
+   const mvp=game.scoring===3||game.scoring===6?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
    const marks=Object.entries(game.judgments??{}).reduce((sum,[key,group])=>sum+(Object.hasOwn(funCategories,key)?0:group[id]??0),0)
-   return {key,white,result,votes,mvp,awards,fun,row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
+   return {key,white,result,votes,mvp,awards,fun,bonus:awardBonus(game,id),row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
   })
+}
+export function careerRecord(history){
+ let streak=0,best=0,awards=0,bonus=0
+ for(const game of history){
+  streak=game.result>0?streak+1:0
+  best=Math.max(best,streak)
+  awards+=game.awards.length
+  bonus+=game.bonus??0
+ }
+ return {best,awards,bonus}
 }
 export function stats(data,id){
  const p=data.players[id],games=playerHistory(data,id)
  const reports=[0,0]
- let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,form=0,legacy=0,detailed=0
+ let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,approved=0,form=0,legacy=0,detailed=0
  games.forEach(game=>{
   const {result,row,mvp:award}=game
   marks+=game.marks
@@ -34,10 +44,14 @@ export function stats(data,id){
   wins+=+(result>0)
   draws+=+(result===0)
   mvp+=+award
-  if(modernScoring(game.scoring))form+=contribution(game)
+  if(modernScoring(game.scoring)){
+   // Conserva l’arrotondamento storico e aggiungi i quarti di punto una volta sola.
+   form+=contribution(game)-game.bonus
+   approved+=game.bonus
+  }
   else if(legacy<8)form+=contribution(game)*.82**legacy++
  })
- return {totals,reports,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)))}
+ return {totals,reports,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)+approved))}
 }
 export function teamOptions(data,players){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')

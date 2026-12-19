@@ -2,6 +2,12 @@
 
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 
+## Installare Undicesimo sul telefono
+
+Dopo la pubblicazione del tema, apri la [pagina principale](https://andreanave.github.io/Undicesimo/) in Safari su iPhone. Tocca **Condividi → Aggiungi alla schermata Home**, attiva **Apri come app web** se disponibile e conferma con **Aggiungi**. Su Android usa **Installa app** o **Aggiungi a schermata Home** nel menu del browser. Installa la pagina principale, evitando i link privati di attivazione, voto e segnapunti.
+
+Sulla Home cerca la U con il pallone su fondo blu. Se iOS mantiene l’icona vecchia, verifica di poter accedere di nuovo e di aver trasferito eventuali azioni locali del segnapunti. Puoi poi rimuovere la vecchia app web dalla Home e aggiungerla di nuovo. Il gruppo richiede una connessione. [Verifiche e recupero](docs/CONTINUITA.md#identità-e-installazione).
+
 ## Come orientarsi
 
 | Se vuoi | Leggi |
@@ -14,8 +20,8 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
-- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [configurazione e inviti](docs/ACCESSI.md).
-- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Le votazioni sono sospese per i nuovi referti del gruppo. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
+- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [come invitare nuovi giocatori](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo). Il [nome di accesso personalizzabile](docs/ACCESSI.md#nome-utente-personale) richiede la funzione Supabase dedicata prima del rilascio.
+- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Il master può aprire il sondaggio facoltativo sui nuovi referti 5 contro 5 dopo l’installazione del modulo dedicato. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.
 
@@ -52,7 +58,17 @@ Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L�
 1. Come master apri **Squadre → Referto**. Scegli Bianchi, Neri o pareggio. Se mancano dati affidabili premi **Salva solo esito**. Il punteggio numerico e le statistiche individuali restano assenti.
 2. Se conosci tutti i gol scegli **Inserisci anche gol e assist**, verifica il totale e premi **Salva referto**. I giocatori trovano risultato e punti nella partita. Se serve, il master può usare **Risultato → Correggi referto**. Il salvataggio sostituisce i conteggi della stessa gara.
 3. Per i nuovi referti si applicano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Il rating resta tra 1 e 99. Gol e assist aiutano il bilanciamento delle squadre. I referti precedenti conservano la loro formula anche in caso di correzione.
-4. A partita registrata, **Condividi** genera l’immagine con i punti definitivi della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
+4. A partita registrata, **Condividi** genera l’immagine con i punti attuali della gara. Per il messaggio testuale seleziona **Condividi il link della partita**. Le immagini già inviate restano copie statiche. Dopo una correzione genera e condividi la versione aggiornata.
+
+### Sondaggio del gruppo
+
+1. Dopo aver salvato un nuovo referto 5 contro 5 apri **Risultato → Sondaggio di fine partita**. Per aprire il voto servono almeno cinque giocatori delle formazioni che abbiano completato il primo accesso. Il master è separato dal profilo giocatore.
+2. Scegli **Apri il voto**, poi **Gestisci sondaggio → Copia link del voto**. Puoi inviarlo nel gruppo WhatsApp. Ogni partecipante può compilare una sola scheda. Basta una scelta. Le cinque domande riguardano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Per ciascuna puoi votare un Bianco e un Nero, escluso te stesso. Puoi ripetere un nome in più domande o lasciare “Passo” su entrambi i lati.
+3. Controlla il numero di schede e conferma **Chiudi e pubblica**. La classifica resta invariata. In parità o senza voti la coccarda resta libera.
+4. In **Premi · Decidi i bonus** puoi rimandare la scelta chiudendo la finestra, confermare tutti i bonus sportivi oppure tenere solo i premi. La scelta confermata è definitiva. MVP vale +0,50 e un premio di reparto +0,25. Per ciascun giocatore vale solo il bonus più alto della partita. Tutti i premi vinti restano visibili.
+5. Condividi una nuova immagine dopo l’eventuale applicazione dei bonus. In **Giocatori → Carriera** trovi la migliore serie di vittorie, i premi sportivi e i bonus realmente assegnati.
+
+Vedi [installazione e recupero](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo) e [regole del sondaggio](docs/SPECIFICHE.md#sondaggio-condiviso).
 
 ## Prove riservate alla demo locale
 
@@ -68,7 +84,7 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
 5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
-Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Per estendere il voto condiviso occorre aggiornare le funzioni sul server. Le notifiche PWA restano da realizzare.
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Le notifiche PWA restano da realizzare.
 
 ### Premi per squadra nella demo
 
@@ -104,7 +120,7 @@ Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.githu
 
 Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
 
-Con **Nome e bio** puoi impostare un soprannome sulla figurina e una descrizione breve. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
+Nella nuova versione, da **Account → Nome sulla maglia e bio** o **La mia scheda → Maglia e bio** puoi scegliere il nome sulla figurina e sotto la maglia in campo, vedere l’anteprima e aggiungere una breve descrizione. Per cambiare le credenziali usa **Account → Cambia nome utente** oppure **Cambia password**. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
 
 Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il prossimo traguardo. Si parte da Esordiente e si diventa Titolare dopo 5 gare, Veterano dopo 15, Bandiera dopo 30 e Leggenda del campo dopo 50. Gli XP misurano la partecipazione e restano separati dal rating.
 

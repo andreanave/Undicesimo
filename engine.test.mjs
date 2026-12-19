@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {teamOptions,attendanceLabel,exchange,checkTeams,nextFixture,demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
+import {careerRecord,teamOptions,attendanceLabel,exchange,checkTeams,nextFixture,demo,stats,generate,ids,playerHistory,skillProfile,experience} from './engine.mjs'
 test('Stessi presenti, squadre pari e nessun portiere fisso',()=>{
  const {data}=demo()
  const players=Object.keys(data.players).slice(0,10)
@@ -539,4 +539,30 @@ test('Con storico misto un nuovo referto aggiunge solo il suo esito',()=>{
  delete data.matches.new
  assert.deepEqual(data,before)
  assert.deepEqual(ratings(),initial)
+})
+
+test('Carriera separa premi vinti e bonus confermati, il pareggio interrompe la serie',()=>{
+ const history=[1,1,0,1,-1,1].map((result,i)=>({result,awards:i<2?['mvp']:[],bonus:i===0?1:0}))
+ assert.deepEqual(careerRecord(history),{best:2,awards:2,bonus:1})
+ assert.deepEqual(careerRecord([]),{best:0,awards:0,bonus:0})
+})
+
+test('Cinque premi, un solo bonus per giocatore e decimali esatti dopo la decisione',()=>{
+ const poll={phase:'closed',awards:{'mvp-b':'z','attack-b':'z','defence-b':'z','playmaker-b':'z','keeper-b':'z','keeper-a':'y','running-a':'x'}}
+ const game={done:true,date:'2030-01-02',a:['x','y'],b:['z','w'],scoring:6,score:null,stats:null,outcome:1,poll}
+ const data={players:{x:{base:50},y:{base:50},z:{base:50}},matches:{game}}
+ assert.equal(stats(data,'z').rating,49)
+ assert.equal(stats(data,'z').badges,5)
+ poll.phase='skipped'
+ assert.equal(stats(data,'y').rating,51)
+ poll.phase='applied'
+ assert.equal(stats(data,'x').rating,51)
+ assert.equal(stats(data,'x').badges,0)
+ assert.equal(stats(data,'y').rating,51.25)
+ assert.equal(stats(data,'z').rating,49.5)
+ assert.deepEqual(careerRecord(playerHistory(data,'z')),{best:0,awards:5,bonus:.5})
+ data.players.y.base=99
+ data.players.z.base=1
+ assert.equal(stats(data,'y').rating,99)
+ assert.equal(stats(data,'z').rating,1)
 })

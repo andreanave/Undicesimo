@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="420" viewBox="0 0 650 420" fill="none">
+ <defs>
+  <linearGradient id="turf" x2="1" y2=".6">
+   <stop stop-color="#14826e" stop-opacity=".04"/><stop offset="1" stop-color="#78cf62" stop-opacity=".25"/>
+  </linearGradient>
+  <pattern id="stripes" patternUnits="userSpaceOnUse" width="86" height="20">
+   <path fill="#0c1220" opacity=".14" d="M0 0H43V20H0Z"/>
+  </pattern>
+ </defs>
+ <g transform="translate(103 127) skewY(-21) skewX(30)" stroke-width="2.6" stroke="#90e4ae" stroke-opacity=".48">
+  <path fill="url(#turf)" d="M0 0H498V328H0Z"/>
+  <path fill="url(#stripes)" d="M0 0H498V328H0Z"/>
+  <path d="M249 0V328M0 70H85V258H0M0 117H35V211H0M498 70H413V258H498M498 117H463V211H498"/>
+  <path d="M85 124A48 48 0 0 1 85 204M413 124A48 48 0 0 0 413 204"/>
+  <circle cx="249" cy="164" r="52"/>
+  <g fill="#cdffc2">
+   <circle cx="249" cy="164" r="4"/><circle cx="59" cy="164" r="3"/><circle cx="439" cy="164" r="3"/>
+  </g>
+ </g>
+</svg>
