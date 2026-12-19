@@ -1,4 +1,4 @@
-import {pairStats,balanceReport} from './stagione.mjs?v=24'
+import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality} from './gruppi.mjs?v=24'
 import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
@@ -6,14 +6,14 @@ import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=24'
 import {fixture} from './rosa.mjs'
-import {saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=24'
+import {alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=25'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=24'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
-const status={yes:'Presente',wait:'In attesa',no:'Assente'}
+const status={yes:'Presente',wait:'In attesa',no:'Assente',bench:'Riserva'}
 const brand=()=>`<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>${esc(s.settings?.name||'L’assistente delle tue partite')}</small></span>`
 const clubName=()=>s.settings?.name||'Il tuo gruppo'
 const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back')
@@ -49,7 +49,8 @@ function date(g){
  const d=new Date(g.date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})
  return d[0].toUpperCase()+d.slice(1)
 }
-const answer=id=>s.responses?.[mid]?.[id]||'wait'
+const reserves=()=>m?.bench?.filter(id=>P[id]&&!s.responses?.[mid]?.[id])??[]
+const answer=id=>s.responses?.[mid]?.[id]||(m?.bench?.includes(id)?'bench':'wait')
 const present=()=>Object.keys(P).filter(id=>answer(id)==='yes')
 const score=id=>stats(s.data,id).rating
 const chip=id=>`<span class="rating">${score(id).toLocaleString('it-IT')}</span>`
@@ -180,7 +181,8 @@ function balanceCard(){
  return `<details class="balance"><summary>Equilibrio delle partite <b>${part(r)}</b></summary>
  <p>Gare in pareggio o con un gol di scarto. ${total===1?"Una gara conclusa.":"Ultime "+total+" gare concluse."} Solo il master vede questo riepilogo.</p>
  <div class="split-data"><span>Scarto medio <b>${r.mean==null?'–':r.mean.toLocaleString('it-IT',{maximumFractionDigits:1})}</b></span><span>Senza punteggio <b>${r.missing}</b></span></div>
- <small>Le gare con il solo esito restano fuori dal calcolo dello scarto.</small></details>`
+ <p>Formazioni suggerite · ${part(r.suggested)}<br>Con cambi · ${part(r.changed)}</p>
+ <small>Il confronto include solo gare con risultato numerico e origine della formazione registrata.</small></details>`
 }
 function matchRow(key,g){
  const result=g.done?(outcomeOnly(g)?resultLabel(g):g.score.join(' – ')):'In programma'
@@ -215,7 +217,7 @@ function dashboard(){
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+'Ci sono',me==='yes'?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
+ <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+(me==='bench'?'In riserva':me!=='yes'&&(count>=m.size||reserves().length)?'Riserva':'Ci sono'),['yes','bench'].includes(me)?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
@@ -224,6 +226,11 @@ function dashboard(){
  <div class="meter">${Array.from({length:m.size},(_,i)=>`<i class="${i<count?'filled':''}"></i>`).join('')}</div>
  <div class="line callup"><span>${attendanceLabel(count,m.size)}</span>
  ${s.admin&&count<m.size&&Object.keys(P).some(id=>answer(id)==='wait')?btn('reminder',icon('whatsapp',17)+'Promemoria'):''}</div>
+ ${s.admin&&count>m.size?btn('pick-reserves','Scegli titolari e riserve','wide'):''}
+ ${reserves().length?`<div class="bench"><strong>Riserve · ${reserves().length}</strong><ol>${reserves().map(id=>'<li>'+name(id)+'</li>').join('')}</ol>
+ ${s.admin&&m.a?.length&&ids(m).length===m.size?btn('promotion','Conferma un cambio','wide'):''}
+ ${s.admin&&count<m.size&&count+reserves().length>=m.size?btn('pick-reserves','Completa la lista','wide'):''}
+ <small>Il master conferma ogni ingresso.</small></div>`:''}
  <div class="filters">${['all','yes','wait','no'].map((f,i)=>btn('filter '+f,['Tutti','Presenti','In attesa','Assenti'][i],filter===f?'chosen':'')).join('')}</div>
  ${players.map(id=>person(id,chip(id)+`<span class="pill ${answer(id)}"><i></i>${status[answer(id)]}</span>`,'','attendance')).join('')||'<p>Nessun giocatore</p>'}
  ${s.admin&&mid===s.data.active&&lineupReady()?btn('paste-attendance','Incolla i presenti','wide')+btn('private-rules','Incompatibilità private','wide'):''}
@@ -233,18 +240,58 @@ function dashboard(){
  ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
+ ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>`
 }
 const lineupReady=()=>local||Array.isArray(s.teamRules)
+function selectReserves(all){
+ if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
+ const key=mid,revision=s.revision,size=m.size
+ const order=[...new Set(all)]
+ const selected=new Set(order.slice(0,size))
+ open('Titolari e riserve',`<p>Seleziona ${size} titolari. Gli altri restano in lista d’attesa in ordine di disponibilità.</p>
+ <strong class="selected-count" aria-live="polite"></strong>
+ <div class="pick-bench">${order.map(id=>`<label><input type="checkbox" value="${esc(id)}" ${selected.has(id)?'checked':''}>${name(id)}</label>`).join('')}</div>
+ <p class="hint">Salverai la lista solo alla conferma delle squadre.</p>`,()=>{
+  if(key!==mid||revision!==s.revision)throw Error('Presenze cambiate. Riapri la lista.')
+  const group=order.filter(id=>selected.has(id))
+  if(group.length!==size)throw Error('Seleziona esattamente '+size+' titolari.')
+  balancedOptions(s.data,group,{rules:s.teamRules??[],rating:score,roles:roles.slice(0,3)})
+  const bench=order.filter(id=>!selected.has(id))
+  setTimeout(()=>{if(key===mid&&revision===s.revision)teamPreview(group,bench)},0)
+ },'Vedi le squadre')
+ const update=()=>dialog.querySelector('.selected-count').textContent=selected.size+' / '+size+' titolari · '+(order.length-selected.size)+' riserve'
+ dialog.querySelector('.pick-bench').onchange=({target})=>{
+  if(target.checked)selected.add(target.value)
+  else selected.delete(target.value)
+  update()
+ }
+ update()
+}
+function promote(){
+ if(!s.admin||!reserves().length||m.done||ids(m).length!==m.size)return
+ const key=mid,revision=s.revision
+ const missing=ids(m).filter(id=>answer(id)!=='yes')
+ open('Cambio dalla panchina',select('Chi esce','out',{'':'Seleziona',...Object.fromEntries(ids(m).map(id=>[id,P[id].name+' · '+(m.a.includes(id)?'Bianchi':'Neri')]))},missing.length===1?missing[0]:'')+
+ select('Chi entra','in',Object.fromEntries(reserves().map((id,i)=>[id,(i+1)+' · '+P[id].name])),reserves()[0])+
+ '<p class="hint">Il sostituto prende squadra e turno di chi esce. Riapri il segnapunti dopo il cambio.</p>',async f=>{
+  if(key!==mid||revision!==s.revision||missing.some(id=>id!==f.out)||present().some(id=>!ids(m).includes(id)))throw Error('Controlla tutti i presenti prima di confermare.')
+  const next=swapReserve(m,f.out,f.in,teams=>checkPairRules(teams,s.teamRules??[]))
+  await saveConfirmedLineup(key,next,revision,true)
+  toast('Cambio confermato')
+ },'Conferma cambio')
+}
 function pasteAttendance(){
  if(!s.admin||!m||m.done||mid!==s.data.active||!lineupReady())throw Error('Partita non disponibile.')
  const key=mid,revision=s.revision
- open('Incolla i presenti',`<p class="hint">Incolla ${m.size} nomi, uno per riga. Puoi usare il nome completo o #numero di maglia. I presenti vengono salvati solo quando confermi le squadre.</p>
+ open('Incolla i presenti',`<p class="hint">Incolla ${m.size} nomi, uno per riga. Aggiungi le eventuali riserve in fondo. Puoi usare il nome completo o #numero di maglia. I presenti vengono salvati solo quando confermi le squadre.</p>
  <label>Presenti<textarea name="players" rows="8" maxlength="1600" required></textarea></label>`,f=>{
   if(key!==mid||revision!==s.revision)throw Error('Dati cambiati. Riapri la lista.')
-  const group=parseAttendance(f.players,P,m.size)
+  const {field:group,bench}=callUp(f.players,P,m.size)
+  for(const id of reserves())if(!group.includes(id)&&!bench.includes(id))bench.push(id)
+  if(bench.length)return setTimeout(()=>{if(key===mid&&revision===s.revision)selectReserves([...group,...bench])},0)
   // Controlla prima di chiudere la lista: se le regole sono incompatibili, il testo resta disponibile.
   balancedOptions(s.data,group,{rules:s.teamRules??[],rating:score,roles:roles.slice(0,3)})
   setTimeout(()=>{try{if(key!==mid||revision!==s.revision)throw Error('Dati cambiati. Riapri la lista.');teamPreview(group)}catch(e){fail(e)}},0)
@@ -262,7 +309,7 @@ function teamRulesDialog(){
   toast('Regole private salvate.')
  },'Salva regole')
 }
-function teamPreview(importedGroup=null){
+function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGroup?.includes(id))){
  if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
  const group=importedGroup??present(),key=mid,revision=s.revision,rules=s.teamRules??[]
  if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
@@ -285,6 +332,7 @@ function teamPreview(importedGroup=null){
   <button type="button" class="next" aria-label="Proposta successiva">›</button>
  </div>
  <div class="draft-teams"></div>
+ ${bench.length?'<p class="hint">Riserve · '+bench.map(name).join(', ')+'</p>':''}
  <div class="line swap-note"><p class="hint" role="status"></p><button type="button" class="undo-swap">Annulla</button></div>
  <p class="hint">Il numero accanto al colore è il rating medio. Solo tu vedi questa anteprima.</p>
  ${m.a?.length?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}`,async()=>{
@@ -292,7 +340,8 @@ function teamPreview(importedGroup=null){
    if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision)throw Error('Dati cambiati. Riapri la proposta.')
    checkTeams(draft,importedGroup??present(),m.size)
    checkPairRules(draft,rules)
-   if(lineupReady())await saveConfirmedLineup(key,draft,revision,!!importedGroup)
+   const origin=history.length?'changed':ready&&option===0?m.origin??'unknown':'suggested'
+   if(lineupReady())await saveConfirmedLineup(key,{a:draft.a,b:draft.b,bench,origin},revision,!!importedGroup)
    else await updateData(d=>Object.assign(d.matches[key],draft,{official:true}))
    view='squadre'
    render()
@@ -1129,6 +1178,7 @@ async function surveyDialog(){
    <input readonly aria-label="Link del sondaggio" value="${esc(url)}">
    <button type="button" class="wide copy-survey">Copia link del voto</button>
    <a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent('⚽ Vota i premi di '+date(m)+' · '+url)}">Condividi su WhatsApp</a>
+   ${s.club?btn('alert vote','Avvisa i convocati','wide'):''}
    ${info.submitted?btn('survey-confirm chiudi','Chiudi il voto…','wide'):''}`)
   dialog.querySelector('.copy-survey').onclick=async()=>{
    try{await navigator.clipboard.writeText(url);toast('Link copiato')}
@@ -1344,10 +1394,56 @@ function addMember(){
  },'Conferma assegnazione')
 }
 
+async function devices(){
+ if(!s.me||local)return
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone
+ const header=back('account','Account')
+ if(ios&&!standalone)return open('Notifiche della partita',header+'<p>Su iPhone apri Undicesimo in Safari, scegli Condividi → Aggiungi alla schermata Home, poi apri l’app dalla Home e torna qui.</p>')
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))
+  return open('Notifiche della partita',header+'<p>Questo browser non supporta gli avvisi. Puoi usare il link condiviso dal master.</p>')
+ open('Notifiche della partita',header+'<p role="status">Controllo il dispositivo…</p>')
+ const status=dialog.querySelector('[role=status]')
+ try{
+  await navigator.serviceWorker.register('./avvisi-sw.js',{scope:'./'})
+  const registration=await navigator.serviceWorker.ready
+  let subscription=await registration.pushManager.getSubscription()
+  const {enabled,key}=await alerts('state',{device:subscription})
+  if(!status.isConnected||!dialog.open)return
+  const on=!!(enabled&&subscription)
+  open('Notifiche della partita',header+
+   '<h3>'+esc(clubName())+'</h3><p>Ricevi su questo dispositivo gli avvisi del master per le squadre ufficiali e il voto delle gare in cui giochi.</p>'+
+   '<p class="hint">Il servizio push del dispositivo recapita gli avvisi. Undicesimo conserva l’iscrizione in Supabase. Disattivala prima di uscire se condividi il dispositivo. Gli avvisi sulla schermata di blocco non includono i nomi.</p>'+
+   '<strong>'+(on?'Avvisi attivi':'Avvisi disattivati')+'</strong>',async()=>{
+    if(!on){
+     if(await Notification.requestPermission()!=='granted')throw Error('Consenti le notifiche nelle impostazioni del dispositivo.')
+     const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+     subscription??=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
+    }
+    const result=await alerts(on?'off':'on',{device:subscription})
+    if(result.enabled===on)throw Error('Riapri le notifiche e riprova.')
+    toast(on?'Avvisi disattivati per il gruppo':'Avvisi attivi per il gruppo')
+   },on?'Disattiva su questo dispositivo':'Attiva su questo dispositivo')
+ }catch{status.textContent='Impossibile controllare le notifiche. Riprova dall’app installata.'}
+}
+function sendAlert(op){
+ if(!s.admin||!s.club)return
+ const key=mid
+ const message=op==='teams'?'Le squadre sono pronte.':'È aperto il voto di fine partita.'
+ open('Avvisa i convocati',back(op==='vote'?'survey':'close')+
+  '<p>'+esc(clubName())+' · '+date(m)+'</p><div class="club-card"><strong>Undicesimo</strong>'+message+'</div>'+
+  '<p>Solo i giocatori in campo che hanno attivato le notifiche riceveranno l’avviso. Puoi ripeterlo dopo 10 minuti.</p>',async()=>{
+   if(mid!==key)throw Error('Riapri la partita.')
+   const info=await alerts(op,{mid:key})
+   if(info.limited)throw Error('Avviso già inviato. Attendi 10 minuti fra due invii.')
+   toast(info.total?'Invii accettati dal servizio push · '+info.accepted+' su '+info.total:'Nessun dispositivo iscritto tra i convocati.')
+  },'Invia notifica')
+}
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
  ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
@@ -1407,6 +1503,8 @@ async function run(action,id){
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'devices':return devices()
+ case 'alert':return sendAlert(id)
  case 'groups':return groups()
  case 'switch':return switchGroup(+id)
  case 'clubNew':return groupForm(true)
@@ -1433,7 +1531,7 @@ async function run(action,id){
  <p>Il rating si arrotonda alla fine, tra 1 e 99. I vecchi referti conservano i pesi originali. Il generatore bilancia rating, ruoli e coppie. Tutti si alternano in porta.</p>`)
  case 'attendance':return s.admin?open(name(id),Object.keys(status).slice(0,3).filter(k=>k!=='wait').map(k=>btn(k+' '+id,status[k],answer(id)===k?'primary wide':'wide')).join('')+btn('profile '+id,'Scheda giocatore','wide')):profile(id)
  case 'yes':case 'no':
-  await write('responses/'+mid+'/'+(id||s.me),action);dialog.close();return toast('Presenza aggiornata')
+  return write('responses/'+mid+'/'+(id||s.me),action).then(value=>{dialog.close();toast(value==='bench'?'In lista d’attesa':'Presenza aggiornata')})
  case 'personal':return personal(id)
  case 'customize':return customize(id)
  case 'edit':return edit(id)
@@ -1451,6 +1549,8 @@ async function run(action,id){
  case 'answers':
   filter='all';view='presenze';render()
   return main.querySelector('.grid section').scrollIntoView({block:'start'})
+ case 'pick-reserves':return selectReserves([...present(),...reserves()])
+ case 'promotion':return promote()
  case 'paste-attendance':return pasteAttendance()
  case 'private-rules':return teamRulesDialog()
  case 'prepare':case 'generate':return teamPreview()

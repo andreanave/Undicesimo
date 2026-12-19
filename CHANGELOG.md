@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Riserve e avvisi · `feat/riserve-e-avvisi` · bozza
+
+- La lista con più nomi dei posti passa dalla selezione di titolari e riserve. Il master conferma prima della scrittura. La sostituzione preserva colore e turno e ricontrolla i vincoli. Nuove informazioni sull'origine delle formazioni per il riepilogo del master.
+- Notifiche facoltative per dispositivo e gruppo. Il master sceglie se avvisare i partecipanti di squadre e voto. Nessun invio in fase di sviluppo.
+- Superati 70 test Node e prove isolate con PostgreSQL in memoria, Chromium, WebKit e Deno. Dispositivo, credenziali e servizio push simulati. La migrazione aggiuntiva e la funzione Edge attendono il rilascio autorizzato. [Procedura e recupero](docs/CONTINUITA.md#riserve-e-avvisi).
+
 ## Statistiche e premi · `feat/statistiche-e-premi`
 
 - Nuovo confronto tra compagni e avversari nella figurina. Il master trova la copertura dei punteggi, le gare equilibrate e lo scarto medio in Partite. I risultati numerici sconosciuti restano esclusi dal calcolo.

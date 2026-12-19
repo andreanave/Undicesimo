@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(5000)
- const errors=[],writes=[]
+ const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
   if(action==='read'&&payload._club===3)return {data:{gate:'blocked',data:{},admin:false,me:null}}
@@ -32,12 +32,24 @@ try{
   }
   return {data:true}
  })
+ await page.exposeFunction('lineup',({gid,mid,richiesta:r})=>{
+  assert.equal(gid,2)
+  assert.equal(mid,'game')
+  assert.equal(r.action,'lineup')
+  assert.equal(r.revision,state.revision)
+  confirmations.push(r)
+  Object.assign(state.data.matches.game,{a:r.a,b:r.b,origin:r.origin,bench:r.bench})
+  state.responses.game=Object.fromEntries([...r.a,...r.b].map(id=>[id,'yes']))
+  state.revision++
+  return {data:true}
+ })
  await page.route('**/*',async route=>{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     auth:{getSession:async()=>({data:{session:{}}}),onAuthStateChange:()=>{}},
-    rpc:(_,args)=>window.clubRpc(args)})`
+    functions:{invoke:(name,options)=>window.alerts(options.body)},
+    rpc:(key,args)=>key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -120,9 +132,37 @@ try{
    await act('close')
   }
  }
- Object.assign(state,{admin:true,me:null})
+ // Eccedenza, selezione del master, conferma e cambio nel gruppo simulato.
+ Object.assign(state,{admin:true,me:null,teamRules:[]})
+ Object.assign(players,{x10:{name:'Milo',base:50,role:'Da definire',number:40},x11:{name:'Lio',base:50,role:'Difensore',number:41}})
  await page.setViewportSize({width:390,height:850})
  await page.goto(base+'?gruppo=2')
+ await act('alert teams')
+ await page.getByText('Invia notifica',{exact:true}).waitFor()
+ await act('close')
+ await act('view presenze')
+ await act('paste-attendance')
+ await page.getByLabel('Presenti',{exact:true}).fill(Object.values(players).map(p=>p.name).join('\n'))
+ await page.getByText('Vedi le squadre',{exact:true}).click()
+ await page.getByText('Titolari e riserve',{exact:true}).waitFor()
+ await capture('scelta',390)
+ await page.locator('.pick-bench input').first().uncheck()
+ await page.locator('.pick-bench input').last().check()
+ await page.getByText('Vedi le squadre',{exact:true}).click()
+ await page.getByText('Prepara le squadre',{exact:true}).waitFor()
+ assert.equal(confirmations.length,0)
+ await page.getByText('Conferma squadre',{exact:true}).click()
+ await page.locator('dialog').waitFor({state:'hidden'})
+ assert.deepEqual(confirmations[0].bench,['x0','x10'])
+ await act('view presenze')
+ await page.evaluate(()=>{document.querySelector('#toast').textContent=''})
+ await capture('riserve',390)
+ await act('promotion')
+ await page.locator('select[name=out]').selectOption('x1')
+ await page.getByText('Conferma cambio',{exact:true}).click()
+ await page.locator('dialog').waitFor({state:'hidden'})
+ assert.deepEqual(confirmations[1].bench,['x10'])
+ assert.equal(confirmations[1].outgoing,'x1')
  await act('page 2')
  await page.locator('summary').first().click()
  await page.evaluate(()=>{document.querySelector('#toast').textContent=''})
@@ -143,6 +183,31 @@ try{
  },{game:old,players})
  assert.ok(png.startsWith('data:image/png;base64,'))
  if(process.env.CAPTURES)await writeFile(process.env.CAPTURES+'/premi.png',Buffer.from(png.split(',')[1],'base64'))
+ // Simula le API della PWA senza permessi reali e senza registrare dispositivi.
+ Object.assign(state,{admin:false,me:'x0'})
+ await page.addInitScript(()=>{
+  let device=null
+  const pushManager={getSubscription:async()=>device,subscribe:async()=>device={endpoint:'https://esempio.test/demo'}}
+  Object.defineProperty(navigator,'serviceWorker',{value:{ready:Promise.resolve({pushManager}),register:async()=>{}}})
+  Object.defineProperty(window,'PushManager',{value:{}})
+  Object.defineProperty(window,'Notification',{value:{requestPermission:async()=>'granted'}})
+  Object.defineProperty(window,'matchMedia',{value:()=>({matches:true})})
+ })
+ let enabled=false
+ const calls=[]
+ await page.exposeFunction('alerts',({gid,op})=>{
+  calls.push([gid,op])
+  if(op==='on'||op==='off')enabled=op==='on'
+  return {data:{enabled,key:'YWJj'}}
+ })
+ await page.reload()
+ for(const label of ['Attiva','Disattiva']){
+  await act('account')
+  await act('devices')
+  await page.getByText(label+' su questo dispositivo',{exact:true}).click()
+  await page.locator('dialog').waitFor({state:'hidden'})
+ }
+ assert.deepEqual(calls,[[2,'state'],[2,'on'],[2,'state'],[2,'off']])
  await page.goto(base+'?gruppo=3')
  await page.getByText('Apri il mio gruppo').click()
  await page.locator('.hero').waitFor()
@@ -155,5 +220,5 @@ try{
  await page.waitForURL('**/?gruppo=1')
  assert.equal(writes.length,1)
  assert.deepEqual(errors,[])
- console.log('OK',browser.version(),'scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, intesa, equilibrio e PNG')
+ console.log('OK',browser.version(),'scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, riserve, intesa, equilibrio, PNG e consenso push simulato')
 }finally{await browser.close()}
