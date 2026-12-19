@@ -15,7 +15,10 @@ export function playerHistory(data,id){
    const fun=awardsFor(game,id,funCategories)
    const mvp=game.scoring===3||game.scoring===6?awards.includes('mvp'):votes>0&&votes===Math.max(...Object.values(game.tally))
    const marks=Object.entries(game.judgments??{}).reduce((sum,[key,group])=>sum+(Object.hasOwn(funCategories,key)?0:group[id]??0),0)
-   return {key,white,result,votes,mvp,awards,fun,bonus:awardBonus(game,id),row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
+   const evaluated=game.scoring===6&&['closed','applied','skipped'].includes(game.poll?.phase)
+   const complete=game.scoring===6&&Array.isArray(game.score)&&ids(game).every(pid=>
+    [0,1].every(i=>Number.isInteger(game.stats?.[pid]?.[i])&&game.stats[pid][i]>=0))
+   return {evaluated,complete,key,white,result,votes,mvp,awards,fun,bonus:awardBonus(game,id),row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function careerRecord(history){
@@ -148,16 +151,20 @@ export const skillNames={
  keeper:'Porta',defence:'Difesa',playmaker:'Regia'
 }
 export function skillProfile(history){
- const recent=history.filter(g=>g.scoring===3&&g.published).slice(0,8)
+ const recent=history.filter(g=>g.scoring===3&&g.published||g.scoring===6&&(g.complete||g.evaluated)).slice(0,8)
  const axes=Object.entries(skillNames).map(([key,label])=>{
-  let count=0,gain=0
+  let count=0,gain=0,actions=0,prizes=0
   for(const [i,g] of recent.entries()){
-   const goals=key==='attack'
-   const n=goals?Math.min(3,g.row[0]):Number(g.awards.includes(key))
-   count+=n
-   gain+=n*(goals?4:12)*.82**i
+   const legacy=g.scoring===3
+   const index=key==='attack'?0:key==='playmaker'&&!legacy?1:-1
+   const n=index>=0&&(legacy||g.complete)?Math.min(3,g.row[index]):0
+   const prize=Number((legacy||g.evaluated)&&g.awards.includes(key))
+   actions+=n
+   prizes+=prize
+   count+=n+prize
+   gain+=(4*n+12*prize)*.82**i
   }
-  return {key,label,count,value:Math.min(99,Math.round(startingRating+gain))}
+  return {key,label,count,actions,prizes,value:Math.min(99,Math.round(startingRating+gain))}
  })
  return {axes,games:recent.length}
 }

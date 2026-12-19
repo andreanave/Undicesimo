@@ -2,9 +2,13 @@
 
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 
-## Gruppi e profili in prova
+## Gruppi e profili
 
-Il ramo `feat/gruppi-e-profili` richiede la [migrazione dei gruppi](docs/CONTINUITA.md#gruppi-e-profili) prima della pubblicazione su Pages. Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. Lo stesso giocatore può avere numeri diversi in due gruppi. Vedi [primo accesso e assegnazioni](docs/ACCESSI.md#gruppi-e-profili).
+Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. Lo stesso giocatore può avere numeri diversi in due gruppi. Vedi [primo accesso e assegnazioni](docs/ACCESSI.md#gruppi-e-profili).
+
+## Dalla convocazione al risultato
+
+- Nella figurina apri **Insieme e contro**. In **Partite** il master trova anche **Equilibrio delle partite**. Con **Condividi** dopo la chiusura del voto scarichi la foto con i premi.
 
 ## Installare Undicesimo sul telefono
 
@@ -88,7 +92,7 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
 5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
-Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Le notifiche PWA restano da realizzare.
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Riserve e notifiche sono in sviluppo su un ramo separato.
 
 ### Premi per squadra nella demo
 

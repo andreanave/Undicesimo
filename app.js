@@ -1,13 +1,14 @@
-import {days,weeklyGame,shirtNumber,takenNumbers,speciality} from './gruppi.mjs?v=23'
+import {pairStats,balanceReport} from './stagione.mjs?v=24'
+import {days,weeklyGame,shirtNumber,takenNumbers,speciality} from './gruppi.mjs?v=24'
 import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=22'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=24'
 import {fixture} from './rosa.mjs'
-import {saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=23'
-import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=23'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=23'
+import {saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=24'
+import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=24'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -164,12 +165,22 @@ function render(){
  main.innerHTML=(page===0&&location.hash==='#'+mid?back('page 2','Torna alle partite'):'')+[
   ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
-  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&(!M[s.data.active]||M[s.data.active].done)?btn('new',icon('plus')+'Nuova partita','primary'):''}</div><section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
+  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&(!M[s.data.active]||M[s.data.active].done)?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div><section>${list.sort((a,b)=>score(b)-score(a)).map((id,i)=>{
    const r=stats(s.data,id)
    return person(id,chip(id),'#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
+}
+function balanceCard(){
+ const r=balanceReport(M)
+ const total=r.known+r.missing
+ if(!total)return ''
+ const part=stat=>stat.known?stat.close+' su '+stat.known:'–'
+ return `<details class="balance"><summary>Equilibrio delle partite <b>${part(r)}</b></summary>
+ <p>Gare in pareggio o con un gol di scarto. ${total===1?"Una gara conclusa.":"Ultime "+total+" gare concluse."} Solo il master vede questo riepilogo.</p>
+ <div class="split-data"><span>Scarto medio <b>${r.mean==null?'–':r.mean.toLocaleString('it-IT',{maximumFractionDigits:1})}</b></span><span>Senza punteggio <b>${r.missing}</b></span></div>
+ <small>Le gare con il solo esito restano fuori dal calcolo dello scarto.</small></details>`
 }
 function matchRow(key,g){
  const result=g.done?(outcomeOnly(g)?resultLabel(g):g.score.join(' – ')):'In programma'
@@ -458,7 +469,7 @@ function radar({axes,games}){
  </svg>
  ${axes.map(({key,label,value},i)=>`<button type="button" class="axis" data-axis="${key}" aria-pressed="false" style="left:${positions[i][0]}%;top:${positions[i][1]}%">${label}<b>${value}</b></button>`).join('')}
  </div>
- <div class="axis-info" aria-live="polite">${games?'Base 50 · Tocca una voce per i dettagli.':!local?'Le caratteristiche partono da 50. Le gare con solo esito non modificano il grafico.':'Tutte le voci partono da 50. Il grafico si aggiorna alla chiusura del voto.'}</div>
+ <div class="axis-info" aria-live="polite">${games?'Tocca una voce per vedere come cresce.':!local?'Si parte da 50. Contano i tabellini completi e i premi pubblicati.':'Tutte le voci partono da 50. Il grafico si aggiorna alla chiusura del voto.'}</div>
  </div>`
 }
 function explainAxes({axes}){
@@ -466,8 +477,9 @@ function explainAxes({axes}){
  panel.onclick=e=>{
   const button=e.target.closest('button[data-axis]')
   if(!button)return
-  const {key,count,label}=axes.find(axis=>axis.key===button.dataset.axis)
-  const tip=!local?'Le azioni sono solo statistiche.':key==='attack'?`${count} gol conteggiati · +4 per gol, fino a 3 gol per gara.`:
+  const {key,count,label,actions,prizes}=axes.find(axis=>axis.key===button.dataset.axis)
+  const tip=!local?(['running','sprint'].includes(key)?'Nessuna misurazione nelle gare attuali.':
+   (['attack','playmaker'].includes(key)?actions+(key==='attack'?' gol':' assist')+' · ':'')+prizes+' premi di reparto. Solo grafico, nessun punto extra.'):key==='attack'?`${count} gol conteggiati · +4 per gol, fino a 3 gol per gara.`:
    `${categories[key]} · ${count} ${count===1?'premio':'premi'} da 12 punti.${key==='sprint'?' Velocità percepita dai giocatori.':''}`
   panel.querySelector('.axis-info').textContent=label+' · '+tip+(count?' Ogni gara precedente pesa il 18% in meno.':' 50 è il valore iniziale.')
   for(const b of panel.querySelectorAll('.axis'))b.setAttribute('aria-pressed',String(b===button))
@@ -590,6 +602,7 @@ function profile(id){
  <h3>Statistiche</h3>
  <div class="numbers${local?'':' compact-stats'}">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
  ${performanceStats(r)}
+ ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
  ${!local&&history.length?`<h3>Carriera</h3>
  <div class="numbers compact-stats record">
  <span><b>${record.best}</b>Vittorie di fila</span>
@@ -603,6 +616,20 @@ function profile(id){
  ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
  explainAxes(skills)
  dialog.scrollTop=0
+}
+function pairs(id){
+ const peers=Object.keys(P).filter(pid=>pid!==id).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))
+ const options=Object.fromEntries(peers.map(pid=>[pid,P[pid].name]))
+ open('Insieme e contro',back('profile '+id,'Scheda')+select('Confronta '+name(id)+' con','peer',options,peers.includes(s.me)?s.me:peers[0])+'<div class="duo" aria-live="polite"></div><p class="hint">Risultati dal punto di vista di '+name(id)+'. Sono incluse anche le gare con solo esito.</p>')
+ const field=dialog.querySelector('[name=peer]')
+ const paint=()=>{
+  const {together,against}=pairStats(M,id,field.value)
+  dialog.querySelector('.duo').innerHTML=[together,against].map((r,i)=>`<div><strong>${i?'Da avversari':'Da compagni'}</strong>
+   <span>${r.games===1?'1 gara':r.games+' gare'}</span>
+   ${r.games?`<div class="split-data"><span>Vinte<b>${r.wins}</b></span><span>Pari<b>${r.draws}</b></span><span>Perse<b>${r.losses}</b></span></div>`:'<p>Ancora nessuna gara.</p>'}</div>`).join('')
+ }
+ field.onchange=paint
+ paint()
 }
 function customize(id,first=false){
  if(!myProfile(id))return
@@ -1368,6 +1395,7 @@ async function run(action,id){
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
+ case 'pairs':return pairs(id)
  case 'useProfile':
   if(!local||!Object.hasOwn(P,id))return
   await write('me',id)
@@ -1395,6 +1423,7 @@ async function run(action,id){
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
   <p>Puoi vincere più premi. Se il master conferma, per ogni partita conta solo il bonus più alto. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
+  <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
   return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>

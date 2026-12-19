@@ -1,4 +1,4 @@
-import {awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=19'
+import {surveyCategories,awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=19'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false){
@@ -9,7 +9,15 @@ export function matchSummary(game,players,draft=false){
   const points=contribution({bonus:awardBonus(game,id),scoring:game.scoring,result:i?-outcome:outcome,row})
   return {name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
- return {teams,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
+ const phase=game.scoring===6&&!draft&&['closed','applied','skipped'].includes(game.poll?.phase)?game.poll.phase:null
+ const prizes=phase?Object.entries(surveyCategories).map(([key,label])=>{
+  const recipients=['a','b'].map(side=>{
+   const id=game.poll.awards?.[key+'-'+side]
+   return id&&game[side].includes(id)?players[id].name:'–'
+  })
+  return {label:label.replace('Miglior ','').replace(/^./,s=>s.toUpperCase()),recipients}
+ }):[]
+ return {teams,phase,prizes,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
   assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
 }
 
@@ -50,7 +58,7 @@ function kit(c,x,y,width,black){
 function drawCard(s,{cup,crest}){
  const canvas=document.createElement('canvas')
  const width=canvas.width=1080
- const height=canvas.height=1800
+ const height=canvas.height=s.phase?2140:1800
  const c=canvas.getContext('2d',{alpha:false})
  c.textBaseline='middle'
  c.lineCap='round'
@@ -142,14 +150,28 @@ function drawCard(s,{cup,crest}){
     name=chars.join('')+'…'
    }
    text(name,89,y+2,size,640,white,'left',365)
-   if(s.score)text(row.goals,columns[0],y+2,size,670)
-   if(s.score)text(row.assists,columns[1],y+2,size,590,'#c4ceca')
+   if(s.score)text(row.goals??'–',columns[0],y+2,size,670)
+   if(s.score)text(row.assists??'–',columns[1],y+2,size,590,'#c4ceca')
    const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:s.whole?0:2})
    text(points,columns[2],y+2,size,760,row.points>0?mint:row.points<0?coral:muted,'center',170)
   }
  }
+ if(s.phase){
+  box(44,1700,992,398,39,'#14283a','#324659')
+  text('PREMI',92,1755,31,820,mint,'left')
+  for(const [i,label] of shirts.entries())text(label,535+i*319,1754,35,780)
+  line(88,1794,995,'#33485e')
+  for(const [i,award] of s.prizes.entries()){
+   const y=1828+i*49
+   text(award.label,92,y,32,700,muted,'left',274)
+   award.recipients.forEach((v,j)=>text(v,535+j*319,y,34,710,white,'center',300))
+  }
+  const msg={applied:'Bonus inclusi nei punti',closed:'Bonus in attesa del master',skipped:'Premi senza bonus'}
+  text(msg[s.phase],540,2063,32,680,mint)
+  return canvas
+ }
  const total=a+b
- const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[total+' gol',s.assists+' assist',s.teams.flat().length+' giocatori']
+ const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[total+' gol',s.teams.flat().every(p=>p.assists!=null)?s.assists+' assist':'Assist incompleti',s.teams.flat().length+' giocatori']
  if(s.draft){
   box(46,1704,344,64,32,'#3b3426')
   text('DA CONFERMARE',218,1738,31,780,'#ffda93')
