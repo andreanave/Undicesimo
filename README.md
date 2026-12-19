@@ -2,6 +2,12 @@
 
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 
+## Installare Undicesimo sul telefono
+
+Dopo la pubblicazione del tema, apri la [pagina principale](https://andreanave.github.io/Undicesimo/) in Safari su iPhone. Tocca **Condividi → Aggiungi alla schermata Home**, attiva **Apri come app web** se disponibile e conferma con **Aggiungi**. Su Android usa **Installa app** o **Aggiungi a schermata Home** nel menu del browser. Installa la pagina principale, evitando i link privati di attivazione, voto e segnapunti.
+
+Sulla Home cerca la U con il pallone su fondo blu. Se iOS mantiene l’icona vecchia, verifica di poter accedere di nuovo e di aver trasferito eventuali azioni locali del segnapunti. Puoi poi rimuovere la vecchia app web dalla Home e aggiungerla di nuovo. Il gruppo richiede una connessione. [Verifiche e recupero](docs/CONTINUITA.md#identità-e-installazione).
+
 ## Come orientarsi
 
 | Se vuoi | Leggi |

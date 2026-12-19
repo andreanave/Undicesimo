@@ -2,6 +2,12 @@
 
 Questo documento descrive il comportamento attuale. Le regole di calcolo valgono anche per una riscrittura in un altro linguaggio. Il [caso di prova](esempio.json) contiene solo dati inventati.
 
+## Identità visiva e avvio
+
+- Lo [stemma vettoriale](../logo.svg) riproduce la U con campo, pallone e bordo chiaro. Usarlo da solo nelle icone e sulle maglie. Affiancare il nome come testo nell’intestazione e nel PNG della gara. Sfondo blu notte `#0c1220`, superfici `#141e30`, testi `#f7faff`, accenti lime `#b5ed65` e menta `#6be1ae`. Le linee di campo sono decorative.
+- [Manifest](../manifest.webmanifest) comune a `index.html` e `gruppo.html`. Identità, avvio e ambito valgono `./` rispetto alla cartella di installazione, anche sotto `/Undicesimo/`. Modalità `standalone`. Avvio privo di parametri e frammenti di invito. Le icone PNG quadrate hanno fondo opaco, senza angoli arrotondati. Favicon 48, Apple 180, generiche 192 e 512, variante ritagliabile 512 con simbolo nel cerchio centrale di raggio 40% del lato.
+- Fino a 900 pixel CSS le quattro sezioni restano in basso con margine per i gesti del sistema. Il segnapunti conserva pagina, scorciatoia, dati locali e comandi propri. Nessun service worker o salvataggio aggiuntivo dei dati del gruppo. La modalità installata richiede comunque la rete.
+
 ## Componenti e dipendenze
 
 | Percorso | Responsabilità |

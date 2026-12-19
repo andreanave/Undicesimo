@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--lime:#c0f452;--sub:#abafad;--card:#212224}
+:root{color-scheme:dark;--lime:#b5ed65;--sub:#afbdd0;--card:#192539}
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:white;font:600 clamp(13px,7vw,18px)/1.14 -apple-system,BlinkMacSystemFont,Arial,sans-serif;-webkit-text-size-adjust:100%}
 main{width:min(100%,400px);margin:auto;text-align:center;padding:5px 5px 16px}
@@ -11,11 +11,11 @@ button:disabled{opacity:.42}
 .score strong{font-size:2em;font-variant-numeric:tabular-nums;color:var(--lime);white-space:nowrap;letter-spacing:-.03em}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .white{background:#f3f5ef;color:#121412}
-.black{background:#232426;border:1px solid #494b4e}
+.black{background:#18253b;border:1px solid #3c5167}
 .player{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-weight:700}
 .row,.undo,.back,.cancel{width:100%;margin-top:5px}
 .row{color:var(--lime);background:#222d11}
-.undo{font-size:.92em;background:#19191b;color:#d4d7da;margin-top:10px}
+.undo{font-size:.92em;background:#121d30;color:#d4d7da;margin-top:10px}
 .back{color:var(--lime);font-weight:750;flex-direction:column;gap:2px}
 .return-note{font-size:.83em;font-weight:500;color:#c3c6c4}
 .cancel[data-key="remove"],.cancel[data-key="clear"]{background:#391d19}

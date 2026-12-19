@@ -2,16 +2,17 @@ import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from '.
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=19'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=22'
 import {fixture} from './rosa.mjs'
 import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=21'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=22'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
+const brand='<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span>'
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 function toast(t){
@@ -77,7 +78,7 @@ function passwordDialog(){
 }
 function accessScreen(){
  dialog.close()
- if(s.gate==='loading'){main.textContent='Caricamento…';return}
+ if(s.gate==='loading')return
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
@@ -93,18 +94,27 @@ function accessScreen(){
   return
  }
  main.innerHTML=`<section class="signin"><form>
- <div class="kicker">${first?'Primo accesso':token?'Primo accesso':'Undicesimo'}</div>
+ ${first||token?'<div class="kicker">Primo accesso</div>':''}
  <h1>${first?'Scegli la tua password':token?'Attiva il tuo account':'Entra in campo'}</h1>
  ${first?newPasswordFields():
- `<label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
- <label>${token?'Password provvisoria':'Password'}<input name="password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required></label>
- <div class="password-hint" id="password-hint"><strong>${token?'Al prossimo passaggio scegli la password personale.':'Requisiti per le nuove password'}</strong> ${passwordHint}</div>`}
+ `<label>Nome utente<span class="login-field">${icon('user',20)}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></span></label>
+ <label for="login-password">${token?'Password provvisoria':'Password'}</label><span class="login-field">${icon('lock',20)}<input id="login-password" name="password" placeholder="Inserisci la password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required><button type="button" class="reveal" aria-label="Mostra password">${icon('eye',20)}</button></span>
+ <div class="password-hint" id="password-hint">${token?'Al prossimo passaggio scegli la password personale. ':''}${passwordHint}</div>`}
  <p class="warn" role="alert"></p>
- <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}</button>
+ <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}${icon('arrow',20)}</button>
  ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
  </form></section>`
  const form=$('.signin form')
  if(first)observePassword(form)
+ else{
+  const reveal=form.querySelector('.reveal')
+  reveal.onclick=()=>{
+   const show=form.elements.password.type==='password'
+   form.elements.password.type=show?'text':'password'
+   reveal.setAttribute('aria-label',show?'Nascondi password':'Mostra password')
+   reveal.innerHTML=icon(show?'hidden':'eye',20)
+  }
+ }
  form.onsubmit=async e=>{
   e.preventDefault()
   const submit=form.querySelector('button.primary')
@@ -136,7 +146,8 @@ function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}"><span class="logo-slot" aria-hidden="true">Logo</span><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ document.body.classList.toggle('access',!!s.gate)
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}">${brand}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
  const list=Object.keys(P)
@@ -174,7 +185,6 @@ function dashboard(){
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
- <div class="photo-slot" aria-hidden="true">Foto di sfondo da aggiungere</div>
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
@@ -375,7 +385,7 @@ const statIndex={goals:0,assists:1}
 function sticker(id,r,metric='name'){
  const p=P[id],i=roles.indexOf(p.role)
  const stat=statIndex[metric]??0
- return `<span class="foil position-${i===3?p.look%4:i+1}">
+ return `<span class="foil position-${i===3?(p.look??2)%4:i+1}">
   <span class="artwork">
    <span class="overall"><b class="${Number.isInteger(r.rating)?'':'fraction'}">${r.rating.toLocaleString('it-IT')}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}

@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Stemma, tema e installazione sul telefono · `feat/identita-pwa`
+
+- Sostituiti i segnaposto con la U vettoriale e le linee del campo. Fondo blu notte, pulsanti verde lime e menta, navigazione mobile in basso, accesso con password visibile su richiesta. Lo stemma compare anche sulle figurine, nel PNG della gara e all’avvio del segnapunti.
+- Manifest con percorso relativo, icone dedicate per iPhone, Android e browser, script per rigenerarle. Nessuna modifica a calcoli, salvataggi, gestione del Watch o schema.
+- Superati 61 test Node e controlli locali su inviti, primo accesso, squadre, sondaggio, permessi, aggiornamento e recupero con dati fittizi. Chromium ha verificato le icone, il PNG, il tema a 320/390/1280 px e il segnapunti su tre dimensioni simulate. Restano le prove sulla versione ospitata e sui dispositivi reali. [Rilascio e recupero](docs/CONTINUITA.md#identità-e-installazione).
+
 ## Primo accesso del giocatore · `feat/primo-accesso-giocatore`
 
 - Il master può generare una versione privata dello strumento con sole schede giocatore e verifica delle disponibilità. Il flusso di invito rimane compatibile con il sito esistente.
