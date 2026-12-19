@@ -2,7 +2,7 @@
 
 **Gruppo online** · Nella versione 6 ogni vittoria vale +1, il pareggio 0 e la sconfitta −1. Nella versione 5 la sconfitta continua a valere 0. Per questi due formati le azioni individuali contribuiscono alle statistiche e al bilanciamento delle squadre.
 
-**Storico** · I referti di versione 4 assegnano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist confermato vale +0,25. Le votazioni e il grafico descritti sotto riguardano il formato sperimentale di versione 3.
+**Storico** · I referti di versione 4 assegnano +1 per vittoria, 0 per pareggio e −1 per sconfitta. Ogni gol vale +0,5 fino a +1,5 per giocatore. Ogni assist confermato vale +0,25. Il formato sperimentale di versione 3 conserva le sue coccarde.
 
 Due giocatori con lo stesso rating possono dare contributi diversi. Il rating serve alla composizione delle squadre. Il grafico a sei assi mostra in quali aspetti un giocatore si è distinto nelle gare recenti. I valori sono una proposta per il gruppo, da verificare sul campo.
 
@@ -19,21 +19,16 @@ Le pagine descrivono i prodotti. Non forniscono una formula completa e trasferib
 
 ## I sei assi
 
-| Voce | Informazione usata | Incremento per la gara più recente |
+Considerare le ultime otto gare valutabili del giocatore in ordine di data decrescente. Una gara di formula 6 entra se ha punteggio e conteggi di gol e assist validi per tutti o se ha premi pubblicati. I due segnali sono indipendenti. Una gara con il solo esito, senza premi, non consuma un posto. Le gare storiche di formula 3 con voto pubblicato continuano a usare le coccarde originali.
+
+| Voce | Informazione usata nelle gare di formula 6 | Incremento per la gara più recente |
 | --- | --- | --- |
-| Attacco | Gol del referto definitivo | 4 punti a gol, fino a 12 |
-| Velocità | Coccarda Scatto | 12 |
-| Resistenza | Coccarda Polmoni d’acciaio | 12 |
-| Porta | Coccarda Parata decisiva | 12 |
-| Difesa | Coccarda Difesa | 12 |
-| Regia | Coccarda Regia | 12 |
+| Attacco | Gol su tabellino completo e premio Attaccante | 4 a gol fino a tre gol, più 12 per il premio |
+| Regia | Assist su tabellino completo e premio Regista | 4 ad assist fino a tre assist, più 12 per il premio |
+| Porta | Premio Portiere | 12 |
+| Difesa | Premio Difensore | 12 |
+| Velocità e resistenza | Nessuna misura nelle nuove gare | Nessun incremento |
 
-Il grafico parte da 50, indicato dal tratteggio. Il massimo è 99. Contano le ultime otto presenze con premi per squadra e voto pubblicato. Ogni gara precedente pesa il 18% in meno. Esempio con due gare, una coccarda Difesa oggi e una nella precedente. Il valore è 50 + 12 + 12 × 0,82 = 71,84, arrotondato a 72. Toccando un’etichetta si vedono le azioni o le coccarde conteggiate.
+Il grafico parte da 50 e arriva a 99. Ogni gara precedente pesa il 18% in meno. Arrotondare dopo la somma. Due premi Difensore consecutivi valgono 50 + 12 + 12 × 0,82 = 71,84, arrotondato a 72. Toccando un’etichetta si leggono le informazioni disponibili. Un 50 può significare storico assente, nessuna preferenza, parità o nessun premio. Le vecchie coccarde Scatto e Polmoni d’acciaio restano leggibili nel formato 3.
 
-**Limiti.** Un 50 può significare storico assente, nessuna preferenza, parità o nessun premio vinto. Non dimostra scarsa abilità. Velocità e resistenza sono impressioni di chi ha giocato. La parata è un episodio osservato nel turno in porta. Mancano cronometraggi, minuti giocati per ruolo e misure dei tiri affrontati.
-
-**Rating e squadre.** MVP e gioco di squadra riguardano il contributo complessivo. Valgono nel rating e restano nella bacheca, senza alzare artificialmente ogni asse. Scatto segue la stessa regola delle altre coccarde tecniche e vale mezzo punto nel rating. Il calcolo del rating non somma i valori del grafico. La generazione continua a usare rating, ruoli e storico delle coppie.
-
-## Come validare questa proposta
-
-Dopo alcune settimane, controllare quante preferenze vengono espresse per ciascun colore, se Scatto e Polmoni d’acciaio premiano persone diverse e quanto spesso si vota la parata. Se la scheda richiede troppo tempo, valutare quali domande accorpare. Prima di introdurre gli assi nel generatore, confrontare su partite già registrate le formazioni proposte e il numero di gare su cui si basano le valutazioni.
+Gli indicatori sono descrittivi. I premi di reparto compaiono anche senza bonus. L'MVP resta in bacheca. Il master può applicare il bonus più alto per giocatore una sola volta (+0,50 per MVP oppure +0,25 per reparto). Il grafico non modifica la classifica o il bilanciamento. In futuro confrontare la copertura dei dati e l'equilibrio su un campione di gare prima di modificare i pesi.

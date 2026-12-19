@@ -585,3 +585,13 @@ dialog>.line .plain,.mobileTabs,.hero .actions button,.slides button{box-shadow:
  .slides button{font-size:11px;gap:2px;padding:7px 5px}
  .slides{font-size:11px}
 }
+
+/* Statistiche del gruppo */
+.balance,.duo>div{padding:16px;border:1px solid #88c4ce38;border-radius:18px;background:linear-gradient(115deg,#182a40,#11352e);margin-bottom:14px;overflow-wrap:anywhere}
+.balance summary{cursor:pointer;font-weight:760}
+.balance summary b,.duo>div>span{display:inline-block;background:#ffffff13;color:var(--mint);padding:4px 10px;border-radius:12px;margin-left:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.balance p,.duo p,.balance small{color:#c1cede;font-size:14px;line-height:1.5}
+.balance small{display:block;margin-top:8px;padding:0;background:none}
+.split-data{display:flex;gap:7px;margin-top:14px}
+.split-data span{flex:1;background:#0b152688;border-radius:12px;text-align:center;padding:11px 3px;color:var(--muted);font-size:13px}
+.split-data b{display:block;font-size:23px;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}

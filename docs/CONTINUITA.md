@@ -304,3 +304,11 @@ select (select count(*) from spogliatoio.polso) as polsi,
 ### Prove manuali ancora necessarie
 
 Usare un gruppo di prova e account autorizzati. Su iPhone provare Safari e la PWA, tastiera numerica, selettori data e ora, invito e ritorno alla partita, avatar durante lo scorrimento, margini dello storico, pulsanti e cambio gruppo. Su due telefoni provare contemporaneamente lo stesso numero libero. Solo una scheda deve salvarlo. Sul Watch con allenamento attivo riprendere la scorciatoia già provata, verificare il vecchio gruppo e il QR verso iPhone. Provare un link distintamente generato per il secondo gruppo senza sostituire quello del primo. Le simulazioni browser non verificano il comportamento del dispositivo fisico.
+
+## Statistiche e premi
+
+La versione 24 segue la PR 22. L'aggiornamento gruppi è stato applicato e confrontato con la copia privata prima del merge. Gli accessi, le partite, la rosa e il collegamento al Watch sono rimasti invariati. Il sito della PR 22 è stato verificato su Pages. Per un ambiente già aggiornato evitare di ripetere la migrazione.
+
+La versione 24 modifica solo i file del sito. Eseguire i test Node e le prove browser elencate nella sezione precedente. Aprire due figurine dal telefono e confrontare compagni e avversari. Controllare che il master veda le gare prive di punteggio separatamente in Partite. In una gara fittizia con voto chiuso verificare la foto con bonus in sospeso, confermati e saltati. Pubblicare con merge in main, controllare la build Pages del commit e confrontare HTML, moduli e CSS. Per tornare indietro ripubblicare i file della PR 22. Non modificare Supabase.
+
+Riserve e avvisi richiedono un rilascio distinto. Le prove del primo accesso e dello scorrimento in WebKit e Chromium restano separate dalla verifica fisica in Safari e nella PWA. La scorciatoia del Watch già provata dall'organizzatore rimane valida.

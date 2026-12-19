@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Statistiche e premi · `feat/statistiche-e-premi`
+
+- Nuovo confronto tra compagni e avversari nella figurina. Il master trova la copertura dei punteggi, le gare equilibrate e lo scarto medio in Partite. I risultati numerici sconosciuti restano esclusi dal calcolo.
+- Il grafico usa gol e assist completi e premi di reparto pubblicati. Il PNG a voto chiuso mostra i premi per colore e lo stato dei bonus. Nessun aggiornamento dello storico, dei punti o dello schema. Rimossa la gestione delle quote dalle proposte di sviluppo.
+- Controlli Node, browser e database con dati inventati. [Pubblicazione e recupero](docs/CONTINUITA.md#statistiche-e-premi). Le prove fisiche rimangono separate. Riserve e avvisi procedono su un ramo dedicato.
+
 ## Gruppi, maglie e interfaccia mobile · `feat/gruppi-e-profili`
 
 - Il campo cambia senza spostare la rosa. Il master può creare gruppi, impostare un turno e assegnare un account già collegato. La scelta del numero è protetta per singolo gruppo, anche nei salvataggi del master. Le schede nuove possono restare senza numero. Le assegnazioni esistenti rimangono valide.

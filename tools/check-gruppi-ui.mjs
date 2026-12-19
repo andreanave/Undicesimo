@@ -1,6 +1,6 @@
 // Eseguire anche con WEBKIT=1. Il percorso simulato non contatta il progetto remoto.
 import {chromium,webkit} from 'playwright-core'
-import {readFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import assert from 'node:assert/strict'
 const base='https://esempio.test/Undicesimo/'
@@ -120,6 +120,29 @@ try{
    await act('close')
   }
  }
+ Object.assign(state,{admin:true,me:null})
+ await page.setViewportSize({width:390,height:850})
+ await page.goto(base+'?gruppo=2')
+ await act('page 2')
+ await page.locator('summary').first().click()
+ await page.evaluate(()=>{document.querySelector('#toast').textContent=''})
+ await capture('equilibrio',390)
+ await act('page 1')
+ await act('profile x0')
+ await act('pairs x0')
+ await page.locator('[name=peer]').selectOption('x1')
+ await capture('intesa',390)
+ await act('close')
+ const png=await page.evaluate(async({game,players})=>{
+  const {matchSummary,summaryFile}=await import('./riepilogo.mjs?v=24')
+  const s=matchSummary({...game,done:true,scoring:6,score:[4,3],
+   stats:{x0:[2,0],x1:[1,1],x2:[1,0],x3:[0,1],x4:[0,0],x5:[3,0],x6:[0,0],x7:[0,1],x8:[0,0],x9:[0,1]},
+   poll:{phase:'applied',awards:{'mvp-a':'x0','mvp-b':'x5','attack-a':'x0','attack-b':'x5','keeper-a':'x2','defence-b':'x6','playmaker-a':'x3'}}},players)
+  const file=await summaryFile(s)
+  return new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)})
+ },{game:old,players})
+ assert.ok(png.startsWith('data:image/png;base64,'))
+ if(process.env.CAPTURES)await writeFile(process.env.CAPTURES+'/premi.png',Buffer.from(png.split(',')[1],'base64'))
  await page.goto(base+'?gruppo=3')
  await page.getByText('Apri il mio gruppo').click()
  await page.locator('.hero').waitFor()
@@ -132,5 +155,5 @@ try{
  await page.waitForURL('**/?gruppo=1')
  assert.equal(writes.length,1)
  assert.deepEqual(errors,[])
- console.log('OK',browser.version(),'scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px')
+ console.log('OK',browser.version(),'scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, intesa, equilibrio e PNG')
 }finally{await browser.close()}

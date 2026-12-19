@@ -1,4 +1,4 @@
-import {game,nextDate} from './engine.mjs?v=23'
+import {game,nextDate} from './engine.mjs?v=24'
 
 export const days=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato']
 
