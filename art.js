@@ -1,4 +1,9 @@
 const paths={
+ user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v1',
+ lock:'M6 10h12q2 0 2 2v8q0 2-2 2H6q-2 0-2-2v-8q0-2 2-2M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2',
+ eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ hidden:'M3 3l18 18M4 9l-2 3q7 10 16 4M8 6q8-3 14 6l-2 2',
+ arrow:'M4 12h16M13 5l7 7-7 7',
  picture:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2 M3 17l5-5 4 4 4-5 5 5 M15 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
  medal:'M5 9a7 7 0 1 0 14 0a7 7 0 1 0-14 0 M8 15l-2 7 6-3 6 3-2-7 M12 6v6M9 9h6',
  home:'M3 10l9-7 9 7v10H15v-7H9v7H3z',
@@ -185,6 +190,7 @@ export function hasAvatar(p){
   return Number.isInteger(index)&&index>=0&&index<options.length
  })
 }
+const badge='<image href="logo.svg?v=22" x="45" y="51" width="9" height="10" aria-hidden="true"/>'
 function incognito(portrait){
  const head=`<path d="M25 3C14 3 10 11 11 21Q8 21 10 27L13 29Q15 35 19 37V42L25 46L31 42V37Q35 35 37 29L40 27Q42 21 39 21C40 11 36 3 25 3Z" fill="#102738" stroke="#fff9" stroke-width="1"/>
  <path d="M19 16C19 9 31 9 31 16C31 21 25 20 25 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
@@ -197,7 +203,7 @@ function incognito(portrait){
  <g transform="translate(12 0)">${head}</g>
  <path d="M2 66L7 50Q9 47 13 46L30 40L37 46L44 40L61 46Q65 47 67 50L72 66" fill="#102738" stroke="#fff9" stroke-width="1"/>
  <path d="M10 50L26 44M10 54L26 48M48 44L64 50M48 48L64 54M29 41L37 48L45 41" fill="none" stroke="var(--kit)" stroke-width="2"/>
- <path d="M46 52H54V57L50 60L46 57Z" fill="var(--kit)"/></svg>`
+ ${badge}</svg>`
 }
 function features(f,hair){
  const color=faceOptions.iris[2][f.iris]
@@ -272,8 +278,8 @@ export function avatar(p,portrait=false){
  <path d="M32 37Q37 41 42 37V42L37 47L32 42" fill="${skin}"/>
  <path d="M32 37Q37 41 42 37L32 43" opacity=".16"/>
  ${extra}
- <path d="M45 52H53V57L49 60L45 57Z" fill="var(--trim)"/>
- <path d="M47 54V57M50 54V57M22 55L28 54L22 57" fill="none" stroke="var(--dark)" stroke-width="1.3"/>
+ ${badge}
+ <path d="M22 55L28 54L22 57" fill="none" stroke="var(--dark)" stroke-width="1.3"/>
  <path d="M22 55L28 54L22 57" fill="var(--trim)"/>
  </svg>`
 }

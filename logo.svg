@@ -1,3 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42">
-<circle cx="21" cy="21" r="19" fill="#148356"/>
-<g fill="#fff"><path d="M21 13l8 6-3 9H16l-3-9ZM12 9l5-3 8 .1L30 9l-9 2ZM5 16v9l4 5 2-10ZM37 16v9l-4 5-2-10ZM12 33l4-3h10l4 3-9 4Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="290 201 444 501" width="444" height="501" role="img" aria-label="Undicesimo">
+ <defs>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".45" stop-color="#f2f6f7"/><stop offset="1" stop-color="#bbd2d9"/>
+  </linearGradient>
+  <linearGradient id="grass" x2="0" y2="1">
+   <stop stop-color="#a8d74f"/><stop offset=".45" stop-color="#60b354"/><stop offset=".82" stop-color="#219a69"/><stop offset="1" stop-color="#158467"/>
+  </linearGradient>
+  <linearGradient id="leather" x1=".42" y1=".28" x2=".64" y2="1">
+   <stop stop-color="#fff"/><stop offset="1" stop-color="#e0e9ed"/>
+  </linearGradient>
+  <path id="pitch" d="M324.5 254.5 392 284v168a120 120 0 0 0 240 0V284l67.5-29.5V479a187.5 187.5 0 0 1-375 0Z"/>
+  <clipPath id="field"><use href="#pitch"/></clipPath>
+  <clipPath id="ball">
+   <path d="M423 391Q444 357 484 344L476 358Q452 368 439 386Z
+    M540 344Q578 355 601 391L585 386Q571 369 548 358Z
+    M442 390Q461 370 480 363Q496 366 509 373V406L474 431L442 421Q440 406 442 390Z
+    M515 373Q533 365 546 363Q566 371 582 390L582 420L550 432L515 406Z
+    M407 443L417 453Q419 477 431 500L432 517Q406 487 407 443Z
+    M617 443Q618 486 592 516L593 502Q605 479 607 454Z
+    M441 426L473 437L485 477L466 505L437 498Q425 477 423 452Z
+    M550 438L583 427L601 454Q599 476 587 498L557 505L538 477Z
+    M491 480Q512 482 533 480L552 508L535 535Q511 539 488 535L472 508Z
+    M474 548L489 541Q514 544 534 541L549 548Q514 562 474 548Z"/>
+  </clipPath>
+ </defs>
+ <path fill="url(#rim)" d="M290 201 427 261V385H409V273L308 229V479a204 204 0 0 0 408 0V229L615 273V385H597V261L734 201V479a222 222 0 0 1-444 0Z"/>
+ <path fill="#0c1220" d="M308 229 409 273V452a103 103 0 0 0 206 0V273L716 229V479a204 204 0 0 1-408 0Z"/>
+ <use href="#pitch" fill="url(#grass)"/>
+ <g clip-path="url(#field)">
+  <path fill="none" stroke="url(#rim)" opacity=".92" stroke-width="8" d="M315 292 357 310V480Q357 533 391 573M361 618 426 519M709 292 667 310V480Q667 533 633 573M663 618 598 519M307 452.5H717M439 666V612H585V666M472 668V644H551V668M474 612A44 44 0 0 1 550 612"/>
+ </g>
+ <circle cx="512" cy="451" r="120" fill="#0c1220"/>
+ <g clip-path="url(#ball)">
+  <circle cx="512" cy="451" r="109" fill="url(#leather)"/>
+  <path fill="#c6d9df" opacity=".8" d="M412 465Q452 526 531 511Q589 488 594 414L636 469L534 593L421 530Z"/>
+ </g>
+ <path fill="#8bc85a" d="M482 435 512 413 527 423 512 418 484 440Z"/>
+ <path fill="#8cae65" d="M489 358 523 362 512 365Z"/>
+</svg>

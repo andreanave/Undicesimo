@@ -158,6 +158,7 @@ try{
  state.teamRules=[['x0','x1']]
  state.data.matches.game={date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,
   a:['x0','x2','x4','x6'],b:['x1','x3','x5','x7'],official:true}
+ state.data.players.x8.nickname='Ala <8>'
  state.responses.game=Object.fromEntries(Array.from({length:8},(_,i)=>['x'+i,'yes']))
  const original=structuredClone(state.data)
  await mobile.reload()
@@ -167,6 +168,9 @@ try{
  await mobile.locator('[data-act="view squadre"]').click()
  await mobile.locator('.field [data-act="profile x8"]').waitFor()
  assert.equal(await mobile.locator('.field .player').count(),9)
+ const shirt=mobile.locator('.field [data-act="profile x8"]')
+ assert.equal(await shirt.locator('span').textContent(),'Ala <8>')
+ assert.equal(await shirt.getAttribute('title'),state.data.players.x8.name)
  assert.match(await mobile.locator('.teams').innerText(),/5 contro 4/)
  assert.equal(await mobile.locator('.teams .match-tools,.teams [data-act="watch"],.teams [data-act="generate"]').count(),0)
  assert.deepEqual(state.data,original)

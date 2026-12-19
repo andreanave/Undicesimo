@@ -2,16 +2,17 @@ import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from '.
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=19'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=22'
 import {fixture} from './rosa.mjs'
-import {survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=19'
+import {username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=21'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=19'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=12'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=22'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
 const title=(name,t)=>`<h2>${icon(name,23)}${t}</h2>`
 const status={yes:'Presente',wait:'In attesa',no:'Assente'}
+const brand='<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>L’assistente delle tue partite</small></span>'
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 function toast(t){
@@ -29,8 +30,10 @@ function open(t,html,save,label='Salva'){
   e.preventDefault()
   if(!save)return
   dialog.querySelector(".error")?.remove()
-  const b=e.submitter??e.target.querySelector('button:not([type=button])');b.disabled=true
-  try{await save(Object.fromEntries(new FormData(e.target)));dialog.close()}catch(err){fail(err)}finally{b.disabled=false}
+  const buttons=[...e.target.querySelectorAll('button:not([type=button])')]
+  if(buttons.some(b=>b.disabled))return
+  buttons.forEach(b=>b.disabled=true)
+  try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
  }
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
@@ -75,7 +78,7 @@ function passwordDialog(){
 }
 function accessScreen(){
  dialog.close()
- if(s.gate==='loading'){main.textContent='Caricamento…';return}
+ if(s.gate==='loading')return
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
@@ -91,18 +94,27 @@ function accessScreen(){
   return
  }
  main.innerHTML=`<section class="signin"><form>
- <div class="kicker">${first?'Ultimo passaggio':token?'Primo accesso':'Undicesimo'}</div>
+ ${first||token?'<div class="kicker">Primo accesso</div>':''}
  <h1>${first?'Scegli la tua password':token?'Attiva il tuo account':'Entra in campo'}</h1>
  ${first?newPasswordFields():
- `<label>Nome utente<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
- <label>${token?'Password provvisoria':'Password'}<input name="password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required></label>
- <div class="password-hint" id="password-hint"><strong>${token?'Al prossimo passaggio scegli la password personale.':'Requisiti per le nuove password'}</strong> ${passwordHint}</div>`}
+ `<label>Nome utente<span class="login-field">${icon('user',20)}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></span></label>
+ <label for="login-password">${token?'Password provvisoria':'Password'}</label><span class="login-field">${icon('lock',20)}<input id="login-password" name="password" placeholder="Inserisci la password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required><button type="button" class="reveal" aria-label="Mostra password">${icon('eye',20)}</button></span>
+ <div class="password-hint" id="password-hint">${token?'Al prossimo passaggio scegli la password personale. ':''}${passwordHint}</div>`}
  <p class="warn" role="alert"></p>
- <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}</button>
+ <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}${icon('arrow',20)}</button>
  ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
  </form></section>`
  const form=$('.signin form')
  if(first)observePassword(form)
+ else{
+  const reveal=form.querySelector('.reveal')
+  reveal.onclick=()=>{
+   const show=form.elements.password.type==='password'
+   form.elements.password.type=show?'text':'password'
+   reveal.setAttribute('aria-label',show?'Nascondi password':'Mostra password')
+   reveal.innerHTML=icon(show?'hidden':'eye',20)
+  }
+ }
  form.onsubmit=async e=>{
   e.preventDefault()
   const submit=form.querySelector('button.primary')
@@ -134,7 +146,8 @@ function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}"><span class="logo-slot" aria-hidden="true">Logo</span><span>Undicesimo<small>L’assistente delle tue partite</small></span></a>${s.gate?'':`<nav>${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ document.body.classList.toggle('access',!!s.gate)
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+(local?'?demo=1':''))}">${brand}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
  const list=Object.keys(P)
@@ -172,7 +185,6 @@ function dashboard(){
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
- <div class="photo-slot" aria-hidden="true">Foto di sfondo da aggiungere</div>
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
@@ -340,7 +352,8 @@ function pitch(){
   const coords=t.length===5?[[10,50],[24,21],[24,79],[39,34],[39,66]]:sorted.map((_,k)=>[10+14*(k%3),100*(Math.floor(k/3)+1)/(Math.ceil((t.length-k%3)/3)+1)])
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
-   return `<button class="player" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${name(id)}</span></button>`
+   const label=esc(P[id].nickname||P[id].name)
+   return `<button class="player" title="${name(id)}" aria-label="${P[id].nickname?label+' · ':''}${name(id)}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||k+1,!i)}<span>${label}</span></button>`
   }).join('')
  }).join('')}</div>`
 }
@@ -372,7 +385,7 @@ const statIndex={goals:0,assists:1}
 function sticker(id,r,metric='name'){
  const p=P[id],i=roles.indexOf(p.role)
  const stat=statIndex[metric]??0
- return `<span class="foil position-${i===3?p.look%4:i+1}">
+ return `<span class="foil position-${i===3?(p.look??2)%4:i+1}">
   <span class="artwork">
    <span class="overall"><b class="${Number.isInteger(r.rating)?'':'fraction'}">${r.rating.toLocaleString('it-IT')}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}
@@ -445,16 +458,41 @@ function explainAxes({axes}){
  }
 }
 const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
-function personal(id){
+function personal(id,first=false){
  if(!myProfile(id))return
  const p=P[id]
- open('Soprannome e bio',`<div class="voter">${avatar(p)}<strong>${name(id)}</strong></div>
- ${input('Soprannome sulla figurina','nickname',p.nickname,'text','maxlength="18" autocomplete="off"')}
- <label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>
- <p class="hint">Entrambi i campi sono facoltativi. Per le squadre resta il nome della rosa. La maglia si gestisce da Modifica profilo.</p>`,async f=>{
-  await saveProfile(id,{nickname:f.nickname.trim(),bio:f.bio.trim()})
-  setTimeout(()=>profile(id),0)
- },'Salva scheda')
+ open(first?'La tua figurina':'Nome sulla maglia e bio',`
+ <div class="shirt-preview" aria-hidden="true">
+ <svg viewBox="0 0 200 156" width="176" height="138">
+  <path fill="#fff" d="M75 5Q100 19 125 5L159 17L195 58L163 83L146 67V146Q100 155 54 146V67L37 83L5 58L41 17Z"/>
+  <path stroke="#166444" fill="none" stroke-width="6" d="M75 8Q100 33 125 8M12 52L42 76M188 52L158 76"/>
+  <text x="100" y="46" font-size="16" data-print></text>
+  <text x="100" y="119" font-size="64">${esc(p.number||'–')}</text>
+ </svg></div>
+ ${input('Nome sulla maglia','nickname',p.nickname,'text','maxlength="18" autocomplete="off" placeholder="'+name(id)+'"')}
+ <p class="hint">Il gruppo lo vedrà sulla figurina e in campo. Lascia vuoto per usare ${name(id)}. Il nome utente per accedere resta privato.</p>
+ ${first?'':`<label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>`}`,async (f,button)=>{
+  const nickname=f.nickname.trim()
+  const patch={}
+  if(nickname!==(p.nickname||''))patch.nickname=nickname
+  if(!first&&f.bio.trim()!==(p.bio||''))patch.bio=f.bio.trim()
+  if(Object.keys(patch).length)await saveProfile(id,patch)
+  if(!first)return setTimeout(()=>profile(id),0)
+  if(!button?.hasAttribute('data-finish'))setTimeout(()=>customize(id),0)
+ },first?'Salva e personalizza avatar':'Salva scheda')
+ const form=dialog.querySelector('form')
+ if(first)form.insertAdjacentHTML('beforeend','<button type="submit" class="wide" data-finish>Salva e termina</button>')
+ const print=form.querySelector('[data-print]')
+ const update=()=>{
+  print.textContent=form.elements.nickname.value.trim()||p.name
+  print.removeAttribute('textLength')
+  if(print.getComputedTextLength()>86){
+   print.setAttribute('lengthAdjust','spacingAndGlyphs')
+   print.setAttribute('textLength','86')
+  }
+ }
+ form.elements.nickname.oninput=update
+ update()
 }
 function career(games){
  const {xp,title,next,remaining,percent}=experience(games)
@@ -491,7 +529,7 @@ function profile(id){
  <div class="featured">${sticker(id,r)}</div>
  <div class="identity"><strong>${name(id)}</strong>
  <span>${p.role==='Da definire'?'Ruolo da definire':esc(p.role)}</span>
- ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Nome e bio'):
+ ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e bio'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
@@ -1135,10 +1173,41 @@ function mvp(){
  if(!ids(m).includes(s.me))throw Error('Votano solo i partecipanti.')
  open('Chi è stato il migliore?',`<p>Un solo voto, anche per un avversario. Il gruppo vedrà solo i totali. In modalità Supabase il conteggio è separato dall’elenco dei votanti.</p>${ids(m).filter(id=>id!==s.me).map(id=>person(id,icon('cup'),m.a.includes(id)?'Bianchi':'Neri','cast')).join('')}`)
 }
+async function usernameDialog(first=false){
+ if(local||s.gate||s.admin||!s.me)return
+ const id=s.me
+ const current=await username()
+ if(id!==s.me||s.gate)return
+ open(first?'Benvenuto in squadra':'Cambia nome utente',`
+ <p>Nella rosa sei <b>${name(id)}</b>. Il nome utente serve per accedere. La figurina, i punti e la password rimangono gli stessi.</p>
+ <label>Nome utente per accedere<input name="username" value="${esc(current)}" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" autocomplete="username"></label>
+ <p class="hint">Da 3 a 32 caratteri, almeno una lettera. Usa lettere senza accenti e numeri. Puoi inserire punti, trattini e trattini bassi all’interno. Maiuscole e minuscole sono equivalenti.</p>
+ <p class="hint">Se lo cambi, dal prossimo accesso usa il nuovo nome.</p>
+ ${first?btn('shirt-step','Tieni '+esc(current),'wide'):'<label>Password attuale<input type="password" name="current" autocomplete="current-password" required></label>'}`, async f=>{
+  const saved=await renameLogin(f.username,f.current)
+  toast('Nome per accedere · '+saved)
+  if(first&&s.me===id)setTimeout(()=>personal(id,true),0)
+ },first?'Salva e continua':'Salva nome utente')
+ const form=dialog.querySelector('form')
+ dialog.addEventListener('close',()=>form.reset(),{once:true})
+}
+function start(){
+ if(!local&&!s.gate){
+  let pending
+  try{
+   pending=sessionStorage.getItem('undicesimo-benvenuto')
+   sessionStorage.removeItem('undicesimo-benvenuto')
+  }catch{}
+  if(pending&&pending===s.uid&&s.me&&!s.admin&&!location.hash){
+   return usernameDialog(true).catch(fail)
+  }
+ }
+ openMatchLink()
+}
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1195,6 +1264,9 @@ async function run(action,id){
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'username':return usernameDialog()
+ case 'shirt-step':if(!local&&s.me&&!s.admin)return personal(s.me,true)
+  return
  case 'password':return passwordDialog()
  case 'logout':return logout()
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
@@ -1260,4 +1332,4 @@ document.addEventListener('click',e=>{
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
 window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
-connect(render,fail).then(openMatchLink).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
+connect(render,fail).then(start).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

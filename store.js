@@ -73,20 +73,48 @@ export async function login(username,password,token){
  if(token)history.replaceState(null,'',location.pathname)
  location.reload()
 }
+async function verifyCurrent(user,password){
+ const {data,error}=await db.auth.signInWithPassword({email:user.email,password})
+ if(error||data?.user?.id!==user.id)throw Error('Verifica la password attuale e riprova.')
+}
 export async function changePassword(password,confirm,current){
  checkPassword(password,confirm)
  if(current!==undefined){
   if(current===password)throw Error('Scegli una password diversa da quella attuale.')
   const {data,error}=await db.auth.getUser()
   if(error||!data.user?.email||data.user.id!==state.uid)throw Error('Sessione scaduta. Accedi di nuovo.')
-  const verified=await db.auth.signInWithPassword({email:data.user.email,password:current})
-  if(verified.error)throw Error('Verifica la password attuale e riprova.')
+  await verifyCurrent(data.user,current)
  }
- const {error}=await db.auth.updateUser({password})
+ const {data:updated,error}=await db.auth.updateUser({password})
  if(error?.code==='weak_password')throw Error('Supabase richiede una password più sicura. Prova con una più lunga o avvisa il master.')
  if(error?.code==='same_password')throw Error('Scegli una password diversa da quella attuale.')
  if(error)throw Error('Modifica non riuscita. Scegli una password diversa o accedi di nuovo.')
+ if(current===undefined&&updated?.user?.id){
+  try{sessionStorage.setItem('undicesimo-benvenuto',updated.user.id)}catch{}
+ }
  location.reload()
+}
+export async function username(){
+ const {data,error}=await db.auth.getUser()
+ if(error||!data.user?.email?.endsWith('@undicesimo.invalid')||data.user.id!==state.uid||!state.me)
+  throw Error('Sessione non disponibile. Esci e accedi di nuovo.')
+ return data.user.email.split('@')[0]
+}
+export async function renameLogin(value,current){
+ const next=loginId(value).split('@')[0]
+ const previous=await username()
+ if(next===previous)return next
+ if(current!==undefined)await verifyCurrent({email:loginId(previous),id:state.uid},current)
+ const {data,error}=await db.functions.invoke('nome-utente',{body:{username:next}})
+ if(error||data?.code!=='ok'){
+  const info=await error?.context?.json?.().catch(()=>null)
+  if(info?.code==='taken')throw Error('Nome già utilizzato. Prova con un altro.')
+  if(['session','recent'].includes(info?.code))throw Error('Per sicurezza esci e accedi di nuovo, poi vai in Account → Cambia nome utente.')
+  throw Error('Cambio non confermato. Controlla il nome in Account prima di riprovare.')
+ }
+ // Il cambio può essere riuscito anche se la risposta di rinnovo della sessione si perde.
+ try{await db.auth.refreshSession()}catch{}
+ return next
 }
 export async function logout(){
  const {error}=await db.auth.signOut({scope:'local'})

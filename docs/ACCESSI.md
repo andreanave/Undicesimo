@@ -18,6 +18,20 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 2. L’app mostra i requisiti all’ingresso e li controlla mentre scegli la password personale. Servono almeno 6 caratteri, una cifra e un simbolo. Per il master è consigliata una password unica e più lunga. Chi ha già attivato il profilo può mantenere la password o aprire **Account → Cambia password**, inserire quella attuale e confermare la nuova.
 3. Sul secondo dispositivo apri la pagina principale e usa le stesse credenziali personali. Ogni browser mantiene la propria sessione. **Esci** termina la sessione corrente. I dati salvati nel gruppo restano su Supabase. La demo precedente non viene caricata sul server.
 
+## Invitare un giocatore a gruppo attivo
+
+1. Apri **Undicesimo-Inviti-giocatori.html** in un browser sul computer del master. Puoi generarlo dalla radice con Node 24 e `node tools/inviti.mjs --giocatori` impostando solo la variabile privata `PREFIX`. Viene creato un file nella cartella superiore. Conservalo in privato. Questa variante esclude i comandi di prima installazione e l’opzione master.
+2. In **Verifica schede** copia la [query in sola lettura](../tools/schede-inviti.sql) e avviala in Supabase → SQL Editor → New query. Usa soltanto schede libere e verifica che ID e nome corrispondano alla rosa sul server. Controlla in Authentication → Users che il nome tecnico sia disponibile. La verifica della scheda riguarda i collegamenti, quindi un utente creato e ancora da collegare può già esistere.
+3. Segui i [passaggi per ogni persona](#per-ogni-persona). Dopo il collegamento ripeti la verifica e cerca **Già collegata** sulla scheda scelta. Evita di rigenerare un link per un account esistente. Una nuova chiave produce una password tecnica diversa.
+
+## Nome utente personale
+
+Funzione del ramo `feat/primo-accesso-giocatore`, da pubblicare dopo la prova della [funzione server](CONTINUITA.md#nome-utente-del-giocatore). Le versioni precedenti del sito accettano il nome assegnato dal master e permettono di modificare la figurina da Account → La mia scheda.
+
+Dopo il primo cambio password il giocatore può tenere il nome assegnato oppure cambiarlo. Il nome di accesso non distingue maiuscole e minuscole. La schermata successiva mostra un’anteprima della maglia. Scegli un soprannome visibile al gruppo sulla figurina e sotto la maglia in campo, oppure lascia vuoto per usare il nome della rosa. Con **Salva e personalizza avatar** apri l’editor, con **Salva e termina** puoi rimandare. Presenze e rating restano collegati alla scheda originale. Se l’app deve aprire un collegamento a una gara, quel collegamento ha la precedenza.
+
+Anche chi è già entrato può usare **Account → Cambia nome utente**. Per modificare il nome di accesso da Account si conferma la password attuale, come per **Cambia password**. Per modificare solo il soprannome si usa **Account → Nome sulla maglia e bio**. Per gli accessi successivi usare il nome nuovo e la password personale. Aggiornare le credenziali salvate sul dispositivo. Se la conferma si interrompe, riaprire **Account → Cambia nome utente** e controllare il valore effettivo prima di uscire. In caso di smarrimento il master può verificare il collegamento tramite UID nel pannello privato. Il master resta escluso dalla rinomina.
+
 ## Prima installazione
 
 1. Usa un progetto Supabase dedicato. Prima di applicare SQL leggi [migrazione e recupero](CONTINUITA.md#attivazione-e-recupero-degli-accessi). La chiave pubblicabile non permette di creare utenti o installare la funzione SQL.
