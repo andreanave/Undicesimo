@@ -19,13 +19,17 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 ## Decisioni di prodotto
 
-- Un gruppo, un organizzatore, una gara da giocare alla volta. Il master può aprire il sondaggio con almeno cinque account giocatore attivi tra i dieci partecipanti. Ogni votante ha una preferenza facoltativa per colore e per premio.
+- Ogni gruppo ha un organizzatore e una gara da giocare alla volta. Il campo è una preferenza del gruppo. Cambiarlo per una sera lascia la rosa invariata. Il master può aprire il sondaggio con almeno cinque account giocatore attivi tra i dieci partecipanti. Ogni votante ha una preferenza facoltativa per colore e per premio.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
 - La demo locale mantiene il cambio di identità per le prove. Il sito principale e i vecchi link del gruppo usano Supabase. Il giocatore ritrova il proprio profilo dopo il login da qualsiasi telefono. Le prove locali restano escluse dai dati condivisi. La U con campo e pallone identifica il gruppo dalla schermata Home alle maglie delle figurine e al riepilogo di fine gara. Il blu notte fa risaltare i testi bianchi, il verde indica le azioni principali. Sul telefono si raggiungono Panoramica, Giocatori, Partite e Classifica dalla barra in basso. Sul Watch lo stemma occupa spazio solo durante l’avvio.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.
 - WhatsApp trasporta il link. Prima di registrare una gara, il master può chiedere conferma con un riepilogo visivo in un solo messaggio. Dopo la conferma la stessa grafica è disponibile ai membri dal risultato. Il mittente conferma l’invio e i destinatari rispondono nell’app. Nessun accesso alla cronologia del gruppo.
 - Il rating aiuta a mescolare le squadre. Si parte da 50. Per evitare discussioni sull’attribuzione delle azioni, ogni vincitore guadagna un punto. Nelle nuove gare il pareggio vale zero e la sconfitta sottrae un punto. Gol e assist sono statistiche facoltative. Dal polso si scelgono giocatore e azione senza dettare nomi. Nella demo si provano i giudizi su difesa, parate e gioco di squadra. Gli assist restano facoltativi perché sono difficili da annotare durante il gioco. Altezza e peso sono facoltativi e visibili agli iscritti. Raccoglierli solo con il consenso della persona.
 - I pesi delle statistiche sono un punto di partenza. Prima di cambiarli confrontare più gare e ascoltare anche chi gioca in porta o in difesa. La valutazione non misura il valore personale.
+
+## Identità nel gruppo
+
+Il nome di accesso e la password seguono la persona. Maglia, nome in campo, età facoltativa, ruolo, avatar e carriera appartengono alla singola rosa. Il master gestisce le iscrizioni. La configurazione guidata mostra il gruppo già assegnato. Il giocatore sceglie i dettagli senza dover richiedere un altro invito. Le specialità raccontano i premi di reparto più frequenti. Non si aggiungono punti alla classifica.
 
 ## Passaggio dalla demo al gruppo
 
@@ -69,7 +73,7 @@ Queste idee sono ancora aperte. Non sono incluse nella prima versione.
 
 ### Idee per il gruppo dopo la prova del voto
 
-Undicesimo è pensato per un gruppo privato che si organizza su WhatsApp e gioca ogni settimana. La priorità è formare squadre equilibrate e lasciare al gruppo un ricordo della partita con meno lavoro possibile. Distribuzione commerciale e gestione di più leghe restano fuori ambito.
+Undicesimo è pensato per gruppi privati che si organizzano su WhatsApp e giocano ogni settimana. La priorità è formare squadre equilibrate e lasciare al gruppo un ricordo della partita con meno lavoro possibile. Il ramo gruppi consente al master di gestire più rose indipendenti. Restano fuori ambito la distribuzione commerciale e le competizioni fra gruppi.
 
 La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra intese e rivalità, formazione della settimana, lista di attesa e riepiloghi di lega. La [scheda su App Store](https://apps.apple.com/it/app/decimatch/id6798352113) descrive anche l’andamento della carriera. Sono riferimenti pubblici. I criteri qui sotto sono proposte per Undicesimo, ancora da scegliere e sviluppare.
 

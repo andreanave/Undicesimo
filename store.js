@@ -1,7 +1,7 @@
 import {loginId,invitePassword,checkPassword} from './access.mjs?v=10'
 import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=19'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=19'
+import {demo} from './engine.mjs?v=23'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -21,8 +21,13 @@ function readLocal(){
 }
 export const state=local?readLocal():{gate:'loading',data:{},responses:{},members:{},requests:{},votes:{}}
 let db,refresh,lastRead=0,previous=''
+const requested=new URLSearchParams(location.search).get('gruppo')
+const selected=/^[1-9][0-9]{0,8}$/.test(requested)?Number(requested):null
 async function rpc(action,payload={}){
+ const group=state.club??selected
+ if(group)payload={...payload,_club:group}
  const {data,error}=await db.rpc('calcetto',{action,payload})
+ if(error?.code==='23505')throw Error('Nome del gruppo già utilizzato.')
  if(error)throw Error(error.message)
  return data
 }
@@ -30,6 +35,16 @@ async function load(){
  const seq=++lastRead
  const data=await rpc('read')
  if(seq!==lastRead)return
+ if(!data.gate&&selected&&data.club!==selected){
+  state.gate='blocked'
+  return refresh()
+ }
+ // Se la prima iscrizione è in un gruppo successivo, anche i link condivisi devono indicarlo.
+ if(!data.gate&&data.club>1&&!selected){
+  const url=new URL(location.href)
+  url.searchParams.set('gruppo',data.club)
+  history.replaceState(null,'',url.href)
+ }
  if(data.gate==='request'||Object.hasOwn(data,'requests')){
   state.gate='setup'
   return refresh()
@@ -38,7 +53,8 @@ async function load(){
  if(json===previous)return
  previous=json
  if(data.gate)Object.assign(state,{data:{},me:null,admin:false,responses:{},votes:{}})
- if(!data.admin)delete state.teamRules
+ if(!data.admin){delete state.teamRules;delete state.linked}
+ if(data.gate){delete state.clubs;delete state.settings}
  Object.assign(state,data)
  refresh()
 }
@@ -48,7 +64,7 @@ async function change(action,payload){
 export async function connect(render,fail){
  refresh=render
  if(local){
-  if(location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.hash)
+  if(location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
@@ -70,7 +86,7 @@ export async function login(username,password,token){
  const secret=token?await invitePassword(token,username,password):password
  const {error}=await db.auth.signInWithPassword({email,password:secret})
  if(error)throw Error(error.status===429?'Troppi tentativi. Riprova tra qualche minuto.':'Controlla nome utente, password e link di attivazione.')
- if(token)history.replaceState(null,'',location.pathname)
+ if(token)history.replaceState(null,'',location.pathname+location.search)
  location.reload()
 }
 async function verifyCurrent(user,password){
@@ -117,6 +133,7 @@ export async function renameLogin(value,current){
  return next
 }
 export async function logout(){
+ if(selected&&!location.hash.startsWith('#attiva/'))history.replaceState(null,'',location.pathname)
  const {error}=await db.auth.signOut({scope:'local'})
  if(error)throw Error('Uscita non riuscita.')
  location.reload()
@@ -210,6 +227,7 @@ export function reset(blank){
 // RPC facoltativa, separata dai dati condivisi del gruppo.
 export async function manageWatch(operazione){
  if(local||!state.admin)throw Error('Riservato al master.')
+ if(state.club>1)return rpc('watch',{operation:operazione})
  const {data,error}=await db.rpc('gestisci_polso',{operazione})
  if(error?.code==='PGRST202')throw Error('Installa polso.sql in Supabase e riapri questa schermata.')
  if(error)throw Error('Controlla la connessione e l’accesso master, poi riprova.')
@@ -218,8 +236,23 @@ export async function manageWatch(operazione){
 
 export async function survey(gara_id,azione='leggi',scheda={}){
  if(local)throw Error('Sondaggio riservato al gruppo.')
+ if(state.club>1){
+  const result=await rpc('poll',{mid:gara_id,operation:azione,ballot:scheda})
+  await load()
+  return result
+ }
  const {data,error}=await db.rpc('sondaggio',{gara_id,azione,scheda})
  if(error)throw Error(error.code==='PGRST202'?'Il sondaggio non è ancora attivo nel gruppo.':error.message)
  await load()
  return data
+}
+
+export async function saveClub(settings,create,revision){
+ if(local||!state.admin||!state.club)throw Error('Riservato al master del gruppo.')
+ if(create)return rpc('club-new',{settings})
+ return change('club-edit',{settings,revision})
+}
+export async function assignClub(pid,target){
+ if(local||!state.admin||!state.club)throw Error('Riservato al master del gruppo.')
+ return change('club-add',{pid,target})
 }

@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Gruppi, maglie e interfaccia mobile · `feat/gruppi-e-profili`
+
+- Il campo cambia senza spostare la rosa. Il master può creare gruppi, impostare un turno e assegnare un account già collegato. La scelta del numero è protetta per singolo gruppo, anche nei salvataggi del master. Le schede nuove possono restare senza numero. Le assegnazioni esistenti rimangono valide.
+- Dopo il cambio password, configurazione guidata in tre passaggi. Nome utente, dati della maglia con ruolo ed età facoltativa, poi avatar. L'età è visibile al gruppo. Altezza, peso e specialità manuale escono dalle schermate e dalle letture condivise. I premi più frequenti di reparto descrivono le specialità senza punti aggiuntivi.
+- Ritratto SVG indipendente da immagini esterne e filtri. Storico su righe distinte, azioni di pari dimensioni, pulsanti di ritorno e scorrimento fra figurine, controlli nativi e superfici traslucide. QR e azioni del Watch separati per gruppo. Conservato il collegamento del primo gruppo.
+- Prove isolate con 64 test Node, PGlite, Chromium e WebKit. Nessun aggiornamento dello schema ospitato in questa fase. Prima del rilascio seguire [migrazione e recupero](docs/CONTINUITA.md#gruppi-e-profili). Restano le prove fisiche su iPhone e Watch e il controllo della pubblicazione.
+
 ## Stemma, tema e installazione sul telefono · `feat/identita-pwa`
 
 - Sostituiti i segnaposto con la U vettoriale e le linee del campo. Fondo blu notte, pulsanti verde lime e menta, navigazione mobile in basso, accesso con password visibile su richiesta. Lo stemma compare anche sulle figurine, nel PNG della gara e all’avvio del segnapunti.
