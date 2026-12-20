@@ -6,7 +6,7 @@ import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=24'
 import {fixture} from './rosa.mjs'
-import {alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=25'
+import {registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=26'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=24'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -84,9 +84,41 @@ function passwordDialog(){
  observePassword(form)
  dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
+function inviteSignup(){
+ const token=location.hash.slice('#invito/'.length)
+ const entry='<a class="button wide" href="'+esc(location.pathname)+'">Accedi con un account esistente</a>'
+ if(!/^[a-f0-9]{64}$/.test(token)){
+  main.innerHTML='<section class="gate"><h2>Link incompleto</h2><p>Apri il link intero dal messaggio privato.</p>'+entry+'</section>'
+  return
+ }
+ main.innerHTML=`<section class="signin invite-signup"><form>
+ <div class="kicker">Invito personale · 1 di 3</div>
+ <h1>Entra in squadra</h1>
+ <p>Crei il tuo accesso. Poi scegli la maglia e personalizzi l’avatar.</p>
+ <label>Nome utente<input name="username" autocomplete="username" minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
+ ${newPasswordFields()}
+ <p class="warn" role="alert"></p>
+ <button class="primary wide">Crea account e continua</button>
+ ${entry}</form></section>`
+ const form=$('.signin form')
+ observePassword(form)
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const submit=form.querySelector('button.primary')
+  if(submit.disabled)return
+  submit.disabled=true
+  const {username,password,confirm}=Object.fromEntries(new FormData(form))
+  try{await registerInvite(token,username,password,confirm)}
+  catch(err){
+   main.querySelector('[role=alert]').textContent=err.message
+   submit.disabled=false
+  }
+ }
+}
 function accessScreen(){
  dialog.close()
  if(s.gate==='loading')return
+ if(s.gate==='login'&&location.hash.startsWith('#invito/'))return inviteSignup()
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
@@ -1332,6 +1364,7 @@ function start(){
    pending=sessionStorage.getItem('undicesimo-benvenuto')
    sessionStorage.removeItem('undicesimo-benvenuto')
   }catch{}
+  if(pending==='profilo:'+s.uid&&s.me&&!s.admin)return personal(s.me,true)
   if(pending&&pending===s.uid&&s.me&&!s.admin){
    if(location.hash){
     const resume=()=>setTimeout(()=>{
@@ -1439,10 +1472,82 @@ function sendAlert(op){
    toast(info.total?'Invii accettati dal servizio push · '+info.accepted+' su '+info.total:'Nessun dispositivo iscritto tra i convocati.')
   },'Invia notifica')
 }
+const expiry=value=>new Date(value).toLocaleDateString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+async function inviteList(){
+ if(!s.admin||!s.club||local)return
+ open('Invita giocatori',back('account')+'<p role="status">Controllo le schede…</p>')
+ const form=dialog.querySelector('form')
+ const {linked,pending}=await invitations()
+ if(!form.isConnected||!dialog.open)return
+ const current=s.data.active
+ const playing=new Set(M[current]&&!M[current].done?Object.keys(P).filter(id=>s.responses?.[current]?.[id]==='yes'):[])
+ const free=Object.keys(P).filter(id=>!linked.includes(id)).sort((a,b)=>
+  Number(playing.has(b))-Number(playing.has(a))||Number(!!pending[a])-Number(!!pending[b])||P[a].name.localeCompare(P[b].name,'it'))
+ const rows=free.map((id,i)=>{
+  const date=pending[id]
+  const label=!date?'Da invitare':new Date(date)<=new Date()?'Link scaduto':'Scade il '+expiry(date)
+  return '<button class="person" type="button" data-choice="'+i+'">'+avatar(P[id])+
+   '<span class="who">'+name(id)+'<em>'+label+'</em></span>'+icon('right',18)+'</button>'
+ })
+ const count=free.filter(id=>playing.has(id)).length
+ open('Invita giocatori',back('account')+'<div class="club-card"><strong>'+esc(clubName())+'</strong>'+
+  'Schede collegate · '+linked.length+' su '+(free.length+linked.length)+'</div>'+
+  (free.length?'<p>Scegli una scheda. Se la persona gioca già in un tuo altro gruppo, assegnala da Gruppi con il suo account.</p>':'<p>Tutta la rosa è collegata.</p>')+
+  (count?'<h3>Presenti · '+count+'</h3>'+rows.slice(0,count).join(''):'')+
+  (free.length>count?'<h3>'+(count?'Altri giocatori':'Giocatori')+'</h3>'+rows.slice(count).join(''):'')+
+  (linked.length?'<details><summary>Schede collegate · '+linked.length+'</summary><p>'+linked.filter(id=>P[id]).map(name).join(' · ')+'</p></details>':''))
+ for(const button of dialog.querySelectorAll('[data-choice]')){
+  const id=free[button.dataset.choice]
+  button.onclick=()=>confirmInvite(id,pending[id]??null)
+ }
+}
+function confirmInvite(id,previous){
+ if(!s.admin||!P[id])return
+ const active=previous&&new Date(previous)>new Date()
+ open('Invito personale',back('invites')+'<div class="club-card"><strong>'+name(id)+'</strong>'+esc(clubName())+'</div>'+
+  (active?'<p>Il link precedente scade il '+expiry(previous)+'. Creandone uno nuovo lo disattivi subito.</p>':'')+
+  '<p>Il link vale 7 giorni. Chi lo usa per primo sceglie nome utente e password per questa scheda. Mandalo solo a '+name(id)+'.</p>'+
+  btn('make-invite',active?'Sostituisci link':'Crea link privato','primary wide')+
+  (active?btn('revoke-invite','Revoca invito','wide'):''))
+ const form=dialog.querySelector('form')
+ form.onclick=async e=>{
+  const action=e.target.closest('button')?.dataset.act
+  if(!['make-invite','revoke-invite'].includes(action))return
+  const revoke=action==='revoke-invite'
+  if(revoke&&!confirm('Revocare il link per '+P[id].name+'?'))return
+  const buttons=form.querySelectorAll('button')
+  buttons.forEach(b=>b.disabled=true)
+  try{
+   const result=await invitations(revoke?'revoca':'crea',id,previous)
+   if(!form.isConnected||!dialog.open)return
+   if(revoke){toast('Invito revocato');return await inviteList()}
+   showInvitation(id,result)
+  }catch(err){if(form.isConnected)fail(err)}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+}
+function showInvitation(id,{url,until}){
+ const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! Apri il link e scegli nome utente e password per entrare nella squadra.\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
+ open('Invito per '+name(id),back('invites','Lista inviti')+
+  '<p>Condividi solo nella chat privata. Dopo la chiusura potrai sostituire il link.</p>'+
+  '<textarea aria-label="Messaggio privato" rows="6" readonly>'+esc(text)+'</textarea>'+
+  (navigator.share?'<button type="button" class="primary wide" data-send>'+icon('whatsapp')+'Condividi in privato</button>':'')+
+  '<button type="button" class="wide" data-copy>Copia messaggio</button><p role="status"></p>'+btn('invites','Torna alla lista','wide'))
+ const field=dialog.querySelector('textarea'),status=dialog.querySelector('[role=status]')
+ if(navigator.share)dialog.querySelector('[data-send]').onclick=async()=>{
+  try{await navigator.share({text})}catch(err){if(err.name!=='AbortError')status.textContent='Usa Copia messaggio.'}
+ }
+ dialog.querySelector('[data-copy]').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);status.textContent='Copiato. Incollalo nella chat privata di '+P[id].name+'.'}
+  catch{field.focus();field.select();status.textContent='Copia il testo selezionato.'}
+ }
+ dialog.addEventListener('close',()=>{if(field.isConnected)dialog.replaceChildren()},{once:true})
+}
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
  ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
@@ -1502,6 +1607,7 @@ async function run(action,id){
    await saveProfile(id,{face:null})
    toast('Avatar rimosso')
   },'Rimuovi avatar')
+ case 'invites':return inviteList()
  case 'account':return account()
  case 'devices':return devices()
  case 'alert':return sendAlert(id)

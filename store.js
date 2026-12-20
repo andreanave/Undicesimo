@@ -1,4 +1,4 @@
-import {loginId,invitePassword,checkPassword} from './access.mjs?v=10'
+import {inviteToken,loginId,invitePassword,checkPassword} from './access.mjs?v=10'
 import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=19'
 import {supabaseConfig} from './config.js?v=10'
 import {demo} from './engine.mjs?v=24'
@@ -64,7 +64,7 @@ async function change(action,payload){
 export async function connect(render,fail){
  refresh=render
  if(local){
-  if(location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
+  if(/^#(attiva|invito)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
@@ -72,7 +72,7 @@ export async function connect(render,fail){
  const {data,error}=await db.auth.getSession()
  if(error)throw error
  if(!data.session){state.gate='login';return render()}
- if(location.hash.startsWith('#attiva/')){state.gate='session';return render()}
+ if(/^#(attiva|invito)\//.test(location.hash)){state.gate='session';return render()}
  await load()
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
@@ -133,7 +133,7 @@ export async function renameLogin(value,current){
  return next
 }
 export async function logout(){
- if(selected&&!location.hash.startsWith('#attiva/'))history.replaceState(null,'',location.pathname)
+ if(selected&&!/^#(attiva|invito)\//.test(location.hash))history.replaceState(null,'',location.pathname)
  const {error}=await db.auth.signOut({scope:'local'})
  if(error)throw Error('Uscita non riuscita.')
  location.reload()
@@ -273,4 +273,47 @@ export async function alerts(op,fields={}){
  const {data,error}=await db.functions.invoke('avvisi',{body:{op,gid:state.club,...fields}})
  if(error||!data)throw Error('Avvisi non disponibili. Verifica la connessione e riapri la partita.')
  return data
+}
+
+export async function invitations(azione='lista',pid=null,precedente=null){
+ if(local||!state.admin||!state.club)throw Error('Solo il master può gestire gli inviti.')
+ const gid=state.club
+ const token=azione==='crea'?inviteToken():null
+ const digest=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
+  n=>n.toString(16).padStart(2,'0')).join(''):null
+ const {data,error}=await db.rpc('inviti_master',{gid,azione,pid,digest,precedente})
+ if(error||gid!==state.club||!state.admin){
+  if(error?.code==='P0001')throw Error(error.message)
+  throw Error('Inviti non disponibili. Riapri la lista prima di riprovare.')
+ }
+ if(!token)return data
+ const url=new URL('./gruppo.html',location.href)
+ url.searchParams.set('gruppo',gid)
+ url.hash='invito/'+token
+ return {url:url.href,until:data}
+}
+export async function registerInvite(token,username,password,confirm){
+ if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Link incompleto. Riapri il messaggio privato.')
+ const email=loginId(username)
+ checkPassword(password,confirm)
+ const {data,error}=await db.functions.invoke('attiva-invito',{body:{token,username,password}})
+ if(error||!['ok','recovered'].includes(data?.code)){
+  const info=await error?.context?.json?.().catch(()=>null)
+  throw Error(({
+   invalid:'Invito già usato, scaduto o revocato. Se hai già scelto la password, prova Accedi. Altrimenti chiedi un nuovo link.',
+   taken:'Nome utente già utilizzato. Scegline un altro.',
+   weak:'Scegli una password più sicura e riprova.',
+   busy:'Attivazione in corso. Riprova tra due minuti con gli stessi dati.'
+  })[info?.code]||'Attivazione non confermata. Riprova con gli stessi dati.')
+ }
+ history.replaceState(null,'',location.pathname+location.search)
+ try{
+  const {data:session,error:failed}=await db.auth.signInWithPassword({email,password})
+  if(failed||!session?.user?.id)throw Error()
+  try{sessionStorage.setItem('undicesimo-benvenuto','profilo:'+session.user.id)}catch{}
+  location.reload()
+ }catch{
+  refresh()
+  throw Error('Account creato. Accedi con il nome e la password che hai scelto.')
+ }
 }

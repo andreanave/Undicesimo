@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Inviti personali dal telefono · versione 26 · ramo di sviluppo
+
+- Il master seleziona la scheda, genera un link monouso valido sette giorni e lo condivide in privato. Può revocarlo o sostituirlo. Nessun messaggio automatico.
+- Il destinatario sceglie subito nome utente e password. Il server crea un solo account collegato alla scheda dell'invito. Gli account e i vecchi link mantengono il proprio flusso. Il metodo manuale rimane disponibile per gli ambienti precedenti.
+- Verificati 70 test Node, PGlite con ripristino, funzione Edge con Auth simulato, controllo Deno e prove Chromium e WebKit a 320, 390 e 430 px. Da eseguire il [rilascio del modulo](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) e le prove fisiche su dispositivi autorizzati.
+
 ## Riserve e avvisi · versione 25 · PR 24
 
 - La lista con più nomi dei posti passa dalla selezione di titolari e riserve. Il master conferma prima della scrittura. La sostituzione preserva colore e turno e ricontrolla i vincoli. Nuove informazioni sull'origine delle formazioni per il riepilogo del master.

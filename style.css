@@ -602,3 +602,15 @@ dialog>.line .plain,.mobileTabs,.hero .actions button,.slides button{box-shadow:
 .pick-bench label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;margin:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .pick-bench input[type=checkbox]{width:21px;height:21px;flex:none;margin:0;padding:0;accent-color:var(--green);appearance:auto}
 .selected-count{display:block;position:sticky;top:0;padding:10px 0;color:var(--green);background:var(--surface);z-index:1}
+
+/* Nel modulo di invito lascia spazio alla scelta delle credenziali su telefono. */
+.invite-signup .button{margin-top:8px;font-size:14px}
+@media(max-width:760px){
+ .access:has(.invite-signup){gap:18px;padding-block:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-bottom))}
+ .access:has(.invite-signup) .brand{flex-direction:row;text-align:left;gap:12px;font-size:22px}
+ .access:has(.invite-signup) .brand small{margin-top:3px;font-size:12px}
+ .access:has(.invite-signup) .brand img{width:44px}
+ .invite-signup h1{margin-bottom:10px}
+ .invite-signup p{font-size:14px}
+ .invite-signup .primary{margin-top:16px}
+}

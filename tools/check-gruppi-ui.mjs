@@ -43,13 +43,32 @@ try{
   state.revision++
   return {data:true}
  })
+ let inviteHash,expiration,anonymous=false
+ await page.exposeFunction('getSession',()=>({data:{session:anonymous?null:{}}}))
+ await page.exposeFunction('inviteRpc',({gid,azione,pid,digest,precedente})=>{
+  assert.equal(gid,2)
+  if(azione==='lista')return {data:{linked:['x0'],pending:expiration?{x1:expiration}:{}}}
+  assert.equal(pid,'x1')
+  assert.equal(precedente,expiration??null)
+  if(azione==='revoca'){expiration=null;return {data:true}}
+  assert.match(digest,/^[0-9a-f]{64}$/)
+  inviteHash=digest
+  expiration=new Date(Date.now()+604800000).toISOString()
+  return {data:expiration}
+ })
+ await page.exposeFunction('redeem',async({username,token})=>{
+  assert.equal(username,'Mare.2')
+  assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex'),inviteHash)
+  anonymous=false
+  return {data:{code:'ok'}}
+ })
  await page.route('**/*',async route=>{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
-    auth:{getSession:async()=>({data:{session:{}}}),onAuthStateChange:()=>{}},
-    functions:{invoke:(name,options)=>window.alerts(options.body)},
-    rpc:(key,args)=>key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    auth:{getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
+    functions:{invoke:(name,options)=>name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
+    rpc:(key,args)=>key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -63,6 +82,45 @@ try{
   const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],.game-row,.actions button')].some(e=>e.clientWidth+1<e.scrollWidth))
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
+ }
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:810})
+  Object.assign(state,{admin:true,me:null})
+  await page.goto(base+'?gruppo=2')
+  await act('account')
+  await act('invites')
+  await page.locator('[data-choice="0"]').waitFor()
+  assert.equal(await page.locator('[data-choice]').count(),9)
+  await capture('inviti',width)
+  await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
+  if(expiration){
+   page.once('dialog',d=>d.accept())
+   await act('revoke-invite')
+   await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
+  }
+  await act('make-invite')
+  const text=await page.locator('dialog textarea').inputValue()
+  await capture('invia',width)
+  const link=text.match(/https:\/\/esempio\.test\/Undicesimo\/gruppo\.html\?gruppo=2#invito\/[0-9a-f]{64}/)[0]
+  anonymous=true
+  Object.assign(state,{admin:false,me:'x1'})
+  await page.goto(link)
+  await page.locator('.signin [name=username]').fill('Mare.2')
+  await capture('registra',width)
+  await page.fill('[name=password]','Prova1!')
+  await page.fill('[name=confirm]','Prova1!')
+  await page.click('.signin .primary')
+  await page.locator('dialog[open] [name=number]').waitFor()
+  assert.equal(new URL(page.url()).hash,'')
+  await act('close')
+  await act('account')
+  assert.equal(await page.locator('[data-act=invites]').count(),0)
+ }
+ if(process.env.SOLO_INVITI){
+  assert.deepEqual(errors,[])
+  console.log('OK inviti',browser.version())
+  await browser.close()
+  process.exit(0)
  }
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:810})
@@ -220,5 +278,5 @@ try{
  await page.waitForURL('**/?gruppo=1')
  assert.equal(writes.length,1)
  assert.deepEqual(errors,[])
- console.log('OK',browser.version(),'scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, riserve, intesa, equilibrio, PNG e consenso push simulato')
+ console.log('OK',browser.version(),'inviti, registrazione, scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, riserve, intesa, equilibrio, PNG e consenso push simulato')
 }finally{await browser.close()}
