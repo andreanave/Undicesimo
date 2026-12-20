@@ -342,7 +342,9 @@ Pubblicazione solo su Pages. Confrontare entrambi gli HTML e le risorse versiona
 
 ## Inviti personali dal telefono · versione 26
 
-Il ramo richiede la versione 25 già installata. Fino alla pubblicazione mantenere il metodo manuale. Nessuna reiscrizione degli utenti esistenti.
+**Supabase aggiornato per la PR 25.** La migrazione `inviti_personali_giocatori_v26` è installata. Verificati i permessi, la protezione RLS e il confronto con le impronte dei gruppi prima del rilascio, senza modifiche ai dati esistenti. La funzione Edge `attiva-invito` ha risposto 204 a OPTIONS, 400 alla richiesta incompleta e 403 all’invito inesistente. Nessuna creazione di account reale durante le prove. Restano da confermare l’attivazione del primo destinatario e l’apertura sul dispositivo fisico.
+
+Per replicare il rilascio in un altro ambiente partire dalla versione 25.2. Non ripetere la migrazione sul progetto già aggiornato. Nessuna reiscrizione degli utenti esistenti.
 
 1. Con Node 24, PGlite e Playwright disponibili eseguire `node --test --test-isolation=none *.test.mjs`, `node tools/check-gruppi.mjs`, `node tools/check-gruppi-ui.mjs` e `WEBKIT=1 node tools/check-gruppi-ui.mjs`. Con `SOLO_INVITI=1` il browser esegue soltanto le nuove schermate. Controllare anche `deno check supabase/functions/attiva-invito/index.ts`. I test simulano Auth e il server HTTP. Il test DB installa, annulla, reinstalla e usa le funzioni vere su dati fittizi.
 2. Per il rilascio autorizzato verificare progetto, schema gruppi, assenza di oggetti omonimi e disponibilità del recupero. Annotare in privato conteggi, revisioni e impronte di gruppi e collegamenti. Applicare una sola volta [inviti.sql](../inviti.sql). Il modulo aggiunge una tabella privata con RLS e due RPC. Nessun aggiornamento di gruppi, credenziali, partite o trigger su Auth. Verificare che anon non possa eseguire nessuna delle due funzioni, authenticated solo inviti_master, service_role possa chiamare riscatta_invito e che il confronto con lo stato precedente confermi dati invariati.
