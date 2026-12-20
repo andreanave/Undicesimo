@@ -64,6 +64,52 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
+ // Il documento successivo simula una versione appena pubblicata.
+ for(const admin of [false,true]){
+  Object.assign(state,{admin,me:admin?null:'x0'})
+  const width=admin?390:320
+  const path=base+(admin?'gruppo.html':'')+'?gruppo=2'
+  await page.setViewportSize({width,height:844})
+  await page.goto(path)
+  await act('page 2')
+  if(admin)await act('match old')
+  await page.evaluate(()=>{
+   localStorage.setItem('test-sessione','presente')
+   sessionStorage.setItem('test-dati','presenti')
+  })
+  await act('account')
+  const update=page.locator('[data-act=update-app]')
+  await update.scrollIntoViewIfNeeded()
+  await capture(admin?'aggiorna-master':'aggiorna-giocatore',width)
+  let offline=true,documents=0
+  const handle=async route=>{
+   if(offline)return route.abort()
+   if(route.request().isNavigationRequest())documents++
+   const html=await readFile(admin?'gruppo.html':'index.html','utf8')
+   return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v=99.9')})
+  }
+  await page.route(/aggiorna=/,handle)
+  await update.click()
+  await page.locator('dialog .error').waitFor()
+  assert.equal(await update.isEnabled(),true)
+  assert.equal(documents,0)
+  offline=false
+  await update.click()
+  await page.getByText('App ricaricata · v99.9').waitFor()
+  assert.equal(documents,1)
+  assert.equal(page.url(),path+(admin?'#old':''))
+  assert.equal(await page.locator('nav .on').getAttribute('data-act'),admin?'page 0':'page 2')
+  if(admin)await page.locator('.grid.presenze').waitFor()
+  assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('test-sessione'),sessionStorage.getItem('test-dati')]),['presente','presenti'])
+  await page.unroute(/aggiorna=/,handle)
+ }
+ assert.equal(writes.length,0)
+ assert.deepEqual(errors,[])
+ console.log('OK aggiornamento con sessione simulata, errore di rete, nuova versione, gruppo, scheda e gara')
+ if(process.env.SOLO_AGGIORNAMENTO){
+  await browser.close()
+  process.exit(0)
+ }
  // Rientro da una lista lunga a Partite, con area dei gesti e rotazione simulate.
  const verifyBar=async()=>{
   const geometry=await page.evaluate(()=>{

@@ -315,3 +315,7 @@ Solo il master può richiedere l'invio per `teams` (squadre ufficiali correnti c
 ## Barra inferiore su telefono
 
 Fino a 900 pixel CSS dopo l'accesso, la pagina segue l'altezza visibile dinamica. L'intestazione resta visibile e il contenuto centrale ha uno scorrimento indipendente. La barra occupa 66 pixel di pulsanti, un pixel di bordo e lo spazio per il gesto Home. La sua altezza determina anche il limite inferiore del contenuto. Cambiare sezione o aprire una gara riporta il contenuto all'inizio. La schermata di accesso conserva lo scorrimento della pagina.
+
+## Aggiornamento manuale della PWA
+
+Il menu Account mostra la versione caricata e il comando Aggiorna app. Il client verifica con una richiesta senza cache che raggiunga il documento di Undicesimo e, se possibile, sostituisce la pagina corrente con lo stesso percorso e un parametro temporaneo univoco. Il parametro contiene solo istante, sezione, vista della partita e filtro. Al caricamento viene rimosso prima di generare link condivisi. Gruppo e frammento di navigazione restano invariati. In caso di errore durante la verifica resta disponibile il menu. La sessione continua a dipendere da Supabase. Non si cancellano credenziali, preferenze, dati locali o iscrizioni agli avvisi. Il service worker gestisce solo gli avvisi.

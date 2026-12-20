@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Aggiorna app · versione 25.2 · PR 26
+
+- Il menu del profilo mostra **Aggiorna app** con la versione, anche per il master. Il comando evita di dover uscire e riaprire la PWA. Conserva gruppo, scheda e partita, con vista e filtro. Richiede una connessione e una sessione valida.
+- Inclusa la correzione 25.1. Controllati entrambi gli ingressi con una versione successiva simulata e un errore di rete in Chromium e WebKit. Nessun aggiornamento di Supabase. Da confermare il comportamento sul telefono fisico. [Verifica e ripristino](docs/CONTINUITA.md#aggiorna-app-dal-menu-account).
+
 ## Barra inferiore su telefono · correzione 25.1
 
 - Nel passaggio da una lista lunga a Partite la barra poteva lasciare una fascia scura sotto i pulsanti nella PWA. La navigazione ora occupa il bordo inferiore della schermata e solo il contenuto centrale scorre. L'area dei gesti resta dentro la barra.
