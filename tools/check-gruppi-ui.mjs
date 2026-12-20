@@ -64,6 +64,53 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
+ // Rientro da una lista lunga a Partite, con area dei gesti e rotazione simulate.
+ const verifyBar=async()=>{
+  const geometry=await page.evaluate(()=>{
+   const bar=document.querySelector('nav').getBoundingClientRect()
+   const main=document.querySelector('main')
+   const last=document.querySelector('footer').getBoundingClientRect()
+   const tabs=[...document.querySelectorAll('nav button')]
+   return {gap:innerHeight-bar.bottom,overlap:main.getBoundingClientRect().bottom-bar.top,
+    safe:bar.bottom-tabs[0].getBoundingClientRect().bottom,
+    root:document.scrollingElement.scrollHeight-innerHeight,scrollY,top:main.scrollTop,
+    end:last.bottom-bar.top,all:tabs.every(b=>{
+     const r=b.getBoundingClientRect()
+     return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })}
+  })
+  for(const key of ['gap','overlap','root','scrollY'])assert.ok(Math.abs(geometry[key])<=1,key+' '+JSON.stringify(geometry))
+  assert.ok(Math.abs(geometry.safe-34)<=1)
+  assert.ok(geometry.all)
+  return geometry
+ }
+ for(const admin of [false,true]){
+  Object.assign(state,{admin,me:admin?null:'x0'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(base+'?gruppo=2')
+  await page.locator('.hero').waitFor()
+  await page.addStyleTag({content:'body{--inset-fondo:34px!important}'})
+  for(const [width,height] of [[390,844],[390,715],[844,390],[320,640],[430,932]]){
+   await page.setViewportSize({width,height})
+   await act('page 1')
+   await page.locator('main').evaluate(el=>el.scrollTop=el.scrollHeight)
+   const end=await verifyBar()
+   assert.ok(end.top>0&&end.end<=0)
+   await act('page 2')
+   assert.equal((await verifyBar()).top,0)
+   if(width===390&&height===844)await capture(admin?'barra-master':'barra-giocatore',width)
+   await act('match old')
+   assert.equal((await verifyBar()).top,0)
+   await act('page 2')
+   await verifyBar()
+  }
+ }
+ if(process.env.SOLO_BARRA){
+  assert.deepEqual(errors,[])
+  console.log('OK barra mobile',browser.version())
+  await browser.close()
+  process.exit(0)
+ }
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:810})
   for(const admin of [true,false]){

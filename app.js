@@ -1482,12 +1482,16 @@ function share(reminder=false){
   }
  }
 }
+function scrollStart(){
+ main.scrollTop=0
+ window.scrollTo(0,0)
+}
 async function run(action,id){
  switch(action){
  case 'close':return dialog.close()
- case 'page':window.scrollTo(0,0);page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
- case 'report':dialog.close();window.scrollTo(0,0);return run('match',id)
- case 'match':window.scrollTo(0,0);view='presenze';page=0;filter='all';location.hash=id;return render()
+ case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
+ case 'report':dialog.close();return run('match',id)
+ case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
@@ -1581,5 +1585,5 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]')
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
-window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
+window.onhashchange=()=>{dialog.close();scrollStart();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
 connect(render,fail).then(start).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

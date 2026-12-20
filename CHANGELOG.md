@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Barra inferiore su telefono · correzione 25.1
+
+- Nel passaggio da una lista lunga a Partite la barra poteva lasciare una fascia scura sotto i pulsanti nella PWA. La navigazione ora occupa il bordo inferiore della schermata e solo il contenuto centrale scorre. L'area dei gesti resta dentro la barra.
+- Verificati 70 test Node e i passaggi tra schede con i due ruoli in Chromium e WebKit a più altezze, in verticale e in orizzontale. Il difetto nativo segnalato su iPhone richiede conferma nella PWA installata. [Verifica e ripristino](docs/CONTINUITA.md#barra-inferiore-su-telefono--correzione-251).
+
 ## Riserve e avvisi · versione 25 · PR 24
 
 - La lista con più nomi dei posti passa dalla selezione di titolari e riserve. Il master conferma prima della scrittura. La sostituzione preserva colore e turno e ricontrolla i vincoli. Nuove informazioni sull'origine delle formazioni per il riepilogo del master.
