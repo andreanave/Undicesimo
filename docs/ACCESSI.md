@@ -20,6 +20,16 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 
 ## Invitare un giocatore a gruppo attivo
 
+### Dalla versione 26 con il modulo inviti installato
+
+1. Come master apri **Account → Invita giocatori**. Controlla il gruppo e seleziona una scheda da invitare. I presenti vengono prima. Se il giocatore è già collegato in un altro tuo gruppo, usa **Gruppi → Assegna a un altro gruppo** dal gruppo di origine.
+2. Tocca **Crea link privato**. Scegli **Condividi in privato** e la chat WhatsApp del destinatario, oppure **Copia messaggio**. Verifica il destinatario prima di inviare. Chi possiede il link può attivare quella scheda. Evita la chat del gruppo.
+3. Il link dura sette giorni ed è utilizzabile una volta. Dopo aver chiuso il messaggio puoi sostituirlo o revocarlo dalla stessa scheda. Sostituirlo invalida subito quello vecchio. Se un invito finisce alla persona sbagliata, revocalo immediatamente. Se risulta già usato, chiedi assistenza per quella scheda.
+4. Il giocatore apre il link, sceglie nome utente e password e prosegue con maglia, ruolo e avatar. Se il nome è occupato può sceglierne un altro. Non serve la password provvisoria. Per ritrovare la squadra su altri dispositivi usa la pagina principale e le credenziali personali. Installa la PWA dalla pagina principale.
+5. Riapri la lista per controllare i collegamenti. Un link creato non dimostra l'invio né la lettura del messaggio. Se i tentativi sono esauriti, emetti un nuovo invito. Evita di procedere contemporaneamente con la procedura manuale sulla stessa scheda.
+
+### Procedura manuale precedente
+
 1. Apri **Undicesimo-Inviti-giocatori.html** in un browser sul computer del master. Puoi generarlo dalla radice con Node 24 e `node tools/inviti.mjs --giocatori` impostando solo la variabile privata `PREFIX`. Viene creato un file nella cartella superiore. Conservalo in privato. Questa variante esclude i comandi di prima installazione e l’opzione master.
 2. In **Verifica schede** copia la [query in sola lettura](../tools/schede-inviti.sql) e avviala in Supabase → SQL Editor → New query. Usa soltanto schede libere e verifica che ID e nome corrispondano alla rosa sul server. Controlla in Authentication → Users che il nome tecnico sia disponibile. La verifica della scheda riguarda i collegamenti, quindi un utente creato e ancora da collegare può già esistere.
 3. Segui i [passaggi per ogni persona](#per-ogni-persona). Dopo il collegamento ripeti la verifica e cerca **Già collegata** sulla scheda scelta. Evita di rigenerare un link per un account esistente. Una nuova chiave produce una password tecnica diversa.

@@ -619,3 +619,15 @@ dialog>.line .plain,.mobileTabs,.hero .actions button,.slides button{box-shadow:
 dialog button.update-app{gap:8px;flex-wrap:wrap}
 dialog button.update-app svg{color:var(--mint)}
 dialog button.update-app small{font-weight:550;color:var(--muted)}
+
+/* Nel modulo di invito lascia spazio alla scelta delle credenziali su telefono. */
+.invite-signup .button{margin-top:8px;font-size:14px}
+@media(max-width:760px){
+ .access:has(.invite-signup){gap:18px;padding-block:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-bottom))}
+ .access:has(.invite-signup) .brand{flex-direction:row;text-align:left;gap:12px;font-size:22px}
+ .access:has(.invite-signup) .brand small{margin-top:3px;font-size:12px}
+ .access:has(.invite-signup) .brand img{width:44px}
+ .invite-signup h1{margin-bottom:10px}
+ .invite-signup p{font-size:14px}
+ .invite-signup .primary{margin-top:16px}
+}

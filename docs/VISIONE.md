@@ -83,3 +83,7 @@ La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra i
 
 1. **Riserve.** Il master decide chi gioca dopo aver letto la lista completa. Chi si rende disponibile a posti esauriti entra in coda. Per subentrare serve la conferma del master e devono restare rispettati i vincoli delle squadre.
 2. **Avvisi su richiesta.** Il giocatore sceglie per quali gruppi ricevere notifiche su questo dispositivo. Il master può avvisare i convocati della formazione e del voto. La condivisione manuale resta disponibile.
+
+### Inviti personali dal telefono
+
+Il master seleziona la scheda di una persona che conosce e le invia in privato un solo collegamento. Il destinatario sceglie le proprie credenziali e completa il profilo. Il master mantiene la gestione delle ammissioni senza conoscere le password dei compagni. Per chi partecipa già a un altro gruppo dello stesso master si riutilizza il collegamento esistente tramite Gruppi.

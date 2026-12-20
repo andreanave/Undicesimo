@@ -2,6 +2,7 @@ import {PGlite} from '@electric-sql/pglite'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {rollback} from './ritorno-gruppi.mjs'
+import {testInvites} from './check-inviti.mjs'
 const db=new PGlite()
 const run=s=>db.exec(s)
 const get=async(s,params=[])=>Object.values((await db.query(s,params)).rows[0])[0]
@@ -164,4 +165,5 @@ try{
  await assert.rejects(run(rollback),/già in uso/)
  await run('rollback')
  console.log('OK migrazione, ripristino, gruppi, accessi, profili, numeri, sondaggio e Watch isolati')
+ await testInvites({run,get,actor,file,rpc})
 }finally{await db.close()}

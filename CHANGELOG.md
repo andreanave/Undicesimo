@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Inviti personali dal telefono · versione 26 · PR 25
+
+- Il master seleziona la scheda, genera un link monouso valido sette giorni e lo condivide in privato. Può revocarlo o sostituirlo. Nessun messaggio automatico.
+- Il destinatario sceglie subito nome utente e password. Il server crea un solo account collegato alla scheda dell'invito. Gli account e i vecchi link mantengono il proprio flusso. Il metodo manuale rimane disponibile per gli ambienti precedenti.
+- Verificati 70 test Node, PGlite con ripristino, funzione Edge con Auth simulato, controllo Deno e prove Chromium e WebKit a 320, 390 e 430 px. Applicata e verificata la migrazione su Supabase. Funzione Edge attiva con controllo dell’invito. Confermato il rifiuto delle richieste incomplete e dei link inesistenti. Restano da provare il primo invito reale e il percorso su iPhone. [Rilascio e recupero](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26).
+- Il ramo integra la versione 25.2 pubblicata, inclusi la barra inferiore e il comando Aggiorna app. Il modulo degli inviti rimane separato dal rilascio 25.2.
+
 ## Aggiorna app · versione 25.2 · PR 26
 
 - Il menu del profilo mostra **Aggiorna app** con la versione, anche per il master. Il comando evita di dover uscire e riaprire la PWA. Conserva gruppo, scheda e partita, con vista e filtro. Richiede una connessione e una sessione valida.

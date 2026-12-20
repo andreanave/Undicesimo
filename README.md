@@ -6,6 +6,8 @@ Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione rich
 
 Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. Lo stesso giocatore può avere numeri diversi in due gruppi. Vedi [primo accesso e assegnazioni](docs/ACCESSI.md#gruppi-e-profili).
 
+Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) installato, il master può scegliere **Account → Invita giocatori** e condividere un link privato per scheda. [Istruzioni per gli inviti](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo).
+
 ## Dalla convocazione al risultato
 
 - Se incolli più nomi dei posti disponibili, verifica le spunte dei titolari e le riserve. Salva solo quando sei soddisfatto delle squadre. Per un forfait apri **Presenze → Conferma un cambio**.

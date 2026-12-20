@@ -1,0 +1,3 @@
+# L'autenticazione di questa sola funzione usa l'invito privato, prima della creazione della sessione.
+[functions.attiva-invito]
+verify_jwt = false
