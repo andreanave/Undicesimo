@@ -5,6 +5,17 @@
 - Il master seleziona la scheda, genera un link monouso valido sette giorni e lo condivide in privato. Può revocarlo o sostituirlo. Nessun messaggio automatico.
 - Il destinatario sceglie subito nome utente e password. Il server crea un solo account collegato alla scheda dell'invito. Gli account e i vecchi link mantengono il proprio flusso. Il metodo manuale rimane disponibile per gli ambienti precedenti.
 - Verificati 70 test Node, PGlite con ripristino, funzione Edge con Auth simulato, controllo Deno e prove Chromium e WebKit a 320, 390 e 430 px. Da eseguire il [rilascio del modulo](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) e le prove fisiche su dispositivi autorizzati.
+- Il ramo integra la versione 25.2 pubblicata, inclusi la barra inferiore e il comando Aggiorna app. Il modulo degli inviti rimane separato dal rilascio 25.2.
+
+## Aggiorna app · versione 25.2 · PR 26
+
+- Il menu del profilo mostra **Aggiorna app** con la versione, anche per il master. Il comando evita di dover uscire e riaprire la PWA. Conserva gruppo, scheda e partita, con vista e filtro. Richiede una connessione e una sessione valida.
+- Inclusa la correzione 25.1. Controllati entrambi gli ingressi con una versione successiva simulata e un errore di rete in Chromium e WebKit. Nessun aggiornamento di Supabase. Da confermare il comportamento sul telefono fisico. [Verifica e ripristino](docs/CONTINUITA.md#aggiorna-app-dal-menu-account).
+
+## Barra inferiore su telefono · correzione 25.1
+
+- Nel passaggio da una lista lunga a Partite la barra poteva lasciare una fascia scura sotto i pulsanti nella PWA. La navigazione ora occupa il bordo inferiore della schermata e solo il contenuto centrale scorre. L'area dei gesti resta dentro la barra.
+- Verificati 70 test Node e i passaggi tra schede con i due ruoli in Chromium e WebKit a più altezze, in verticale e in orizzontale. Il difetto nativo segnalato su iPhone richiede conferma nella PWA installata. [Verifica e ripristino](docs/CONTINUITA.md#barra-inferiore-su-telefono--correzione-251).
 
 ## Riserve e avvisi · versione 25 · PR 24
 

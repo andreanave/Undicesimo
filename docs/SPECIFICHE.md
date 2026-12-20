@@ -312,6 +312,14 @@ Il client 24 introduce il radar aggiornato, il confronto e i premi. La versione 
 
 Solo il master può richiedere l'invio per `teams` (squadre ufficiali correnti con presenze coerenti) o `vote` (voto aperto). Il server seleziona gli account attivi in campo e iscritti, senza trasmetterne i nomi. Al massimo un tentativo per tipo, gara e gruppo ogni dieci minuti se ci sono destinatari. Durata massima nel servizio push di un'ora. Sono previsti i servizi Apple, Google FCM e Mozilla. Rifiutare i reindirizzamenti e rimuovere i recapiti scaduti su 404 o 410. Il conteggio indica le accettazioni del servizio, non prova la consegna fisica.
 
+## Barra inferiore su telefono
+
+Fino a 900 pixel CSS dopo l'accesso, la pagina segue l'altezza visibile dinamica. L'intestazione resta visibile e il contenuto centrale ha uno scorrimento indipendente. La barra occupa 66 pixel di pulsanti, un pixel di bordo e lo spazio per il gesto Home. La sua altezza determina anche il limite inferiore del contenuto. Cambiare sezione o aprire una gara riporta il contenuto all'inizio. La schermata di accesso conserva lo scorrimento della pagina.
+
+## Aggiornamento manuale della PWA
+
+Il menu Account mostra la versione caricata e il comando Aggiorna app. Il client verifica con una richiesta senza cache che raggiunga il documento di Undicesimo e, se possibile, sostituisce la pagina corrente con lo stesso percorso e un parametro temporaneo univoco. Il parametro contiene solo istante, sezione, vista della partita e filtro. Al caricamento viene rimosso prima di generare link condivisi. Gruppo e frammento di navigazione restano invariati. In caso di errore durante la verifica resta disponibile il menu. La sessione continua a dipendere da Supabase. Non si cancellano credenziali, preferenze, dati locali o iscrizioni agli avvisi. Il service worker gestisce solo gli avvisi.
+
 ## Inviti personali
 
 Un solo invito per coppia gruppo e scheda. Solo un master attivo di quel gruppo può chiamare `inviti_master` per elencare, creare, sostituire o revocare. La lista separa i collegamenti dalle scadenze. Il browser genera 32 byte casuali, inserisce il valore esadecimale nel frammento `#invito/` e invia al DB solo l'impronta SHA-256 del testo. Nessuna persistenza del link nell'app. Le scritture richiedono la scadenza precedente per escludere una lista obsoleta. La generazione non crea utenti. Il link vale sette giorni e identifica la scheda unicamente tramite l'impronta conservata sul server.

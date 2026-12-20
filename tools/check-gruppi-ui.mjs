@@ -83,6 +83,99 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
+ // Il documento successivo simula una versione appena pubblicata.
+ for(const admin of [false,true]){
+  Object.assign(state,{admin,me:admin?null:'x0'})
+  const width=admin?390:320
+  const path=base+(admin?'gruppo.html':'')+'?gruppo=2'
+  await page.setViewportSize({width,height:844})
+  await page.goto(path)
+  await act('page 2')
+  if(admin)await act('match old')
+  await page.evaluate(()=>{
+   localStorage.setItem('test-sessione','presente')
+   sessionStorage.setItem('test-dati','presenti')
+  })
+  await act('account')
+  const update=page.locator('[data-act=update-app]')
+  await update.scrollIntoViewIfNeeded()
+  await capture(admin?'aggiorna-master':'aggiorna-giocatore',width)
+  let offline=true,documents=0
+  const handle=async route=>{
+   if(offline)return route.abort()
+   if(route.request().isNavigationRequest())documents++
+   const html=await readFile(admin?'gruppo.html':'index.html','utf8')
+   return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v=99.9')})
+  }
+  await page.route(/aggiorna=/,handle)
+  await update.click()
+  await page.locator('dialog .error').waitFor()
+  assert.equal(await update.isEnabled(),true)
+  assert.equal(documents,0)
+  offline=false
+  await update.click()
+  await page.getByText('App ricaricata · v99.9').waitFor()
+  assert.equal(documents,1)
+  assert.equal(page.url(),path+(admin?'#old':''))
+  assert.equal(await page.locator('nav .on').getAttribute('data-act'),admin?'page 0':'page 2')
+  if(admin)await page.locator('.grid.presenze').waitFor()
+  assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('test-sessione'),sessionStorage.getItem('test-dati')]),['presente','presenti'])
+  await page.unroute(/aggiorna=/,handle)
+ }
+ assert.equal(writes.length,0)
+ assert.deepEqual(errors,[])
+ console.log('OK aggiornamento con sessione simulata, errore di rete, nuova versione, gruppo, scheda e gara')
+ if(process.env.SOLO_AGGIORNAMENTO){
+  await browser.close()
+  process.exit(0)
+ }
+ // Rientro da una lista lunga a Partite, con area dei gesti e rotazione simulate.
+ const verifyBar=async()=>{
+  const geometry=await page.evaluate(()=>{
+   const bar=document.querySelector('nav').getBoundingClientRect()
+   const main=document.querySelector('main')
+   const last=document.querySelector('footer').getBoundingClientRect()
+   const tabs=[...document.querySelectorAll('nav button')]
+   return {gap:innerHeight-bar.bottom,overlap:main.getBoundingClientRect().bottom-bar.top,
+    safe:bar.bottom-tabs[0].getBoundingClientRect().bottom,
+    root:document.scrollingElement.scrollHeight-innerHeight,scrollY,top:main.scrollTop,
+    end:last.bottom-bar.top,all:tabs.every(b=>{
+     const r=b.getBoundingClientRect()
+     return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })}
+  })
+  for(const key of ['gap','overlap','root','scrollY'])assert.ok(Math.abs(geometry[key])<=1,key+' '+JSON.stringify(geometry))
+  assert.ok(Math.abs(geometry.safe-34)<=1)
+  assert.ok(geometry.all)
+  return geometry
+ }
+ for(const admin of [false,true]){
+  Object.assign(state,{admin,me:admin?null:'x0'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(base+'?gruppo=2')
+  await page.locator('.hero').waitFor()
+  await page.addStyleTag({content:'body{--inset-fondo:34px!important}'})
+  for(const [width,height] of [[390,844],[390,715],[844,390],[320,640],[430,932]]){
+   await page.setViewportSize({width,height})
+   await act('page 1')
+   await page.locator('main').evaluate(el=>el.scrollTop=el.scrollHeight)
+   const end=await verifyBar()
+   assert.ok(end.top>0&&end.end<=0)
+   await act('page 2')
+   assert.equal((await verifyBar()).top,0)
+   if(width===390&&height===844)await capture(admin?'barra-master':'barra-giocatore',width)
+   await act('match old')
+   assert.equal((await verifyBar()).top,0)
+   await act('page 2')
+   await verifyBar()
+  }
+ }
+ if(process.env.SOLO_BARRA){
+  assert.deepEqual(errors,[])
+  console.log('OK barra mobile',browser.version())
+  await browser.close()
+  process.exit(0)
+ }
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:810})
   Object.assign(state,{admin:true,me:null})

@@ -432,11 +432,24 @@ button:disabled{opacity:.55}
 .numbers b,.career strong{color:var(--ink)}
 .award,.winner{color:var(--amber)}
 @media(max-width:900px){
- body:not(.access){padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ /* La barra appartiene alla schermata, anche quando lo storico è corto.
+    Solo il contenuto centrale scorre. L'area dei gesti resta dentro la barra. */
+ html:has(>body:not(.access)){overflow:hidden;overscroll-behavior-y:none}
+ body:not(.access){
+  --inset-fondo:env(safe-area-inset-bottom,0px);
+  --altezza-barra:calc(67px + var(--inset-fondo));
+  position:relative;height:100vh;height:100dvh;min-height:0;overflow:hidden;
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  padding-bottom:var(--altezza-barra)
+ }
+ body:not(.access)>main{
+  overflow:auto;overscroll-behavior-y:contain;min-height:0;
+  width:100%;margin:0;padding-inline:3%;padding-bottom:20px
+ }
  .wrap{padding:10px 0;height:auto}
  .brand img{width:33px}
- nav{position:fixed;inset:auto 0 0;z-index:5;height:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
-  background:#101a2afb;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ nav{position:absolute;inset:auto 0 0;z-index:5;height:var(--altezza-barra);display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  background:#101a2afb;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) var(--inset-fondo) env(safe-area-inset-left)}
  nav button{min-width:0;position:relative;height:66px;display:flex;flex-direction:column;gap:5px;font-size:12px;padding:8px 0;border:0}
  nav button.on:before{content:"";position:absolute;top:0;width:38%;height:3px;background:var(--green);border-radius:0 0 4px 4px}
  nav svg{display:block;width:21px;height:21px}
@@ -602,6 +615,10 @@ dialog>.line .plain,.mobileTabs,.hero .actions button,.slides button{box-shadow:
 .pick-bench label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;margin:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .pick-bench input[type=checkbox]{width:21px;height:21px;flex:none;margin:0;padding:0;accent-color:var(--green);appearance:auto}
 .selected-count{display:block;position:sticky;top:0;padding:10px 0;color:var(--green);background:var(--surface);z-index:1}
+
+dialog button.update-app{gap:8px;flex-wrap:wrap}
+dialog button.update-app svg{color:var(--mint)}
+dialog button.update-app small{font-weight:550;color:var(--muted)}
 
 /* Nel modulo di invito lascia spazio alla scelta delle credenziali su telefono. */
 .invite-signup .button{margin-top:8px;font-size:14px}
