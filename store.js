@@ -138,10 +138,17 @@ export async function logout(){
  if(error)throw Error('Uscita non riuscita.')
  location.reload()
 }
+async function callUp(mid,richiesta){
+ const {data,error}=await db.rpc('convocazione',{gid:state.club,mid,richiesta})
+ await load()
+ if(error)throw Error(error.message)
+ return data
+}
 export async function write(path,value){
  const bits=path.split('/')
  if(!local){
   const [type,mid,pid]=bits
+  if(type==='responses'&&state.club)return callUp(mid,{action:'reply',pid,value})
   return change({responses:'reply',votes:'vote'}[type],{mid,pid,value})
  }
  const last=bits.pop()
@@ -165,14 +172,18 @@ export async function saveTeamRules(pairs,revision){
 }
 export async function saveConfirmedLineup(mid,teams,revision,imported){
  if(!state.admin)throw Error('Operazione riservata al master.')
+ if(!local&&state.club)return callUp(mid,{action:'lineup',...teams,revision,imported})
  if(!local)return change('lineup',{mid,...teams,revision,imported})
  const copy=structuredClone(state)
  if(imported){
   const replies=Object.fromEntries(Object.entries(copy.responses[mid]??{}).filter(([,v])=>v!=='yes'))
   for(const id of [...teams.a,...teams.b])replies[id]='yes'
+  for(const id of teams.bench??[])delete replies[id]
+  if(teams.outgoing)replies[teams.outgoing]='no'
   copy.responses[mid]=replies
  }
- Object.assign(copy.data.matches[mid],teams,{official:true})
+ const {outgoing,...lineup}=teams
+ Object.assign(copy.data.matches[mid],lineup,{official:true})
  saveLocalState(copy)
 }
 export async function saveProfile(id,patch){
@@ -255,4 +266,11 @@ export async function saveClub(settings,create,revision){
 export async function assignClub(pid,target){
  if(local||!state.admin||!state.club)throw Error('Riservato al master del gruppo.')
  return change('club-add',{pid,target})
+}
+
+export async function alerts(op,fields={}){
+ if(local||state.gate||!state.club)throw Error('Accedi al gruppo per usare gli avvisi.')
+ const {data,error}=await db.functions.invoke('avvisi',{body:{op,gid:state.club,...fields}})
+ if(error||!data)throw Error('Avvisi non disponibili. Verifica la connessione e riapri la partita.')
+ return data
 }

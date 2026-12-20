@@ -8,7 +8,10 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 
 ## Dalla convocazione al risultato
 
+- Se incolli più nomi dei posti disponibili, verifica le spunte dei titolari e le riserve. Salva solo quando sei soddisfatto delle squadre. Per un forfait apri **Presenze → Conferma un cambio**.
 - Nella figurina apri **Insieme e contro**. In **Partite** il master trova anche **Equilibrio delle partite**. Con **Condividi** dopo la chiusura del voto scarichi la foto con i premi.
+- Su iPhone apri l'app dalla schermata Home, entra come giocatore e scegli **Account → Notifiche della partita → Attiva su questo dispositivo**. Servono iOS 16.4 o successivo e il consenso di sistema. Per disattivare usa lo stesso menu. Il master usa **Avvisa i convocati** nella schermata delle squadre ufficiali o in **Gestisci sondaggio**, poi conferma. Nessuna notifica automatica alla chiusura del voto.
+- Per un nuovo ambiente segui il [rilascio della versione 25](docs/CONTINUITA.md#riserve-e-avvisi). Ogni modulo richiede il corrispondente aggiornamento lato server.
 
 ## Installare Undicesimo sul telefono
 
@@ -92,7 +95,7 @@ La versione precedente con i giocatori inventati rimane separata in memoria. Nes
 4. In **Risultato → Verifica gol e chiudi il voto**, risolvi le differenze tra dichiarazioni e referto. Chi non risponde mantiene i gol registrati. La pubblicazione blocca il voto, aggiorna il risultato e mostra i totali.
 5. Le categorie e i pesi sono in prova. Ogni gol vale mezzo punto fino a 1,5. Ogni squadra ha un MVP da 1 punto e sei altre coccarde da mezzo punto ciascuna. I premi si sommano fino a 4 punti. Gli assist restano nelle statistiche. Consulta la [formula](docs/SPECIFICHE.md#calcolo-del-rating).
 
-Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Riserve e notifiche sono in sviluppo su un ramo separato.
+Le schede multiple e la verifica dei gol sono disponibili nella demo locale. Il progetto SQL storico gestisce solo l’MVP. Il sondaggio del gruppo usa una funzione dedicata e lascia i gol al referto del master. Nella PWA il giocatore può attivare gli avvisi del master.
 
 ### Premi per squadra nella demo
 

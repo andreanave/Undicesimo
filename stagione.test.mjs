@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pairStats,balanceReport} from './stagione.mjs'
+import {pairStats,balanceReport,callUp,swapReserve} from './stagione.mjs'
 import {playerHistory,skillProfile,stats} from './engine.mjs'
+import {checkPairRules} from './formazioni.mjs'
 import {matchSummary} from './riepilogo.mjs'
 const players=Object.fromEntries([...'abcdef'].map(name=>[name,{name,base:50}]))
 const g={scoring:6,a:['a','b'],b:['c','d'],date:'2030-01-01',score:[2,1],done:true,origin:'suggested',
@@ -18,6 +19,15 @@ test('Equilibrio sulle ultime otto, senza dedurre il punteggio o l’origine dei
  assert.deepEqual([r.known,r.missing,r.close,r.mean,r.changed.known,r.suggested.known],[3,1,2,4/3,1,1])
  assert.equal(balanceReport([]).mean,null)
  assert.equal(balanceReport(Array(10).fill(g)).known,8)
+})
+test('Riserve in ordine, nomi ripetuti rifiutati e nessuna mutazione durante il cambio',()=>{
+ const {field,bench}=callUp('a;b;c;d;f;e',players,4)
+ assert.deepEqual(field,[...'abcd']);assert.deepEqual(bench,['f','e'])
+ assert.throws(()=>callUp('a;b;c;d;a',players,4))
+ const match={...g,done:false,bench}
+ assert.throws(()=>swapReserve(match,'b','f',t=>checkPairRules(t,[['a','f']])))
+ assert.deepEqual(swapReserve(match,'a','e',t=>checkPairRules(t,[])).a,['e','b'])
+ assert.deepEqual(match.a,['a','b'])
 })
 const poll={phase:'closed',awards:{'attack-a':'a','mvp-a':'a','defence-b':'d','playmaker-a':'b'}}
 test('Radar aggiornato da tabellini completi e premi pubblicati, a classifica invariata',()=>{
@@ -39,4 +49,21 @@ test('Il PNG protegge voti e bonus, mostrando solo i vincitori pubblicati per sq
   else assert.deepEqual(summary.prizes[0].recipients,['a','–'])
  }
  assert.equal(matchSummary({...g,poll},players,true).phase,null)
+})
+
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+test('La notifica non mostra nomi e apre il voto nel gruppo corretto',async()=>{
+ const events={}
+ let sent,opened
+ const self={registration:{scope:'https://esempio.test/Undicesimo/',showNotification:(title,body)=>{sent={title,...body}}},
+  addEventListener:(name,fn)=>events[name]=fn,clients:{openWindow:url=>{opened=url}}}
+ runInNewContext(readFileSync('avvisi-sw.js','utf8'),{self,URL})
+ const push=mid=>events.push({data:{json:()=>({op:'vote',gid:2,mid,name:'Da non mostrare'})},waitUntil:()=>{}})
+ push('https://esempio.test')
+ assert.equal(sent,undefined)
+ push('gara-3')
+ assert.ok(!JSON.stringify(sent).includes('Da non mostrare'))
+ events.notificationclick({notification:{...sent,close:()=>{}},waitUntil:()=>{}})
+ assert.equal(opened,'https://esempio.test/Undicesimo/?gruppo=2#vota/gara-3')
 })

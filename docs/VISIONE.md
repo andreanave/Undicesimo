@@ -73,13 +73,13 @@ Queste idee sono ancora aperte. Non sono incluse nella prima versione.
 
 Undicesimo è pensato per gruppi privati che si organizzano su WhatsApp e giocano ogni settimana. La priorità è formare squadre equilibrate e lasciare al gruppo un ricordo della partita con meno lavoro possibile. Il ramo gruppi consente al master di gestire più rose indipendenti. Restano fuori ambito la distribuzione commerciale e le competizioni fra gruppi.
 
-La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra intese e rivalità, formazione della settimana, lista di attesa e riepiloghi di lega. La [scheda su App Store](https://apps.apple.com/it/app/decimatch/id6798352113) descrive anche l’andamento della carriera. Sono riferimenti pubblici. Il ramo statistiche adatta queste idee alle esigenze del gruppo.
+La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra intese e rivalità, formazione della settimana, lista di attesa e riepiloghi di lega. La [scheda su App Store](https://apps.apple.com/it/app/decimatch/id6798352113) descrive anche l’andamento della carriera. Sono riferimenti pubblici. Il ramo statistiche, riserve e avvisi adatta queste idee alle esigenze del gruppo.
 
-1. **Equilibrio delle partite.** In Partite il master vede, sulle ultime otto gare concluse, quante sono finite in pareggio o con un gol di scarto. Le gare senza punteggio sono indicate a parte. La distinzione tra proposte e formazioni modificate richiede di registrare l'origine nelle prossime gare. Poche gare non bastano a dimostrare l'efficacia del generatore.
+1. **Equilibrio delle partite.** In Partite il master vede, sulle ultime otto gare concluse, quante sono finite in pareggio o con un gol di scarto. Le gare senza punteggio sono indicate a parte. Il confronto tra proposte e formazioni modificate riguarda soltanto le partite di origine nota. Poche gare non bastano a dimostrare l'efficacia del generatore.
 2. **Insieme e contro.** Dalla figurina si sceglie una persona. Le partite, vittorie, pareggi e sconfitte sono distinti tra compagni e avversari. I risultati si leggono dal punto di vista della scheda aperta. Nessuna classifica delle coppie e nessuna indicazione sulle incompatibilità private.
 3. **La partita in una foto.** Dopo la chiusura del sondaggio il PNG mostra i premi per colore. In parità o senza voti compare un trattino. Soltanto i bonus confermati entrano nei punti.
 
-### In sviluppo separato
+### Riserve e notifiche della versione 25
 
 1. **Riserve.** Il master decide chi gioca dopo aver letto la lista completa. Chi si rende disponibile a posti esauriti entra in coda. Per subentrare serve la conferma del master e devono restare rispettati i vincoli delle squadre.
 2. **Avvisi su richiesta.** Il giocatore sceglie per quali gruppi ricevere notifiche su questo dispositivo. Il master può avvisare i convocati della formazione e del voto. La condivisione manuale resta disponibile.
