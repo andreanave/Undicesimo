@@ -8,7 +8,7 @@ import {matchSummary,showSummary} from './riepilogo.mjs?v=24'
 import {fixture} from './rosa.mjs'
 import {alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=25'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=24'
+import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -20,6 +20,54 @@ const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back
 const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</span>Passaggio ${n} di 3</div><div class="step-meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</div>`
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
+const appVersion=new URL(import.meta.url).searchParams.get('v')
+const updateButton=()=>btn('update-app',icon('refresh')+'Aggiorna app <small>v'+esc(appVersion)+'</small>','wide update-app')
+
+// Il parametro temporaneo richiede un nuovo documento anche nella PWA di iOS.
+// Ripristina solo la navigazione, lasciando la sessione al client Supabase.
+function resumeUpdate(){
+ const url=new URL(location.href)
+ const value=url.searchParams.get('aggiorna')
+ if(!value)return false
+ url.searchParams.delete('aggiorna')
+ history.replaceState(history.state,'',url.href)
+ const match=/^\d{13}-([0-3])-(squadre|presenze|auto)-(all|yes|wait|no)$/.exec(value)
+ if(!match)return false
+ page=Number(match[1])
+ view=match[2]==='auto'?undefined:match[2]
+ filter=match[3]
+ return true
+}
+const updated=resumeUpdate()
+async function updateApp(){
+ const button=dialog.querySelector('[data-act="update-app"]')
+ if(!button||button.disabled||!dialog.open)return
+ const label=button.innerHTML
+ button.disabled=true
+ button.textContent='Verifico la connessione…'
+ dialog.querySelector('.error')?.remove()
+ const target=new URL(location.href)
+ target.searchParams.set('aggiorna',[Date.now(),page,view||'auto',filter].join('-'))
+ const controller=new AbortController()
+ const cancel=()=>controller.abort()
+ const timeout=setTimeout(cancel,10000)
+ dialog.addEventListener('close',cancel,{once:true})
+ try{
+  const response=await fetch(target,{cache:'no-store',signal:controller.signal,redirect:'error'})
+  if(!response.ok||!(await response.text()).includes('src="app.js?v='))throw Error()
+  if(controller.signal.aborted||!dialog.open||!button.isConnected)return
+  button.textContent='Aggiornamento…'
+  location.replace(target.href)
+ }catch{
+  if(!dialog.open||!button.isConnected)return
+  button.disabled=false
+  button.innerHTML=label
+  fail(Error('Aggiornamento non riuscito. Controlla la connessione e riprova.'))
+ }finally{
+  clearTimeout(timeout)
+  dialog.removeEventListener('close',cancel)
+ }
+}
 function toast(t){
  $('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4200)
 }
@@ -1326,6 +1374,7 @@ async function usernameDialog(first=false){
  dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
 function start(){
+ if(updated&&!s.gate)toast('App ricaricata · v'+appVersion)
  if(!local&&!s.gate){
   let pending
   try{
@@ -1441,11 +1490,11 @@ function sendAlert(op){
 }
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
- if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
+ if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('logout','Esci','wide')}`)
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1482,12 +1531,16 @@ function share(reminder=false){
   }
  }
 }
+function scrollStart(){
+ main.scrollTop=0
+ window.scrollTo(0,0)
+}
 async function run(action,id){
  switch(action){
  case 'close':return dialog.close()
- case 'page':window.scrollTo(0,0);page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
- case 'report':dialog.close();window.scrollTo(0,0);return run('match',id)
- case 'match':window.scrollTo(0,0);view='presenze';page=0;filter='all';location.hash=id;return render()
+ case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
+ case 'report':dialog.close();return run('match',id)
+ case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'profile':return profile(id)
@@ -1503,6 +1556,7 @@ async function run(action,id){
    toast('Avatar rimosso')
   },'Rimuovi avatar')
  case 'account':return account()
+ case 'update-app':return updateApp()
  case 'devices':return devices()
  case 'alert':return sendAlert(id)
  case 'groups':return groups()
@@ -1581,5 +1635,5 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]')
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
-window.onhashchange=()=>{dialog.close();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
+window.onhashchange=()=>{dialog.close();scrollStart();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
 connect(render,fail).then(start).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

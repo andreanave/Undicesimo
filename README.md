@@ -13,6 +13,10 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 - Su iPhone apri l'app dalla schermata Home, entra come giocatore e scegli **Account → Notifiche della partita → Attiva su questo dispositivo**. Servono iOS 16.4 o successivo e il consenso di sistema. Per disattivare usa lo stesso menu. Il master usa **Avvisa i convocati** nella schermata delle squadre ufficiali o in **Gestisci sondaggio**, poi conferma. Nessuna notifica automatica alla chiusura del voto.
 - Per un nuovo ambiente segui il [rilascio della versione 25](docs/CONTINUITA.md#riserve-e-avvisi). Ogni modulo richiede il corrispondente aggiornamento lato server.
 
+## Aggiornare dal telefono
+
+Apri il menu del profilo e tocca **Aggiorna app** sopra **Esci**. Il numero sul pulsante è la versione attuale. Con una connessione attiva, l'app ricarica la pagina e mostra la versione caricata. Ritrovi il gruppo e la sezione aperta. Se la sessione è ancora valida non devi accedere di nuovo.
+
 ## Installare Undicesimo sul telefono
 
 Dopo la pubblicazione del tema, apri la [pagina principale](https://andreanave.github.io/Undicesimo/) in Safari su iPhone. Tocca **Condividi → Aggiungi alla schermata Home**, attiva **Apri come app web** se disponibile e conferma con **Aggiungi**. Su Android usa **Installa app** o **Aggiungi a schermata Home** nel menu del browser. Installa la pagina principale, evitando i link privati di attivazione, voto e segnapunti.
