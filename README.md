@@ -131,15 +131,17 @@ Per ogni voce vince chi ha più voti nella propria squadra. Se tre persone votan
 
 Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.github.io/Undicesimo/#giocatori) con il tuo account. La demo conserva le modifiche nel browser e non comunica con Supabase.
 
-- Filtra per ruolo e ordina per nome, rating, gol, assist o vittorie. Nella demo si può ordinare per MVP.
+- Filtra per ruolo preferito e ordina per nome sulla maglia, rating, gol, assist o vittorie. Nella demo si può ordinare per MVP.
 - Tocca una figurina per leggere il bilancio completo e le ultime cinque partite. Tocca una partita per aprire il referto.
-- I colori indicano il ruolo assegnato. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
+- I colori e le sigle indicano il ruolo preferito. Per chi è senza ruolo servono come decorazione. Il simbolo della maglia riporta il numero personale modificabile dalla scheda. Il numero grande è il rating. Scegliendo una statistica nell’ordinamento, tutte le figurine mostrano quel dato.
 
 ### Caratteristiche e profilo
 
 Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
 
-Nella nuova versione, da **Account → Nome sulla maglia e bio** o **La mia scheda → Maglia e bio** puoi scegliere il nome sulla figurina e sotto la maglia in campo, vedere l’anteprima e aggiungere una breve descrizione. Per cambiare le credenziali usa **Account → Cambia nome utente** oppure **Cambia password**. Lascia i campi vuoti per rimuoverli. Il nome della rosa rimane visibile e continua a essere usato per riconoscere il giocatore nelle votazioni e negli appunti vocali. Il numero di maglia si gestisce da **Modifica profilo**. Nella demo le personalizzazioni restano nel browser.
+Da **Account → Maglia, ruolo e bio** oppure **La mia scheda → Maglia e ruolo** scegli il nome sulla maglia e il ruolo preferito. Il nome evidenziato è lo stesso che si legge in campo. Se lasci il nome vuoto, viene usato quello della rosa. La riga sotto il nome mostra sempre il ruolo preferito o «Ruolo da definire». Il nome utente resta nelle impostazioni di accesso.
+
+Aprendo la figurina trovi anche il **ruolo effettivo**. Dopo tre gare valutate indica il reparto in cui ti sei distinto di più. Per esempio, un centrocampista che riceve diversi premi in difesa può vedere «Difensore» accanto alla propria preferenza. Il [criterio di calcolo](docs/VALUTAZIONI.md#ruolo-effettivo) lascia invariati i punti e i turni in porta.
 
 Ogni gara giocata con risultato confermato vale **10 XP**. Il profilo mostra il prossimo traguardo. Si parte da Esordiente e si diventa Titolare dopo 5 gare, Veterano dopo 15, Bandiera dopo 30 e Leggenda del campo dopo 50. Gli XP misurano la partecipazione e restano separati dal rating.
 

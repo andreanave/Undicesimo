@@ -1,4 +1,20 @@
-import {game,nextDate} from './engine.mjs?v=24'
+import {game,nextDate,roles} from './engine.mjs?v=24'
+import {startingRating} from './match.mjs?v=19'
+
+// Solo dati pubblici della rosa. Le credenziali rimangono nel flusso di accesso.
+export const shirtName=player=>player.nickname?.trim()||player.name
+export const preferredRole=player=>roles.includes(player.role)?player.role:'Da definire'
+
+const departments={attack:'Attaccante',playmaker:'Centrocampista',defence:'Difensore',keeper:'Portiere'}
+export const roleThreshold=3
+export function effectiveRole({games,axes}){
+ if(games<roleThreshold)return null
+ const ranked=axes.filter(a=>Object.hasOwn(departments,a.key)&&a.value>startingRating)
+  .sort((a,b)=>b.value-a.value)
+ if(!ranked.length||ranked[0].value===ranked[1]?.value)return null
+ const {key,label,value}=ranked[0]
+ return {role:departments[key],label,value}
+}
 
 export const days=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato']
 

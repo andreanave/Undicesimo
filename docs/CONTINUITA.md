@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## Figurine e ruoli · versione 28
+
+Solo client. Nessuna migrazione e nessun ripristino di profili. Distribuire insieme i due HTML, il foglio di stile, `app.js` e `gruppi.mjs` con i riferimenti v28. Per tornare alla v27 ripubblicare i cinque file dal commit precedente e usare Aggiorna app. Non eseguire script SQL.
+
+- Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-primo-accesso.mjs`. Controllare che la scelta del nome di accesso resti separata da soprannome e ruolo.
+- Usare `SOLO_RUOLI=1 node tools/check-gruppi-ui.mjs` e ripetere con `WEBKIT=1`. I dati inventati coprono nome uguale o diverso dal soprannome, nome mancante sulla maglia, scelta assente, ruolo effettivo diverso dalla preferenza e assenza di scritture. Verificare anche `node tools/check-formazioni-ui.mjs` per il campo.
+- Su iPhone controllare nell’album il filtro per preferenza e aprire una scheda con soprannome. Verificare che **Maglia e ruolo** riproponga il valore esistente. Per le prove di salvataggio usare un profilo di test.
+
 ## Fine partita automatica · versione 27
 
 Per la PR 27 la copia privata è in `spogliatoio.pr27_backup` con RLS e accesso revocato ai client. La migrazione `fine_gara_v27` e il collegamento sono già stati eseguiti e verificati su Supabase. Non ripeterli durante un aggiornamento del solo client. La copia contiene i gruppi, le urne e le definizioni delle tre funzioni precedenti. Il ritorno ordinario non richiede la riscrittura di dati. La prova in app è accessibile da **Master → Prova fine partita**. Usa la rosa del gruppo e, se possibile, i dieci della gara attiva. Le quattro schede inventate favoriscono le scelte di prova. I dati restano in memoria e il PNG riporta «PROVA».
