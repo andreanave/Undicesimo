@@ -17,6 +17,21 @@ Due giocatori con lo stesso rating possono dare contributi diversi. Il rating se
 
 Le pagine descrivono i prodotti. Non forniscono una formula completa e trasferibile al calcetto. Pesi, domande e grafico sono scelte di Undicesimo.
 
+## Ruolo effettivo
+
+La preferenza è una scelta personale. Per stimare il ruolo effettivo servono almeno tre gare valutate tra le ultime otto considerate dal grafico. La soglia iniziale limita le conclusioni ricavate da una serata sola. Una partita con il solo esito e senza premi non conta verso questa soglia.
+
+Confrontiamo i valori visibili di Attacco, Regia, Difesa e Porta. Se il valore massimo supera 50 e appartiene a un solo reparto, quel reparto determina il ruolo effettivo. A parità in testa, senza crescita o con dati insufficienti, mostriamo «Da definire». La scheda indica il progresso verso le tre gare oppure la voce decisiva e il suo valore. Il rating generale misura il rendimento complessivo e non distingue i reparti. Velocità e Resistenza sono trasversali. Nessuno di questi tre valori scioglie le parità.
+
+| Voce prevalente | Ruolo effettivo |
+| --- | --- |
+| Attacco | Attaccante |
+| Regia | Centrocampista |
+| Difesa | Difensore |
+| Porta | Portiere |
+
+Esempio con tre gare valutate e tre premi di difesa. La Difesa sale a 80. Se le altre voci restano a 50, il ruolo effettivo è Difensore. Il ruolo preferito può restare Centrocampista. Il calcolo è descrittivo, senza punti aggiuntivi o cambi delle squadre e dei turni in porta.
+
 ## I sei assi
 
 Considerare le ultime otto gare valutabili del giocatore in ordine di data decrescente. Una gara di formula 6 entra se ha punteggio e conteggi di gol e assist validi per tutti o se ha premi pubblicati. I due segnali sono indipendenti. Una gara con il solo esito, senza premi, non consuma un posto. Le gare storiche di formula 3 con voto pubblicato continuano a usare le coccarde originali.

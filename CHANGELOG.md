@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Nome sulla maglia e ruoli · versione 28
+
+- Con un soprannome impostato, la figurina mostrava il nome della rosa al posto del ruolo. Ora la fascia evidenzia il nome sulla maglia, con il nome pubblico della rosa come riserva. La riga sotto mostra sempre il ruolo preferito o «Ruolo da definire». Il nome utente resta nel flusso di accesso.
+- Il giocatore sceglie la preferenza al primo accesso oppure in **Maglia e ruolo**. Le scelte precedenti rimangono valide. Il modulo di gestione della rosa lascia la scelta al giocatore.
+- La scheda distingue il ruolo preferito dal [ruolo effettivo](docs/VALUTAZIONI.md#ruolo-effettivo). Servono almeno tre gare valutate e un unico reparto in testa sopra 50. Il calcolo lascia invariati punti, turni in porta e formazioni.
+- Verificati 76 test Node, primo accesso e formazioni in Chromium, album e scheda in Chromium e WebKit a 320, 390 e 430 px con dati fittizi. Resta la prova su iPhone. [Rilascio del solo client e ripristino](docs/CONTINUITA.md#figurine-e-ruoli--versione-28).
+
 ## Voto prima della chiusura · versione 27 · PR 27
 
 - Il voto nelle gare ufficiali 5 contro 5 si apre un’ora dopo l’inizio con almeno cinque account attivi. Sostituisce l’apertura manuale dopo il referto per evitare di dover aspettare il master. Si vota una volta sola. Dopo l’invio si torna all’app.

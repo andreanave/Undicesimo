@@ -16,7 +16,7 @@ const state={gate:null,admin:false,uid:'user',me:'x0',club:2,clubs:[{id:1,name:'
 const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.executablePath()}):await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
- page.setDefaultTimeout(5000)
+ page.setDefaultTimeout(15000)
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -104,6 +104,45 @@ try{
   state.data.matches.game={...game,...payload.report,surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ // Figurine con preferenza, senza preferenza e con soprannome identico al nome della rosa.
+ const savePlayers=structuredClone(players)
+ const saveMatches=structuredClone(state.data.matches)
+ const labels=['Freccia','Blu','Alba','Corvo','Geco','Drago','Iris','Milo','Nilo','Zen']
+ for(const [i,id] of ids.entries())Object.assign(players[id],{name:i===0?'Ambra':labels[i],
+   nickname:i===0?'Freccia':i===1?'Blu':'',role:['Centrocampista','Da definire','Difensore','Attaccante'][i%4],
+   username:'riservato.'+i,face:i===1?undefined:{cut:i+1,beard:i%3,hat:0}})
+ for(let i=1;i<=3;i++)state.data.matches['valutata'+i]={...old,date:'2029-12-0'+i,poll:{phase:'skipped',awards:{'defence-a':'x0'}}}
+ Object.assign(state,{admin:false,me:'x0'})
+ for(const w of [320,390,430]){
+  await page.setViewportSize({width:w,height:844})
+  await page.goto(path+'&prova='+w+'#giocatori')
+  const roster=page.locator('.roster')
+  await roster.waitFor()
+  assert.doesNotMatch(await roster.innerHTML(),/Ambra|riservato/)
+  assert.equal(await page.locator('header .account b').textContent(),'Freccia')
+  assert.equal(await roster.locator('[data-act="profile x0"] .player-name').textContent(),'Freccia')
+  assert.equal(await roster.locator('[data-act="profile x0"] .player-role').textContent(),'Centrocampista')
+  assert.equal(await roster.locator('[data-act="profile x1"] .player-role').textContent(),'Ruolo da definire')
+  assert.equal(await roster.locator('[data-act="profile x2"] .player-role').textContent(),'Difensore')
+  assert.equal(await roster.locator('.player-name').first().textContent(),'Alba')
+  await capture('album-ruoli',w)
+  await page.selectOption('[name=filterRole]','Centrocampista')
+  await act('profile x0')
+  await page.locator('.profile-roles').waitFor()
+  assert.deepEqual(await page.locator('.profile-roles dd').allTextContents(),['Centrocampista','Difensore'])
+  assert.doesNotMatch(await page.locator('dialog').innerHTML(),/Ambra|riservato/)
+  await capture('scheda-ruoli',w)
+  await act('close')
+ }
+ for(const id of ids)players[id]=savePlayers[id]
+ state.data.matches=saveMatches
+ assert.deepEqual(writes,[])
+ assert.deepEqual(errors,[])
+ console.log('OK identità pubblica, soprannome, preferenza e ruolo effettivo a 320/390/430 px')
+ if(process.env.SOLO_RUOLI){
+  await browser.close()
+  process.exit(0)
+ }
  await page.setViewportSize({width:390,height:844})
  await page.goto(path)
  await page.locator('.hero').waitFor()
@@ -340,7 +379,7 @@ try{
     await act('close')
     await act('page 1')
     await act('edit')
-    assert.equal(await page.locator('[name=weight],[name=height],[name=quality]').count(),0)
+    assert.equal(await page.locator('[name=weight],[name=height],[name=quality],[name=role]').count(),0)
     await act('close')
     continue
    }

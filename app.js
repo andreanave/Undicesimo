@@ -1,5 +1,5 @@
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
-import {days,weeklyGame,shirtNumber,takenNumbers,speciality} from './gruppi.mjs?v=24'
+import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
 import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
@@ -107,7 +107,7 @@ const score=id=>stats(s.data,id).rating
 const chip=id=>`<span class="rating">${score(id).toLocaleString('it-IT')}</span>`
 const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
- return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||P[id].role}</em></span>${end}`,'person')
+ return btn(a+' '+id,`${avatar(P[id])}<span class="who">${name(id)}${id===s.me?' <small>Tu</small>':''}<em>${sub||preferredRole(P[id])}</em></span>${end}`,'person')
 }
 function newPasswordFields(){
  return `<label>Nuova password<input name="password" type="password" autocomplete="new-password" minlength="${passwordMinLength}" aria-describedby="password-rules" required></label>
@@ -242,7 +242,7 @@ function render(){
  const hash=/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
  checkVote()
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
@@ -513,8 +513,8 @@ function pitch(){
   const coords=t.length===5?[[10,50],[24,21],[24,79],[39,34],[39,66]]:sorted.map((_,k)=>[10+14*(k%3),100*(Math.floor(k/3)+1)/(Math.ceil((t.length-k%3)/3)+1)])
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
-   const label=esc(P[id].nickname||P[id].name)
-   return `<button class="player" title="${name(id)}" aria-label="${P[id].nickname?label+' · ':''}${name(id)}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||'–',!i)}<span>${label}</span></button>`
+   const label=esc(shirtName(P[id]))
+   return `<button class="player" title="${label}" aria-label="${label}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||'–',!i)}<span>${label}</span></button>`
   }).join('')
  }).join('')}</div>`
 }
@@ -544,7 +544,7 @@ const roleCodes=['DIF','CEN','ATT','OVR']
 let roleFilter='all',order='name'
 const statIndex={goals:0,assists:1}
 function sticker(id,r,metric='name'){
- const p=P[id],i=roles.indexOf(p.role)
+ const p=P[id],role=preferredRole(p),i=roles.indexOf(role)
  const stat=statIndex[metric]??0
  return `<span class="foil position-${i===3?(p.look??2)%4:i+1}">
   <span class="artwork">
@@ -552,19 +552,19 @@ function sticker(id,r,metric='name'){
    ${avatar(p,true)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
-  <span class="player-name">${esc(p.nickname||p.name)}</span>
-  <span class="player-role">${p.nickname?name(id):i===3?'Ruolo da definire':esc(p.role)}${id===s.me?' · Tu':''}</span>
+  <span class="player-name">${esc(shirtName(p))}</span>
+  <span class="role-line"><span class="player-role">${role==='Da definire'?'Ruolo da definire':role}</span>${id===s.me?'<span class="you">Tu</span>':''}</span>
   <span class="mini-stats">${[r.games,actionTotal(r,stat),local?r.mvp:r.wins].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],local?'MVP':'Vittorie'][j]}</span>`).join('')}</span>
  </span>`
 }
 function album(list){
- const entries=list.filter(id=>roleFilter==='all'||P[id].role===roleFilter)
+ const entries=list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter)
   .map(id=>({id,r:stats(s.data,id)}))
  const value=r=>r.totals[statIndex[order]]??r[order]??0
- entries.sort((a,b)=>value(b.r)-value(a.r)||P[a.id].name.localeCompare(P[b.id].name,'it'))
+ entries.sort((a,b)=>value(b.r)-value(a.r)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
  return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
  <div class="album-tools">
- ${select('Ruolo','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
+ ${select('Ruolo preferito','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
  ${select('Ordina per','order',{name:'Nome',rating:'Rating',...(local?{mvp:'MVP'}:{wins:'Vittorie'}),goals:'Gol',assists:'Assist'},order)}
  </div>
  <div class="roster">${entries.map(({id,r})=>btn('profile '+id,sticker(id,r,order),'sticker')).join('')}</div>
@@ -636,10 +636,13 @@ function availableShirts(form,id){
  update()
 }
 const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
+function roleChoice(player){
+ return select('Ruolo preferito','role',Object.fromEntries(roles.map(v=>[v,v])),preferredRole(player))
+}
 function personal(id,first=false){
  if(!myProfile(id))return
  const p=P[id]
- open(first?'La tua figurina':'Nome sulla maglia e bio',`
+ open(first?'La tua figurina':'Maglia, ruolo e bio',`
  ${first?step(2)+back('setup') :back('profile '+id,'Scheda')}
  <div class="shirt-preview" aria-hidden="true">
  <svg viewBox="0 0 200 156" width="176" height="138">
@@ -655,15 +658,16 @@ function personal(id,first=false){
  ${input('Età (facoltativa)','age',p.age,'number','min="1" max="120" placeholder="Anni"')}
  </div>
  <div data-number-status role="status" class="number-note"></div>
- ${select('Ruolo preferito','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)}
- <p class="hint">Il numero vale per ${esc(clubName())}. Se indichi l’età, i compagni di questo gruppo la vedranno. In porta si va a turno.</p>
+ ${roleChoice(p)}
+ <p class="hint">Il ruolo preferito compare sulla figurina. Il ruolo effettivo si calcola dalle prestazioni. In porta si va a turno.</p>
+ <p class="hint">Il numero vale per ${esc(clubName())}. Se indichi l’età, i compagni di questo gruppo la vedranno.</p>
  ${first?'':`<label>Come ti descriveresti?<textarea name="bio" rows="3" maxlength="160" placeholder="Regista di periferia, specialista del terzo tempo.">${esc(p.bio)}</textarea></label>`}`,async (f,button)=>{
   const nickname=f.nickname.trim()
   const patch={}
   const number=shirtNumber(f.number,P,id)
   if(number!==p.number)patch.number=number
   if((+f.age||null)!==(p.age??null))patch.age=+f.age||null
-  if(f.role!==p.role)patch.role=f.role
+  if(f.role!==preferredRole(p))patch.role=f.role
   if(nickname!==(p.nickname||''))patch.nickname=nickname
   if(!first&&f.bio.trim()!==(p.bio||''))patch.bio=f.bio.trim()
   if(Object.keys(patch).length)await saveProfile(id,patch)
@@ -692,6 +696,15 @@ function career(games){
  return `<div class="career"><div><strong>${icon('shirt',19)}${title}</strong><b>${xp} XP</b></div>
  <div class="xp-track"><div style="width:${percent}%"></div></div>
  <small>${next?remaining+(remaining===1?' partita':' partite')+' per diventare '+next:'Titolo massimo raggiunto'} · 10 XP a presenza</small></div>`
+}
+function profileRoles(player,skills){
+ const actual=effectiveRole(skills)
+ const note=actual?actual.label+' · '+actual.value:skills.games<roleThreshold?
+  skills.games+'/'+roleThreshold+' gare valutate':'Nessun reparto prevale'
+ return `<dl class="profile-roles">
+  <dt>Ruolo preferito</dt><dd>${preferredRole(player)}</dd>
+  <dt>Ruolo effettivo</dt><dd>${actual?.role||'Da definire'}</dd>
+ </dl><span class="role-source">${note}</span>`
 }
 function profile(id){
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
@@ -724,9 +737,8 @@ function profile(id){
  const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
  open('Scheda giocatore',`<div class="player-intro">
  <div class="featured">${sticker(id,r)}</div>
- <div class="identity"><strong>${name(id)}</strong>
- <span>${p.role==='Da definire'?'Ruolo da definire':esc(p.role)}</span>
- ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e bio'):
+ <div class="identity">${profileRoles(p,skills)}
+ ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${slides}
@@ -752,9 +764,9 @@ function profile(id){
  dialog.scrollTop=0
 }
 function pairs(id){
- const peers=Object.keys(P).filter(pid=>pid!==id).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))
- const options=Object.fromEntries(peers.map(pid=>[pid,P[pid].name]))
- open('Insieme e contro',back('profile '+id,'Scheda')+select('Confronta '+name(id)+' con','peer',options,peers.includes(s.me)?s.me:peers[0])+'<div class="duo" aria-live="polite"></div><p class="hint">Risultati dal punto di vista di '+name(id)+'. Sono incluse anche le gare con solo esito.</p>')
+ const peers=Object.keys(P).filter(pid=>pid!==id).sort((a,b)=>shirtName(P[a]).localeCompare(shirtName(P[b]),'it'))
+ const options=Object.fromEntries(peers.map(pid=>[pid,shirtName(P[pid])]))
+ open('Insieme e contro',back('profile '+id,'Scheda')+select('Confronta '+esc(shirtName(P[id]))+' con','peer',options,peers.includes(s.me)?s.me:peers[0])+'<div class="duo" aria-live="polite"></div><p class="hint">Risultati dal punto di vista di '+esc(shirtName(P[id]))+'. Sono incluse anche le gare con solo esito.</p>')
  const field=dialog.querySelector('[name=peer]')
  const paint=()=>{
   const {together,against}=pairStats(M,id,field.value)
@@ -790,7 +802,7 @@ function customize(id,first=false){
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
    <div class="hair-grid"></div></details>`
  }
- open('Personalizza avatar',`${first?step(3)+back('shirt-step','Maglia'):back('profile '+id,'Scheda')}<div class="studio"><div class="mirror"></div><strong>${name(id)}</strong></div>
+ open('Personalizza avatar',`${first?step(3)+back('shirt-step','Maglia'):back('profile '+id,'Scheda')}<div class="studio"><div class="mirror"></div><strong>${esc(shirtName(p))}</strong></div>
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
  ${[0,3,1,2,4].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="face-options">
@@ -872,17 +884,17 @@ function customize(id,first=false){
 }
 function edit(id){
  const p=P[id]||{base:startingRating,role:'Da definire'}
- open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome o soprannome','name',p.name)+
+ open(id?'Modifica giocatore':'Nuovo giocatore',input('Nome nella rosa','name',p.name)+
  numberField(p)+'<div class="number-note" data-number-status role="status"></div>'+
- select('Ruolo','role',Object.fromEntries(roles.map(v=>[v,v])),p.role)+
+ (local?roleChoice(p):'')+
  input('Rating iniziale','base',p.base,'number','min="1" max="99" required')+
- '<p class="hint">Il giocatore può cambiare numero e ruolo nella sua scheda. Le specialità derivano dai premi di reparto.</p>',
+ '<p class="hint">Il giocatore sceglie il proprio ruolo preferito nella sua scheda. Le specialità derivano dai premi di reparto.</p>',
  async f=>{
  if(!f.name.trim())throw Error('Inserisci il nome.')
  const number=shirtNumber(f.number,P,id)
  const key=id||crypto.randomUUID()
- if(page===1&&roleFilter!==f.role)roleFilter='all'
- await updateData(d=>d.players[key]={...d.players[key],...f,name:f.name.trim(),number,base:+f.base,look:p.look??Object.keys(P).length})
+ if(page===1&&roleFilter!==(f.role??preferredRole(p)))roleFilter='all'
+ await updateData(d=>d.players[key]={role:'Da definire',...d.players[key],...f,name:f.name.trim(),number,base:+f.base,look:p.look??Object.keys(P).length})
  if(local&&!s.me)await write('me',key)
  })
  availableShirts(dialog.querySelector('form'),id)
@@ -1560,8 +1572,8 @@ async function usernameDialog(first=false){
  <p class="hint">Da 3 a 32 caratteri, almeno una lettera. Usa lettere senza accenti e numeri. Puoi inserire punti, trattini e trattini bassi all’interno. Maiuscole e minuscole sono equivalenti.</p>
  <p class="hint">Se lo cambi, dal prossimo accesso usa il nuovo nome.</p>
  ${first?btn('shirt-step','Tieni '+esc(current),'wide'):'<label>Password attuale<input type="password" name="current" autocomplete="current-password" required></label>'}`, async f=>{
-  const saved=await renameLogin(f.username,f.current)
-  toast('Nome per accedere · '+saved)
+  await renameLogin(f.username,f.current)
+  toast('Nome utente salvato')
   if(first&&s.me===id)setTimeout(()=>personal(id,true),0)
  },first?'Salva e continua':'Salva nome utente')
  const form=dialog.querySelector('form')
@@ -1758,12 +1770,12 @@ function showInvitation(id,{url,until}){
 function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
  ${s.admin&&s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):''}
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Nome sulla maglia e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -1846,6 +1858,7 @@ async function run(action,id){
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
   <p>Puoi vincere più premi. Se il master conferma, per ogni partita conta solo il bonus più alto. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>
+  <p>La figurina mostra il ruolo preferito. Dopo ${roleThreshold} gare valutate, il ruolo effettivo segue la voce più alta sopra 50 fra Attacco, Regia, Difesa e Porta. Se due voci sono prime a pari merito resta da definire. In porta si continua a fare a turno.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
   return open('Come funziona il rating?',`<p>Si parte da 50. Contano le ultime 8 partite giocate. Ogni gara precedente pesa il 18% in meno.</p><h3>Pesi in prova</h3>
  <p>Vittoria +1 · Pareggio 0 · Sconfitta −1</p><p>Ogni gol confermato vale +0,5 fino a +1,5. Gli assist sono facoltativi e restano nelle statistiche.</p>
