@@ -101,7 +101,7 @@ function drawCard(s,{cup,crest}){
   c.stroke()
  }
  c.drawImage(crest,54,30,54,61)
- text('UNDICESIMO',124,63,36,860,white,'left')
+ text(s.simulation?'PROVA · UNDICESIMO':'UNDICESIMO',124,63,36,860,white,'left')
  const day=new Date(s.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})
  text(day+'  ·  '+s.time,1025,63,33,570,muted,'right',470)
  const [a,b]=s.score??[]
@@ -184,7 +184,7 @@ export async function summaryFile(summary){
  const canvas=drawCard(summary,await resources())
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
  if(!blob)throw Error('Immagine non disponibile.')
- return new File([blob],'Undicesimo-'+summary.date+(summary.draft?'-bozza':'')+'.png',{type:'image/png'})
+ return new File([blob],'Undicesimo-'+summary.date+(summary.simulation?'-prova':summary.draft?'-bozza':'')+'.png',{type:'image/png'})
 }
 
 // Dialogo separato per lasciare il referto aperto e intatto sotto l’anteprima.
@@ -192,7 +192,7 @@ export async function showSummary(summary,shareLink){
  const panel=document.createElement('dialog')
  panel.className='summary-dialog'
  panel.setAttribute('aria-label','Riepilogo della partita')
- panel.innerHTML=`<div class="line"><h2>${summary.draft?'Bozza da confermare':'Fine partita'}</h2>
+ panel.innerHTML=`<div class="line"><h2>${summary.simulation?'Simulazione':summary.draft?'Bozza da confermare':'Fine partita'}</h2>
   <button type="button" class="plain" aria-label="Chiudi riepilogo">✕</button></div>
   <p role="status">Preparazione immagine…</p>
   <img hidden alt="Riepilogo con risultato, gol, assist e punti dei giocatori">
@@ -228,7 +228,7 @@ export async function showSummary(summary,shareLink){
     }
    }
   }
-  status.textContent=summary.draft?'La classifica resta invariata finché non salvi il referto.':
+  status.textContent=summary.simulation?'Immagine di prova. Nessun punto registrato.':summary.draft?'La classifica resta invariata finché non salvi il referto.':
    native.hidden?'Scarica il PNG e allegalo al messaggio.':'Scegli WhatsApp e il gruppo dal menu di condivisione.'
  }catch{
   status.textContent='Immagine non disponibile. Controlla la connessione e riprova.'

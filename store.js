@@ -49,6 +49,17 @@ async function load(){
   state.gate='setup'
   return refresh()
  }
+ data.final=null
+ const key=data.data?.active,game=data.data?.matches?.[key]
+ if(!data.gate&&data.club&&game?.official&&!game.done&&game.a?.length===5&&game.b?.length===5&&
+   (data.admin||game.a.includes(data.me)||game.b.includes(data.me))){
+  const result=await db.rpc('fine_gara',{gid:data.club,gara:key,operazione:'stato'})
+  if(seq!==lastRead)return
+  if(result.error){
+   if(state.final?.key===key&&state.uid===data.uid)throw Error('Impossibile aggiornare il voto. Riprova.')
+   data.final={key,phase:'error'}
+  }else data.final={...result.data,key}
+ }
  const json=JSON.stringify(data)
  if(json===previous)return
  previous=json
@@ -316,4 +327,14 @@ export async function registerInvite(token,username,password,confirm){
   refresh()
   throw Error('Account creato. Accedi con il nome e la password che hai scelto.')
  }
+}
+
+// La scheda non indica mai il votante. Il server lo ricava dalla sessione.
+export async function finishGame(key,game,operazione,fields){
+ if(local||state.gate||!state.club||key!==state.data.active)throw Error('Partita cambiata.')
+ const {date,time,a,b}=game
+ const {error}=await db.rpc('fine_gara',{gid:state.club,gara:key,operazione,
+  payload:{date,time,teams:{a,b},...fields}})
+ await load()
+ if(error)throw Error(error.message)
 }

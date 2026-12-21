@@ -62,13 +62,13 @@ try{
   anonymous=false
   return {data:{code:'ok'}}
  })
- await page.route('**/*',async route=>{
+ await page.route(/^https?:/,async route=>{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     auth:{getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    rpc:(key,args)=>key==='fine_gara'?window.finalRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -83,6 +83,104 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
+ let phase='waiting',submitted=0,voted=false,closed=false
+ const path=base+'gruppo.html?gruppo=2'
+ await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
+  assert.equal(gid,2)
+  assert.equal(gara,'game')
+  if(operazione==='stato')return {data:{phase,player:'x0',voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active:7}:{})}}
+  if(operazione==='vota'){
+   assert.equal(payload.player,undefined)
+   assert.equal(payload.choices['mvp-a'],'x1')
+   assert.equal(voted,false)
+   voted=true;submitted++
+   return {data:true}
+  }
+  assert.equal(operazione,'chiudi')
+  assert.equal(payload.submitted,submitted)
+  assert.equal(payload.report.outcome,1)
+  assert.equal(state.admin,true)
+  closed=true
+  state.data.matches.game={...game,...payload.report,surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
+  return {data:true}
+ })
+ await page.setViewportSize({width:390,height:844})
+ await page.goto(path)
+ await page.locator('.hero').waitFor()
+ assert.equal(await page.locator('dialog[open]').count(),0)
+ phase='open'
+ const refresh=()=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+ await refresh()
+ const ballot=page.locator('dialog[data-ballot][open]')
+ await ballot.waitFor()
+ await page.keyboard.press('Escape')
+ assert.equal(await ballot.isVisible(),true)
+ assert.equal(await ballot.locator('select').count(),10)
+ assert.equal(await ballot.locator('option[value=x0]').count(),0)
+ assert.equal(await ballot.locator('input').count(),0)
+ const submit=()=>page.locator('dialog[open] form>button:not([type=button])').click()
+ const pick=()=>page.selectOption('dialog [name=mvp-a]','x1')
+ await submit()
+ await page.locator('dialog .error').waitFor()
+ await pick()
+ await page.selectOption('dialog [name=mvp-b]','x6')
+ await page.locator('dialog').evaluate(el=>{el.scrollTop=0;el.querySelector('.error')?.remove()})
+ await capture('voto',390)
+ await submit()
+ await ballot.waitFor({state:'hidden'})
+ await page.reload()
+ await page.getByText('Scheda inviata',{exact:false}).waitFor()
+ assert.equal(await page.locator('[data-act=result]').count(),0)
+ Object.assign(state,{admin:true,me:null})
+ await page.reload()
+ await page.getByText('Hai già votato',{exact:false}).waitFor()
+ voted=false;submitted=4
+ await refresh()
+ await act('live-vote')
+ await pick()
+ await submit()
+ await page.getByText('5/10 schede',{exact:false}).first().waitFor()
+ await capture('master',390)
+ await act('account')
+ await act('simulate')
+ await pick()
+ await page.selectOption('dialog [name=mvp-b]','x6')
+ await capture('simulazione',390)
+ await submit()
+ await page.locator('dialog .sim-row input').first().fill('2')
+ await submit()
+ await page.locator('dialog .with').click()
+ await capture('premi',390)
+ await page.locator('dialog .image').click()
+ await page.locator('.summary-dialog img').waitFor({timeout:30000})
+ const testImage=await page.locator('.summary-dialog img').evaluate(async img=>{
+  await img.decode()
+  const canvas=document.createElement('canvas')
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight
+  canvas.getContext('2d').drawImage(img,0,0)
+  return canvas.toDataURL()
+ })
+ assert.match(testImage,/^data:image\/png;base64,/)
+ if(process.env.CAPTURES)await writeFile(process.env.CAPTURES+'/finale.png',Buffer.from(testImage.split(',')[1],'base64'))
+ await page.locator('.summary-dialog button').first().click()
+ await act('close')
+ assert.deepEqual(writes,[])
+ assert.equal(closed,false)
+ assert.equal(submitted,5)
+ await act('result')
+ await act('detailed')
+ await page.locator('dialog input[name=x0-0]').fill('1')
+ await submit()
+ await page.locator('.revise').waitFor()
+ assert.equal(closed,false)
+ await capture('conferma',390)
+ await submit()
+ await page.locator('[data-act="survey-confirm assegna"]').waitFor()
+ assert.equal(closed,true)
+ assert.deepEqual(errors,[])
+ state.data.matches.game=game
+ phase='waiting';voted=false;submitted=0
+ console.log('OK voto automatico, scheda unica, simulazione isolata, PNG e chiusura del master')
  // Il documento successivo simula una versione appena pubblicata.
  for(const admin of [false,true]){
   Object.assign(state,{admin,me:admin?null:'x0'})

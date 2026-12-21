@@ -235,9 +235,22 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Voto prima del referto · versione 27
+
+Per la gara attiva del gruppo con due cinquine ufficiali, distinte e coincidenti con i dieci «sì», questo percorso sostituisce l’apertura manuale dopo il referto. La sessione è verificata con lo stesso controllo del gruppo. Il server considera ora iniziale la data e l’ora locali della gara in Europe/Rome. Somma 60 minuti reali, anche oltre mezzanotte. Alle 20 si può iniziare a votare dalle 21. La RPC calcola lo stato a richiesta. Nessun processo pianificato e nessuna notifica automatica.
+
+- Almeno cinque dei dieci devono aver completato il primo accesso. Contare i profili attivi distinti, escludendo proprietario, sospesi ed eliminati. Dopo il primo invio una disattivazione non annulla il voto già aperto. La riserva non convocata non vota.
+- Il client controlla all’accesso, quando torna visibile e ogni 15 secondi se visibile. Mostra la scheda al partecipante che deve ancora inviarla, anche entrando dallo storico. Può uscire dall’account. Una volta inviata o a gara chiusa può navigare normalmente. I menu e le regole del voto seguono il sondaggio condiviso sotto. Nessun gol o assist nella scheda.
+- Il master vede quanti sono attivi e quante schede sono arrivate. Il collegamento privato per gruppo verifica proprietario corrente, iscrizione e stato attivo dell’account giocatore. Abilita soltanto il voto con quel profilo. Le due sessioni condividono il medesimo identificativo di partecipazione. Nessun privilegio gestionale passa al giocatore.
+- Il primo voto valido crea l’urna privata. La gara rimane aperta senza punti. Il trigger impedisce cambi di gara, formazione, convocazione e rimozione dei partecipanti mentre si raccolgono le schede. Si rifiutano invii duplicati, variazioni di data, ora o squadre e schede senza preferenze.
+- Solo il master conferma la chiusura. Confrontare revisione e numero di schede sotto blocco della riga del gruppo. Se superati, richiedere un nuovo controllo. Ricalcolare il risultato dai conteggi o accettare il solo esito. Scrivere insieme referto di versione 6 e premi, svuotando i conteggi e gli identificativi dei votanti. Senza schede la gara termina con il solo referto. Con meno di cinque schede si avvisa il master, che decide se attendere. I bonus restano una scelta successiva.
+- La simulazione non chiama le operazioni di voto e chiusura. Usa il medesimo calcolo di risultato, rating e abilità su una copia. Le preferenze di esempio non influenzano la classifica.
+
 ## Sondaggio condiviso
 
-La prima registrazione con il nuovo client di una gara del gruppo con cinque per lato aggiunge `surveyEnabled=true`. Nessun recupero automatico sulle gare concluse. La funzione `public.sondaggio(gara_id, azione, scheda)` verifica la sessione tramite `public.calcetto` e serializza le richieste bloccando la riga del gruppo. La scrittura generale del gruppo resta affidata al master, come per i referti.
+Le regole di preferenza e bonus sono comuni. L’apertura manuale descritta qui sotto resta per i referti del flusso precedente.
+
+Fino alla versione 26 la prima registrazione di una gara del gruppo con cinque per lato aggiunge `surveyEnabled=true`. Nessun recupero automatico sulle gare concluse. La funzione `public.sondaggio(gara_id, azione, scheda)` verifica la sessione tramite `public.calcetto` e serializza le richieste bloccando la riga del gruppo. La scrittura generale del gruppo resta affidata al master, come per i referti.
 
 - `leggi` controlla la fase e l’eventuale invio personale. Solo il master vede i numeri degli attivi e degli invii. La soglia si valuta all’apertura sulle formazioni finali, escludendo account non collegati, eliminati, sospesi, con password iniziale e l’identità master.
 - `apri` richiede il master e almeno cinque account giocatore attivi tra i dieci. Lo stato passa da `ready` a `open`. Il link è `#vota/ID_GARA`. Non parte alcun messaggio automatico.

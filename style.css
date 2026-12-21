@@ -631,3 +631,20 @@ dialog button.update-app small{font-weight:550;color:var(--muted)}
  .invite-signup p{font-size:14px}
  .invite-signup .primary{margin-top:16px}
 }
+
+/* Votazione della partita e prova del master */
+.final-lead{display:grid;gap:6px;padding:14px 16px;border:1px solid #68dbab42;border-radius:16px;background:linear-gradient(115deg,#182c43,#124334);overflow-wrap:anywhere}
+.final-lead b{font-size:20px}
+.final-lead .kicker{font-size:12px;letter-spacing:.07em}
+.final-progress{margin-top:16px}
+.final-progress strong{color:var(--green)}
+.final-progress progress{width:100%;height:9px;accent-color:var(--mint);margin-top:10px}
+.final-progress .hint{margin:6px 0}
+.test-tag{display:block;color:#ffdb96;font-size:13px;font-weight:700;margin-bottom:12px}
+.sim-row{display:grid;grid-template-columns:1fr 25% 25%;align-items:center;gap:8px;margin:6px 0;font-size:14px;text-align:center}
+.sim-row b:first-child{overflow-wrap:anywhere;text-align:left}
+.sim-row input{min-width:0;margin:0;text-align:center;padding:8px 0}
+dialog[data-ballot] form{display:flex;flex-direction:column}
+dialog[data-ballot] [data-act=logout]{order:1}
+.test-tag+.live{margin-bottom:14px}
+.sides+.image{margin-bottom:14px}

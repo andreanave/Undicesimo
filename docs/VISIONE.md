@@ -11,7 +11,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 | Momento | Chi agisce | Cosa deve poter verificare |
 | --- | --- | --- |
 | Convocazione | Organizzatore | Data, ora locale, campo, posti e link alla gara corretta |
-| Risposte | Giocatore | La sua risposta compare tra le presenze e può cambiare fino al risultato |
+| Risposte | Giocatore | La sua risposta compare tra le presenze e può cambiare fino alla prima scheda o al risultato |
 | Formazioni | Organizzatore | Nessun escluso o duplicato, turni in porta di sei minuti e rating medi visibili |
 | Dopo la partita | Organizzatore | Il master conferma il solo esito o un referto con le azioni della gara |
 | Terzo tempo | Partecipante | Può verificare i punti della propria gara e segnalare eventuali errori al master |
@@ -19,7 +19,7 @@ La priorità è usare il telefono prima del lavoro o a bordo campo. Dopo l’acc
 
 ## Decisioni di prodotto
 
-- Ogni gruppo ha un organizzatore e una gara da giocare alla volta. Il campo è una preferenza del gruppo. Cambiarlo per una sera lascia la rosa invariata. Il master può aprire il sondaggio con almeno cinque account giocatore attivi tra i dieci partecipanti. Ogni votante ha una preferenza facoltativa per colore e per premio.
+- Ogni gruppo ha un organizzatore e una gara da giocare alla volta. Il campo è una preferenza del gruppo. Cambiarlo per una sera lascia la rosa invariata. La versione 27 apre il sondaggio dopo un’ora con almeno cinque account giocatore attivi tra i dieci partecipanti. Il master che gioca può votare dal suo accesso e decide quando chiudere. Ogni votante ha una preferenza facoltativa per colore e per premio.
 - GitHub Pages offre una distribuzione statica semplice. Supabase è la scelta del proprietario, che già lo conosce. L’obiettivo è restare nei piani gratuiti. Le quote dei fornitori possono cambiare.
 - La demo locale mantiene il cambio di identità per le prove. Il sito principale e i vecchi link del gruppo usano Supabase. Il giocatore ritrova il proprio profilo dopo il login da qualsiasi telefono. Le prove locali restano escluse dai dati condivisi. La U con campo e pallone identifica il gruppo dalla schermata Home alle maglie delle figurine e al riepilogo di fine gara. Il blu notte fa risaltare i testi bianchi, il verde indica le azioni principali. Sul telefono si raggiungono Panoramica, Giocatori, Partite e Classifica dalla barra in basso. Sul Watch lo stemma occupa spazio solo durante l’avvio.
 - Le figurine valorizzano ogni ruolo e portano ai referti che spiegano i numeri. Il colore indica la posizione, senza assegnare rarità o valore a una persona.

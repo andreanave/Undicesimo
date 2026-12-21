@@ -38,7 +38,7 @@ Sulla Home cerca la U con il pallone su fondo blu. Se iOS mantiene l’icona vec
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
 - Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [come invitare nuovi giocatori](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo). Il [nome di accesso personalizzabile](docs/ACCESSI.md#nome-utente-personale) richiede la funzione Supabase dedicata prima del rilascio.
-- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Il risultato e la classifica si aggiornano subito. Il master può aprire il sondaggio facoltativo sui nuovi referti 5 contro 5 dopo l’installazione del modulo dedicato. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
+- Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Nella versione 27 il voto precede la chiusura delle gare ufficiali 5 contro 5. Il risultato e la classifica si aggiornano alla chiusura. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.
 
@@ -79,9 +79,11 @@ Da **Squadre → Referto**, controlla i conteggi e tocca **Condividi bozza**. L�
 
 ### Sondaggio del gruppo
 
-1. Dopo aver salvato un nuovo referto 5 contro 5 apri **Risultato → Sondaggio di fine partita**. Per aprire il voto servono almeno cinque giocatori delle formazioni che abbiano completato il primo accesso. Il master è separato dal profilo giocatore.
-2. Scegli **Apri il voto**, poi **Gestisci sondaggio → Copia link del voto**. Puoi inviarlo nel gruppo WhatsApp. Ogni partecipante può compilare una sola scheda. Basta una scelta. Le cinque domande riguardano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Per ciascuna puoi votare un Bianco e un Nero, escluso te stesso. Puoi ripetere un nome in più domande o lasciare “Passo” su entrambi i lati.
-3. Controlla il numero di schede e conferma **Chiudi e pubblica**. La classifica resta invariata. In parità o senza voti la coccarda resta libera.
+La versione 27 richiede la [migrazione del dopopartita](docs/CONTINUITA.md#fine-partita-automatica--versione-27). Nel menu Master, **Prova fine partita** apre una simulazione senza scritture, anche prima dell’orario previsto.
+
+1. Conferma le formazioni ufficiali 5 contro 5. Un’ora dopo l’inizio il voto si apre se almeno cinque dei dieci sono attivi. Per esempio, con inizio alle 20 il modulo compare dalle 21, ora italiana.
+2. All’apertura dell’app ogni partecipante trova la propria scheda. Scegli almeno un nome tra MVP, difensore, attaccante, regista e portiere. Puoi scegliere un Bianco e un Nero per premio, escluso te stesso, oppure lasciare “Passo”. Dopo l’invio torni all’app. Se giochi da master con profilo collegato, scegli **Vota come…** dalla panoramica. Vale un solo invio anche cambiando account.
+3. Da master controlla il contatore e apri **Referto e chiusura**. Registra il solo esito oppure gol e assist, anche dalla bozza Watch. Tocca **Rivedi e chiudi…**, poi **Chiudi partita e assegna punti**. Vince chi riceve più voti per premio e colore. In parità o senza voti la coccarda resta libera. La classifica include subito i punti dell’esito.
 4. In **Premi · Decidi i bonus** puoi rimandare la scelta chiudendo la finestra, confermare tutti i bonus sportivi oppure tenere solo i premi. La scelta confermata è definitiva. MVP vale +0,50 e un premio di reparto +0,25. Per ciascun giocatore vale solo il bonus più alto della partita. Tutti i premi vinti restano visibili.
 5. Condividi una nuova immagine dopo l’eventuale applicazione dei bonus. In **Giocatori → Carriera** trovi la migliore serie di vittorie, i premi sportivi e i bonus realmente assegnati.
 

@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Voto prima della chiusura · versione 27 in prova
+
+- Il voto nelle gare ufficiali 5 contro 5 si apre un’ora dopo l’inizio con almeno cinque account attivi. Sostituisce l’apertura manuale dopo il referto per evitare di dover aspettare il master. Si vota una volta sola. Dopo l’invio si torna all’app.
+- Da master si può votare con la propria scheda collegata, controllare il numero di invii e registrare il solo esito o gol e assist. La chiusura assegna i punti della gara e pubblica i premi. Il master sceglie in seguito se confermare i bonus. Se arriva un voto durante la conferma, il server richiede un altro controllo.
+- **Prova fine partita** usa una copia in memoria, quattro voti di esempio e un PNG con la dicitura PROVA. Nessuna modifica alla classifica o alle presenze.
+- Provati 72 test Node, PGlite con migrazione e recupero, voto e chiusura in Chromium e WebKit con servizio simulato. Ancora da fare il rilascio, l’associazione privata, la verifica nella PWA su iPhone e la prova della nuova conferma dalla bozza Watch. Vedi [procedura](docs/CONTINUITA.md#fine-partita-automatica--versione-27) e [regole](docs/SPECIFICHE.md#voto-prima-del-referto--versione-27).
+
 ## Inviti personali dal telefono · versione 26 · PR 25
 
 - Il master seleziona la scheda, genera un link monouso valido sette giorni e lo condivide in privato. Può revocarlo o sostituirlo. Nessun messaggio automatico.

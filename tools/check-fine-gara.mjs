@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import {publishReport} from '../match.mjs'
+export async function testFinal({run,get,actor,file,rpc}){
+ const snapshot=()=>get("select jsonb_agg(to_jsonb(c) order by id) from spogliatoio.club c")
+ const before=await snapshot()
+ const back=file('tools/ritorno-fine-gara.sql')
+ await run(file('fine-gara.sql'))
+ await run(back)
+ await run(file('fine-gara.sql'))
+ assert.deepEqual(await snapshot(),before)
+ const teams={a:[...'abcde'],b:[...'fghij']}
+ const meta={date:'2020-04-04',time:'20:00',teams}
+ const call=(op='stato',extra={})=>get("select public.fine_gara(1,'final',$1,$2)",[op,JSON.stringify({...meta,...extra})])
+ const vote=choices=>call('vota',{choices})
+ await run("set role anon")
+ await assert.rejects(call(),/permission denied/)
+ await run("reset role")
+ const {data,responses}=before[0]
+ const history=structuredClone(data.matches)
+ data.active='final'
+ data.matches.final={...teams,date:'2099-01-02',time:'20:00',size:10,official:true}
+ responses.final=Object.fromEntries([...'abcdefghij'].map(id=>[id,'yes']))
+ await get("update spogliatoio.club set data=$1,responses=$2 where id=1 returning id",[JSON.stringify(data),JSON.stringify(responses)])
+ await actor(0)
+ assert.equal((await call()).player,null)
+ await assert.rejects(run("select * from spogliatoio.master_in_campo"),/permission denied/)
+ await run(`reset role;
+  insert into spogliatoio.master_in_campo select id,owner_uid,(select key::uuid from jsonb_each_text(members) where value='a') from spogliatoio.club where id=1;
+  update spogliatoio.club set data=jsonb_set(jsonb_set(data,'{matches,final,date}',to_jsonb(to_char(now() at time zone 'Europe/Rome','YYYY-MM-DD'))),'{matches,final,time}',to_jsonb(to_char(now() at time zone 'Europe/Rome','HH24:MI'))) where id=1;`)
+ await actor(0)
+ const early=await call()
+ assert.equal(early.phase,'waiting')
+ const actual=(await rpc()).data.matches.final
+ await assert.rejects(call('vota',{date:actual.date,time:actual.time,choices:{'mvp-b':'f'}}),/non disponibile/)
+ await run(`reset role;update spogliatoio.club set data=jsonb_set(jsonb_set(data,'{matches,final,date}','"2020-04-04"'),'{matches,final,time}','"20:00"') where id=1;
+ update auth.users set banned_until=now()+interval '1 hour' where id::text not like '%0001' and id::text not like '%0000';`)
+ await actor(0)
+ assert.equal((await call()).phase,'waiting')
+ await run("reset role;update auth.users set banned_until=null")
+ await actor(0)
+ const live=await call()
+ assert.equal(live.player,'a')
+ assert.equal(live.phase,'open')
+ assert.equal(new Date(live.opens).toISOString(),'2020-04-04T19:00:00.000Z')
+ await assert.rejects(vote({'mvp-a':'a'}),/Scelta/)
+ await assert.rejects(vote({'mvp-b':'b'}),/Scelta/)
+ await assert.rejects(vote({goals:4}),/Voce/)
+ await assert.rejects(vote({}),/almeno/)
+ await vote({'mvp-b':'f','defence-b':'g'})
+ await actor(1)
+ const regular=await call()
+ assert.equal(regular.voted,true)
+ assert.equal(regular.submitted,undefined)
+ assert.equal(regular.active,undefined)
+ assert.equal(regular.choices,undefined)
+ await assert.rejects(vote({'mvp-b':'g'}),/già inviata/)
+ await actor(2)
+ await assert.rejects(call('chiudi'),/master/)
+ await assert.rejects(rpc('save',await rpc()))
+ assert.equal((await rpc()).data.matches.final.done,undefined)
+ await vote({'mvp-b':'g','defence-b':'g'})
+ await actor(0)
+ const current=await rpc()
+ const revision=current.revision
+ current.data.matches.final.done=true
+ await assert.rejects(rpc('save',current),/Votazioni in corso/)
+ assert.equal((await call()).submitted,2)
+ const rows=Object.fromEntries([...'abcdefghij'].map(id=>[id,[0,0]]))
+ rows.b[0]=1;rows.a[1]=1
+ const report=publishReport(data.matches.final,rows)
+ await assert.rejects(call('chiudi',{revision,submitted:1,report}),/cambiati/)
+ await run("reset role")
+ await assert.rejects(run(back),/schede in corso/)
+ await run("rollback")
+ await actor(0)
+ await call('chiudi',{revision,submitted:2,report})
+ const final=(await rpc()).data.matches.final
+ assert.deepEqual(final.score,[1,0])
+ assert.deepEqual(final.poll,{phase:'closed',awards:{'defence-b':'g'}})
+ assert.equal(final.scoring,6)
+ await assert.rejects(call('chiudi',{revision,submitted:2,report}))
+ await assert.rejects(vote({'mvp-b':'g'}))
+ await rpc('poll',{operation:'assegna',mid:'final'})
+ assert.equal((await rpc()).data.matches.final.poll.phase,'applied')
+ await run('reset role')
+ const saved=await snapshot()
+ assert.deepEqual(saved[1],before[1])
+ for(const key in history)assert.deepEqual(saved[0].data.matches[key],history[key])
+ assert.deepEqual(await get("select votanti||conteggi from spogliatoio.urne where gara='final'"),{})
+ // Nuova gara senza schede. Nessun premio e nessun dato ereditato.
+ const empty={...teams,date:meta.date,time:meta.time,size:10,official:true}
+ await get("update spogliatoio.club set data=jsonb_set(jsonb_set(data,'{matches,empty}',$1),'{active}',to_jsonb('empty'::text)),responses=jsonb_set(responses,'{empty}',responses->'final') where id=1 returning id",[JSON.stringify(empty)])
+ await actor(0)
+ const close=report=>get("select public.fine_gara(1,'empty','chiudi',$1)",[JSON.stringify({...meta,revision:saved[0].revision,submitted:0,report})])
+ await assert.rejects(close({stats:{}}),/Tabellino/)
+ await assert.rejects(close({stats:{...report.stats,b:[1,1,0,0]}}),/assist/)
+ await close({stats:null,outcome:-1,scoring:4,poll:{phase:'applied'}})
+ const ended=(await rpc()).data.matches.empty
+ assert.equal(ended.outcome,-1)
+ assert.equal(ended.poll,undefined)
+ assert.equal(ended.surveyEnabled,false)
+ assert.equal(ended.scoring,6)
+ await run('reset role')
+ const withEmpty=await snapshot()
+ await run(back)
+ assert.deepEqual(await snapshot(),withEmpty)
+ console.log('OK fine gara, orario, soglia, doppio accesso, blocco squadre, anonimato, chiusura e recupero')
+}
