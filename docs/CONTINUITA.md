@@ -1,5 +1,31 @@
 # Riprendere o migrare Undicesimo
 
+## Fine partita automatica · versione 27
+
+Per la PR 27 la copia privata è in `spogliatoio.pr27_backup` con RLS e accesso revocato ai client. La migrazione `fine_gara_v27` e il collegamento sono già stati eseguiti e verificati su Supabase. Non ripeterli durante un aggiornamento del solo client. La copia contiene i gruppi, le urne e le definizioni delle tre funzioni precedenti. Il ritorno ordinario non richiede la riscrittura di dati. La prova in app è accessibile da **Master → Prova fine partita**. Usa la rosa del gruppo e, se possibile, i dieci della gara attiva. Le quattro schede inventate favoriscono le scelte di prova. I dati restano in memoria e il PNG riporta «PROVA».
+
+### Rilascio e recupero
+
+1. Verificare che siano presenti la versione a gruppi, le urne private con chiave composta e gli inviti v26. Controllare i permessi su schema privato, funzioni e tabelle. Conservare una copia privata verificata del gruppo, delle urne e delle definizioni correnti. Registrare revisione e impronta dei dati prima e dopo. Nessun dato del gruppo va nel ramo.
+2. Provare `node tools/check-gruppi.mjs` con PGlite. Copre anche installazione, ritorno immediato, rifiuto del ritorno a voto iniziato e conservazione dei risultati dopo la chiusura. Verificare il client con `node --test --test-isolation=none *.test.mjs`, `node tools/check-gruppi-ui.mjs` e `WEBKIT=1 node tools/check-gruppi-ui.mjs`. I test dei browser usano un servizio simulato. Il comando SQL usa PostgreSQL in memoria e dati inventati.
+3. Prima della pubblicazione applicare solo [fine-gara.sql](../fine-gara.sql) nel progetto corretto. La migrazione aggiunge una tabella privata con RLS, un vincolo tramite trigger e una RPC autenticata. Nessun aggiornamento della rosa o delle gare. Verificare che anon non possa eseguire la RPC, che authenticated possa eseguirla e che entrambi non possano leggere la tabella.
+4. Se il master partecipa, verificare separatamente i due account con il titolare. Aggiungere una sola riga privata in `spogliatoio.master_in_campo` per il gruppo. Usare l’UID proprietario corrente e quello della sua iscrizione giocatore. Controllare che la query restituisca una sola riga. L’app non accetta un identificativo del votante dal browser. Per una revoca rimuovere soltanto il collegamento. Non riassegnare il collegamento durante il voto.
+
+Esempio parametrico per l’amministratore, con parametri associati dal client SQL in ordine gruppo, UID proprietario verificato, UID giocatore verificato. Non è un comando da eseguire con dati di esempio in produzione.
+
+```sql
+insert into spogliatoio.master_in_campo(club_id,owner_uid,player_uid)
+select id,owner_uid,$3::uuid from spogliatoio.club
+where id=$1 and owner_uid=$2::uuid and members ? ($3::uuid)::text
+  and data->'players' ? (members->>(($3::uuid)::text))
+returning club_id;
+```
+
+5. Verificare che revisioni, partite e urne siano invariate. Solo dopo pubblicare insieme i file v27, aggiornare le PWA e controllare il caricamento da Pages. I vecchi client non mostrano la nuova scheda. Usare un gruppo di prova per l’invio e la conferma, senza produrre voti finti nel gruppo reale.
+6. Per tornare indietro verificare prima che non ci siano voti in corso su gare aperte. Se ce ne sono, mantenere il client e la funzione finché il master non ha concluso la partita. Salvare privatamente le associazioni, ripristinare il client v26, eseguire [ritorno-fine-gara.sql](../tools/ritorno-fine-gara.sql) e verificare di nuovo i dati. Il ritorno rimuove le associazioni e gli oggetti aggiunti. I premi pubblicati e le decisioni in sospeso sono compatibili con v26. Nessuna cancellazione dello storico.
+
+Prove manuali ancora necessarie su iPhone con PWA in primo piano e in ripresa, doppio accesso dello stesso giocatore, arrivo di una scheda durante la conferma e condivisione dell’immagine. Il link Watch già collaudato resta identico. Verificare separatamente il passaggio dalla bozza Watch alla nuova conferma conclusiva.
+
 ## Avvio in una nuova chat
 
 Collega la repository e indica il ramo da riprendere. Se il lavoro è ancora locale, usa l’archivio del ramo o il pacchetto Git. Una nuova chat potrebbe non avere la cronologia della conversazione. Questo testo può essere usato come prima richiesta.

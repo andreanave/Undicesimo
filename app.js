@@ -4,9 +4,10 @@ import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from '.
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=24'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=27'
 import {fixture} from './rosa.mjs'
-import {registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=26'
+import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=27'
+import {finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=27'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -78,6 +79,8 @@ function fail(e){
  error.className="error";error.textContent=message;dialog.append(error);error.scrollIntoView()
 }
 function open(t,html,save,label='Salva'){
+ dialog.oncancel=null
+ delete dialog.dataset.ballot
  dialog.innerHTML=`<div class="line"><h2>${t}</h2><button type="button" data-act="close" class="plain" aria-label="Chiudi">${icon('x')}</button></div><form>${html}${save?`<button class="primary wide">${label}</button>`:''}</form>`
  dialog.querySelector('form').onsubmit=async e=>{
   e.preventDefault()
@@ -86,7 +89,7 @@ function open(t,html,save,label='Salva'){
   const buttons=[...e.target.querySelectorAll('button:not([type=button])')]
   if(buttons.some(b=>b.disabled))return
   buttons.forEach(b=>b.disabled=true)
-  try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
+  try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);if(e.target.isConnected)dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
  }
  if(!dialog.open)dialog.showModal()
  dialog.querySelector('h2').tabIndex=-1
@@ -240,6 +243,7 @@ function render(){
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
  $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?.name||(!local&&s.admin?'Master':'Profilo'))}</b>`+icon('down',16),'account')}`}</div>`
+ checkVote()
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
  const list=Object.keys(P)
@@ -299,6 +303,7 @@ function dashboard(){
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
  <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+(me==='bench'?'In riserva':me!=='yes'&&(count>=m.size||reserves().length)?'Riserva':'Ci sono'),['yes','bench'].includes(me)?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
+ ${finalCard()}
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
@@ -1010,6 +1015,7 @@ function outcomeForm(side){
  <button type="button" class="wide draft-image">Condividi bozza</button>
  ${btn('detailed','Inserisci anche gol e assist','wide')}`,async f=>{
   if(mid!==key||!s.admin||(!match.done&&changedAttendance()))throw Error('Controlla di nuovo le squadre.')
+  if(finalReview(match))return reviewFinal(key,match,publishOutcome(match,f.side))
   await updateData(d=>{
    const g=d.matches[key]
    if(JSON.stringify(g)!==JSON.stringify(match))throw Error('Partita cambiata. Riapri il referto.')
@@ -1019,7 +1025,7 @@ function outcomeForm(side){
   view='presenze'
   render()
   toast('Esito salvato')
- },'Salva solo esito')
+ },finalReview(match)?'Rivedi e chiudi…':'Salva solo esito')
  const form=dialog.querySelector('form')
  function update(){
   const winner=form.elements.side.value
@@ -1067,9 +1073,10 @@ function result(draft){
  <div class="goals">${teams.map((team,i)=>group(team,i,0)).join('')}</div>
  <details class="quick assists" ${assistOn?'open':''}><summary>Assist facoltativi</summary>${teams.map((team,i)=>group(team,i,1)).join('')}</details>
  ${local?'':'<div class="point-preview"></div>'}
- <p class="hint">${local?'Bozza salvata in questo browser. Dopo la conferma si aprirà il voto.':'Controlla i conteggi. Il salvataggio aggiorna subito la classifica del gruppo.'}</p>`,async()=>{
+ <p class="hint">${local?'Bozza salvata in questo browser. Dopo la conferma si aprirà il voto.':finalReview(match)?'Vedrai le schede ricevute prima di chiudere.':'Controlla i conteggi. Il salvataggio aggiorna subito la classifica del gruppo.'}</p>`,async()=>{
   sync()
   if(mid!==key||!s.admin||(!match.done&&changedAttendance()))throw Error('Presenze cambiate. Ricontrolla le squadre.')
+  if(finalReview(match))return reviewFinal(key,match,publishReport(match,rows))
   await updateData(d=>{
    const g=d.matches[key]
    if(JSON.stringify(g)!==JSON.stringify(match))throw Error('Partita modificata. Riapri il referto.')
@@ -1082,7 +1089,7 @@ function result(draft){
   view='presenze'
   render()
   if(!local)toast('Referto salvato e classifica aggiornata')
- },local?'Conferma e apri il voto':match.done?'Salva correzioni':'Salva referto')
+ },local?'Conferma e apri il voto':match.done?'Salva correzioni':finalReview(match)?'Rivedi e chiudi…':'Salva referto')
  const form=dialog.querySelector('form')
  if(!local)form.querySelector('.draft-image').onclick=()=>{
   if(!form.reportValidity())return
@@ -1105,7 +1112,7 @@ function result(draft){
    form.querySelector('.point-preview')?.replaceChildren()
    return
   }
-  const score=teams.map(t=>t.reduce((sum,id)=>sum+rows[id][0],0))
+  const score=recordedScoreForDisplay(match,rows)
   form.querySelector('.live').textContent='Bianchi   '+score.join(' – ')+'   Neri'
   if(!local){
    const outcome=Math.sign(score[0]-score[1])
@@ -1164,6 +1171,7 @@ function result(draft){
  dialog.scrollTop=0
 }
 function openMatchLink(){
+ if(mandatory())return
  if(/^#(referto|esito|polso)\//.test(location.hash)){
   if(s.gate)return
   const [route,part,...teams]=location.hash.split('/')
@@ -1187,6 +1195,7 @@ function openMatchLink(){
   return
  }
  if(!location.hash.startsWith('#vota/')||s.gate)return
+ if(mid===s.final?.key&&!m?.done)return needsVote()?liveVote():toast(s.final.voted?'Scheda già inviata':'Il voto non è ancora aperto.')
  if(mid!==location.hash.slice(6)||!m?.done){
   return open('Voto non disponibile',local?'<p>Il referto manca su questo dispositivo. Nella demo puoi votare solo nel browser in cui è stato registrato il risultato.</p>':'<p>Controlla il link o aspetta che il master registri il risultato.</p>')
  }
@@ -1220,11 +1229,161 @@ const surveyQuestions={
 }
 const bonusLabel=key=>awardPoints(key)?'+'+String(awardPoints(key)).replace('.',','):'Per ridere'
 const surveyLabel=key=>pointsLabel(surveyPoints(key))
-function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel){
+// Nessun richiamo al salvataggio, neppure durante il passaggio dal voto al referto.
+function simulateFinal(){
+ if(!s.admin)return
+ const original=structuredClone(s.data),active=original.matches?.[original.active]
+ const team=active?.a?.length===5&&active.b?.length===5?ids(active):Object.keys(original.players).slice(0,10)
+ if(team.length!==10||team.some(id=>!P[id]))throw Error('Servono almeno 10 giocatori nella rosa.')
+ const game={a:team.slice(0,5),b:team.slice(5),date:active?.date||new Date().toISOString().slice(0,10),
+  time:active?.time||'20:00',place:active?.place||'Campo di prova'}
+ const tag='<span class="test-tag">Simulazione · Nessun dato salvato</span>'
+ let player=team.includes(s.final?.player)?s.final.player:team[0],choices={},bonus=false
+ const rows=Object.fromEntries(team.map((id,i)=>[id,[Number([0,2,6].includes(i)),Number(i===1||i===5)]]))
+ function vote(){
+  open('Vota i premi',tag+ballotFields(game,player)+
+   '<button type="button" class="wide change-player">Cambia giocatore di prova</button>',f=>{
+   if(!Object.values(f).some(Boolean))throw Error('Scegli almeno un giocatore.')
+   choices=f
+   testReport()
+  },'Simula invio')
+  for(const [field,value] of Object.entries(choices))dialog.querySelector('form').elements[field].value=value
+  dialog.querySelector('.change-player').onclick=()=>open('Giocatore di prova',tag+
+   select('Prova la scheda di','id',Object.fromEntries(team.map(id=>[id,P[id].name])),player),f=>{
+    player=f.id
+    choices={}
+    vote()
+   },'Apri la scheda')
+ }
+ function testReport(){
+  const side=(list,label)=>`<h3>${label}</h3>`+list.map(id=>`<div class="sim-row"><b>${name(id)}</b>${['Gol','Assist'].map((field,j)=>
+   `<input type="number" inputmode="numeric" min="0" max="99" required name="${id}-${j}" aria-label="${field} di ${name(id)}" value="${rows[id][j]}">`).join('')}</div>`).join('')
+  open('Referto del master',tag+`<div class="live" aria-live="polite"></div>
+  <p>5/10 schede · La tua e quattro di esempio che favoriscono le tue scelte.</p>
+  <p class="hint">Solo il master inserisce gol e assist. Puoi cambiare i valori di esempio.</p>
+  <div class="sim-row"><b>Giocatore</b><b>Gol</b><b>Assist</b></div>
+  ${side(game.a,'Bianchi')}${side(game.b,'Neri')}
+  <button type="button" class="wide prev">Rivedi la scheda</button>`,()=>summary(), 'Simula chiusura')
+  const form=dialog.querySelector('form')
+  form.querySelector('.prev').onclick=vote
+  form.oninput=()=>{
+   for(const id of team)rows[id]=[0,1].map(j=>Number(form.elements[id+'-'+j].value))
+   form.querySelector('.live').textContent='Bianchi '+recordedScoreForDisplay(game,rows).join(' – ')+' Neri'
+  }
+  form.oninput()
+ }
+ function summary(){
+  const awards=simulateAwards(game,sampleBallots(game,player,choices))
+  const final={...game,...publishReport(game,rows),poll:{phase:bonus?'applied':'skipped',awards}}
+  const example={...original,matches:{prova:final,...original.matches}}
+  const scores=team.map(id=>{
+   const axes=data=>skillProfile(playerHistory(data,id)).axes
+   const old=axes(original)
+   const diff=axes(example).filter((axis,i)=>axis.value!==old[i].value)
+    .map(axis=>axis.label+' '+axis.value).join(' · ')
+   const rating=data=>stats(data,id).rating.toLocaleString('it-IT')
+   return `<div class="person"><span class="who">${name(id)}<em>${diff||'Abilità invariate'}</em></span><b>${rating(original)} → ${rating(example)}</b></div>`
+  }).join('')
+  open('Premi e punti',tag+`<div class="live">${resultLabel(final)}</div>
+   <div class="sides"><button class="without ${!bonus?'primary':''}" type="button">Solo premi</button>
+    <button class="with ${bonus?'primary':''}" type="button">Con bonus</button></div>
+   <button class="wide image" type="button">${icon('picture')}Vedi immagine finale</button>
+   ${awardCards(final.poll)}
+   <h3>Rating prima e dopo</h3><p class="hint">Sotto ogni nome trovi i nuovi valori delle abilità cambiate.</p>${scores}
+   <button type="button" class="wide prev">Rivedi il referto</button>
+   <button type="button" class="wide primary again">Riprova il voto</button>`)
+  dialog.querySelector('.prev').onclick=testReport
+  dialog.querySelector('.again').onclick=vote
+  dialog.querySelector('.with').onclick=()=>{bonus=true;summary()}
+  dialog.querySelector('.without').onclick=()=>{bonus=false;summary()}
+  dialog.querySelector('.image').onclick=()=>showSummary({...matchSummary(final,original.players),simulation:true}).catch(fail)
+ }
+ vote()
+}
+function recordedScoreForDisplay(game,rows){
+ return [game.a,game.b].map(t=>t.reduce((sum,id)=>sum+rows[id][0],0))
+}
+function ballotFields(game,player){
+ return `<div class="final-lead"><span class="kicker">${date(game)} · ${esc(game.time)}</span>
+ <b>${name(player)} · ${game.a.includes(player)?'Bianchi':'Neri'}</b></div>
+ <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Le scelte sono anonime.</p>
+ ${pairedQuestions(player,surveyCategories,surveyQuestions,surveyLabel,game)}
+ <p class="hint">Il master decide se dare i bonus. Per ciascuno conta solo il più alto. Dopo l’invio non puoi modificare la scheda.</p>`
+}
+const needsVote=()=>!s.gate&&s.final?.phase==='open'&&s.final.player&&!s.final.voted
+const mandatory=()=>needsVote()&&!s.admin
+
+function liveVote(){
+ if(!needsVote())return
+ const {key,player}=s.final,game=M[key]
+ open('Vota i premi',ballotFields(game,player)+(!s.admin?btn('logout','Esci dall’account','plain wide'):''),async choices=>{
+  if(!Object.values(choices).some(Boolean))throw Error('Scegli almeno un giocatore.')
+  await finishGame(key,game,'vota',{choices})
+  toast('Scheda inviata')
+ },'Invia la scheda')
+ dialog.dataset.ballot=key
+ if(!s.admin){
+  dialog.querySelector('[data-act=close]').remove()
+  dialog.oncancel=e=>e.preventDefault()
+ }
+}
+function checkVote(){
+ if(dialog.dataset.ballot&&(!needsVote()||dialog.dataset.ballot!==s.final.key)){
+  dialog.close()
+  delete dialog.dataset.ballot
+ }
+ if(mandatory()&&!dialog.open)liveVote()
+}
+dialog.addEventListener('close',()=>{
+ if(!dialog.open){
+  dialog.oncancel=null
+  delete dialog.dataset.ballot
+  if(mandatory())liveVote()
+ }
+})
+function finalCard(){
+ const f=s.final
+ if(!f||mid!==f.key||m.done||f.phase==='inactive')return ''
+ if(f.phase==='error')return '<section>Votazioni non raggiungibili. Riprova tra poco.</section>'
+ if(!s.admin)return f.voted?'<section>✓ Scheda inviata · In attesa del master</section>':''
+ const start=new Date(f.opens).toLocaleTimeString('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'})
+ return `<section class="final-progress">
+ <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/10 schede</strong></div>
+ <progress max="10" value="${f.submitted}"></progress>
+ <p class="hint">${f.active} account attivi · ${f.phase==='open'?'Voto aperto':f.active<5?'Servono almeno 5 attivi':'Voto dalle '+start+' (ora italiana)'}</p>
+ ${needsVote()?btn('live-vote','Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
+ ${btn('result','Referto e chiusura','primary wide')}</section>`
+}
+const finalReview=game=>!local&&s.club&&!game.done&&game.official&&game.a?.length===5&&game.b?.length===5
+function reviewFinal(key,game,report){
+ const f=s.final,revision=s.revision
+ if(key!==f?.key||!['waiting','open'].includes(f.phase)||JSON.stringify(game)!==JSON.stringify(M[key]))
+  throw Error('Riapri il referto per verificare la partita e le schede.')
+ const info=f.submitted?currentVotes(f):'Nessuna scheda. Se chiudi ora non sarà più possibile votare e non ci saranno premi.'
+ open('Chiudi la partita?',`<div class="final-lead"><span class="kicker">${date(game)}</span><b>${resultLabel({...game,...report})}</b></div>
+ <h3>${f.submitted}/10 schede · ${f.active} attivi</h3>
+ <p>${info}</p>
+ ${needsVote()?'<p class="hint">Non hai ancora votato come '+name(f.player)+'. Torna alla partita se vuoi farlo.</p>':''}
+ <p>La chiusura aggiorna la classifica. Vittoria +1, pareggio 0, sconfitta −1. Gol e assist restano statistiche.</p>
+ <button type="button" class="wide revise">Torna al referto</button>`,async()=>{
+  if(mid!==key)throw Error('Riapri la partita.')
+  await finishGame(key,game,'chiudi',{report,revision,submitted:f.submitted})
+  view='presenze'
+  render()
+  if(m?.poll?.phase==='closed')surveyAwards()
+  else toast('Partita chiusa · Classifica aggiornata')
+ },'Chiudi partita e assegna punti')
+ dialog.querySelector('.revise').onclick=()=>report.stats?result(report.stats):outcomeForm(report.outcome===1?'a':report.outcome===-1?'b':'draw')
+}
+function currentVotes(f){
+ return (f.submitted<5?'Sono arrivate meno di 5 schede. Con pochi voti le scelte possono essere intuibili. ':'')+
+ 'Chiudendo blocchi il voto e pubblichi i premi. Potrai decidere i bonus dopo aver visto i vincitori.'
+}
+function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel,game=m){
  return Object.entries(group).map(([field,label])=>`<fieldset class="question">
  <legend>${label} <small>${points(field)}</small></legend><p>${prompts[field]}</p>
  <div class="sides">${Object.entries(teamLabels).map(([side,team],i)=>{
-  const choices={'':'Passo',...Object.fromEntries(m[side].filter(id=>id!==player).map(id=>[id,P[id].name]))}
+  const choices={'':'Passo',...Object.fromEntries(game[side].filter(id=>id!==player).map(id=>[id,P[id].name]))}
   return select(`<i class="c${i}"></i>${team}`,field+'-'+side,choices,'')
  }).join('')}</div></fieldset>`).join('')
 }
@@ -1275,17 +1434,20 @@ async function surveyDialog(){
   toast('Scheda inviata')
  },'Invia la scheda')
 }
-function surveyAwards(){
- const poll=m.poll
- if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
- const pending=poll.phase==='closed'
- const title=poll.phase==='applied'?'Bonus assegnati':pending?'Bonus in attesa':'Premi senza bonus'
- const cards=Object.entries(surveyCategories).map(([field,label])=>{
+function awardCards(poll){
+ return Object.entries(surveyCategories).map(([field,label])=>{
   const sides=['a','b'].map(side=>poll.awards[field+'-'+side])
   if(!sides.some(Boolean))return ''
   return `<div class="award-card"><h3>${label}</h3><div class="sides">${sides.map((id,i)=>
     `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong></span>`).join('')}</div></div>`
  }).join('')
+}
+function surveyAwards(){
+ const poll=m.poll
+ if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
+ const pending=poll.phase==='closed'
+ const title=poll.phase==='applied'?'Bonus assegnati':pending?'Bonus in attesa':'Premi senza bonus'
+ const cards=awardCards(poll)
  const preview=ids(m).filter(id=>awardBonus(m,id,true)).map(id=>
   `<p class="line"><strong>${name(id)}</strong><b>${pointsLabel(awardBonus(m,id,true))} pt</b></p>`).join('')
  const decide=pending&&s.admin
@@ -1406,6 +1568,7 @@ async function usernameDialog(first=false){
  dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
 function start(){
+ if(mandatory())return
  if(updated&&!s.gate)toast('App ricaricata · v'+appVersion)
  if(!local&&!s.gate){
   let pending
@@ -1596,6 +1759,7 @@ function account(){
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':name(s.me)+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ ${s.admin&&s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):''}
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
@@ -1720,6 +1884,8 @@ async function run(action,id){
  case 'watch-link':return watchManager()
  case 'result':return local?result():outcomeForm()
  case 'detailed':return result()
+ case 'live-vote':return liveVote()
+ case 'simulate':return simulateFinal()
  case 'survey':return surveyDialog()
  case 'survey-confirm':return confirmSurvey(id)
  case 'vote':if(!directReport(m))return usesBallot(m)?ballot():mvp()
