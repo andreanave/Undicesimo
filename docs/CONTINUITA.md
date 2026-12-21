@@ -2,7 +2,7 @@
 
 ## Fine partita automatica · versione 27
 
-Sviluppo separato dalla versione 26. Per vedere la scheda prima del rilascio, usare una copia isolata. La prova in app è accessibile da **Master → Prova fine partita**. Usa la rosa del gruppo e, se possibile, i dieci della gara attiva. Le quattro schede inventate favoriscono le scelte di prova. I dati restano in memoria e il PNG riporta «PROVA».
+Per la PR 27 la copia privata è in `spogliatoio.pr27_backup` con RLS e accesso revocato ai client. La migrazione `fine_gara_v27` e il collegamento sono già stati eseguiti e verificati su Supabase. Non ripeterli durante un aggiornamento del solo client. La copia contiene i gruppi, le urne e le definizioni delle tre funzioni precedenti. Il ritorno ordinario non richiede la riscrittura di dati. La prova in app è accessibile da **Master → Prova fine partita**. Usa la rosa del gruppo e, se possibile, i dieci della gara attiva. Le quattro schede inventate favoriscono le scelte di prova. I dati restano in memoria e il PNG riporta «PROVA».
 
 ### Rilascio e recupero
 
