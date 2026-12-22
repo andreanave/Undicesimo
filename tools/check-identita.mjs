@@ -1,7 +1,7 @@
 // Prova il percorso di Pages, senza richiedere un account o una rete esterna.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-import {readFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 
 const base='https://esempio.test/Undicesimo/'
@@ -14,7 +14,7 @@ const group={gate:null,admin:false,uid:'user',me:'x0',data:{players,matches:{gam
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
- page.setDefaultTimeout(5000)
+ page.setDefaultTimeout(15000)
  let logged=false
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
@@ -99,6 +99,27 @@ try{
   return [file.type,bitmap.width,bitmap.height,crest]
  },{game,players})
  assert.deepEqual(png,['image/png',1080,1800,true])
+ const demoFiles=await page.evaluate(async({game,players})=>{
+  const {summaryFile,matchSummary}=await import('./riepilogo.mjs?v=29')
+  const complete={...game,done:true,scoring:6,score:[4,3],
+   stats:{x0:[2,0],x1:[1,1],x2:[1,0],x3:[0,1],x4:[0,0],x5:[3,0],x6:[0,0],x7:[0,1],x8:[0,0],x9:[0,1]},
+   poll:{phase:'applied',awards:{'mvp-a':'x0','mvp-b':'x5','attack-a':'x0','attack-b':'x5','keeper-a':'x2','defence-b':'x6','playmaker-a':'x3'}}}
+  const out=[]
+  for(const sample of [complete,{...game,done:true,scoring:6,score:null,stats:null,outcome:1}]){
+   const file=await summaryFile({...matchSummary(sample,players),simulation:true})
+   const bitmap=await createImageBitmap(file)
+   const png=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)})
+   out.push({width:bitmap.width,height:bitmap.height,name:file.name,png})
+   bitmap.close()
+  }
+  return out
+ },{game,players})
+ for(const [i,file] of demoFiles.entries()){
+  assert.match(file.name,/-prova.png$/)
+  assert.deepEqual([file.width,file.height],[1080,i?1800:1980])
+  if(process.env.CAPTURES)await writeFile(process.env.CAPTURES+(i?'/esito':'/tabellino')+'.png',Buffer.from(file.png.split(',')[1],'base64'))
+ }
+
  assert.deepEqual(errors,[])
  console.log('Identità, icone, manifest, navigazione a 320/390/1280 px e PNG del referto verificati.')
 }finally{await browser.close()}

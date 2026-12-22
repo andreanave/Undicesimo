@@ -8,6 +8,14 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 
 Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) installato, il master può scegliere **Account → Invita giocatori** e condividere un link privato per scheda. [Istruzioni per gli inviti](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo).
 
+## Prima di scendere in campo · versione 29
+
+- Come master apri **Panoramica → Controllo prepartita**. Verifica presenze, stato delle squadre e quanti presenti possono votare. Dalla lista puoi passare alla gestione degli inviti.
+- Per un accesso perso usa **Account → Invita giocatori e gestisci accessi → Gestisci accessi**. Seleziona il giocatore, verifica il destinatario e segui la [procedura di recupero](docs/ACCESSI.md#recuperare-un-accesso). Per una scheda ancora libera basta sostituire il link.
+- I presenti possono aprire le impostazioni delle notifiche dalla Panoramica. Il suggerimento si può nascondere. Le impostazioni rimangono nel menu Account.
+- Per la foto con risultato, gol, assist e premi usa **Condividi** dopo la chiusura. Per una prova senza toccare la gara reale scegli **Account → Prova fine partita**.
+- Per aggiornare un altro ambiente applica prima [la migrazione della versione 29](docs/CONTINUITA.md#gestione-della-rosa--versione-29).
+
 ## Dalla convocazione al risultato
 
 - Se incolli più nomi dei posti disponibili, verifica le spunte dei titolari e le riserve. Salva solo quando sei soddisfatto delle squadre. Per un forfait apri **Presenze → Conferma un cambio**.

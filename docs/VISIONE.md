@@ -87,3 +87,7 @@ La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra i
 ### Inviti personali dal telefono
 
 Il master seleziona la scheda di una persona che conosce e le invia in privato un solo collegamento. Il destinatario sceglie le proprie credenziali e completa il profilo. Il master mantiene la gestione delle ammissioni senza conoscere le password dei compagni. Per chi partecipa già a un altro gruppo dello stesso master si riutilizza il collegamento esistente tramite Gruppi.
+
+### Accessi e preparazione della gara
+
+L’organizzatore deve poter aiutare un compagno che ha perso l’accesso anche a bordo campo. Il recupero lega un nuovo account alla stessa scheda, senza conoscere la password precedente. Il controllo prepartita indica chi può votare e chi deve completare l’accesso. Queste informazioni restano riservate al master. Le notifiche sono facoltative e il riepilogo pubblico contiene solo i dati sportivi.

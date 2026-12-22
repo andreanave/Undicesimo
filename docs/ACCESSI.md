@@ -28,6 +28,14 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 4. Il giocatore apre il link, sceglie nome utente e password e prosegue con maglia, ruolo e avatar. Se il nome è occupato può sceglierne un altro. Non serve la password provvisoria. Per ritrovare la squadra su altri dispositivi usa la pagina principale e le credenziali personali. Installa la PWA dalla pagina principale.
 5. Riapri la lista per controllare i collegamenti. Un link creato non dimostra l'invio né la lettura del messaggio. Se i tentativi sono esauriti, emetti un nuovo invito. Evita di procedere contemporaneamente con la procedura manuale sulla stessa scheda.
 
+### Recuperare un accesso
+
+1. Verifica in privato l’identità della persona e il gruppo. Come master apri **Account → Invita giocatori e gestisci accessi**. Su una scheda libera usa **Crea link privato** o **Sostituisci link**.
+2. Se la persona ha già un account collegato, espandi **Gestisci accessi**, scegli il nome nella rosa e tocca **Rigenera invito**. Se è presente il lucchetto, serve una verifica separata. Il master in campo, gli account di altri gruppi e gli account sospesi sono protetti.
+3. Controlla di nuovo nome e gruppo, spunta la conferma e tocca **Scollega e crea invito**. L’opzione **Scollega soltanto** interrompe il collegamento senza creare un link. In entrambi i casi il vecchio account perde l’accesso al gruppo e i relativi avvisi. La sessione Auth può restare aperta. Al successivo controllo il server rifiuta l’accesso al gruppo.
+4. Invia il messaggio in privato. Se il telefono mostra la sessione precedente, il giocatore tocca **Esci e continua**. Sceglie un nuovo nome utente e una password. Il vecchio nome rimane occupato. La figurina, i punti e lo storico restano associati alla scheda. Sul nuovo account vanno riattivati gli eventuali avvisi.
+5. Se la risposta si interrompe, riapri la lista prima di riprovare. Su una scheda libera con invito in corso puoi creare un link sostitutivo. Il link originale non si può rileggere. In caso di scollegamento per errore revoca subito il link e verifica il destinatario prima di procedere.
+
 ### Procedura manuale precedente
 
 1. Apri **Undicesimo-Inviti-giocatori.html** in un browser sul computer del master. Puoi generarlo dalla radice con Node 24 e `node tools/inviti.mjs --giocatori` impostando solo la variabile privata `PREFIX`. Viene creato un file nella cartella superiore. Conservalo in privato. Questa variante esclude i comandi di prima installazione e l’opzione master.

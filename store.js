@@ -289,19 +289,26 @@ export async function alerts(op,fields={}){
 export async function invitations(azione='lista',pid=null,precedente=null){
  if(local||!state.admin||!state.club)throw Error('Solo il master può gestire gli inviti.')
  const gid=state.club
- const token=azione==='crea'?inviteToken():null
+ const recovery=['recupera','scollega'].includes(azione)
+ const token=azione==='crea'||azione==='recupera'?inviteToken():null
  const digest=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
   n=>n.toString(16).padStart(2,'0')).join(''):null
- const {data,error}=await db.rpc('inviti_master',{gid,azione,pid,digest,precedente})
+ const params={gid,azione,pid,impronta_link:digest,versione:recovery?precedente:null}
+ let result=azione==='lista'||recovery?await db.rpc('gestione_rosa',params):null
+ // Prima del rilascio SQL o dopo il ritorno alla v28 resta disponibile la lista classica.
+ if(!result||azione==='lista'&&result.error?.code==='PGRST202')
+  result=await db.rpc('inviti_master',{gid,azione,pid,digest,precedente})
+ const {data,error}=result
  if(error||gid!==state.club||!state.admin){
   if(error?.code==='P0001')throw Error(error.message)
   throw Error('Inviti non disponibili. Riapri la lista prima di riprovare.')
  }
+ if(recovery)load().catch(()=>{})
  if(!token)return data
  const url=new URL('./gruppo.html',location.href)
  url.searchParams.set('gruppo',gid)
  url.hash='invito/'+token
- return {url:url.href,until:data}
+ return {url:url.href,until:recovery?data.until:data}
 }
 export async function registerInvite(token,username,password,confirm){
  if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Link incompleto. Riapri il messaggio privato.')

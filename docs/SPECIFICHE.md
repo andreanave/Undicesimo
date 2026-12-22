@@ -138,7 +138,7 @@ La memoria locale usa `undicesimo-polso-` seguito dall’identificatore. Può no
 
 La funzione `matchSummary` riceve un referto diretto di versione 4, 5 o 6 già validato. Con il solo esito si omettono punteggio numerico e statistiche individuali. La bozza usa una copia temporanea dei conteggi del modulo, senza modificare lo stato o chiamare `save`. Dopo la registrazione si usano i dati della partita salvata. Le gare storiche e la demo mantengono la condivisione testuale. Il disegno distingue vittoria dei Bianchi, vittoria dei Neri e pareggio.
 
-L’immagine PNG da 1080 × 1800 px include data, ora, campo, punteggio, nomi della rosa, gol, assist e punti della singola partita calcolati con `contribution`. Nessun arrotondamento del rating è applicato ai punti mostrati. L’ordine interno a ciascun colore è decrescente per punti, poi per gol, poi segue la formazione. La dicitura **Da confermare** e il suffisso `-bozza` distinguono le bozze. Il file non include link, identificativi, dati fisici o credenziali.
+Il PNG misura 1080 × 1800 px senza premi e 1080 × 1980 px con premi. La versione 29 evidenzia risultato, punti, MVP e stato dei bonus. Include data, ora, campo, punteggio, nomi della rosa, gol, assist e punti della singola partita calcolati con `contribution`. Nessun arrotondamento del rating è applicato ai punti mostrati. L’ordine interno a ciascun colore è decrescente per punti, poi per gol, poi segue la formazione. La dicitura **Da confermare** e il suffisso `-bozza` distinguono le bozze. Il file non include link, identificativi, dati fisici o credenziali.
 
 Il browser compone il PNG con Canvas 2D, il carattere DM Sans e l’illustrazione originale `coppa.png`. Preparare il file prima del tocco di condivisione, perché Web Share richiede un gesto esplicito. `navigator.canShare` verifica il supporto per il file. Offrire sempre il download. Alla chiusura revocare l’URL temporaneo. Nessun caricamento dell’immagine su Supabase o GitHub. Una copia condivisa fuori dal sito è visibile a chi la riceve.
 
@@ -336,6 +336,16 @@ Fino a 900 pixel CSS dopo l'accesso, la pagina segue l'altezza visibile dinamica
 ## Aggiornamento manuale della PWA
 
 Il menu Account mostra la versione caricata e il comando Aggiorna app. Il client verifica con una richiesta senza cache che raggiunga il documento di Undicesimo e, se possibile, sostituisce la pagina corrente con lo stesso percorso e un parametro temporaneo univoco. Il parametro contiene solo istante, sezione, vista della partita e filtro. Al caricamento viene rimosso prima di generare link condivisi. Gruppo e frammento di navigazione restano invariati. In caso di errore durante la verifica resta disponibile il menu. La sessione continua a dipendere da Supabase. Non si cancellano credenziali, preferenze, dati locali o iscrizioni agli avvisi. Il service worker gestisce solo gli avvisi.
+
+## Gestione della rosa e controllo prepartita · versione 29
+
+La funzione pubblica `gestione_rosa` usa i permessi del chiamante. La funzione privata verifica che la sessione appartenga al master attivo del gruppo e blocca la riga del gruppo. La lista restituisce revisione, ID pubblici delle schede collegate, attive e protette, scadenze e tentativi esauriti. UID, credenziali, indirizzi e impronte rimangono privati. Il vecchio elenco rimane disponibile durante il ritorno alla versione precedente.
+
+Le azioni `scollega` e `recupera` richiedono la revisione visualizzata e un solo collegamento alla scheda selezionata. Rifiutare i collegamenti del master, gli utenti condivisi tra più gruppi, gli account sospesi o eliminati e i casi con invito concorrente. Rimuovere la relazione e le iscrizioni push della persona per quel gruppo e incrementare la revisione. Per `recupera` creare contestualmente un invito personale di sette giorni come nella versione 26. Qualsiasi errore annulla la transazione. Conservare account Auth, profilo, presenze, partite e voti. Una scheda già usata per votare non può votare di nuovo dopo il cambio di account.
+
+In prepartita contare solo i presenti della rosa con la stessa abilitazione usata da `fine_gara`. Un invito pendente e una password iniziale non costituiscono un accesso attivo. Controllare che la formazione ufficiale coincida con i presenti, senza doppioni, prima di mostrare l’orario fornito dal server. La soglia resta cinque su dieci. Lo stato di voto aperto prevale se dopo il primo invio gli attivi calano. La schermata è una fotografia al momento dell’apertura. Nessuna presenza o formazione viene salvata.
+
+Il suggerimento avvisi compare ai presenti prima del voto. La chiusura è locale al dispositivo, al gruppo e alla scheda. Il consenso viene richiesto solo su azione esplicita, come nella versione 25.
 
 ## Inviti personali
 
