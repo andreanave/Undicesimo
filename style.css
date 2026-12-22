@@ -652,3 +652,24 @@ dialog[data-ballot] form{display:flex;flex-direction:column}
 dialog[data-ballot] [data-act=logout]{order:1}
 .test-tag+.live{margin-bottom:14px}
 .sides+.image{margin-bottom:14px}
+
+/* Controlli del master e invito facoltativo agli avvisi */
+.preflight,.notice-tip{background:linear-gradient(115deg,#182a3d,#122436);border:1px solid #33475b;border-radius:16px;margin-top:12px}
+.preflight{display:flex;justify-content:flex-start;gap:10px;padding:13px 15px}
+.preflight svg:first-child,.notice-open svg:first-child{color:var(--mint)}
+.preflight svg:last-child{margin-left:auto;color:var(--muted)}
+.notice-tip,.notice-open,.check-line,.verify-access{display:flex;align-items:center;gap:10px}
+.notice-open{background:none;flex:1;text-align:left;justify-content:flex-start;padding:12px;font-size:14px}
+.notice-open em{font-size:12px}
+.notice-tip .plain{width:44px;height:44px;color:var(--muted)}
+.checks{margin-top:12px}
+.check-line{font-size:14px;border-bottom:1px solid var(--line);padding:13px 0}
+.check-line strong{margin-left:auto;text-align:right;max-width:52%}
+.check-line>span:first-child{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.check-line .good{color:var(--mint);background:var(--tint)}
+.check-line .wait{color:var(--amber);background:#473a2a}
+.linked-list{border:1px solid var(--line);border-radius:16px;padding:0 12px;margin:12px 0}
+.linked-list summary{cursor:pointer;padding:15px 0;color:var(--green);font-weight:750}
+.verify-access{background:var(--raised);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+.verify-access input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;accent-color:var(--green);flex:none}
+.checks~.person{display:flex;align-items:center;gap:12px}

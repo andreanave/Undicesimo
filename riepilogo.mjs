@@ -58,7 +58,7 @@ function kit(c,x,y,width,black){
 function drawCard(s,{cup,crest}){
  const canvas=document.createElement('canvas')
  const width=canvas.width=1080
- const height=canvas.height=s.phase?2140:1800
+ const height=canvas.height=s.phase?1980:1800
  const c=canvas.getContext('2d',{alpha:false})
  c.textBaseline='middle'
  c.lineCap='round'
@@ -100,83 +100,86 @@ function drawCard(s,{cup,crest}){
   c.arc(x,304,193,0,Math.PI*2)
   c.stroke()
  }
- c.drawImage(crest,54,30,54,61)
- text(s.simulation?'PROVA · UNDICESIMO':'UNDICESIMO',124,63,36,860,white,'left')
+ // Il risultato resta leggibile anche nella miniatura verticale della chat.
  const day=new Date(s.date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})
+ c.drawImage(crest,54,30,54,61)
+ text('UNDICESIMO',124,63,36,860,white,'left')
  text(day+'  ·  '+s.time,1025,63,33,570,muted,'right',470)
  const [a,b]=s.score??[]
- if(s.outcome)c.drawImage(cup,437,68,206,206)
- else{
-  kit(c,475,176,112,false)
-  kit(c,605,176,112,true)
- }
- text(s.outcome===0?'Finisce in pareggio!':'Vincono i '+shirts[s.outcome>0?0:1]+'!',540,320,68,830)
- if(!s.score){
-  text(s.outcome?'PUNTI VITTORIA':'PUNTI',540,419,28,710,muted)
-  text(s.outcome?'+1':'0',540,490,93,790,mint)
- }else{
- text(a,482,452,163,870,s.outcome>0?mint:white,'right',200)
- text(b,598,452,163,870,s.outcome<0?mint:white,'left',200)
- box(510,436,60,14,7,'#8a9994')
- }
+ const won=i=>i?s.outcome<0:s.outcome>0
+ const hero=s.phase?428:510
+ const badge=s.simulation?'PROVA':s.draft?'DA CONFERMARE':'FINE PARTITA'
+ const warning=s.draft||s.simulation
+ box(369,118,342,58,29,warning?'#4c391e':'#18443d')
+ text(badge,540,149,28,820,warning?'#ffd27f':'#88f2c5')
  for(const i of [0,1]){
-  const x=i?900:180
-  kit(c,x,418,93,i===1)
-  text(shirts[i],x,507,38,720)
+  const x=i?873:207
+  const y=hero/2+42
+  box(x-74,y-74,148,148,74,won(i)?'#b5ed651c':'#ffffff09',won(i)?'#87c955':'#455667')
+  kit(c,x,y,100,i===1)
+  text(shirts[i],x,y+115,41,790)
  }
- text(s.place,540,577,35,510,muted,'center',945)
- // Le due tabelle occupano sempre lo stesso spazio, anche per 8 contro 8.
+ if(s.score){
+  const y=hero/2+58
+  text(a,490,y,148,900,won(0)?mint:white,'right',165)
+  text(b,590,y,148,900,won(1)?mint:white,'left',165)
+  box(511,y-11,58,15,7,'#92a7b6')
+ }else{
+  c.drawImage(cup,455,hero/2-35,170,170)
+ }
+ text(s.outcome===0?'Pareggio':'Vittoria '+shirts[s.outcome>0?0:1],540,hero+5,48,830,s.outcome?mint:white)
+ text(s.place,540,hero+65,32,510,muted,'center',945)
+ // Cinque righe per squadra nel formato standard. Il passo si adatta fino a otto.
+ const block=s.phase?475:535
  for(const [i,rows] of s.teams.entries()){
-  const top=627+i*533
-  const won=i?s.outcome<0:s.outcome>0
-  box(44,top,992,508,39,won?'#122c2e':'#141e30',won?'#306254':'#2c3b50')
-  kit(c,109,top+54,48,i===1)
-  text(shirts[i],152,top+56,44,790,white,'left')
-  const columns=[530,701,913]
-  if(!s.score)text('PUNTI',columns[2],top+55,29,730,muted)
-  else for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries())text(v,columns[k],top+55,29,730,muted)
-  line(86,top+103,994,won?'#295048':'#304158')
-  const step=Math.min(100,385/rows.length)
-  const size=Math.min(42,Math.floor(step*.76))
-  const offset=top+103+(385-step*rows.length)/2
+  const top=hero+117+i*block
+  box(44,top,992,block-22,37,won(i)?'#122c2e':'#141e30',won(i)?'#306254':'#2c3b50')
+  kit(c,109,top+51,48,i===1)
+  text(shirts[i],152,top+53,42,790,white,'left')
+  const columns=[550,707,910]
+  for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries()){
+   if(s.score||k===2)text(v,columns[k],top+53,28,760,muted)
+  }
+  line(86,top+95,994,won(i)?'#295048':'#304158')
+  const area=block-134
+  const step=Math.min(100,area/rows.length)
+  const size=Math.min(41,Math.floor(step*.76))
+  const offset=top+95+(area-step*rows.length)/2
   for(const [j,row] of rows.entries()){
    const y=offset+step*(j+.5)
    if(j)line(86,offset+j*step,994,'#ffffff0e')
+   const maxWidth=s.score?395:650
+   const chars=Array.from(row.name)
    c.font='640 '+size+'px Partita, sans-serif'
-   let name=row.name
-   if(c.measureText(name).width>490){
-    const chars=Array.from(name)
-    while(chars.length&&c.measureText(chars.join('')+'…').width>490)chars.pop()
-    name=chars.join('')+'…'
+   while(chars.length&&c.measureText(chars.join('')).width>maxWidth)chars.pop()
+   text(chars.join('')+(chars.length<Array.from(row.name).length?'…':''),89,y+2,size,640,white,'left',maxWidth)
+   if(s.score){
+    text(row.goals??'–',columns[0],y+2,size,720,row.goals?white:muted)
+    text(row.assists??'–',columns[1],y+2,size,640,row.assists?white:muted)
    }
-   text(name,89,y+2,size,640,white,'left',365)
-   if(s.score)text(row.goals??'–',columns[0],y+2,size,670)
-   if(s.score)text(row.assists??'–',columns[1],y+2,size,590,'#c4ceca')
    const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:s.whole?0:2})
-   text(points,columns[2],y+2,size,760,row.points>0?mint:row.points<0?coral:muted,'center',170)
+   const h=Math.min(59,step-6)
+   box(columns[2]-89,y-h/2,178,h,h/2,row.points>0?'#b5ed6515':row.points<0?'#ff968c12':'#ffffff0a')
+   text(points,columns[2],y+2,size,780,row.points>0?mint:row.points<0?coral:muted,'center',159)
   }
  }
  if(s.phase){
-  box(44,1700,992,398,39,'#14283a','#324659')
-  text('PREMI',92,1755,31,820,mint,'left')
-  for(const [i,label] of shirts.entries())text(label,535+i*319,1754,35,780)
-  line(88,1794,995,'#33485e')
+  const top=hero+117+block*2
+  box(44,top,992,390,37,'#14283a','#324659')
+  text('PREMI',89,top+46,30,820,muted,'left')
+  for(const [i,label] of shirts.entries())text(label,535+i*319,top+46,35,780)
+  line(86,top+86,994,'#33485e')
   for(const [i,award] of s.prizes.entries()){
-   const y=1828+i*49
-   text(award.label,92,y,32,700,muted,'left',274)
-   award.recipients.forEach((v,j)=>text(v,535+j*319,y,34,710,white,'center',300))
+   const y=top+122+i*57
+   text(award.label,89,y,34,740,i?muted:mint,'left',274)
+   award.recipients.forEach((v,j)=>text(v,535+j*319,y,36,730,i||v==='–'?white:mint,'center',299))
   }
   const msg={applied:'Bonus inclusi nei punti',closed:'Bonus in attesa del master',skipped:'Premi senza bonus'}
-  text(msg[s.phase],540,2063,32,680,mint)
-  return canvas
+  text(msg[s.phase],540,1926,32,680,mint)
+ }else{
+  const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[a+b+' gol',s.teams.flat().every(p=>p.assists!=null)?s.assists+' assist':'Assist incompleti',s.teams.flat().length+' giocatori']
+  text(footer.join('    ·    '),540,1735,36,610,muted)
  }
- const total=a+b
- const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[total+' gol',s.teams.flat().every(p=>p.assists!=null)?s.assists+' assist':'Assist incompleti',s.teams.flat().length+' giocatori']
- if(s.draft){
-  box(46,1704,344,64,32,'#3b3426')
-  text('DA CONFERMARE',218,1738,31,780,'#ffda93')
-  text(footer.join('  ·  '),1024,1738,32,590,muted,'right',610)
- }else text(footer.join('    ·    '),540,1735,36,610,muted)
  return canvas
 }
 

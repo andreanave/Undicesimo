@@ -1,5 +1,15 @@
 # Riprendere o migrare Undicesimo
 
+## Gestione della rosa · versione 29
+
+Migrazione aggiuntiva per PostgreSQL 15 o successivo. Non tocca le righe durante l’installazione. Presuppone gruppi, avvisi, inviti e fine gara già configurati.
+
+1. Controllare il progetto e l’assenza delle due funzioni `gestione_rosa(integer,text,text,text,bigint)` negli schemi `public` e `spogliatoio`. Verificare che esistano `calcetto`, `inviti_master`, `push_devices`, `inviti` e `master_in_campo`. Annotare revisione e conteggi della rosa, partite, collegamenti e inviti senza esportare dati privati.
+2. In locale eseguire `node --test --test-isolation=none *.test.mjs`, `node tools/check-gruppi.mjs` (PGlite), `node tools/check-identita.mjs` e `node tools/check-gruppi-ui.mjs`. Ripetere l’ultimo con `WEBKIT=1 SOLO_GESTIONE=1`. I test simulano anche un errore durante la creazione, l’annullamento della migrazione e il riscatto con un nuovo account.
+3. Applicare solo [gestione-rosa.sql](../gestione-rosa.sql). Verificare i permessi di esecuzione per authenticated, il rifiuto per anon, l’assenza di accesso del client allo schema privato e i conteggi invariati. Provare la sola lettura della lista. Mai scollegare un giocatore reale come test.
+4. Pubblicare il client dopo la verifica SQL. Controllare entrambi gli HTML, `app.js`, `store.js`, `prepartita.mjs`, `riepilogo.mjs` e `style.css` su Pages. Sulla PWA usare **Aggiorna app**. Verificare su iPhone la lettura del controllo prepartita, il permesso di notifica e la condivisione privata del file. La verifica del segnapunti fisico rimane separata.
+5. Se necessario ripubblicare il client v28 e applicare [il ritorno](../tools/ritorno-gestione-rosa.sql) nell’ambiente corretto. La procedura rimuove solo le funzioni v29. La v26 continua a gestire gli inviti emessi. Le operazioni già confermate dal master restano valide, senza ripristino automatico degli accessi revocati.
+
 ## Figurine e ruoli · versione 28
 
 Solo client. Nessuna migrazione e nessun ripristino di profili. Distribuire insieme i due HTML, il foglio di stile, `app.js` e `gruppi.mjs` con i riferimenti v28. Per tornare alla v27 ripubblicare i cinque file dal commit precedente e usare Aggiorna app. Non eseguire script SQL.

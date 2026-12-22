@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Controllo prepartita e recupero degli accessi · versione 29
+
+- Il master può ora recuperare l’accesso a una scheda dal telefono, con una conferma dedicata. Prima serviva intervenire manualmente sul database. Il vecchio account Auth rimane, quindi il giocatore sceglie un nuovo nome utente. La protezione del master e dei profili condivisi prevale sulla richiesta di scollegamento.
+- La panoramica mostra al master un controllo delle presenze, delle formazioni e degli accessi utili al voto. I giocatori presenti trovano un collegamento facoltativo agli avvisi.
+- Il PNG verticale evidenzia risultato, punti, MVP e stato dei bonus. Conserva le varianti con solo esito, bozza e simulazione. Regole di voto e calcolo dei punti invariati.
+- Verifiche con dati fittizi in Node, PGlite, Chromium e WebKit. Restano le prove su iPhone con la PWA installata, il recapito reale della notifica e la condivisione su WhatsApp. [Rilascio, prove e ritorno](docs/CONTINUITA.md#gestione-della-rosa--versione-29).
+
 ## Nome sulla maglia e ruoli · versione 28
 
 - Con un soprannome impostato, la figurina mostrava il nome della rosa al posto del ruolo. Ora la fascia evidenzia il nome sulla maglia, con il nome pubblico della rosa come riserva. La riga sotto mostra sempre il ruolo preferito o «Ruolo da definire». Il nome utente resta nel flusso di accesso.

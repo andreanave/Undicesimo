@@ -1,13 +1,14 @@
+import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
 import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=19'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=27'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=29'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=27'
-import {finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=27'
+import {finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=29'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -303,6 +304,7 @@ function dashboard(){
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
  <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+(me==='bench'?'In riserva':me!=='yes'&&(count>=m.size||reserves().length)?'Riserva':'Ci sono'),['yes','bench'].includes(me)?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
+ ${preGameTools()}
  ${finalCard()}
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
@@ -1651,6 +1653,70 @@ function addMember(){
  },'Conferma assegnazione')
 }
 
+const noticeKey=()=>['avvisi-v29',s.club,s.me].join('-')
+function noticeHidden(){
+ try{return localStorage.getItem(noticeKey())==='hidden'}catch{return false}
+}
+function hideNotice(){
+ try{localStorage.setItem(noticeKey(),'hidden')}catch{}
+ main.querySelector('.notice-tip')?.remove()
+}
+function preGameTools(){
+ if(local||!s.club||m.done||mid!==s.data.active)return ''
+ if(s.admin)return btn('preflight',icon('check',20)+'Controllo prepartita'+icon('right',16),'wide preflight')
+ if(!s.me||answer(s.me)!=='yes'||noticeHidden()||s.final?.phase==='open'||window.Notification?.permission==='denied')return ''
+ return '<div class="notice-tip">'+btn('devices',icon('clock',20)+'<span>Notifiche della partita<em>Squadre e apertura del voto</em></span>'+icon('right',16),'notice-open')+
+  '<button type="button" class="plain" data-act="hide-notice" aria-label="Nascondi suggerimento">'+icon('x')+'</button></div>'
+}
+async function preflight(){
+ if(!s.admin||!s.club||!m||m.done||mid!==s.data.active)return
+ const key=mid
+ open('Controllo prepartita','<p role="status">Verifica delle presenze…</p>')
+ const form=dialog.querySelector('form')
+ const list=await invitations()
+ if(!form.isConnected||!dialog.open)return
+ if(!list.active)return open('Controllo prepartita','<p>Controllo degli accessi non disponibile.</p>'+btn('invites','Invita giocatori','wide'))
+ if(key!==mid||m.done||list.revision!==s.revision)throw Error('Partita cambiata. Riapri il controllo.')
+ const r=preMatch(m,P,s.responses[mid],list,s.final?.key===key?s.final:null)
+ const line=(ok,key,value)=>'<div class="check-line"><span class="'+(ok?'good':'wait')+'">'+icon(ok?'check':'clock',17)+'</span><span>'+key+'</span><strong>'+esc(value)+'</strong></div>'
+ const total=r.present.length
+ const missing=r.missing.map(id=>'<div class="person">'+avatar(P[id])+'<span class="who">'+name(id)+'<em>'+inviteState(id,list)+'</em></span></div>').join('')
+ open('Controllo prepartita','<div class="club-card"><span class="kicker">'+esc(clubName())+'</span><strong>'+date(m)+'</strong>'+esc(m.time)+' · '+esc(m.place)+'</div>'+
+  '<div class="checks">'+line(total===m.size,'Presenze',total+' / '+m.size)+line(r.lineup==='Ufficiali','Squadre',r.lineup)+
+  line(total>0&&r.eligible.length===total,'Account attivi',r.eligible.length+' / '+total)+line(r.ready,'Voto',r.vote)+'</div>'+
+  (m.size===10?'<p class="hint">Per aprire il voto basta che 5 dei 10 in campo abbiano completato l’accesso.</p>':'')+
+  (missing?'<h3>Accessi da completare</h3>'+missing+btn('invites','Gestisci inviti e accessi','primary wide'):total?'<p class="hint">Tutti i presenti hanno un account attivo.</p>':'')+
+  (r.lineup!=='Ufficiali'?btn('check-lineup',total===m.size?'Prepara le squadre':'Controlla le presenze','wide'):'')+
+  (r.official?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''))
+}
+function managePlayer(id,list){
+ if(!s.admin||!P[id]||!list.linked.includes(id))return
+ const label=name(id)
+ const summary='<div class="club-card"><span class="kicker">'+esc(clubName())+'</span><strong>'+label+'</strong>'+inviteState(id,list)+'</div>'
+ const actions=list.protected.includes(id)?'<p>Accesso protetto. Per gli account collegati al master, sospesi o presenti in più gruppi serve una verifica separata.</p>':
+  '<p>Se il giocatore ha perso l’accesso, crea un nuovo invito per la stessa figurina.</p>'+
+  btn('recover-link',icon('link')+'Rigenera invito','primary wide')+btn('remove-link','Scollega soltanto','wide danger')
+ open('Gestisci accesso',back('invites','Inviti e accessi')+summary+actions)
+ const ask=recover=>{
+  const action=recover?'recupera':'scollega'
+  open(recover?'Rigenerare l’invito?':'Scollegare il giocatore?',summary+
+   '<p>Il vecchio account di '+label+' perderà subito l’accesso a questo gruppo e i relativi avvisi. Figurina, presenze, voti e punti restano.</p>'+
+   (recover?'<p>Condividi il link solo con il giocatore. Dovrà scegliere un nome utente diverso e una nuova password.</p>':'<p>Per rientrare servirà un nuovo invito.</p>')+
+   '<label class="verify-access"><input type="checkbox" required>Ho verificato la scheda di '+label+'</label>'+
+   btn('invites','Annulla','wide'),async()=>{
+    const form=dialog.querySelector('form')
+    if(!s.admin||s.revision!==list.revision)throw Error('Rosa cambiata. Riapri la lista.')
+    const result=await invitations(action,id,list.revision)
+    if(!form.isConnected||!dialog.open)return
+    if(recover)showInvitation(id,result,true)
+    else{toast('Accesso scollegato');await inviteList()}
+   },recover?'Scollega e crea invito':'Conferma scollegamento')
+ }
+ const handler=(key,recover)=>{const b=dialog.querySelector('[data-act="'+key+'"]');if(b)b.onclick=()=>ask(recover)}
+ handler('recover-link',true)
+ handler('remove-link',false)
+}
+
 async function devices(){
  if(!s.me||local)return
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
@@ -1668,6 +1734,7 @@ async function devices(){
   const {enabled,key}=await alerts('state',{device:subscription})
   if(!status.isConnected||!dialog.open)return
   const on=!!(enabled&&subscription)
+  if(on)hideNotice()
   open('Notifiche della partita',header+
    '<h3>'+esc(clubName())+'</h3><p>Ricevi su questo dispositivo gli avvisi del master per le squadre ufficiali e il voto delle gare in cui giochi.</p>'+
    '<p class="hint">Il servizio push del dispositivo recapita gli avvisi. Undicesimo conserva l’iscrizione in Supabase. Disattivala prima di uscire se condividi il dispositivo. Gli avvisi sulla schermata di blocco non includono i nomi.</p>'+
@@ -1679,6 +1746,7 @@ async function devices(){
     }
     const result=await alerts(on?'off':'on',{device:subscription})
     if(result.enabled===on)throw Error('Riapri le notifiche e riprova.')
+    hideNotice()
     toast(on?'Avvisi disattivati per il gruppo':'Avvisi attivi per il gruppo')
    },on?'Disattiva su questo dispositivo':'Attiva su questo dispositivo')
  }catch{status.textContent='Impossibile controllare le notifiche. Riprova dall’app installata.'}
@@ -1701,7 +1769,8 @@ async function inviteList(){
  if(!s.admin||!s.club||local)return
  open('Invita giocatori',back('account')+'<p role="status">Controllo le schede…</p>')
  const form=dialog.querySelector('form')
- const {linked,pending}=await invitations()
+ const list=await invitations()
+ const {linked,pending}=list
  if(!form.isConnected||!dialog.open)return
  const current=s.data.active
  const playing=new Set(M[current]&&!M[current].done?Object.keys(P).filter(id=>s.responses?.[current]?.[id]==='yes'):[])
@@ -1709,17 +1778,23 @@ async function inviteList(){
   Number(playing.has(b))-Number(playing.has(a))||Number(!!pending[a])-Number(!!pending[b])||P[a].name.localeCompare(P[b].name,'it'))
  const rows=free.map((id,i)=>{
   const date=pending[id]
-  const label=!date?'Da invitare':new Date(date)<=new Date()?'Link scaduto':'Scade il '+expiry(date)
+  const label=inviteState(id,list)==='Invito valido'?'Scade il '+expiry(date):inviteState(id,list)
   return '<button class="person" type="button" data-choice="'+i+'">'+avatar(P[id])+
    '<span class="who">'+name(id)+'<em>'+label+'</em></span>'+icon('right',18)+'</button>'
  })
  const count=free.filter(id=>playing.has(id)).length
- open('Invita giocatori',back('account')+'<div class="club-card"><strong>'+esc(clubName())+'</strong>'+
+ const connected=linked.filter(id=>P[id]).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))
+ const accounts=connected.map((id,i)=>'<button type="button" class="person" data-linked="'+i+'">'+avatar(P[id])+'<span class="who">'+name(id)+'<em>'+inviteState(id,list)+'</em></span>'+icon(list.protected?.includes(id)?'lock':'right',18)+'</button>').join('')
+ open('Inviti e accessi',back('account')+'<div class="club-card"><strong>'+esc(clubName())+'</strong>'+
   'Schede collegate · '+linked.length+' su '+(free.length+linked.length)+'</div>'+
+  (connected.length&&list.active?'<details class="linked-list"><summary>Gestisci accessi · '+connected.length+'</summary><p class="hint">Tocca un nome per rigenerare un invito o scollegare il giocatore.</p>'+accounts+'</details>':'')+
   (free.length?'<p>Scegli una scheda. Se la persona gioca già in un tuo altro gruppo, assegnala da Gruppi con il suo account.</p>':'<p>Tutta la rosa è collegata.</p>')+
   (count?'<h3>Presenti · '+count+'</h3>'+rows.slice(0,count).join(''):'')+
   (free.length>count?'<h3>'+(count?'Altri giocatori':'Giocatori')+'</h3>'+rows.slice(count).join(''):'')+
-  (linked.length?'<details><summary>Schede collegate · '+linked.length+'</summary><p>'+linked.filter(id=>P[id]).map(name).join(' · ')+'</p></details>':''))
+  (linked.length&&!list.active?'<details><summary>Schede collegate · '+linked.length+'</summary><p>'+linked.filter(id=>P[id]).map(name).join(' · ')+'</p></details>':''))
+ for(const button of dialog.querySelectorAll('[data-linked]')){
+  button.onclick=()=>managePlayer(connected[button.dataset.linked],list)
+ }
  for(const button of dialog.querySelectorAll('[data-choice]')){
   const id=free[button.dataset.choice]
   button.onclick=()=>confirmInvite(id,pending[id]??null)
@@ -1750,8 +1825,8 @@ function confirmInvite(id,previous){
   finally{buttons.forEach(b=>b.disabled=false)}
  }
 }
-function showInvitation(id,{url,until}){
- const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! Apri il link e scegli nome utente e password per entrare nella squadra.\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
+function showInvitation(id,{url,until},recovery=false){
+ const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! '+(recovery?'Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.':'Apri il link e scegli nome utente e password per entrare nella squadra.')+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
  open('Invito per '+name(id),back('invites','Lista inviti')+
   '<p>Condividi solo nella chat privata. Dopo la chiusura potrai sostituire il link.</p>'+
   '<textarea aria-label="Messaggio privato" rows="6" readonly>'+esc(text)+'</textarea>'+
@@ -1772,7 +1847,7 @@ function account(){
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
  ${s.admin&&s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):''}
- ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori','primary wide'):''}
+ ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
  ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
@@ -1836,6 +1911,12 @@ async function run(action,id){
    await saveProfile(id,{face:null})
    toast('Avatar rimosso')
   },'Rimuovi avatar')
+ case 'preflight':return preflight()
+ case 'check-lineup':
+  dialog.close()
+  if(present().length===m.size)return teamPreview()
+  return run('answers')
+ case 'hide-notice':return hideNotice()
  case 'invites':return inviteList()
  case 'account':return account()
  case 'update-app':return updateApp()

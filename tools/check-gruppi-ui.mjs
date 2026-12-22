@@ -62,13 +62,28 @@ try{
   anonymous=false
   return {data:{code:'ok'}}
  })
+ // Stato di prova separato dal percorso classico di registrazione.
+ let manage=false
+ const recoveries=[]
+ await page.exposeFunction('manageRpc',({gid,azione,pid,impronta_link,versione})=>{
+  if(!manage)return {error:{code:'PGRST202'}}
+  assert.equal(gid,2)
+  if(azione==='lista')return {data:{active:ids.slice(0,7),linked:ids.slice(0,8),protected:['x0'],revision:4,
+   pending:{x8:'2040-01-02T03:04:00Z'},exhausted:[]}}
+  assert.equal(versione,4)
+  assert.equal(pid,'x1')
+  if(azione==='recupera')assert.match(impronta_link,/^[0-9a-f]{64}$/)
+  else assert.equal(impronta_link,null)
+  recoveries.push(azione)
+  return {data:{until:'2040-01-02T03:04:00Z'}}
+ })
  await page.route(/^https?:/,async route=>{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     auth:{getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='fine_gara'?window.finalRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    rpc:(key,args)=>key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -104,6 +119,73 @@ try{
   state.data.matches.game={...game,...payload.report,surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ manage=true
+ Object.assign(state,{admin:true,me:null})
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844})
+  await page.goto(path+'&controllo='+width)
+  await act('preflight')
+  await page.locator('.checks').waitFor()
+  const check=await page.locator('.checks').innerText()
+  assert.match(check,/7 \/ 10/)
+  assert.match(check,/21:30/)
+  assert.match(await page.locator('dialog').innerText(),/Da invitare/)
+  await capture('prepartita',width)
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="0"]').click()
+  assert.equal(await page.locator('[data-act=recover-link]').count(),0)
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await capture('accessi',width)
+  await page.locator('[data-linked="1"]').click()
+  await act('recover-link')
+  await capture('recupero',width)
+  await page.locator('dialog .primary').click()
+  assert.deepEqual(recoveries,[])
+  await act('close')
+ }
+ for(const op of ['remove-link','recover-link']){
+  await act('account')
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="1"]').click()
+  await act(op)
+  await page.locator('.verify-access input').check()
+  await page.locator('dialog .primary').evaluate(button=>{button.click();button.click()})
+  if(op==='recover-link'){
+   const message=await page.locator('dialog textarea').inputValue()
+   assert.match(message,/Esci e continua/)
+   assert.match(message,/gruppo=2#invito\/[0-9a-f]{64}/)
+  }else await page.locator('.linked-list').waitFor()
+  await act('close')
+ }
+ assert.deepEqual(recoveries,['scollega','recupera'])
+ Object.assign(state,{admin:false,me:'x0'})
+ await page.addInitScript(()=>{
+  if(location.search.includes('avvisi='))
+   Object.defineProperty(window,'Notification',{configurable:true,value:{permission:location.search.includes('avvisi=0')?'denied':'default'}})
+ })
+ await page.goto(path+'&avvisi=0')
+ await page.locator('.hero').waitFor()
+ assert.equal(await page.locator('.notice-tip').count(),0)
+ await page.goto(path+'&avvisi=1')
+ await page.locator('.notice-tip').waitFor()
+ assert.equal(await page.locator('[data-act=preflight]').count(),0)
+ await capture('suggerimento',430)
+ await act('hide-notice')
+ await page.reload()
+ await page.locator('.hero').waitFor()
+ assert.equal(await page.locator('.notice-tip').count(),0)
+ await page.evaluate(()=>localStorage.clear())
+ assert.deepEqual(writes,[])
+ assert.deepEqual(errors,[])
+ manage=false
+ console.log('OK prepartita, accessi protetti, recupero, conferma e suggerimento notifiche')
+ if(process.env.SOLO_GESTIONE){
+  await browser.close()
+  process.exit(0)
+ }
  // Figurine con preferenza, senza preferenza e con soprannome identico al nome della rosa.
  const savePlayers=structuredClone(players)
  const saveMatches=structuredClone(state.data.matches)
@@ -488,13 +570,17 @@ try{
   if(op==='on'||op==='off')enabled=op==='on'
   return {data:{enabled,key:'YWJj'}}
  })
- await page.reload()
+ // Torna dalla pagina #giocatori alla gara, dove compare il suggerimento.
+ await page.goto(path+'&notifiche=1')
+ await page.locator('.notice-tip').waitFor()
+ assert.deepEqual(calls,[])
  for(const label of ['Attiva','Disattiva']){
-  await act('account')
+  if(label==='Disattiva')await act('account')
   await act('devices')
   await page.getByText(label+' su questo dispositivo',{exact:true}).click()
   await page.locator('dialog').waitFor({state:'hidden'})
  }
+ assert.equal(await page.locator('.notice-tip').count(),0)
  assert.deepEqual(calls,[[2,'state'],[2,'on'],[2,'state'],[2,'off']])
  await page.goto(base+'?gruppo=3')
  await page.getByText('Apri il mio gruppo').click()
