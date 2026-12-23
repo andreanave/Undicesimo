@@ -75,7 +75,7 @@ async function change(action,payload){
 export async function connect(render,fail){
  refresh=render
  if(local){
-  if(/^#(attiva|invito)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
+  if(/^#(attiva|invito|recupero)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
@@ -83,7 +83,7 @@ export async function connect(render,fail){
  const {data,error}=await db.auth.getSession()
  if(error)throw error
  if(!data.session){state.gate='login';return render()}
- if(/^#(attiva|invito)\//.test(location.hash)){state.gate='session';return render()}
+ if(/^#(attiva|invito|recupero)\//.test(location.hash)){state.gate='session';return render()}
  await load()
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
@@ -144,7 +144,7 @@ export async function renameLogin(value,current){
  return next
 }
 export async function logout(){
- if(selected&&!/^#(attiva|invito)\//.test(location.hash))history.replaceState(null,'',location.pathname)
+ if(selected&&!/^#(attiva|invito|recupero|vota)\//.test(location.hash))history.replaceState(null,'',location.pathname)
  const {error}=await db.auth.signOut({scope:'local'})
  if(error)throw Error('Uscita non riuscita.')
  location.reload()
@@ -286,13 +286,16 @@ export async function alerts(op,fields={}){
  return data
 }
 
+async function tokenDigest(token){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
+  n=>n.toString(16).padStart(2,'0')).join('')
+}
 export async function invitations(azione='lista',pid=null,precedente=null){
  if(local||!state.admin||!state.club)throw Error('Solo il master può gestire gli inviti.')
  const gid=state.club
  const recovery=['recupera','scollega'].includes(azione)
  const token=azione==='crea'||azione==='recupera'?inviteToken():null
- const digest=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
-  n=>n.toString(16).padStart(2,'0')).join(''):null
+ const digest=token?await tokenDigest(token):null
  const params={gid,azione,pid,impronta_link:digest,versione:recovery?precedente:null}
  let result=azione==='lista'||recovery?await db.rpc('gestione_rosa',params):null
  // Prima del rilascio SQL o dopo il ritorno alla v28 resta disponibile la lista classica.
@@ -309,6 +312,46 @@ export async function invitations(azione='lista',pid=null,precedente=null){
  url.searchParams.set('gruppo',gid)
  url.hash='invito/'+token
  return {url:url.href,until:recovery?data.until:data}
+}
+export async function passwordLink(pid,versione,current){
+ if(local||state.gate||!state.admin||!state.club||versione!==state.revision)
+  throw Error('Riapri la lista del gruppo.')
+ const gid=state.club
+ const create=current!==undefined
+ if(create){
+  const {data,error}=await db.auth.getUser()
+  if(error||!data?.user?.email||data.user.id!==state.uid)throw Error('Accedi di nuovo come master.')
+  await verifyCurrent(data.user,current)
+ }
+ const token=create?inviteToken():null
+ const digest=token?await tokenDigest(token):null
+ if(state.club!==gid||versione!==state.revision)throw Error('Riapri la lista del gruppo.')
+ const {data,error}=await db.rpc('recupero_master',{gid,pid,azione:create?'crea':'revoca',impronta_link:digest,versione})
+ if(error||gid!==state.club)throw Error(error?.code==='P0001'?error.message:'Recupero non disponibile. Riapri la lista e riprova.')
+ if(!create)return
+ const url=new URL('./gruppo.html',location.href)
+ url.searchParams.set('gruppo',gid)
+ url.hash='recupero/'+token
+ return {...data,url:url.href}
+}
+
+export async function resetFromLink(token,username,password,confirm){
+ if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Riapri il link privato.')
+ loginId(username)
+ checkPassword(password,confirm)
+ const {data,error}=await db.functions.invoke('recupera-password',{body:{token,username,password}})
+ if(error||data?.code!=='ok'){
+  const info=await error?.context?.json?.().catch(()=>null)
+  if(info?.code==='weak')throw Error('Controlla i requisiti della password e riprova.')
+  throw Error(info?.code==='invalid'?'Nome o link non valido. Chiedi un nuovo link al master.':
+   'Cambio non confermato. Prova ad accedere con la nuova password. Se necessario chiedi un nuovo link.')
+ }
+ history.replaceState(null,'',location.pathname+location.search)
+ try{await login(username,password)}
+ catch{
+  refresh()
+  throw Error('Password aggiornata. Accedi con il tuo nome utente e la nuova password.')
+ }
 }
 export async function registerInvite(token,username,password,confirm){
  if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Link incompleto. Riapri il messaggio privato.')

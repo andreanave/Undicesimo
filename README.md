@@ -8,6 +8,10 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 
 Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) installato, il master può scegliere **Account → Invita giocatori** e condividere un link privato per scheda. [Istruzioni per gli inviti](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo).
 
+## In preparazione · versione 30
+
+Il [recupero password](docs/ACCESSI.md#recuperare-un-accesso) mantiene nome utente e scheda. Sviluppo locale, da distribuire dopo la chiusura del sondaggio in corso seguendo la [procedura di rilascio](docs/CONTINUITA.md#recupero-password--versione-30). In v29 «Rigenera invito» sostituisce l’account.
+
 ## Prima di scendere in campo · versione 29
 
 - Come master apri **Panoramica → Controllo prepartita**. Verifica presenze, stato delle squadre e quanti presenti possono votare. Dalla lista puoi passare alla gestione degli inviti.

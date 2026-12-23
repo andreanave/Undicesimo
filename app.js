@@ -8,7 +8,7 @@ import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,ou
 import {matchSummary,showSummary} from './riepilogo.mjs?v=29'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=27'
-import {finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=29'
+import {passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=30'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=24'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -136,21 +136,22 @@ function passwordDialog(){
  observePassword(form)
  dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
-function inviteSignup(){
- const token=location.hash.slice('#invito/'.length)
- const entry='<a class="button wide" href="'+esc(location.pathname)+'">Accedi con un account esistente</a>'
+function inviteSignup(reset=false){
+ const token=location.hash.slice(reset?'#recupero/'.length:'#invito/'.length)
+ const entry='<a class="button wide" href="'+esc(location.pathname+location.search)+'">Accedi con un account esistente</a>'
  if(!/^[a-f0-9]{64}$/.test(token)){
   main.innerHTML='<section class="gate"><h2>Link incompleto</h2><p>Apri il link intero dal messaggio privato.</p>'+entry+'</section>'
   return
  }
  main.innerHTML=`<section class="signin invite-signup"><form>
+ ${reset?'<div class="kicker">Recupero accesso</div><h1>Reimposta password</h1><p>Inserisci il nome utente ricevuto dal master. Mantieni la stessa figurina e i voti della partita.</p>':`
  <div class="kicker">Invito personale · 1 di 3</div>
  <h1>Entra in squadra</h1>
- <p>Crei il tuo accesso. Poi scegli la maglia e personalizzi l’avatar.</p>
+ <p>Crei il tuo accesso. Poi scegli la maglia e personalizzi l’avatar.</p>`}
  <label>Nome utente<input name="username" autocomplete="username" minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
  ${newPasswordFields()}
  <p class="warn" role="alert"></p>
- <button class="primary wide">Crea account e continua</button>
+ <button class="primary wide">${reset?'Salva password e accedi':'Crea account e continua'}</button>
  ${entry}</form></section>`
  const form=$('.signin form')
  observePassword(form)
@@ -160,7 +161,7 @@ function inviteSignup(){
   if(submit.disabled)return
   submit.disabled=true
   const {username,password,confirm}=Object.fromEntries(new FormData(form))
-  try{await registerInvite(token,username,password,confirm)}
+  try{await (reset?resetFromLink:registerInvite)(token,username,password,confirm)}
   catch(err){
    main.querySelector('[role=alert]').textContent=err.message
    submit.disabled=false
@@ -170,11 +171,12 @@ function inviteSignup(){
 function accessScreen(){
  dialog.close()
  if(s.gate==='loading')return
+ if(s.gate==='login'&&location.hash.startsWith('#recupero/'))return inviteSignup(true)
  if(s.gate==='login'&&location.hash.startsWith('#invito/'))return inviteSignup()
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
-  main.innerHTML=`<section class="gate"><h2>Hai già un account aperto</h2><p>Esci da questa sessione per usare il link di attivazione.</p>${btn('logout','Esci e continua','wide primary')}</section>`
+  main.innerHTML=`<section class="gate"><h2>Hai già un account aperto</h2><p>Esci da questa sessione per usare il link privato.</p>${btn('logout','Esci e continua','wide primary')}</section>`
   return
  }
  if(s.gate==='setup'){
@@ -183,7 +185,7 @@ function accessScreen(){
  }
  if(s.gate==='blocked'){
   if(new URLSearchParams(location.search).has('gruppo')){
-   main.innerHTML=`<section class="gate"><h2>Gruppo non disponibile</h2><p>Verifica il link o chiedi al master di collegarti a questo gruppo.</p><a class="button wide primary" href="${esc(location.pathname)}">Apri il mio gruppo</a>${btn('logout','Esci','wide')}</section>`
+   main.innerHTML=`<section class="gate"><h2>Gruppo non disponibile</h2><p>${location.hash.startsWith('#vota/')?'Se hai cambiato account, esci e accedi con le nuove credenziali per tornare al voto.':'Verifica il link o chiedi al master di collegarti a questo gruppo.'}</p><a class="button wide primary" href="${esc(location.pathname)}">Apri il mio gruppo</a>${btn('logout','Esci','wide')}</section>`
    return
   }
   main.innerHTML=`<section class="gate"><h2>Account da collegare</h2><p>Chiedi al master di controllare il tuo account.</p>${btn('logout','Esci','wide')}</section>`
@@ -198,7 +200,7 @@ function accessScreen(){
  <div class="password-hint" id="password-hint">${token?'Al prossimo passaggio scegli la password personale. ':''}${passwordHint}</div>`}
  <p class="warn" role="alert"></p>
  <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}${icon('arrow',20)}</button>
- ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master.'}</p>`}
+ ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master. Se hai perso la password chiedigli un link di recupero.'}</p>`}
  </form></section>`
  const form=$('.signin form')
  if(first)observePassword(form)
@@ -1680,7 +1682,7 @@ async function preflight(){
  const r=preMatch(m,P,s.responses[mid],list,s.final?.key===key?s.final:null)
  const line=(ok,key,value)=>'<div class="check-line"><span class="'+(ok?'good':'wait')+'">'+icon(ok?'check':'clock',17)+'</span><span>'+key+'</span><strong>'+esc(value)+'</strong></div>'
  const total=r.present.length
- const missing=r.missing.map(id=>'<div class="person">'+avatar(P[id])+'<span class="who">'+name(id)+'<em>'+inviteState(id,list)+'</em></span></div>').join('')
+ const missing=r.missing.map(id=>'<div class="person">'+avatar(P[id])+'<span class="who">'+accessLabel(id)+'<em>'+inviteState(id,list)+'</em></span></div>').join('')
  open('Controllo prepartita','<div class="club-card"><span class="kicker">'+esc(clubName())+'</span><strong>'+date(m)+'</strong>'+esc(m.time)+' · '+esc(m.place)+'</div>'+
   '<div class="checks">'+line(total===m.size,'Presenze',total+' / '+m.size)+line(r.lineup==='Ufficiali','Squadre',r.lineup)+
   line(total>0&&r.eligible.length===total,'Account attivi',r.eligible.length+' / '+total)+line(r.ready,'Voto',r.vote)+'</div>'+
@@ -1689,13 +1691,19 @@ async function preflight(){
   (r.lineup!=='Ufficiali'?btn('check-lineup',total===m.size?'Prepara le squadre':'Controlla le presenze','wide'):'')+
   (r.official?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''))
 }
+function accessLabel(id){
+ const shirt=shirtName(P[id])
+ return name(id)+(shirt!==P[id].name?' · '+esc(shirt):'')
+}
 function managePlayer(id,list){
  if(!s.admin||!P[id]||!list.linked.includes(id))return
- const label=name(id)
+ const label=accessLabel(id)
  const summary='<div class="club-card"><span class="kicker">'+esc(clubName())+'</span><strong>'+label+'</strong>'+inviteState(id,list)+'</div>'
  const actions=list.protected.includes(id)?'<p>Accesso protetto. Per gli account collegati al master, sospesi o presenti in più gruppi serve una verifica separata.</p>':
-  '<p>Se il giocatore ha perso l’accesso, crea un nuovo invito per la stessa figurina.</p>'+
-  btn('recover-link',icon('link')+'Rigenera invito','primary wide')+btn('remove-link','Scollega soltanto','wide danger')
+  (list.active.includes(id)?'<p>Per una password dimenticata mantieni lo stesso account, le presenze e i voti.</p>'+
+   btn('password-link',icon('lock')+'Recupera password','primary wide')+btn('password-revoke','Revoca link di recupero','wide'):'')+
+  '<details class="linked-list"><summary>Sostituisci o scollega account</summary><p>Queste azioni tolgono l’accesso al vecchio account.</p>'+
+  btn('recover-link',icon('link')+'Rigenera invito','wide')+btn('remove-link','Scollega soltanto','wide danger')+'</details>'
  open('Gestisci accesso',back('invites','Inviti e accessi')+summary+actions)
  const ask=recover=>{
   const action=recover?'recupera':'scollega'
@@ -1713,6 +1721,22 @@ function managePlayer(id,list){
    },recover?'Scollega e crea invito':'Conferma scollegamento')
  }
  const handler=(key,recover)=>{const b=dialog.querySelector('[data-act="'+key+'"]');if(b)b.onclick=()=>ask(recover)}
+ const reset=dialog.querySelector('[data-act=password-link]')
+ if(reset){
+  reset.onclick=()=>open('Recupera password',back('invites','Inviti e accessi')+summary+
+   '<p>Verifica il destinatario. Il nuovo link vale 30 minuti e sostituisce il precedente. Chi lo riceve può cambiare la password.</p>'+
+   '<label>La tua password di master<input type="password" name="current" autocomplete="current-password" required></label>',async f=>{
+    const form=dialog.querySelector('form')
+    form.elements.current.value=''
+    const result=await passwordLink(id,list.revision,f.current)
+    if(form.isConnected&&dialog.open)showInvitation(id,result,false,result.username)
+   },'Crea link privato')
+  dialog.querySelector('[data-act=password-revoke]').onclick=()=>open('Revoca il link?',back('invites','Inviti e accessi')+summary+
+   '<p>Il giocatore conserva l’accesso con la sua password.</p>',async()=>{
+    await passwordLink(id,list.revision)
+    toast('Nessun link di recupero attivo')
+   },'Revoca link')
+ }
  handler('recover-link',true)
  handler('remove-link',false)
 }
@@ -1784,10 +1808,10 @@ async function inviteList(){
  })
  const count=free.filter(id=>playing.has(id)).length
  const connected=linked.filter(id=>P[id]).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))
- const accounts=connected.map((id,i)=>'<button type="button" class="person" data-linked="'+i+'">'+avatar(P[id])+'<span class="who">'+name(id)+'<em>'+inviteState(id,list)+'</em></span>'+icon(list.protected?.includes(id)?'lock':'right',18)+'</button>').join('')
+ const accounts=connected.map((id,i)=>'<button type="button" class="person" data-linked="'+i+'">'+avatar(P[id])+'<span class="who">'+accessLabel(id)+'<em>'+inviteState(id,list)+'</em></span>'+icon(list.protected?.includes(id)?'lock':'right',18)+'</button>').join('')
  open('Inviti e accessi',back('account')+'<div class="club-card"><strong>'+esc(clubName())+'</strong>'+
   'Schede collegate · '+linked.length+' su '+(free.length+linked.length)+'</div>'+
-  (connected.length&&list.active?'<details class="linked-list"><summary>Gestisci accessi · '+connected.length+'</summary><p class="hint">Tocca un nome per rigenerare un invito o scollegare il giocatore.</p>'+accounts+'</details>':'')+
+  (connected.length&&list.active?'<details class="linked-list"><summary>Gestisci accessi · '+connected.length+'</summary><p class="hint">Scegli un giocatore per recuperare la password o gestire il suo accesso.</p>'+accounts+'</details>':'')+
   (free.length?'<p>Scegli una scheda. Se la persona gioca già in un tuo altro gruppo, assegnala da Gruppi con il suo account.</p>':'<p>Tutta la rosa è collegata.</p>')+
   (count?'<h3>Presenti · '+count+'</h3>'+rows.slice(0,count).join(''):'')+
   (free.length>count?'<h3>'+(count?'Altri giocatori':'Giocatori')+'</h3>'+rows.slice(count).join(''):'')+
@@ -1825,9 +1849,9 @@ function confirmInvite(id,previous){
   finally{buttons.forEach(b=>b.disabled=false)}
  }
 }
-function showInvitation(id,{url,until},recovery=false){
- const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! '+(recovery?'Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.':'Apri il link e scegli nome utente e password per entrare nella squadra.')+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
- open('Invito per '+name(id),back('invites','Lista inviti')+
+function showInvitation(id,{url,until},recovery=false,alias=null){
+ const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! '+(alias?'Il tuo nome utente è '+alias+'. Apri questo link per scegliere una nuova password. Se hai una sessione aperta, tocca «Esci e continua».':recovery?'Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.':'Apri il link e scegli nome utente e password per entrare nella squadra.')+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
+ open((alias?'Recupero per ':'Invito per ')+name(id),back('invites','Lista inviti')+
   '<p>Condividi solo nella chat privata. Dopo la chiusura potrai sostituire il link.</p>'+
   '<textarea aria-label="Messaggio privato" rows="6" readonly>'+esc(text)+'</textarea>'+
   (navigator.share?'<button type="button" class="primary wide" data-send>'+icon('whatsapp')+'Condividi in privato</button>':'')+

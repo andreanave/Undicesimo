@@ -64,6 +64,27 @@ try{
  })
  // Stato di prova separato dal percorso classico di registrazione.
  let manage=false
+ let resetHash,resetCalls=0
+ await page.exposeFunction('resetRpc',({gid,pid,azione,impronta_link,versione})=>{
+  assert.equal(gid,2)
+  assert.equal(pid,'x1')
+  assert.equal(versione,4)
+  if(azione==='revoca'){resetHash=null;return {data:true}}
+  assert.equal(azione,'crea')
+  assert.match(impronta_link,/^[0-9a-f]{64}$/)
+  resetHash=impronta_link
+  return {data:{username:'mare.2',until:'2040-01-02T03:04:00Z'}}
+ })
+ await page.exposeFunction('passwordReset',async({token,username,password})=>{
+  assert.equal(username,'mare.2')
+  assert.equal(password,'Rosa!10')
+  assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex'),resetHash)
+  resetCalls++
+  resetHash=null
+  anonymous=false
+  return {data:{code:'ok'}}
+ })
+ await page.exposeFunction('exitSession',()=>{anonymous=true;return {error:null}})
  const recoveries=[]
  await page.exposeFunction('manageRpc',({gid,azione,pid,impronta_link,versione})=>{
   if(!manage)return {error:{code:'PGRST202'}}
@@ -81,9 +102,9 @@ try{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
-    auth:{getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
-    functions:{invoke:(name,options)=>name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
+    functions:{invoke:(name,options)=>name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
+    rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -103,7 +124,7 @@ try{
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
   assert.equal(gid,2)
   assert.equal(gara,'game')
-  if(operazione==='stato')return {data:{phase,player:'x0',voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active:7}:{})}}
+  if(operazione==='stato')return {data:{phase,player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active:7}:{})}}
   if(operazione==='vota'){
    assert.equal(payload.player,undefined)
    assert.equal(payload.choices['mvp-a'],'x1')
@@ -139,6 +160,13 @@ try{
   await page.locator('.linked-list summary').click()
   await capture('accessi',width)
   await page.locator('[data-linked="1"]').click()
+  await capture('accesso-attivo',width)
+  await act('password-link')
+  await capture('password-master',width)
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="1"]').click()
+  await page.locator('.linked-list summary').click()
   await act('recover-link')
   await capture('recupero',width)
   await page.locator('dialog .primary').click()
@@ -150,6 +178,7 @@ try{
   await act('invites')
   await page.locator('.linked-list summary').click()
   await page.locator('[data-linked="1"]').click()
+  await page.locator('.linked-list summary').click()
   await act(op)
   await page.locator('.verify-access input').check()
   await page.locator('dialog .primary').evaluate(button=>{button.click();button.click()})
@@ -161,6 +190,53 @@ try{
   await act('close')
  }
  assert.deepEqual(recoveries,['scollega','recupera'])
+ const manageOne=async()=>{
+  await act('account')
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="1"]').click()
+ }
+ const issueLink=async()=>{
+  await manageOne()
+  await act('password-link')
+  await page.fill('dialog [name=current]','Master!8')
+  await page.locator('dialog .primary').click()
+  const message=await page.locator('dialog textarea').inputValue()
+  assert.match(message,/mare[.]2/)
+  assert.doesNotMatch(message,/Master!8/)
+  const link=message.match(/https:[^ ]+?gruppo=2#recupero\/[a-f0-9]{64}/)[0]
+  await act('close')
+  return link
+ }
+ await issueLink()
+ await manageOne()
+ await act('password-revoke')
+ await page.locator('dialog .primary').click()
+ await page.locator('dialog').waitFor({state:'hidden'})
+ assert.equal(resetHash,null)
+ const resetLink=await issueLink()
+ phase='open'
+ Object.assign(state,{admin:false,me:'x1'})
+ await page.goto(resetLink)
+ await act('logout')
+ await page.locator('.signin [name=username]').fill('mare.2')
+ await page.fill('[name=password]','Rosa!10')
+ await page.fill('[name=confirm]','Rosa!11')
+ await page.click('.signin .primary')
+ await page.locator('.signin [role=alert]:not(:empty)').waitFor()
+ assert.equal(resetCalls,0)
+ await page.fill('[name=confirm]','Rosa!10')
+ await capture('password-giocatore',430)
+ await page.click('.signin .primary')
+ await page.locator('dialog[data-ballot][open]').waitFor()
+ assert.equal(new URL(page.url()).hash,'')
+ assert.match(await page.locator('dialog .final-lead b').innerText(),/Ala 1 · Bianchi/)
+ assert.equal(await page.locator('dialog option[value=x1]').count(),0)
+ assert.equal(resetCalls,1)
+ assert.equal(submitted,0)
+ assert.deepEqual(recoveries,['scollega','recupera'])
+ phase='waiting'
+ console.log('OK link privato, revoca, nuova password, sessione aperta e ritorno al voto')
  Object.assign(state,{admin:false,me:'x0'})
  await page.addInitScript(()=>{
   if(location.search.includes('avvisi='))

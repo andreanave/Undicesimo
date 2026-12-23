@@ -30,6 +30,20 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 
 ### Recuperare un accesso
 
+#### Password dimenticata · versione 30 in preparazione
+
+La procedura sarà disponibile dopo l’aggiornamento del server e dell’app. Se la persona riesce ad accedere e cerca solo la votazione, inviale il link della gara. Se ha ancora aperto un altro account, può usare un pannello privato e le credenziali attuali.
+
+1. Verifica l’identità del destinatario su un canale conosciuto. Apri **Account → Invita giocatori e gestisci accessi → Gestisci accessi**. Controlla gruppo, nome in rosa e maglia.
+2. Scegli **Recupera password**, conferma la tua password di master nell’app e tocca **Crea link privato**. Solo i giocatori attivi di un singolo gruppo, senza protezioni, sono idonei.
+3. Il messaggio contiene nome utente, link e scadenza. Condividilo solo con la persona interessata. Chi riceve il messaggio può cambiare la password. In caso di errore usa subito **Revoca link di recupero**. La revoca vale per un link ancora inutilizzato.
+4. Entro 30 minuti il giocatore apre il link, tocca **Esci e continua** se richiesto, inserisce il nome utente indicato e sceglie e conferma la password. Al rientro trova la propria figurina. Se è in campo e la votazione è aperta, può inviare la scheda ancora mancante.
+5. Il link è monouso. Generarne un altro invalida quello precedente. Anche un nome utente errato al momento del riscatto può consumarlo. Se manca la conferma, prova prima il normale accesso con la nuova password e chiedi un altro link se necessario. Non inviare password in chat.
+
+#### Sostituire l’account · procedura disponibile dalla versione 29
+
+In v30 le azioni seguenti sono raccolte sotto **Sostituisci o scollega account**. Usale solo se intendi effettivamente revocare il vecchio collegamento.
+
 1. Verifica in privato l’identità della persona e il gruppo. Come master apri **Account → Invita giocatori e gestisci accessi**. Su una scheda libera usa **Crea link privato** o **Sostituisci link**.
 2. Se la persona ha già un account collegato, espandi **Gestisci accessi**, scegli il nome nella rosa e tocca **Rigenera invito**. Se è presente il lucchetto, serve una verifica separata. Il master in campo, gli account di altri gruppi e gli account sospesi sono protetti.
 3. Controlla di nuovo nome e gruppo, spunta la conferma e tocca **Scollega e crea invito**. L’opzione **Scollega soltanto** interrompe il collegamento senza creare un link. In entrambi i casi il vecchio account perde l’accesso al gruppo e i relativi avvisi. La sessione Auth può restare aperta. Al successivo controllo il server rifiuta l’accesso al gruppo.

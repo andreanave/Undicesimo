@@ -1,3 +1,7 @@
-# L'autenticazione di questa sola funzione usa l'invito privato, prima della creazione della sessione.
+# L'autenticazione della funzione inviti usa l'invito privato, prima della creazione della sessione.
 [functions.attiva-invito]
+verify_jwt = false
+
+# Il link monouso autorizza solo la scelta della password.
+[functions.recupera-password]
 verify_jwt = false

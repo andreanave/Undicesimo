@@ -1,5 +1,16 @@
 # Riprendere o migrare Undicesimo
 
+## Recupero password · versione 30
+
+Solo sviluppo locale. Attendere la chiusura del sondaggio prima di qualsiasi rilascio. Conservare il client v29 e una copia privata verificata dell’ambiente. La v30 aggiunge tabella privata, funzioni SQL ed Edge Function. Durante l’installazione non riscrive account, inviti, gruppi o urne.
+
+1. Ripetere le prove del punto 2 della v29 con Node 24 e `deno check supabase/functions/recupera-password/index.ts`. Il controllo gruppi include migrazione e ritorno in PGlite, ruoli, protezioni, scadenza, revoca, riuso, errore di Auth e sondaggio aperto. Auth e browser usano dati simulati.
+2. Provare prima su un progetto Supabase isolato già a v29. Controllare che la tabella e le funzioni v30 siano assenti. Annotare revisione, conteggi e impronte di gruppi e urne senza dati identificativi. Applicare solo la [migrazione v30](../supabase/migrations/20261223205824_recupero_password.sql). Verificare che i valori siano invariati, che la tabella sia vuota e inaccessibile ai client e che le RPC siano riservate rispettivamente ad authenticated e service_role.
+3. Distribuire `supabase functions deploy recupera-password --project-ref <progetto-di-prova>` dalla radice con la configurazione inclusa. L’endpoint precede il login, quindi la verifica JWT della sola funzione è disattivata. Il link privato autorizza il riscatto. Tenere le chiavi amministrative esclusivamente sul server. Evitare log di corpo, frammento o credenziali.
+4. Con due account di prova verificare la conferma recente del master in Auth, la condivisione privata su iPhone, la revoca, la sostituzione, la scelta della password, il rifiuto della precedente e il ritorno alla stessa scheda in una gara aperta. Provare un solo invio e l’impossibilità di ripeterlo. Verificare il ritorno alla v29. Nessuna prova con giocatori reali.
+5. Dopo le verifiche e a sondaggio concluso, ripetere sul progetto corretto i controlli, la migrazione e la distribuzione della funzione. Pubblicare per ultimi `index.html`, `gruppo.html`, `app.js` e `store.js`. Controllare i riferimenti v30 su Pages e la PWA aggiornata. Apple Watch resta separato.
+6. Per tornare alla v29 disattivare la funzione di recupero, ripubblicare il client precedente e applicare [il ritorno SQL](../tools/ritorno-recupero-password.sql). Verificare le impronte e i permessi della v29. Il ritorno revoca i link in sospeso. Le password già scelte restano valide.
+
 ## Gestione della rosa · versione 29
 
 Migrazione aggiuntiva per PostgreSQL 15 o successivo. Non tocca le righe durante l’installazione. Presuppone gruppi, avvisi, inviti e fine gara già configurati.

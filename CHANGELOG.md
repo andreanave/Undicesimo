@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Recupero password · versione 30 in locale
+
+- Per evitare un secondo account dopo una password dimenticata, il master conferma la propria password e ottiene nome utente e link privato revocabile, valido una volta per 30 minuti. Il giocatore sceglie la nuova password. La sostituzione del vecchio account resta distinta.
+- Il master può distinguere nome in rosa e nome sulla maglia. Se un link di voto trova una vecchia sessione, l’uscita conserva gruppo e gara. Invariati anonimato e punteggi.
+- Prove con dati fittizi in Node, PGlite, Chromium e WebKit. API Auth simulata. Da verificare in un ambiente Supabase di prova e su iPhone. Nessuna distribuzione durante le votazioni. [Passaggi e ritorno](docs/CONTINUITA.md#recupero-password--versione-30).
+
 ## Controllo prepartita e recupero degli accessi · versione 29
 
 - Il master può ora recuperare l’accesso a una scheda dal telefono, con una conferma dedicata. Prima serviva intervenire manualmente sul database. Il vecchio account Auth rimane, quindi il giocatore sceglie un nuovo nome utente. La protezione del master e dei profili condivisi prevale sulla richiesta di scollegamento.

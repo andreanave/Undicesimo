@@ -2,6 +2,13 @@
 
 Questo documento descrive il comportamento attuale. Le regole di calcolo valgono anche per una riscrittura in un altro linguaggio. Il [caso di prova](esempio.json) contiene solo dati inventati.
 
+## Recupero password · versione 30 in preparazione
+
+- Per creare un link servono master attivo, revisione corrente e conferma con password negli ultimi cinque minuti secondo il token Auth. La revoca richiede master e revisione. Il nome utente appare solo nel messaggio privato del singolo recupero, mai nella rosa.
+- Un solo link per gruppo e scheda. Il client genera 32 byte casuali, invia l’impronta SHA-256 alla funzione `recupero_master` e mette il segreto esadecimale nel frammento `#recupero/…`. Il server conserva l’impronta, il termine di 30 minuti, le identità vincolate e un indicatore della versione delle credenziali. Il link non apre una sessione. La semplice visualizzazione non lo consuma.
+- L’Edge Function `recupera-password` riceve soltanto token, nome utente e nuova password. Valida formato e regole del modulo, usa `consuma_recupero` con privilegi server e modifica solo la password dell’UID restituito tramite l’API amministrativa Auth. Il riscatto elimina il record una sola volta e ricontrolla proprietario, giocatore, nome, versione delle credenziali, stato attivo e scadenza. Escludere master, giocatore collegato al master, account condivisi tra gruppi, sospesi o con invito pendente. Se Auth fallisce dopo il consumo serve un nuovo link.
+- Dopo la conferma il client rimuove il frammento e usa il normale accesso. Restano invariati identità, presenze, figurina, storico e voto per gruppo, gara e scheda. L’uscita da una vecchia sessione conserva la destinazione del link di voto. Esempio con la scheda 8 di Aurora e un sondaggio aperto. Chi ha già inviato resta conteggiato una volta. Chi non ha votato può ancora farlo fino alla chiusura.
+
 ## Identità visiva e avvio
 
 - Lo [stemma vettoriale](../logo.svg) riproduce la U con campo, pallone e bordo chiaro. Usarlo da solo nelle icone e sulle maglie. Affiancare il nome come testo nell’intestazione e nel PNG della gara. Sfondo blu notte `#0c1220`, superfici `#141e30`, testi `#f7faff`, accenti lime `#b5ed65` e menta `#6be1ae`. Le linee di campo sono decorative.

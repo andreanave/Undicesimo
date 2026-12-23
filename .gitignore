@@ -4,3 +4,5 @@ node_modules/
 *Inviti-privati*.html
 *Inviti-gruppo*.html
 *Inviti-giocatori*.html
+
+supabase/.temp/
