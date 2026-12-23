@@ -246,6 +246,15 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Partecipazione al voto · versione 30 in preparazione
+
+La chiamata `fine_gara` con operazione `stato` aggiunge due liste solo nella risposta al master del gruppo durante il voto aperto della gara attiva. Si parte dai dieci titolari delle squadre ufficiali e si escludono gli ID di scheda già presenti in `votanti`, anche se l’account è cambiato. Prima della prima scheda l’insieme dei votanti è vuoto. I restanti ID, ordinati per squadra e posizione, sono suddivisi secondo gli stessi controlli di abilitazione del voto.
+
+- `pending` contiene chi è attivo e può inviare la scheda. Il master può copiare il solo link del sondaggio, con gruppo e gara. Non parte alcun messaggio automatico.
+- `inactive` contiene chi deve verificare l’accesso. Il master può aprire la gestione degli inviti. Esempio con nove voti e una decima scheda ancora da collegare. Solo quella scheda compare tra gli accessi da verificare. Dopo l’attivazione passa tra i voti attesi e all’invio scompare.
+- La panoramica aggiorna l’elenco con la lettura ordinaria. Il riepilogo di chiusura mostra la situazione al momento dell’apertura. Se arriva un voto durante la conferma il server rifiuta la chiusura su un conteggio superato. I nomi si ricavano dalla rosa e dalla maglia. Senza liste valide resta il contatore.
+- Nessun nome di accesso, orario di voto, preferenza o conteggio per candidato viene inviato. Il partecipante è informato che il master vede chi manca. I due elenchi non vengono salvati, pubblicati o inclusi nel PNG.
+
 ## Voto prima del referto · versione 27
 
 Per la gara attiva del gruppo con due cinquine ufficiali, distinte e coincidenti con i dieci «sì», questo percorso sostituisce l’apertura manuale dopo il referto. La sessione è verificata con lo stesso controllo del gruppo. Il server considera ora iniziale la data e l’ora locali della gara in Europe/Rome. Somma 60 minuti reali, anche oltre mezzanotte. Alle 20 si può iniziare a votare dalle 21. La RPC calcola lo stato a richiesta. Nessun processo pianificato e nessuna notifica automatica.

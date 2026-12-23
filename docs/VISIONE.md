@@ -88,6 +88,10 @@ La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra i
 
 Il master seleziona la scheda di una persona che conosce e le invia in privato un solo collegamento. Il destinatario sceglie le proprie credenziali e completa il profilo. Il master mantiene la gestione delle ammissioni senza conoscere le password dei compagni. Per chi partecipa già a un altro gruppo dello stesso master si riutilizza il collegamento esistente tramite Gruppi.
 
+### Promemoria di voto
+
+Nella v30 in preparazione il master può distinguere chi deve ancora votare da chi ha bisogno di aiuto con l’accesso. L’invito o il promemoria rimane personale. Il gruppo non riceve una lista degli assenti e le preferenze restano separate dalle identità.
+
 ### Accessi e preparazione della gara
 
 L’organizzatore deve poter aiutare un compagno che ha perso l’accesso anche a bordo campo. In v29 il recupero collega un nuovo account alla stessa scheda. La v30 in preparazione privilegia la continuità del profilo anche durante il voto. Il master verifica la persona, il giocatore sceglie la nuova password mantenendo l’account. Il controllo prepartita indica chi può votare e chi deve completare l’accesso. Queste informazioni restano riservate al master. Le notifiche sono facoltative e il riepilogo pubblico contiene solo i dati sportivi.

@@ -12,6 +12,8 @@ Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal
 
 Il [recupero password](docs/ACCESSI.md#recuperare-un-accesso) mantiene nome utente e scheda. Sviluppo locale, da distribuire dopo la chiusura del sondaggio in corso seguendo la [procedura di rilascio](docs/CONTINUITA.md#recupero-password--versione-30). In v29 «Rigenera invito» sostituisce l’account.
 
+In **Panoramica → Fine partita**, solo il master vede chi deve ancora votare. **In attesa del voto** raccoglie gli attivi con scheda mancante. **Accesso da verificare** rimanda a inviti e accessi. I nomi restano fuori dal link e dal riepilogo condiviso. La [modifica SQL per il sondaggio](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) è ancora locale.
+
 ## Prima di scendere in campo · versione 29
 
 - Come master apri **Panoramica → Controllo prepartita**. Verifica presenze, stato delle squadre e quanti presenti possono votare. Dalla lista puoi passare alla gestione degli inviti.

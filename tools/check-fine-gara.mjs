@@ -8,6 +8,14 @@ export async function testFinal({run,get,actor,file,rpc}){
  await run(back)
  await run(file('fine-gara.sql'))
  assert.deepEqual(await snapshot(),before)
+ const install=file('supabase/migrations/20261223211238_partecipazione_voto.sql')
+ const restore=file('tools/ritorno-partecipazione-voto.sql')
+ const signature=()=>get("select jsonb_build_array(pg_get_functiondef(oid),proacl) from pg_proc where oid='public.fine_gara(integer,text,text,jsonb)'::regprocedure")
+ const v27=await signature()
+ await run(install)
+ await assert.rejects(run(install),/Versione di fine_gara inattesa/)
+ await run("rollback")
+ assert.deepEqual(await snapshot(),before)
  const teams={a:[...'abcde'],b:[...'fghij']}
  const meta={date:'2020-04-04',time:'20:00',teams}
  const call=(op='stato',extra={})=>get("select public.fine_gara(1,'final',$1,$2)",[op,JSON.stringify({...meta,...extra})])
@@ -30,6 +38,8 @@ export async function testFinal({run,get,actor,file,rpc}){
  await actor(0)
  const early=await call()
  assert.equal(early.phase,'waiting')
+ assert.equal(early.pending,undefined)
+ assert.equal(early.inactive,undefined)
  const actual=(await rpc()).data.matches.final
  await assert.rejects(call('vota',{date:actual.date,time:actual.time,choices:{'mvp-b':'f'}}),/non disponibile/)
  await run(`reset role;update spogliatoio.club set data=jsonb_set(jsonb_set(data,'{matches,final,date}','"2020-04-04"'),'{matches,final,time}','"20:00"') where id=1;
@@ -41,6 +51,9 @@ export async function testFinal({run,get,actor,file,rpc}){
  const live=await call()
  assert.equal(live.player,'a')
  assert.equal(live.phase,'open')
+ assert.deepEqual(live.pending,[...'abcdefgh'])
+ assert.deepEqual(live.inactive,['i','j'])
+ assert.deepEqual(Object.keys(live).sort(),['active','inactive','opens','pending','phase','player','submitted','voted'])
  assert.equal(new Date(live.opens).toISOString(),'2020-04-04T19:00:00.000Z')
  await assert.rejects(vote({'mvp-a':'a'}),/Scelta/)
  await assert.rejects(vote({'mvp-b':'b'}),/Scelta/)
@@ -53,6 +66,8 @@ export async function testFinal({run,get,actor,file,rpc}){
  assert.equal(regular.submitted,undefined)
  assert.equal(regular.active,undefined)
  assert.equal(regular.choices,undefined)
+ assert.deepEqual(Object.keys(regular).sort(),['opens','phase','player','voted'])
+ assert.equal((await call('stato',{admin:true})).pending,undefined)
  await assert.rejects(vote({'mvp-b':'g'}),/già inviata/)
  await actor(2)
  await assert.rejects(call('chiudi'),/master/)
@@ -64,7 +79,20 @@ export async function testFinal({run,get,actor,file,rpc}){
  const revision=current.revision
  current.data.matches.final.done=true
  await assert.rejects(rpc('save',current),/Votazioni in corso/)
- assert.equal((await call()).submitted,2)
+ const votes=await call()
+ assert.equal(votes.submitted,2)
+ assert.deepEqual(votes.pending,[...'cdefgh'])
+ assert.deepEqual(votes.inactive,['i','j'])
+ await run('reset role')
+ const stats=()=>get("select jsonb_build_array(fase,votanti,conteggi) from spogliatoio.urne where club_id=1 and gara='final'")
+ const box=await stats()
+ await run(restore)
+ assert.deepEqual(await signature(),v27)
+ assert.deepEqual(await stats(),box)
+ await run(install)
+ await actor(0)
+ assert.deepEqual(await call(),votes)
+ console.log('OK mancanti solo al master, accessi inattivi e ritorno senza perdita di voti')
  const rows=Object.fromEntries([...'abcdefghij'].map(id=>[id,[0,0]]))
  rows.b[0]=1;rows.a[1]=1
  const report=publishReport(data.matches.final,rows)
@@ -74,6 +102,7 @@ export async function testFinal({run,get,actor,file,rpc}){
  await run("rollback")
  await actor(0)
  await call('chiudi',{revision,submitted:2,report})
+ assert.deepEqual(await call(),{phase:'inactive'})
  const final=(await rpc()).data.matches.final
  assert.deepEqual(final.score,[1,0])
  assert.deepEqual(final.poll,{phase:'closed',awards:{'defence-b':'g'}})

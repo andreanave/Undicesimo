@@ -1322,7 +1322,7 @@ function recordedScoreForDisplay(game,rows){
 function ballotFields(game,player){
  return `<div class="final-lead"><span class="kicker">${date(game)} · ${esc(game.time)}</span>
  <b>${name(player)} · ${game.a.includes(player)?'Bianchi':'Neri'}</b></div>
- <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Le scelte sono anonime.</p>
+ <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Il master vede chi deve ancora votare. Le preferenze restano anonime.</p>
  ${pairedQuestions(player,surveyCategories,surveyQuestions,surveyLabel,game)}
  <p class="hint">Il master decide se dare i bonus. Per ciascuno conta solo il più alto. Dopo l’invio non puoi modificare la scheda.</p>`
 }
@@ -1357,6 +1357,21 @@ dialog.addEventListener('close',()=>{
   if(mandatory())liveVote()
  }
 })
+// I due elenchi arrivano solo al master. In assenza del modulo SQL resta il conteggio.
+function pendingVotes(f,actions=false){
+ if(!s.admin||f?.phase!=='open'||!Array.isArray(f.pending)||!Array.isArray(f.inactive))return ''
+ const missing=[...f.pending,...f.inactive]
+ if(missing.length+f.submitted!==10||new Set(missing).size!==missing.length||
+   missing.some(id=>!P[id]||!ids(m).includes(id)))return ''
+ if(!missing.length)return '<p class="votes-complete">'+icon('check')+'Tutti hanno votato</p>'
+ const row=(list,label,action,button)=>list.length?`<div class="vote-group">
+  <b>${label} · ${list.length}</b>
+  <ul>${list.map(id=>'<li>'+accessLabel(id)+'</li>').join('')}</ul>
+  ${actions?btn(action,button,'plain'):''}</div>`:''
+ return '<div class="missing-votes">'+
+  row(f.pending,'In attesa del voto','copy-vote',icon('link',16)+'Copia link del voto')+
+  row(f.inactive,'Accesso da verificare','invites',icon('people',16)+'Gestisci inviti e accessi')+'</div>'
+}
 function finalCard(){
  const f=s.final
  if(!f||mid!==f.key||m.done||f.phase==='inactive')return ''
@@ -1367,6 +1382,7 @@ function finalCard(){
  <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/10 schede</strong></div>
  <progress max="10" value="${f.submitted}"></progress>
  <p class="hint">${f.active} account attivi · ${f.phase==='open'?'Voto aperto':f.active<5?'Servono almeno 5 attivi':'Voto dalle '+start+' (ora italiana)'}</p>
+ ${pendingVotes(f,true)}
  ${needsVote()?btn('live-vote','Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
  ${btn('result','Referto e chiusura','primary wide')}</section>`
 }
@@ -1378,6 +1394,7 @@ function reviewFinal(key,game,report){
  const info=f.submitted?currentVotes(f):'Nessuna scheda. Se chiudi ora non sarà più possibile votare e non ci saranno premi.'
  open('Chiudi la partita?',`<div class="final-lead"><span class="kicker">${date(game)}</span><b>${resultLabel({...game,...report})}</b></div>
  <h3>${f.submitted}/10 schede · ${f.active} attivi</h3>
+ ${pendingVotes(f)}
  <p>${info}</p>
  ${needsVote()?'<p class="hint">Non hai ancora votato come '+name(f.player)+'. Torna alla partita se vuoi farlo.</p>':''}
  <p>La chiusura aggiorna la classifica. Vittoria +1, pareggio 0, sconfitta −1. Gol e assist restano statistiche.</p>
@@ -1984,6 +2001,16 @@ async function run(action,id){
   return showSummary(matchSummary(m,P),()=>{
    if(!s.gate&&mid===key)share()
   })
+ }
+ case 'copy-vote':{
+  if(!s.admin||s.final?.key!==mid||s.final.phase!=='open')return
+  const url=new URL(location.pathname,location.origin)
+  url.searchParams.set('gruppo',s.club)
+  url.hash='vota/'+mid
+  try{await navigator.clipboard.writeText(url.href);toast('Link del voto copiato')}
+  catch{open('Link del voto','<input readonly aria-label="Link del voto" value="'+esc(url.href)+'">')
+   dialog.querySelector('input').select()}
+  return
  }
  case 'copy':await navigator.clipboard.writeText(matchLink());dialog.close();return toast('Link copiato')
  case 'reminder':if(s.admin&&!m.done)return share(true)

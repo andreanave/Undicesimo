@@ -119,12 +119,17 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
- let phase='waiting',submitted=0,voted=false,closed=false
+ let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
   assert.equal(gid,2)
   assert.equal(gara,'game')
-  if(operazione==='stato')return {data:{phase,player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active:7}:{})}}
+  if(operazione==='stato'){
+   const remaining=ids.slice(voted?submitted:submitted+1)
+   if(!voted)remaining.unshift('x0')
+   const missing=phase==='open'&&showPending?{pending:remaining.filter(id=>ids.indexOf(id)<active),inactive:remaining.filter(id=>ids.indexOf(id)>=active)}:{}
+   return {data:{phase,player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,...missing}:{})}}
+  }
   if(operazione==='vota'){
    assert.equal(payload.player,undefined)
    assert.equal(payload.choices['mvp-a'],'x1')
@@ -327,16 +332,45 @@ try{
  await ballot.waitFor({state:'hidden'})
  await page.reload()
  await page.getByText('Scheda inviata',{exact:false}).waitFor()
+ assert.equal(await page.locator('.missing-votes').count(),0)
  assert.equal(await page.locator('[data-act=result]').count(),0)
  Object.assign(state,{admin:true,me:null})
  await page.reload()
  await page.getByText('Hai già votato',{exact:false}).waitFor()
- voted=false;submitted=4
+ const remaining=page.locator('.final-progress .missing-votes')
+ showPending=false
+ await refresh()
+ await remaining.waitFor({state:'hidden'})
+ showPending=true;submitted=9;active=9
+ await refresh()
+ await remaining.getByText('Ala 9').waitFor()
+ assert.match(await remaining.innerText(),/Accesso da verificare/)
+ assert.equal(await remaining.locator('[data-act=copy-vote]').count(),0)
+ assert.equal(await remaining.locator('[data-act=invites]').count(),1)
+ active=10
+ await refresh()
+ await remaining.getByText('In attesa del voto',{exact:false}).waitFor()
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.copiedVote=t}}}))
+ await act('copy-vote')
+ assert.equal(await page.evaluate(()=>window.copiedVote),path+'#vota/game')
+ await page.evaluate(()=>{delete navigator.clipboard})
+ submitted=10
+ await refresh()
+ await page.locator('.votes-complete').waitFor()
+ assert.equal(await remaining.count(),0)
+ active=7;voted=false;submitted=4
  await refresh()
  await act('live-vote')
  await pick()
  await submit()
  await page.getByText('5/10 schede',{exact:false}).first().waitFor()
+ assert.deepEqual(await remaining.locator('li').allTextContents(),['Ala 5','Ala 6','Ala 7','Ala 8','Ala 9'])
+ for(const width of [320,430,390]){
+  await page.setViewportSize({width,height:844})
+  await page.locator('.final-progress').evaluate(el=>el.scrollIntoView({block:'center'}))
+  await capture('mancanti',width)
+ }
+ console.log('OK elenco riservato, accessi da verificare, link, aggiornamento e dieci voti')
  await capture('master',390)
  await act('account')
  await act('simulate')
@@ -370,6 +404,7 @@ try{
  await submit()
  await page.locator('.revise').waitFor()
  assert.equal(closed,false)
+ assert.equal(await page.locator('dialog .missing-votes li').count(),5)
  await capture('conferma',390)
  await submit()
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()

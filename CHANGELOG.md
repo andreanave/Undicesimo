@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Chi deve ancora votare · versione 30 in locale
+
+- Il solo contatore poteva far pensare che un compagno avesse dimenticato di votare anche quando mancava ancora l’attivazione. In Panoramica e nella conferma finale il master vede i due gruppi separati. Può copiare il link al voto o aprire la gestione degli inviti. La scheda informa i giocatori della visibilità della partecipazione.
+- [Migrazione e ritorno](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) provati in PGlite. Prove simulate di aggiornamento a 9 e 10 voti, cambio stato dell’account e accesso giocatore in Chromium e WebKit. Restano da verificare il rilascio su Supabase e la PWA su iPhone. Nessuna modifica alle regole dei punti.
+
 ## Recupero password · versione 30 in locale
 
 - Per evitare un secondo account dopo una password dimenticata, il master conferma la propria password e ottiene nome utente e link privato revocabile, valido una volta per 30 minuti. Il giocatore sceglie la nuova password. La sostituzione del vecchio account resta distinta.

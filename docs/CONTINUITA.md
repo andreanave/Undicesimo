@@ -1,5 +1,14 @@
 # Riprendere o migrare Undicesimo
 
+## Partecipazione al voto · versione 30
+
+Modifica locale indipendente dal recupero password. Attendere la chiusura del sondaggio prima di ogni pubblicazione.
+
+1. Eseguire `node tools/check-gruppi.mjs` per simulare l’installazione, l’accesso anonimo, il master collegato a un partecipante, il normale giocatore, i cambi di fase e il ritorno con schede già inviate. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs`, ripetendo l’ultimo con `WEBKIT=1 SOLO_AGGIORNAMENTO=1`. I dati sono fittizi.
+2. In un ambiente di prova già a v29, conservare copia privata verificata della definizione e dei permessi di `public.fine_gara(integer,text,text,jsonb)`. Applicare la [migrazione sulla partecipazione](../supabase/migrations/20261223211238_partecipazione_voto.sql). Modifica esclusivamente la risposta del ramo di lettura della funzione v27. Se la versione del corpo è diversa, fermarsi e confrontarla con [fine-gara.sql](../fine-gara.sql). Evitare la reinstallazione e la sostituzione forzata.
+3. Controllare che i permessi siano invariati, che gli elenchi compaiano solo al master a sondaggio aperto e che i gruppi e le urne rimangano identici. Provare anche il [ritorno SQL](../tools/ritorno-partecipazione-voto.sql). Ripetere i controlli sulla destinazione autorizzata prima di distribuire i due HTML, il CSS e il JavaScript della v30. Su iPhone verificare la copia del link e la navigazione a Inviti dalla PWA.
+4. Si può ritirare questa modifica SQL da sola. Il client torna al contatore quando mancano gli elenchi. Il ritorno non modifica le schede o gli account. Per ritirare tutta la v30 seguire anche le istruzioni sul recupero password.
+
 ## Recupero password · versione 30
 
 Solo sviluppo locale. Attendere la chiusura del sondaggio prima di qualsiasi rilascio. Conservare il client v29 e una copia privata verificata dell’ambiente. La v30 aggiunge tabella privata, funzioni SQL ed Edge Function. Durante l’installazione non riscrive account, inviti, gruppi o urne.
