@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Versione 30.1 · premi in sospeso
+
+- Nel pannello master il nome del primo unico è visibile prima della scelta. Le parità indicano quanti giocatori sono in testa. Etichette separate dai titoli anche sui telefoni piccoli.
+- Nessuna migrazione o variazione di soglia, premi, bonus e permessi. Verificare con dati simulati il rinvio, la scelta della coccarda e la conferma separata dei bonus.
+
 ## Versione 30 · aggiornamento automatico e rilascio del dopopartita
 
 - La PWA controlla il documento pubblicato all’apertura e quando torna in primo piano. Una versione maggiore attende la chiusura dei moduli. Le novità si leggono una volta per versione e account sul dispositivo o dal menu Account. L’aggiornamento dei dati resta separato.

@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Decisioni sui premi · versione 30.1
+
+La lista riservata al master contiene solo i primi per squadra e categoria. Con 4 voti su 9 e nessun altro a 4, il solo primo appare nel menu perché servono 5 voti per il premio automatico. Con 4 su 8 manca comunque la maggioranza assoluta. In parità compaiono tutti i primi. I «Passo» sono esclusi. La schermata usa solo i candidati restituiti dal server e non ricostruisce i conteggi.
+
 ## Esito personale e coccarde
 
 Versione 30. Le preferenze, i conteggi e le identità dei votanti non vengono inclusi nei nuovi campi del referto.

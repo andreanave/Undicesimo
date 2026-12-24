@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.1','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -166,7 +166,7 @@ try{
   return {data:true}
  })
  if(process.env.SOLO_VERSIONE){
-  let remote='30',reloads=0,checks=0
+  let remote='30.1',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -565,7 +565,13 @@ try{
  await capture('conferma',390)
  await submit()
  await page.locator('dialog [name=keeper-a]').waitFor()
- await capture('dubbi',390)
+ assert.equal(await page.locator('.award-status.tied').count(),1)
+ assert.match(await page.locator('#status-keeper-b').innerText(),/Ala 5/)
+ for(const width of [320,430,390]){
+  await page.setViewportSize({width,height:844})
+  assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await capture('dubbi',width)
+ }
  assert.equal(await page.locator('[data-act="survey-confirm assegna"]').count(),0)
  await page.getByText('Decidi più tardi',{exact:true}).click()
  assert.equal(decided,false)

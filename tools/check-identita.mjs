@@ -15,7 +15,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30','1'))
+ await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.1','1'))
  let logged=false
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))

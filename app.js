@@ -1,4 +1,4 @@
-import {newerVersion,releaseNotes} from './versione.mjs?v=30'
+import {newerVersion,releaseNotes} from './versione.mjs?v=30.1'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -1689,16 +1689,23 @@ function unresolvedAwards(key,revision,list){
  const rows=Object.entries(list).map(([field,players])=>{
   const [category,side]=field.split('-')
   const label=surveyCategories[category]+' · '+teamLabels[side]
-  const reason=players.length>1?'Parità in testa':'Primo unico, al massimo metà delle preferenze'
-  return `<div class="award-card"><label>${esc(label)}
-   <small>${reason}</small>
-   <select required name="${esc(field)}"><option value="">Scegli…</option>
-   ${players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}</option>`).join('')}
-   <option value=":skip">Nessun premio</option></select></label></div>`
+  const tie=players.length>1
+  const reason=tie?'Pari merito in '+players.length:'Primo unico'
+  const prompt=tie?'Scegli tra i primi':'Assegna il premio?'
+  return `<div class="award-decision">
+   <label for="award-${esc(field)}">${esc(label)}</label>
+   <div class="award-status ${tie?'tied':''}" id="status-${esc(field)}">
+    <strong>${reason}</strong><span>${tie?'Stesso numero di voti':accessLabel(players[0])}</span>
+   </div>
+   <select required id="award-${esc(field)}" aria-describedby="status-${esc(field)}" name="${esc(field)}"><option value="">${prompt}</option>
+   ${players.map(id=>`<option value="${esc(id)}">${tie?'':'Sì, a '}${accessLabel(id)}</option>`).join('')}
+   <option value=":skip">Nessun premio</option></select></div>`
  }).join('')
  const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
-  <p class="hint">Solo tu vedi i candidati. Puoi scegliere un nome tra i primi o lasciare libera la voce. Puoi anche rimandare tutte le decisioni.</p>
+  <div class="award-guide">Il premio è automatico solo con <b>più del 50%</b> dei voti validi. Chi passa non conta.
+   <p>Solo tu vedi chi è in testa. Se compare un solo nome, ha più voti degli altri ma non supera la metà.</p>
+  </div>
   ${rows}
   ${pairs.map(k=>`<label class="choose-seal" hidden>Coccarda · ${surveyCategories[k]}
    <select name="seal-${k}" disabled required><option value="">Scegli chi evidenziare</option><option value="a">Bianchi</option><option value="b">Neri</option></select>
