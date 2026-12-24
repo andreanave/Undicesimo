@@ -9,8 +9,10 @@ test('La PWA riconosce le versioni numeriche più recenti senza retrocedere',()=
  for(const v of ['30','29','30.0','30-beta','31&x',''])assert.equal(newerVersion(html(v),'30'),false)
  assert.equal(newerVersion('<h1>Errore</h1>','30'),false)
 })
-test('Entrambi gli ingressi condividono la versione e le note di rilascio',()=>{
+test('Entrambi gli ingressi condividono la versione anche senza annunci',()=>{
  const versions=['index.html','gruppo.html'].map(path=>readFileSync(path,'utf8').match(/app\.js\?v=([\d.]+)/)[1])
  assert.equal(versions[0],versions[1])
- assert.ok(releaseNotes[versions[0]]?.length)
+ assert.ok(versions[0])
+ assert.equal(releaseNotes['33'],undefined)
+ assert.equal(releaseNotes['34'],undefined)
 })

@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 34 · aggiornamenti silenziosi
+
+La versione tecnica non richiede un annuncio. Senza note pubbliche non compaiono né il popup né la voce Novità. Rimangono aggiornamento automatico, aggiornamento manuale ed esiti personali. Rimosso l’annuncio della 33. Verifiche superate con Node e SOLO_VERSIONE su Chromium e WebKit. Nessuna modifica ai dati.
+
 ## Versione 33 · telecronaca in prova
 
 Aggiunte 10 esultanze e 10 commenti originali senza ripetizioni consecutive, preavviso al minuto 55, fischio e saluto finale. L’ultimo punteggio trasmesso dal polso appare a schermo. Le voci si alternano in coda, con precedenza per i cambi.

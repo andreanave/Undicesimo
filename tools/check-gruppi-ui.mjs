@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:33','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:34','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -237,7 +237,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='33',reloads=0,checks=0
+  let remote='34',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -246,6 +246,15 @@ try{
    return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v='+remote)})
   })
   await page.goto(path)
+  await page.locator('.hero').waitFor()
+  await act('account')
+  assert.equal(await page.locator('[data-act=release-notes],.release-notes').count(),0)
+  assert.equal(await page.locator('[data-act=update-app]').count(),1)
+  await act('close')
+  // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
+  await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['34']=[['Calendario','Controlla la prossima gara.']]"}))
+  await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
   await act('close')
@@ -260,7 +269,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='34'
+  remote='35'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -268,7 +277,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v34').waitFor()
+  await page.getByText('App ricaricata · v35').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
