@@ -1,6 +1,6 @@
 import {stadium} from './stadio.mjs?v=33'
 import {listenStadium,stadiumClip} from './store.js?v=33'
-import {newerVersion,releaseNotes} from './versione.mjs?v=33'
+import {newerVersion,releaseNotes} from './versione.mjs?v=34'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=31'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -81,7 +81,7 @@ async function checkRelease(){
 function releasePopup(manual=false){
  const key='undicesimo:novita:'+s.uid+':'+appVersion
  const notes=releaseNotes[appVersion]
- if(!notes||s.gate||local)return
+ if(!notes?.length||s.gate||local)return
  if(!manual){
   if(viewed.has(key))return
   try{if(localStorage.getItem(key))return}catch{}
@@ -2215,7 +2215,7 @@ function account(){
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('release-notes',icon('medal')+'Novità della versione','wide')}${updateButton()}${btn('logout','Esci','wide')}`)
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
