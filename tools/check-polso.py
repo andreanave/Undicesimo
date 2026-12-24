@@ -112,6 +112,7 @@ with sync_playwright() as pw:
         key('e0').tap()
     assert [m['payload']['action'] for m in sent] == ['start','goal']
     assert sent[-1]['payload']['index'] == 0
+    assert len(sent[-1]['payload']['score']) == 2
     assert 'Leo' not in str(sent)
     browser.close()
     print('Segnapunti verificato su tre dimensioni simulate.')

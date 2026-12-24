@@ -11,7 +11,7 @@ const demo=!location.hash||session?.[2]==='prova'
 let sequence=0,queue=Promise.resolve()
 function send(action,index){
  if(!session)return
- const payload={action,index,at:Date.now(),seq:++sequence}
+ const payload={action,index,score:currentScore(),at:Date.now(),seq:++sequence}
  queue=queue.then(async()=>{
   const {supabaseConfig:c}=await import('./config.js?v=10')
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),4500)
@@ -45,9 +45,13 @@ function persist(next){
  try{localStorage.setItem(storageKey,JSON.stringify(events));canStore=true}
  catch{canStore=false}
 }
-function score(){
+function currentScore(){
  const result=[0,0]
  totals().forEach(([g],i)=>result[side(i)==='Bianchi'?0:1]+=g)
+ return result
+}
+function score(){
+ const result=currentScore()
  return `<div class="score">Bianchi <strong>${result.join(' – ')}</strong> Neri</div>`
 }
 function list(message=''){
@@ -123,11 +127,11 @@ board.onclick=e=>{
   const n=Number(k.slice(1))
   try{persist([...events,n]);send(n%2?'assist':'goal',Math.floor(n/2));list('✓ '+describe(n))}catch{list('Massimo 99')}
  }else if(k==='undo')askRemoval(false)
- else if(k==='remove'){persist(events.slice(0,-1));list('Azione annullata')}
+ else if(k==='remove'){persist(events.slice(0,-1));send('sync');list('Azione annullata')}
  else if(k==='summary')summary()
  else if(k==='qr')qr()
  else if(k==='reset')askRemoval(true)
- else if(k==='clear'){persist([]);list()}
+ else if(k==='clear'){persist([]);send('sync');list()}
  else list()
 }
 window.onhashchange=()=>location.reload()

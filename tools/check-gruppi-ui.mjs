@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:32','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:33','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -121,7 +121,7 @@ try{
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
-    functions:{invoke:(name,options)=>name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
+    functions:{invoke:(name,options)=>name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
     rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
@@ -177,6 +177,14 @@ try{
   return {data:true}
  })
  if(process.env.SOLO_STADIO){
+  await page.addInitScript(()=>{
+   window.prepared=[]
+   window.mockVoice=async body=>{
+    window.prepared.push(body)
+    if(window.prepared.length===1)return {error:{context:{status:503}}}
+    return {data:await (await fetch('fischio.mp3')).blob()}
+   }
+  })
   await page.setViewportSize({width:320,height:680})
   await page.goto(path)
   await act('account')
@@ -197,6 +205,22 @@ try{
   await act('stadio')
   const hit=key=>page.locator('[data-s="'+key+'"]').click()
   assert.match(await page.locator('[data-s=shift]').innerText(),/Bianchi/)
+  await page.locator('[data-s=studio] summary').click()
+  await hit('comment')
+  await page.getByText(/Fish Audio non configurato/).waitFor()
+  await hit('comment')
+  await page.getByText(/Annunci pronti/).waitFor()
+  await hit('turns')
+  await page.locator('[data-s=turns]:enabled').waitFor()
+  const sent=await page.evaluate(()=>window.prepared)
+  assert.deepEqual(sent.map(x=>x.event),['goal','goal','assist','turn0','turn1','turn2','turn3','turn4'])
+  assert.deepEqual(sent[3].pair,[players.x0.name,players.x5.name])
+  await hit('comment')
+  assert.equal(await page.evaluate(()=>window.prepared.length),8)
+  await hit('full')
+  await page.locator('[data-s=full]:enabled').waitFor()
+  assert.equal(await page.evaluate(()=>window.prepared.length),28)
+  await capture('telecronaca',320)
   await hit('unlock')
   await hit('goal')
   assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
@@ -213,7 +237,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='32',reloads=0,checks=0
+  let remote='33',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -236,7 +260,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='33'
+  remote='34'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -244,7 +268,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v33').waitFor()
+  await page.getByText('App ricaricata · v34').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()

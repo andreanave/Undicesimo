@@ -23,3 +23,18 @@ test('Fine anticipata irreversibile anche con un comando in ritardo',()=>{
  tick('stop',750)
  assert.deepEqual(tick('resume',850),{ms:250,round:0,running:false,ended:true})
 })
+
+import {rotation} from './stadio.mjs'
+test('La telecronaca esaurisce le varianti e cambia frase fra due giri',()=>{
+ const next=rotation()
+ const list=Array.from({length:10},(_,i)=>'goal'+i)
+ let last
+ for(let i=0;i<20;i++){
+  const round=list.map(()=>next(list))
+  assert.equal(new Set(round).size,10)
+  assert.notEqual(round[0],last)
+  last=round.at(-1)
+ }
+ assert.equal(next([]),undefined)
+ assert.equal(next(['goal']),'goal')
+})
