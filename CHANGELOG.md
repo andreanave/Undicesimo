@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Versione 30.2 · voti dei candidati
+
+- I primi di ciascun premio sospeso mostrano voti, totale valido e soglia nel pannello master. Nessuna modifica alla classifica o alla foto condivisa.
+- Migrazione additiva dopo partite_in_attesa. I totali privati vengono cancellati alla decisione. Procedura e limiti in CONTINUITA.
+
 ## Versione 30.1 · premi in sospeso
 
 - Nel pannello master il nome del primo unico è visibile prima della scelta. Le parità indicano quanti giocatori sono in testa. Etichette separate dai titoli anche sui telefoni piccoli.

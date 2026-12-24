@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -148,7 +148,11 @@ try{
    voted=true;submitted++
    return {data:true}
   }
-  if(operazione==='dubbi')return {data:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6']}}
+  if(operazione==='dubbi'){
+   assert.equal(payload.totals,true)
+   return {data:{leaders:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6']},
+    totals:decided?{}:{'keeper-a':{votes:2,valid:7},'keeper-b':{votes:4,valid:9}}}}
+  }
   if(operazione==='decidi'){
    assert.deepEqual(payload.decisions,{'keeper-a':'x4','keeper-b':'x5','attack-b':''})
    assert.deepEqual(payload.featured,{keeper:'b'})
@@ -166,7 +170,7 @@ try{
   return {data:true}
  })
  if(process.env.SOLO_VERSIONE){
-  let remote='30.1',reloads=0,checks=0
+  let remote='30.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -567,6 +571,10 @@ try{
  await page.locator('dialog [name=keeper-a]').waitFor()
  assert.equal(await page.locator('.award-status.tied').count(),1)
  assert.match(await page.locator('#status-keeper-b').innerText(),/Ala 5/)
+ assert.equal(await page.locator('#status-keeper-a li b').filter({hasText:'2 su 7'}).count(),3)
+ assert.match(await page.locator('#status-keeper-b').innerText(),/5 su 9/)
+ assert.match(await page.locator('#award-keeper-b option[value=x5]').innerText(),/4 su 9/)
+ assert.match(await page.locator('#status-attack-b').innerText(),/Conteggio non disponibile/)
  for(const width of [320,430,390]){
   await page.setViewportSize({width,height:844})
   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))

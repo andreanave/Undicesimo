@@ -770,3 +770,9 @@ dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}
 .award-status span{overflow-wrap:anywhere;min-width:0}
 .award-status.tied span{color:var(--muted);font-size:13px}
 .award-decision select{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:10px 0 0;font-size:16px;text-overflow:ellipsis}
+.award-status>span{font-size:13px;color:var(--muted)}
+.award-status ul{width:100%;margin:2px 0 0;padding:0;list-style:none}
+.award-status li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}
+.award-status li span,.award-status.tied li span{font-size:15px;color:inherit;font-weight:650}
+.award-status li b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#afd4ff}
+.award-status.tied li b{color:#ffda8b}

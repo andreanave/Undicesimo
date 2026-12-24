@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Conteggi privati · versione 30.2
+
+Il master richiede a fine_gara l’operazione dubbi con payload {"totals":true}. A urna chiusa riceve leaders (stesso dizionario della v30) e totals. Per ogni voce sospesa votes è il numero di voti di ciascun primo, valid la somma delle preferenze della voce. La soglia è la parte intera di valid/2 più uno. I pari ricevono lo stesso conteggio. Le due quantità vengono cancellate con la decisione e restano fuori dai dati di gruppo, dalle immagini e dai bonus. Senza aggregati si mostra «Conteggio non disponibile». I vecchi client ricevono solo il dizionario originale.
+
 ## Decisioni sui premi · versione 30.1
 
 La lista riservata al master contiene solo i primi per squadra e categoria. Con 4 voti su 9 e nessun altro a 4, il solo primo appare nel menu perché servono 5 voti per il premio automatico. Con 4 su 8 manca comunque la maggioranza assoluta. In parità compaiono tutti i primi. I «Passo» sono esclusi. La schermata usa solo i candidati restituiti dal server e non ricostruisce i conteggi.
