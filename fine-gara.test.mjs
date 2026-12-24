@@ -113,3 +113,29 @@ test('Foto con bonus proposti, cumulati o esclusi, senza modificare il referto',
  assert.equal(skipped.teams[1][0].points,-1)
  assert.deepEqual(skipped.prizes,proposal.prizes)
 })
+
+test('v31 · due vincitori, tetto unico e stessi centesimi in classifica e foto',()=>{
+ const players=Object.fromEntries([...'abcdefghij'].map(name=>[name,{name,base:50}]))
+ const final={...game,done:true,scoring:6,pointsRule:'shared-31',awardRule:'majority-sum',score:[3,9],outcome:-1,
+  stats:{a:[2,1],b:[1,0],f:[3,2],g:[5,3]},poll:{phase:'closed',awards:{'mvp-b':'f','defence-b':['f','h'],'attack-b':'g','mvp-a':['a','b']}}}
+ const rating=id=>stats({players,matches:{final}},id).rating
+ assert.equal(rating('f'),51)
+ const proposed=matchSummary(final,players,false,true)
+ assert.equal(proposed.prizes[0].recipients[0],'a / b')
+ const totals=Object.fromEntries(proposed.teams.flat().map(p=>[p.name,p.points]))
+ assert.equal(totals.f,2.9)
+ assert.equal(totals.h,1.15)
+ assert.equal(totals.g,2.75)
+ assert.equal(totals.a,0)
+ final.poll.phase='applied'
+ for(const [id,value] of Object.entries(totals))assert.equal(rating(id),50+value)
+ assert.equal(awardBonus(final,'f'),.65)
+ assert.equal(awardBonus(final,'h'),.15)
+ assert.equal(awardBonus(final,'a'),.25)
+ assert.equal(awardBonus(final,'b'),.25)
+ final.poll.phase='skipped'
+ assert.equal(rating('f'),51)
+ final.poll.phase='applied'
+ delete final.pointsRule
+ assert.equal(rating('g'),51.25)
+})

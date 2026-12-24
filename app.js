@@ -1,5 +1,5 @@
-import {newerVersion,releaseNotes} from './versione.mjs?v=30.3'
-import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
+import {newerVersion,releaseNotes} from './versione.mjs?v=31'
+import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=31'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
@@ -7,12 +7,12 @@ import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from '.
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts} from './polso-core.mjs'
-import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=30'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=30.3'
+import {surveyCategories,surveyPoints,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
-import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=30'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=30.2'
-import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=30'
+import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=31'
+import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -676,7 +676,7 @@ function progression(data,id,key,again){
     <span>${a.label}</span><b>${a.value}</b><strong aria-label="Variazione ${pointsLabel(a.delta)}">${deltaText(a.delta)}</strong>
     <i style="--before:${a.before}%;--after:${a.value}%"></i>
    </div>`).join('')}</div>
-   <p class="hint">Risultato ${pointsLabel(record.result)} pt${record.bonus?' · Premi +'+record.bonus.toLocaleString('it-IT')+' pt':''}${record.complete?' · '+record.row[0]+' gol · '+record.row[1]+' assist':''}</p>
+   <p class="hint">Risultato ${pointsLabel(record.result)} pt${record.bonus?' · Bonus +'+record.bonus.toLocaleString('it-IT')+' pt':''}${record.complete?' · '+record.row[0]+' gol · '+record.row[1]+' assist':''}</p>
    ${again?'<button class="primary wide prev" type="button">Torna alla prova</button>':btn('close','Continua','primary wide')}
   </div>`)
  if(again)dialog.querySelector('.prev').onclick=again
@@ -908,7 +908,7 @@ function profile(id){
  <div class="numbers compact-stats record">
  <span><b>${record.best}</b>Vittorie di fila</span>
  <span><b>${record.awards}</b>Premi sportivi</span>
- <span><b>${pointsLabel(record.bonus)}</b>Bonus voti</span></div>
+ <span><b>${pointsLabel(record.bonus)}</b>Bonus gara</span></div>
  <p class="hint">Migliore serie di vittorie e bonus confermati dal master.</p>`:''}
  ${career(r.games)}
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
@@ -1164,7 +1164,7 @@ function watchSetup(){
  send.onclick=()=>navigator.share({url:url.href}).catch(e=>{if(e.name!=='AbortError')fail(e)})
 }
 function reportHint(match){
- if(match.poll?.phase==='applied')return 'Punti esito +1 / 0 / −1. I bonus già assegnati restano validi.'
+ if(match.poll?.phase==='applied')return 'Punti esito +1 / 0 / −1. I premi già assegnati restano validi.'
  const version=reportScoring(match)
  if(version===4)return 'Referto storico. Restano i punti per esito, gol e assist.'
  return version===5?'Vittoria +1 · Pareggio 0 · Sconfitta 0.':'Vittoria +1 · Pareggio 0 · Sconfitta −1.'
@@ -1231,7 +1231,7 @@ function result(draft){
  const assistOn=participants.some(id=>rows[id][1])
  open(match.done?'Correggi referto':'Referto',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
  <div class="live" aria-live="polite"></div>
- ${local?'':`<p class="hint">${reportHint(match)} ${match.scoring===4?'':'Gol e assist sono statistiche. Se non conosci il risultato esatto, usa Solo esito.'}</p>`}
+ ${local?'':`<p class="hint">${reportHint(match)} ${match.scoring===4?'':'Se non conosci il risultato esatto, usa Solo esito.'}</p>`}
  ${local?'':'<button type="button" class="wide draft-image">'+icon('picture')+'Condividi bozza</button>'}
  <details class="quick notes"><summary>Importa appunti o Comandi Rapidi</summary>
  <p>Incolla una riga per azione. Usa Gol o Assist seguito dal nome della rosa. Per gli omonimi usa il numero.</p>
@@ -1288,7 +1288,7 @@ function result(draft){
    const outcome=Math.sign(score[0]-score[1])
    form.querySelector('.point-preview').innerHTML='<h3>Punti della partita</h3>'+participants.map(id=>{
     const result=match.a.includes(id)?outcome:-outcome
-    const points=contribution({result,bonus:awardBonus(match,id),row:rows[id],scoring:reportScoring(match)})
+    const points=contribution({result,bonus:totalBonus({...match,stats:rows,score},id),row:rows[id],scoring:reportScoring(match)})
     return `<div><span>${name(id)}</span><b>${pointsLabel(points)}</b></div>`
    }).join('')
   }
@@ -1398,6 +1398,12 @@ const surveyQuestions={
  keeper:'Chi si è distinto nei turni in porta?'
 }
 const bonusLabel=key=>awardPoints(key)?'+'+String(awardPoints(key)).replace('.',','):'Per ridere'
+const pointsMessage=`⚽ Undicesimo · Punti della partita
+Vittoria +1 · Pareggio 0 · Sconfitta −1
+Gol e assist +0,25 ciascuno, fino a +1,50 complessivi a testa.
+MVP +0,50 · Difensore, attaccante, regista e portiere +0,25 ciascuno.
+Con almeno 5 schede servono 2 preferenze a testa per il premio. I “Passo” sono esclusi. Se due giocatori sono primi a pari merito, il master può premiare entrambi (+0,25 a testa per MVP, +0,15 per reparto) o nessuno. Con 3 o più primi il premio resta libero.
+I bonus sono cumulabili e diventano definitivi con la conferma del master.`
 const surveyLabel=key=>pointsLabel(surveyPoints(key))
 // Nessun richiamo al salvataggio, neppure durante il passaggio dal voto al referto.
 function simulateFinal(){
@@ -1444,7 +1450,7 @@ function simulateFinal(){
  }
  function summary(){
   const awards=simulateAwards(game,sampleBallots(game,player,choices))
-  const final={...game,...publishReport(game,rows),awardRule:'majority-sum',poll:{phase:bonus?'applied':'skipped',awards}}
+  const final={...game,...publishReport(game,rows),pointsRule:'shared-31',awardRule:'majority-sum',poll:{phase:bonus?'applied':'skipped',awards}}
   const example={...original,matches:{prova:final,...original.matches}}
   const scores=team.map(id=>{
    const axes=data=>skillProfile(playerHistory(data,id)).axes
@@ -1480,7 +1486,7 @@ function ballotFields(game,player){
  <b>${name(player)} · ${game.a.includes(player)?'Bianchi':'Neri'}</b></div>
  <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Il master vede chi deve ancora votare. Le preferenze restano anonime.</p>
  ${pairedQuestions(player,surveyCategories,surveyQuestions,surveyLabel,game)}
- <p class="hint">Con più della metà dei voti per premio e squadra vinci la voce. Altrimenti decide il master tra i primi. I «Passo» sono esclusi. I bonus confermati dal master si sommano. Dopo l’invio non puoi modificare la scheda.</p>`
+ <p class="hint">Servono almeno 5 schede e 2 preferenze per vincere. Due primi possono condividere il premio. Da tre primi in su resta libero. I «Passo» sono esclusi. I bonus confermati dal master si sommano. Dopo l’invio non puoi modificare la scheda.</p>`
 }
 const needsVote=(f)=>!s.gate&&f?.phase==='open'&&f.player&&!f.voted
 const nextVote=()=>needsVote(statusFor())?statusFor():Object.values(s.finals??{}).find(f=>needsVote(f))
@@ -1566,6 +1572,19 @@ dialog.addEventListener('close',()=>{
  }
 })
 // I due elenchi arrivano solo al master. In assenza del modulo SQL resta il conteggio.
+function impact(f){
+ if(!s.admin||f?.phase!=='open')return ''
+ const count=f.submitted
+ const label=count<5?'Schede insufficienti per i premi':count<8?'Puoi chiudere, ma mancano diverse schede':count<10?'Prima di chiudere, invia un promemoria':'Votazioni complete'
+ const risk=Number.isInteger(f.stable)&&Number.isInteger(f.ties)&&count<10?
+  `<p>Primi irraggiungibili: ${f.stable} · Pari merito: ${f.ties} · Altre voci aperte: ${10-f.stable-f.ties}</p>`:''
+ const url=new URL(location.pathname,location.origin)
+ url.searchParams.set('gruppo',s.club)
+ url.hash='vota/'+mid
+ const message='⚽ Manca qualche voto per la partita del '+date(m)+'. Se non hai ancora votato, puoi farlo qui '+url
+ return `<div class="vote-impact" data-level="${count<5?'low':count<10?'wait':'full'}"><strong>${label}</strong>${risk}
+ ${count<10?`<a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">${icon('whatsapp',18)} Promemoria WhatsApp</a>`:''}</div>`
+}
 function pendingVotes(f,actions=false){
  if(!s.admin||f?.phase!=='open'||!Array.isArray(f.pending)||!Array.isArray(f.inactive))return ''
  const missing=[...f.pending,...f.inactive]
@@ -1591,7 +1610,7 @@ function finalCard(){
  <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/10 schede</strong></div>
  <progress max="10" value="${f.submitted}"></progress>
  <p class="hint">${f.active} account attivi · ${f.phase==='open'?'Voto aperto':f.active<5?'Servono almeno 5 attivi':'Voto dalle '+start+' (ora italiana)'}</p>
- ${pendingVotes(f,true)}
+ ${impact(f)}${pendingVotes(f,true)}
  ${needsVote(statusFor())?btn('live-vote','Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
  ${mine}
  ${btn('result','Referto e chiusura','primary wide')}</section>`
@@ -1604,10 +1623,10 @@ function reviewFinal(key,game,report){
  const info=f.submitted?currentVotes(f):'Nessuna scheda. Se chiudi ora non sarà più possibile votare e non ci saranno premi.'
  open('Chiudi la partita?',`<div class="final-lead"><span class="kicker">${date(game)}</span><b>${resultLabel({...game,...report})}</b></div>
  <h3>${f.submitted}/10 schede · ${f.active} attivi</h3>
- ${pendingVotes(f)}
+ ${impact(f)}${pendingVotes(f)}
  <p>${info}</p>
  ${needsVote(statusFor())?'<p class="hint">Non hai ancora votato come '+name(f.player)+'. Torna alla partita se vuoi farlo.</p>':''}
- <p>La chiusura aggiorna la classifica. Vittoria +1, pareggio 0, sconfitta −1. Gol e assist restano statistiche.</p>
+ <p>La chiusura aggiorna la classifica. Vittoria +1, pareggio 0, sconfitta −1. Gol e assist valgono +0,25 ciascuno, fino a +1,50 complessivi a testa.</p>
  <button type="button" class="wide revise">Torna al referto</button>`,async()=>{
   if(mid!==key)throw Error('Riapri la partita.')
   await finishGame(key,game,'chiudi',{report,revision,submitted:f.submitted})
@@ -1615,12 +1634,12 @@ function reviewFinal(key,game,report){
   render()
   if(m?.poll?.phase==='closed')await surveyAwards()
   else toast('Partita chiusa · Classifica aggiornata')
- },'Chiudi partita e assegna punti')
+ },f.submitted<10?'Chiudi comunque':'Chiudi partita e assegna punti')
  dialog.querySelector('.revise').onclick=()=>report.stats?result(report.stats):outcomeForm(report.outcome===1?'a':report.outcome===-1?'b':'draw')
 }
 function currentVotes(f){
- return (f.submitted<5?'Sono arrivate meno di 5 schede. Con pochi voti le scelte possono essere intuibili. ':'')+
- 'Chiudendo blocchi il voto. Oltre metà dei voti il premio è automatico. In parità o sotto la soglia decidi tu dopo la chiusura. I bonus richiedono una conferma separata.'
+ if(f.submitted<5)return 'Con meno di 5 schede chiudi senza premi. Potrai confermare i bonus di gol e assist.'
+ return 'Alla chiusura servono almeno due preferenze. Un primo con più di metà dei voti vince direttamente. Negli altri casi puoi confermare il primo unico o una coppia a pari merito. Da tre primi in su il premio resta libero.'
 }
 function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel,game=m){
  return Object.entries(group).map(([field,label])=>`<fieldset class="question">
@@ -1682,39 +1701,45 @@ function awardCards(poll,spotlight={}){
   const sides=['a','b'].map(side=>poll.awards[field+'-'+side])
   if(!sides.some(Boolean))return ''
   return `<div class="award-card"><h3>${label}</h3><div class="sides">${sides.map((id,i)=>
-    `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong>${id&&spotlight[field+'-'+(i?'b':'a')]===id?'<span class="award">'+icon('medal',15)+'Coccarda</span>':''}</span>`).join('')}</div></div>`
+    `<span class="winner">${i?'Neri':'Bianchi'}<strong>${recipients(id).map(name).join(' / ')||'–'}</strong>
+     ${Array.isArray(id)?'Condiviso · '+pointsLabel(sharedPoints(field))+' a testa':''}
+     ${id&&spotlight[field+'-'+(i?'b':'a')]?'<span class="award">'+icon('medal',15)+'Coccarda</span>':''}</span>`)
+   .join('')}</div></div>`
  }).join('')
 }
 function unresolvedAwards(key,revision,list,totals={}){
+ const shared=m.pointsRule==='shared-31'
  const rows=Object.entries(list).map(([field,players])=>{
   const [category,side]=field.split('-')
   const label=surveyCategories[category]+' · '+teamLabels[side]
   const tie=players.length>1
   const {votes,valid}=totals[field]||{}
-  const known=Number.isInteger(votes)&&Number.isInteger(valid)&&votes>0&&votes*players.length<=valid&&2*votes<=valid
+  const known=Number.isInteger(votes)&&Number.isInteger(valid)&&votes>0&&votes*players.length<=valid
   const tally=known?votes+' su '+valid:''
-  const threshold=known?'Per il premio automatico '+(Math.floor(valid/2)+1)+' su '+valid:'Conteggio non disponibile'
+  const excluded=shared&&(players.length>2||!known||votes<2)
+  const split=shared&&players.length===2&&!excluded
+  const threshold=excluded?(players.length>2?'Da tre primi in su, nessun premio':'Servono almeno due voti a testa'):split?pointsLabel(sharedPoints(category))+' a testa':known?'Per il premio automatico '+(Math.floor(valid/2)+1)+' su '+valid:'Conteggio non disponibile'
   const reason=tie?'Pari merito in '+players.length:'Primo unico'
-  const prompt=tie?'Scegli tra i primi':'Assegna il premio?'
+  const prompt=split?'Condividere il premio?':tie?'Scegli tra i primi':'Assegna il premio?'
   return `<div class="award-decision">
    <label for="award-${esc(field)}">${esc(label)}</label>
    <div class="award-status ${tie?'tied':''}" id="status-${esc(field)}">
     <strong>${reason}</strong><span>${threshold}</span>
     <ul>${players.map(id=>`<li><span>${accessLabel(id)}</span>${known?`<b>${tally}</b>`:''}</li>`).join('')}</ul>
    </div>
-   <select required id="award-${esc(field)}" aria-describedby="status-${esc(field)}" name="${esc(field)}"><option value="">${prompt}</option>
-   ${players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}${known?' · '+tally:''}</option>`).join('')}
+   <select required id="award-${esc(field)}" aria-describedby="status-${esc(field)}" name="${esc(field)}">${excluded?'':`<option value="">${prompt}</option>`}
+   ${excluded?'':split?'<option value=":pair">Premia entrambi</option>':players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}${known?' · '+tally:''}</option>`).join('')}
    <option value=":skip">Nessun premio</option></select></div>`
  }).join('')
  const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
-  <div class="award-guide">Il premio è automatico solo con <b>più del 50%</b> dei voti validi. Chi passa non conta.
-   <p>Solo tu vedi chi è in testa. Se compare un solo nome, ha più voti degli altri ma non supera la metà.</p>
+  <div class="award-guide">${shared?'Minimo due voti per persona. In caso di parità a due puoi premiare entrambi o nessuno. Con tre o più primi il premio resta libero.':'Il premio è automatico solo con più del 50% dei voti validi.'} Chi passa non conta.
+   <p>Solo tu vedi i candidati. «Primo unico» significa che un giocatore ha ricevuto più voti di ciascun altro.</p>
   </div>
   ${rows}
   ${pairs.map(k=>`<label class="choose-seal" hidden>Coccarda · ${surveyCategories[k]}
    <select name="seal-${k}" disabled required><option value="">Scegli chi evidenziare</option><option value="a">Bianchi</option><option value="b">Neri</option></select>
-   <small>Entrambi ricevono il premio. Una sola coccarda sulla figurina.</small></label>`).join('')}
+   <small>Scegli quale squadra evidenziare con la coccarda.</small></label>`).join('')}
   <p class="hint">Salvando pubblichi i vincitori. Poi puoi condividere i punti proposti e decidere se applicarli.</p>
   ${btn('close','Decidi più tardi','wide')}`,async values=>{
    if(key!==mid||revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
@@ -1730,7 +1755,7 @@ function unresolvedAwards(key,revision,list,totals={}){
    const sides=['a','b'].map(side=>form.elements[k+'-'+side])
    const show=sides.every(el=>el.value&&el.value!==':skip')
    menu.disabled=menu.parentElement.hidden=!show
-   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+(P[el.value]?.name??''))
+   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+(el.value===':pair'?'Coppia':P[el.value]?.name??''))
   }
  }
 }
@@ -1759,6 +1784,8 @@ async function surveyAwards(){
   <strong>${title}</strong>
   <p class="hint">${decide?'Totali provvisori con i bonus proposti. La classifica non è ancora cambiata.':pending?'Il master deve ancora confermare i bonus. Qui vedi solo i punti del risultato.':'Questi totali sono già in classifica.'}</p>
   ${btn('share',decide?'Anteprima e condivisione':'Condividi il riepilogo','wide')}
+  ${m.pointsRule==='shared-31'&&result.breakdown?'<p class="hint">Bonus = gol e assist (fino a +1,50) più premi. Totale = risultato più bonus.</p>':''}
+  ${s.admin&&m.pointsRule==='shared-31'?btn('points-copy',icon('whatsapp',16)+' Copia regole per WhatsApp','wide'):''}
   ${table}
   ${cards||'<p>Nessun vincitore.</p>'}
   ${decide?`<div class="award-actions">
@@ -1773,8 +1800,8 @@ function confirmSurvey(action){
  const key=mid
  const choices={
   chiudi:['Pubblicare i premi?','Si chiuderà il voto. Con poche schede può essere facile intuire le scelte. Deciderai i bonus dopo la pubblicazione.','Chiudi e pubblica'],
-  assegna:['Confermare tutti i bonus?','La classifica includerà i bonus mostrati. Questa scelta è definitiva.','Conferma i bonus'],
-  salta:['Lasciare solo i premi?','I premi resteranno visibili senza punti aggiuntivi. Questa scelta è definitiva.','Conferma senza bonus']
+  assegna:['Confermare tutti i bonus?','La classifica includerà tutti i bonus mostrati. Questa scelta è definitiva.','Conferma i bonus'],
+  salta:['Lasciare solo i premi?','I premi resteranno visibili. Niente bonus, nemmeno per gol e assist. Questa scelta è definitiva.','Conferma senza bonus']
  }
  if(!s.admin||!Object.hasOwn(choices,action))return
  const [title,message,label]=choices[action]
@@ -2260,10 +2287,10 @@ async function run(action,id){
  case 'blank':case 'restore':return open('Sostituire tutti i dati locali?','<p>Le modifiche attuali andranno perse.</p>',()=>reset(action==='blank'),'Conferma')
  case 'rules':
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
-  <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
+  <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist valgono +0,25 ciascuno, fino a +1,50 complessivi a testa. Le gare storiche conservano la formula precedente.</p>
   <p>La coccarda dorata segnala un premiato per categoria fino al prossimo calcio d’inizio, per un massimo di sette giorni. Se entrambi superano metà delle preferenze hanno la coccarda entrambi. Se decide il master per entrambe le squadre, ne evidenzia uno.</p>
   <p>La coccarda viola TOTM distingue chi ha raccolto più coccarde nella stessa categoria nel mese precedente, inclusi i pari merito. Compare dal 1° al 7. Le coccarde non aggiungono punti.</p>
-  <p>Nelle nuove gare si vince direttamente con più della metà delle preferenze per premio e squadra, esclusi i «Passo». Negli altri casi il master può scegliere tra i primi o lasciare libero il premio. Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
+  <p>Servono 5 schede e almeno 2 preferenze per premiato. Oltre metà delle preferenze valide il premio è automatico. Il master può confermare un primo unico o due primi a pari merito (+0,25 MVP, +0,15 per reparto a testa). Con tre o più primi il premio resta libero. Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>
   <p>La figurina mostra il ruolo preferito. Dopo ${roleThreshold} gare valutate, il ruolo effettivo segue la voce più alta sopra 50 fra Attacco, Regia, Difesa e Porta. Se due voci sono prime a pari merito resta da definire. In porta si continua a fare a turno.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
@@ -2292,6 +2319,12 @@ async function run(action,id){
   return showSummary(matchSummary(m,P,false,propose),()=>{
    if(!s.gate&&mid===key)share()
   })
+ }
+ case 'points-copy':{
+  if(!s.admin)return
+  try{await navigator.clipboard.writeText(pointsMessage);toast('Regole copiate')}
+  catch{open('Regole da copiare','<textarea readonly rows="12">'+esc(pointsMessage)+'</textarea>'+btn('survey','Torna ai premi','wide'));dialog.querySelector('textarea').select()}
+  return
  }
  case 'copy-vote':{
   if(!s.admin||statusFor()?.key!==mid||statusFor().phase!=='open')return

@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## Versione 31 · regole dei nuovi referti 5 contro 5
+
+La RPC fine_gara applica pointsRule = shared-31. Senza questo campo resta la formula della gara originale. Risultato +1/0/−1. Bonus azioni = min(1,50, 0,25 × (gol + assist)) per giocatore con tabellino, zero con solo esito. Durante la fase closed i bonus sono proposti al master. Con applied entrano in classifica insieme, con skipped si mantiene il solo risultato. In assenza totale di schede non c’è un secondo passaggio e la chiusura del referto conferma anche le azioni. La chiusura con 1–4 schede non assegna premi votati.
+
+Con almeno cinque schede ogni premio per squadra richiede due preferenze a testa. Un primo con maggioranza assoluta dei voti validi è riconosciuto alla chiusura. Negli altri casi il master può confermare il primo unico o una coppia in testa, oppure lasciare libero il premio. Da tre primi in su resta libero. I «Passo» non contano. Un premio singolo vale 0,50 per MVP e 0,25 per reparto. Con due primi la scelta :pair viene validata sul server contro urna e conteggi. Il server salva i due ID in un array invece della stringa singola. Ciascuno riceve 0,25 per MVP o 0,15 per reparto, valori fissi anche se la somma del reparto sale a 0,30. La coccarda della squadra scelta vale per entrambi. Bonus cumulabili in centesimi. Nessuna preferenza individuale nel riepilogo.
+
+L’indicatore riservato al master dopo cinque schede considera tutte le schede mancanti sui dieci, anche se qualcuno deve ancora attivarsi. Un primo unico con almeno due voti è irraggiungibile se ogni altro candidato, anche ricevendo tutti i voti possibili escluso l’autovoto, resta sotto di lui. Questo riguarda la posizione, non la soglia del 50%. Le voci senza voti rientrano fra quelle aperte.
+
 ## Riepilogo dei punti · versione 30.3
 
 Il salvataggio dei vincitori pubblica i nomi e chiude le decisioni sui premi. Rimane possibile rimandare la scelta sui bonus. Con fase closed e nessuna voce sospesa il master può generare una foto provvisoria, anche riaprendo la gara. Prima della decisione i giocatori vedono solo i punti già acquisiti. In fase applied il totale include il bonus secondo la formula della gara. In fase skipped restano i nomi dei vincitori e i soli punti base. Il totale indica la variazione della singola partita, non il rating complessivo. Un trattino nella tabella premi indica un vincitore assente. Nessun conteggio delle preferenze viene esportato.

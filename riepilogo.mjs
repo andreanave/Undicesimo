@@ -1,26 +1,25 @@
-import {surveyCategories,awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=30'
+import {surveyCategories,totalBonus,recipients as idsFor,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=31'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false,propose=false){
  if(!game?.done||!directReport(game))throw Error('Salva prima il referto della partita.')
  const proposed=propose&&!draft&&game.scoring===6&&game.poll?.phase==='closed'
- const breakdown=game.scoring===6&&!draft&&(proposed||game.poll?.phase==='applied')
+ const breakdown=game.scoring===6&&!draft&&(proposed||game.poll?.phase==='applied'||(!game.poll&&game.pointsRule==='shared-31'))
  const outcome=matchOutcome(game)
  const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
   const row=game.stats?.[id]
-  const bonus=awardBonus(game,id,proposed)
+  const bonus=totalBonus(game,id,proposed)
   const points=contribution({bonus,scoring:game.scoring,result:i?-outcome:outcome,row})
   return {...(breakdown?{bonus}:{}),name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
  const phase=game.scoring===6&&!draft&&['closed','applied','skipped'].includes(game.poll?.phase)?game.poll.phase:null
  const prizes=phase?Object.entries(surveyCategories).map(([key,label])=>{
   const recipients=['a','b'].map(side=>{
-   const id=game.poll.awards?.[key+'-'+side]
-   return id&&game[side].includes(id)?players[id].name:'–'
+   return idsFor(game.poll.awards?.[key+'-'+side]).filter(id=>game[side].includes(id)).map(id=>players[id].name).join(' / ')||'–'
   })
   return {label:label.replace('Miglior ','').replace(/^./,s=>s.toUpperCase()),recipients}
  }):[]
- return {teams,proposed,breakdown,phase,prizes,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
+ return {teams,proposed,breakdown,actions:game.pointsRule==='shared-31',phase,prizes,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
   assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
 }
 
@@ -180,7 +179,8 @@ function drawCard(s,{cup,crest}){
    award.recipients.forEach((v,j)=>text(v,535+j*319,y,36,730,i||v==='–'?white:mint,'center',299))
   }
   const msg={applied:'Bonus inclusi nei punti',closed:'Bonus in attesa del master',skipped:'Premi senza bonus'}
-  text(s.proposed?'Punti proposti · Bonus da confermare':msg[s.phase],540,1926,32,680,s.proposed?'#ffd27f':mint)
+  const note=s.proposed?'Punti proposti · Bonus da confermare':msg[s.phase]
+  text(s.actions&&s.breakdown?note+' · Gol, assist e premi':note,540,1926,32,680,s.proposed?'#ffd27f':mint,'center',964)
  }else{
   const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[a+b+' gol',s.teams.flat().every(p=>p.assists!=null)?s.assists+' assist':'Assist incompleti',s.teams.flat().length+' giocatori']
   text(footer.join('    ·    '),540,1735,36,610,muted)

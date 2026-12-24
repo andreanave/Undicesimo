@@ -1,4 +1,4 @@
-import {teamWinner,surveyCategories} from './match.mjs?v=30'
+import {teamWinner,surveyCategories} from './match.mjs?v=31'
 
 // Solo per la prova in memoria. I voti veri sono aggregati sul server.
 export function simulateAwards(game,ballots){
