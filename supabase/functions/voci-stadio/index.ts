@@ -2,9 +2,33 @@
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'}
 const fail=(status:number)=>Response.json({status},{status,headers})
 const voices={cronaca:'37ec8b97f9e345a9a7d08898ba426f82',commento:'ed35e50ac2724603b7e8b8286dc606bb'}
-const scripts={
- goal:'Goooool! Ma che cosa ha fatto! Ha lasciato il portiere a guardare!',
- assist:'Qui il gol è per metà di chi ha fatto l’assist. Gli ha messo la palla sul piede!'
+const scripts:Record<string,string[]>={
+ goal:[
+  'Goooool! Ma che cosa ha fatto!',
+  'È dentro! Questa la racconta fino a mercoledì prossimo!',
+  'Goooool! E adesso chi lo ferma più?',
+  'Rete! Le porte sono piccole, il gol è enorme!',
+  'Goooool! E meno male che era venuto per fare due passi!',
+  'La mette dentro! Tutti in piedi, anche chi sta cambiando le scarpe!',
+  'Goooool! Questo è da rivedere al rallentatore!',
+  'Eccolo! Il pallone è in rete, il campo viene giù!',
+  'Goooool! Segnatelo, che domani dice di averne fatti due!',
+  'Che gol! Questa sera il biglietto lo paghiamo volentieri!'
+ ],
+ assist:[
+  'Qui il gol è per metà di chi ha fatto l’assist.',
+  'Guarda il tempo del passaggio. È tutto lì.',
+  'Io qui faccio i complimenti a chi gliela dà.',
+  'Gli ha messo la palla sul piede. Mancava solo il fiocco.',
+  'Questo è il bello del calcetto. La dai e ti fidi.',
+  'Un attimo prima è presto, un attimo dopo è tardi. Perfetto.',
+  'Per me quel passaggio vale quanto il gol.',
+  'Vedi? A volte la giocata migliore è far segnare un altro.',
+  'Io dopo un pallone così gli offrirei la cena.',
+  'Bravo anche chi ha visto il compagno. Da lì non era facile.'
+ ],
+ last:['Ultimi cinque minuti! Adesso ogni pallone pesa il doppio!'],
+ end:['È finita! Tutti a riprendere fiato. E adesso, chi si è portato via il pallone?']
 }
 const validName=(n:unknown)=>typeof n==='string'&&n.trim()&&n.length<=45&&/^[\p{L}\p{M}\p{N} .’'_-]+$/u.test(n)
 
@@ -15,8 +39,9 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
  if(!/^Bearer [\w.-]+$/i.test(authorization))return fail(401)
  try{
   const body=await req.json().catch(()=>null)
-  const {gid,event,pair}=body||{}
-  if(!Number.isSafeInteger(gid)||gid<1||typeof event!=='string'||!/^(goal|assist|turn[0-7])$/.test(event))return fail(400)
+  const {gid,event,pair,variant=0}=body||{}
+  if(!Number.isSafeInteger(gid)||gid<1||typeof event!=='string'||!/^(goal|assist|last|end|turn[0-7])$/.test(event))return fail(400)
+  if(!Number.isInteger(variant)||variant<0||variant>=(scripts[event]?.length??1))return fail(400)
   if(gid!==Number(env('FISH_CLUB_ID')||1))return fail(403)
   const url=env('SUPABASE_URL'),apikey=env('SUPABASE_ANON_KEY')||JSON.parse(env('SUPABASE_PUBLISHABLE_KEYS')||'{}').default
   if(!url||!apikey)return fail(503)
@@ -28,7 +53,7 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
   const state=await read.json()
   if(state?.admin!==true||state.gate||state.club!==gid)return fail(403)
   let text:string
-  if(event==='goal'||event==='assist')text=scripts[event]
+  if(scripts[event])text=scripts[event][variant]
   else{
    const data=state.data,match=data?.matches?.[data.active],i=Number(event.slice(4))
    if(!match?.official||match.done||match.awaitingVotes||!match.a?.[i]||!match.b?.[i])return fail(409)
@@ -40,7 +65,7 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
   if(!key)return fail(503)
   const audio=await send('https://api.fish.audio/v1/tts',{method:'POST',redirect:'error',
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',model:'s3-pro-free'},
-   body:JSON.stringify({text,format:'mp3',reference_id:event==='goal'?voices.cronaca:voices.commento}),
+   body:JSON.stringify({text,format:'mp3',reference_id:['goal','last','end'].includes(event)?voices.cronaca:voices.commento}),
    signal:AbortSignal.timeout(30000)})
   if(!audio.ok)return fail([402,429].includes(audio.status)?audio.status:502)
   if(!/^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(audio.headers.get('content-type')||''))return fail(502)

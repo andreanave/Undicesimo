@@ -2,6 +2,8 @@
 
 ## Versione 33 · prova telecronaca
 
+Provare anche la preparazione completa, la sequenza gol e assist a distanza di un secondo, l’avviso al 55° e il finale. Aggiornare anche polso.html e polso.mjs. Il Watch trasmette i due totali a ogni comando, senza modificare il referto. Il QR resta necessario. Le due voci sono state provate con frasi generiche sul profilo gratuito, non tutte le varianti.
+
 - Ripetere `node --test --test-isolation=none *.test.mjs` con Node 24, `deno check supabase/functions/voci-stadio/index.ts`, `SOLO_STADIO=1 node tools/check-gruppi-ui.mjs` in Chromium e WebKit, `SOLO_VERSIONE=1 node tools/check-gruppi-ui.mjs` e `node tools/check-identita.mjs`. I test simulano Fish Audio e la sessione Supabase. Non inviano dati del gruppo.
 - Per la prova in un progetto di test creare una chiave Fish Audio con permesso `tts:write` e limite di spesa adeguato. Salvarla solo tra i segreti delle Edge Functions come `FISH_API_KEY`. Il gruppo abilitato è il primo, modificabile con `FISH_CLUB_ID`. Mantenere attiva la verifica JWT. Distribuire `supabase functions deploy voci-stadio --project-ref <progetto-di-prova>`. Nessuna migrazione o chiave amministrativa richiesta. Non registrare richieste, audio, nomi o credenziali.
 - Verificare che un account giocatore non possa generare audio. Provare dal master prima le frasi generiche e poi le coppie con nomi inventati. Ascoltare le voci e verificare permessi d’uso e disponibilità del piano gratuito prima dell’uso in campo. Provare audio attivo, rotazione al sesto minuto, riutilizzo al trentesimo, perdita di rete e ritorno agli effetti su iPhone con cassa e Watch.

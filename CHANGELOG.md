@@ -2,6 +2,8 @@
 
 ## Versione 33 · telecronaca in prova
 
+Aggiunte 10 esultanze e 10 commenti originali senza ripetizioni consecutive, preavviso al minuto 55, fischio e saluto finale. L’ultimo punteggio trasmesso dal polso appare a schermo. Le voci si alternano in coda, con precedenza per i cambi.
+
 Per evitare la latenza durante il gioco il master può preparare in anticipo gli annunci sintetici Fish Audio. Gol e assist senza nomi, consenso separato per i turni. La chiave resta sul server. L’app conserva gli effetti e il caricamento manuale della versione 32.
 
 Prove isolate su permessi, nomi, richieste, errori e preparazione delle clip. Controllati anche aggiornamento, Chromium e WebKit. Generazione reale, pronuncia, autorizzazioni e dispositivi fisici da verificare prima del rilascio. Vedere docs/CONTINUITA.md.

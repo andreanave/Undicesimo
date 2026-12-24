@@ -58,3 +58,17 @@ test('Nessuna ripetizione a pagamento o con un altro modello in caso di limite',
   assert.equal(calls.length,2)
  }
 })
+
+test('Dieci frasi diverse per evento e due annunci di chiusura',async()=>{
+ for(const event of ['goal','assist','last','end']){
+  const n=event==='goal'||event==='assist'?10:1
+  const lines=new Set()
+  for(let variant=0;variant<n;variant++){
+   const {calls,result}=await call({event,variant})
+   assert.equal(result.status,200)
+   lines.add(calls[1].body.text)
+  }
+  assert.equal(lines.size,n)
+  assert.equal((await call({event,variant:n})).result.status,400)
+ }
+})

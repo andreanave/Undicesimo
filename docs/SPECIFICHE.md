@@ -2,6 +2,8 @@
 
 ## Versione 33 · telecronaca opzionale
 
+Il pacchetto completo richiede fino a 22 richieste sequenziali per sessione, interrompibili fra le frasi. Per gol e assist estrarre senza ripetizione fra le varianti pronte, evitando di ripetere l’ultima al nuovo giro. In coda fino a tre annunci oltre a quello in corso. Il cambio in porta e il fischio interrompono la coda. Al minuto 55 avvisare una volta. Alla fine fermare il timer, suonare il fischio e riprodurre il saluto. Mostrare l’ultimo punteggio ricevuto dal Watch, anche dopo annullamento, senza usarlo per il referto.
+
 Solo il master del gruppo abilitato può preparare gli annunci. La funzione voci-stadio rilegge la RPC calcetto con il token del richiedente. Per gol e assist genera una frase fissa senza dati di giocatori. Per ogni turno confronta i due nomi con la formazione ufficiale della gara attiva ancora aperta, in ordine Bianchi e Neri. In caso di discordanza non invia la richiesta a Fish Audio. Usa solo il testo costruito sul server, nessun ID del gruppo o della partita. L’operatore deve essere autorizzato a usare le voci e trasmettere i nomi.
 
 Su richiesta esplicita due pulsanti separati preparano le frasi generiche e i turni. La funzione usa i due modelli pubblici selezionati e il profilo s3-pro-free senza ripetizioni su altri piani. File e registrazioni restano nella sessione. In caso di interruzione la richiesta successiva salta le frasi già pronte. Priorità alla registrazione caricata, poi alla voce preparata, poi agli effetti standard. Nessuna generazione al tocco sul Watch, nessun effetto su premi, voti o referti.

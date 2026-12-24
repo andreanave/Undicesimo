@@ -23,11 +23,24 @@ export function keepers(names,round){
 }
 const format=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')
 
+// Esaurisce il mazzo prima di riutilizzare una frase.
+export function rotation(){
+ let bag=[],previous
+ return items=>{
+  if(!items.length)return
+  bag=bag.filter(item=>items.includes(item))
+  if(!bag.length)bag=items.slice()
+  const options=bag.length>1?bag.filter(x=>x!==previous):bag
+  previous=options[Math.floor(Math.random()*options.length)]
+  bag.splice(bag.indexOf(previous),1)
+  return previous
+ }
+}
 export function stadium(dialog,roster,club,listen,valid,generate){
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=32',location.href)
+ const url=new URL('polso.html?v=33',location.href)
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -45,6 +58,9 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  </div>
  <p class="hint">Prepara due frasi senza nomi per gol e assist, poi ascoltale con i pulsanti di prova.</p>
  <button type="button" class="wide" data-s="comment">Prepara gol e assist</button>
+ <p class="hint">Per la partita puoi preparare 10 esultanze, 10 commenti agli assist e 2 annunci finali. Fino a 22 richieste. Se interrompi, riparti dalle frasi mancanti.</p>
+ <button type="button" class="wide" data-s="full">Prepara telecronaca completa</button>
+ <button type="button" class="wide" data-s="interrupt" hidden>Interrompi preparazione</button>
  ${roster?`<p class="hint">Per i cambi invierai a Fish Audio solo le frasi con i due nomi di maglia di ciascun turno. Controlla l’ordine prima di procedere.</p>
  <ol data-s="schedule"></ol><button type="button" class="wide" data-s="turns">Prepara i cambi con i nomi</button>`:'<p class="hint">Conferma le squadre per preparare i cambi con i nomi.</p>'}
  <p data-s="progress" role="status">Solo per questa sessione. Le registrazioni caricate hanno la precedenza.</p>
@@ -68,8 +84,12 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   }
   return ['turn'+i,pair]
  })
- let preparing=false
+ let preparing=false,interrupted=false,score='',lastAt=0,finalMinutes=false
+ const picks={goal:rotation(),assist:rotation()}
+ const pack=[['last'],['end'],...Array.from({length:10},(_,i)=>[['goal',null,i],['assist',null,i]]).flat()]
+ const clipKey=([id,,n=0])=>n?id+n:id
  function removeGenerated(){
+  silence()
   for(const clip of generated.values()){clip.pause();URL.revokeObjectURL(clip.src)}
   generated.clear()
  }
@@ -77,21 +97,26 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   if(preparing||disposed||!valid())return
   const progress=get('progress')
   preparing=true
-  const controls=root.querySelectorAll('[data-s="studio"] button')
+  interrupted=false
+  get('interrupt').hidden=false
+  const controls=root.querySelectorAll('[data-s="studio"] button:not([data-s="interrupt"])')
   controls.forEach(b=>b.disabled=true)
   try{
-   for(const [id,pair] of list){
-    if(voices.has(id)||generated.has(id))continue
+   for(const [i,item] of list.entries()){
+    if(interrupted)break
+    const [event,pair,variant]=item,id=clipKey(item)
+    if(voices.has(event)||generated.has(id))continue
     if(!valid()||disposed)return
-    progress.textContent='Preparazione audio · '+(list.findIndex(x=>x[0]===id)+1)+' di '+list.length
-    const blob=await generate(id,pair)
+    progress.textContent='Preparazione audio · '+(i+1)+' di '+list.length
+    const blob=await generate(event,pair,variant)
     if(disposed||!valid())return
     generated.set(id,new Audio(URL.createObjectURL(blob)))
    }
-   progress.textContent='Annunci pronti. Premi Attiva audio e prova i pulsanti.'
+   progress.textContent=interrupted?'Preparazione interrotta. Puoi riprendere.':'Annunci pronti. Premi Attiva audio e prova i pulsanti.'
   }catch(e){if(!disposed)progress.textContent=e.message+' Gli altri suoni restano disponibili.'}
   finally{
    preparing=false
+   if(!disposed)get('interrupt').hidden=true
    controls.forEach(b=>b.disabled=false)
   }
  }
@@ -113,11 +138,49 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   label.append(field)
   get('clips').append(label)
  }
+ let active=null,pending=[],nextTimer,watchdog
+ function silence(){
+  clearTimeout(nextTimer)
+  clearTimeout(watchdog)
+  if(active){active.onended=active.onerror=null;active.pause();active=null}
+  pending=[]
+  sounds.goal.pause()
+ }
+ function pump(){
+  if(disposed||active||!pending.length)return
+  const {kind,clip}=pending.shift()
+  active=clip
+  const done=()=>{
+   if(active!==clip)return
+   clearTimeout(watchdog)
+   clip.onended=clip.onerror=null
+   clip.pause()
+   active=null
+   nextTimer=setTimeout(pump,180)
+  }
+  clip.onended=clip.onerror=done
+  watchdog=setTimeout(done,15000)
+  if(kind==='goal'&&clip!==sounds.goal){
+   sounds.goal.volume=0.16
+   sounds.goal.currentTime=0
+   sounds.goal.play().catch(()=>{})
+  }
+  if(clip===sounds.goal)clip.volume=1
+  clip.currentTime=0
+  clip.play().catch(e=>{
+   if(disposed||active!==clip)return
+   if(e.name!=='AbortError')get('audio').textContent='Audio bloccato. Riattivalo dal telefono.'
+   done()
+  })
+ }
  function play(kind){
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
-  const clip=voices.get(kind)||generated.get(kind)||sounds[kind]||sounds.test
-  clip.currentTime=0
-  clip.play().catch(e=>{if(!disposed&&e.name!=='AbortError')get('audio').textContent='Audio bloccato. Riattivalo dal telefono.'})
+  const choice=picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
+  const clip=voices.get(kind)||generated.get(choice||kind)||sounds[kind]||sounds.test
+  if(kind.startsWith('turn')||kind==='test')silence()
+  if(pending.length>=3)pending.shift()
+  pending.push({kind,clip})
+  pump()
  }
  function announce(line,kind){
   get('line').textContent=line
@@ -154,13 +217,35 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   for(const clip of voices.values()){clip.pause();URL.revokeObjectURL(clip.src)}
   voices.clear()
   removeGenerated()
-  root.textContent='Sessione terminata. Per ripartire riapri Modalità Stadio.'
+  root.textContent='Sessione terminata. '+(score?'Ultimo punteggio dal Watch · '+score+'. ':'')+'Per ripartire riapri Modalità Stadio.'
  }
  function update(action='',index=0){
   if(disposed)return
   if(!root.isConnected||!dialog.open||!valid()||Date.now()>=deadline)return finish()
   const t=tick(action)
-  if(t.ended)return finish()
+  if(t.ended){
+   const outro=ready&&generated.get('end')
+   if(outro)generated.delete('end')
+   finish()
+   if(ready){
+    const whistle=sounds.test
+    whistle.currentTime=0
+    const release=()=>{
+     whistle.pause()
+     whistle.onended=null
+     if(outro){outro.pause();URL.revokeObjectURL(outro.src)}
+     dialog.removeEventListener('close',release)
+    }
+    dialog.addEventListener('close',release)
+    whistle.onended=()=>{
+     if(!outro||!root.isConnected)return release()
+     outro.onended=outro.onerror=release
+     outro.play().catch(release)
+    }
+    whistle.play().catch(release)
+   }
+   return
+  }
   get('time').textContent=format(t.ms)
   get('shift').textContent=(t.running?'Cambio tra '+format(turn-t.ms%turn):t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
   for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
@@ -174,6 +259,10 @@ export function stadium(dialog,roster,club,listen,valid,generate){
    warning=t.round
    announce('Tra quindici secondi in porta. '+keepers(names,t.round+1),'test')
   }
+  if(t.running&&!finalMinutes&&t.ms>=duration-300000){
+   finalMinutes=true
+   if(t.ms<duration-290000)announce('Ultimi cinque minuti!','last')
+  }
   if(action==='goal')announce('Gol di '+names[index]+'! Che spettacolo!','goal')
   if(action==='assist')announce('Assist di '+names[index]+'. Un passaggio al bacio!','assist')
   if(action==='change')announce('Cambio portieri! '+keepers(names,t.round+1),'turn'+((t.round+1)%(names.length/2)))
@@ -182,6 +271,8 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  root.onclick=async e=>{
   const k=e.target.closest('button')?.dataset.s
   if(!k)return
+  if(k==='full')return prepare(pack)
+  if(k==='interrupt'){interrupted=true;return}
   if(k==='comment')return prepare([['goal'],['assist']])
   if(k==='turns'&&roster)return prepare(turns)
   if(k==='effects'){
@@ -195,6 +286,7 @@ export function stadium(dialog,roster,club,listen,valid,generate){
    return
   }
   if(k==='unlock'){
+   silence()
    ready=true
    get('audio').textContent='Verifica il volume della cassa.'
    screen()
@@ -212,8 +304,12 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  disconnect=listen('stadio-'+key,p=>{
   if(disposed||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
   const id=p.at+'-'+p.seq
-  if(seen.has(id)||!['test','pause','resume','start','stop','goal','assist'].includes(p.action))return
+  if(seen.has(id)||!['test','pause','resume','start','stop','goal','assist','sync'].includes(p.action))return
   if(['goal','assist'].includes(p.action)&&(!Number.isInteger(p.index)||!names[p.index]))return
+  if(p.at>=lastAt&&Array.isArray(p.score)&&p.score.length===2&&p.score.every(n=>Number.isInteger(n)&&n>=0&&n<=792)){
+   lastAt=p.at
+   score='Bianchi '+p.score.join(' – ')+' Neri'
+  }
   seen.add(id)
   get('network').textContent='Watch · Comando ricevuto'
   update(p.action,p.index)

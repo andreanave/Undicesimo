@@ -427,9 +427,9 @@ export function listenStadium(topic,receive,status){
  return ()=>db.removeChannel(channel)
 }
 
-export async function stadiumClip(event,pair){
+export async function stadiumClip(event,pair,variant=0){
  if(!state.admin||state.gate||!state.club||!db)throw Error('Accedi come master.')
- const {data,error}=await db.functions.invoke('voci-stadio',{body:{gid:state.club,event,pair}})
+ const {data,error}=await db.functions.invoke('voci-stadio',{body:{gid:state.club,event,pair,variant}})
  const messages={403:'Funzione riservata al master del gruppo abilitato.',409:'Controlla nomi e ordine dei portieri e riapri Stadio.',
   503:'Fish Audio non configurato. Manca la chiave privata sul server.',
   429:'Limite Fish Audio raggiunto. Riprova più tardi.',402:'Modalità gratuita non disponibile. Nessun passaggio al piano a pagamento.'}

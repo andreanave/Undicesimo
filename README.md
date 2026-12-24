@@ -2,6 +2,8 @@
 
 ## Prova facoltativa · Telecronaca
 
+In Modalità Stadio scegli **Prepara gol e assist** per la prova breve o **Prepara telecronaca completa** per tutte le varianti e il finale. Avvia la preparazione con anticipo, poi attiva l’audio. Le frasi disponibili durano fino alla chiusura del pannello.
+
 Nella versione 33 il master può preparare da Stadio due frasi generiche e, separatamente, gli annunci con i nomi dei portieri. Richiede la funzione voci-stadio e una chiave Fish Audio configurata sul server. [Procedura di prova e ripristino](docs/CONTINUITA.md).
 
 ## Modalità Stadio · prova master
