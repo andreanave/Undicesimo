@@ -23,7 +23,7 @@ export function keepers(names,round){
 }
 const format=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')
 
-export function stadium(dialog,roster,club,listen,valid){
+export function stadium(dialog,roster,club,listen,valid,generate){
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
@@ -37,6 +37,18 @@ export function stadium(dialog,roster,club,listen,valid){
  <p class="hint">Collega la cassa nelle impostazioni Bluetooth. Tieni questa finestra in primo piano e riduci la luminosità. Chiudendo fermi la sessione. Nessuna modifica al referto.</p>
  <p data-s="screen"></p><button type="button" class="primary wide" data-s="unlock">Attiva audio e prova fischio</button>
  <div class="stadium-controls">${actions([['goal','Prova gol'],['change','Prova cambio'],['assist','Prova assist'],['test','Fischio']])}</div>
+ <details class="quick" data-s="studio"><summary>Telecronaca · Fish Audio</summary>
+ <p class="hint">Voci sintetiche della community. Usa solo voci e nomi per cui disponi dei diritti. Ascolta i modelli su Fish Audio.</p>
+ <div class="stadium-controls">
+ <a class="button" rel="noopener noreferrer" target="_blank" href="https://fish.audio/m/37ec8b97f9e345a9a7d08898ba426f82/">Caressa · Gol</a>
+ <a class="button" rel="noopener noreferrer" target="_blank" href="https://fish.audio/m/ed35e50ac2724603b7e8b8286dc606bb/">Bergomi · Assist e turni</a>
+ </div>
+ <p class="hint">Prepara due frasi senza nomi per gol e assist, poi ascoltale con i pulsanti di prova.</p>
+ <button type="button" class="wide" data-s="comment">Prepara gol e assist</button>
+ ${roster?`<p class="hint">Per i cambi invierai a Fish Audio solo le frasi con i due nomi di maglia di ciascun turno. Controlla l’ordine prima di procedere.</p>
+ <ol data-s="schedule"></ol><button type="button" class="wide" data-s="turns">Prepara i cambi con i nomi</button>`:'<p class="hint">Conferma le squadre per preparare i cambi con i nomi.</p>'}
+ <p data-s="progress" role="status">Solo per questa sessione. Le registrazioni caricate hanno la precedenza.</p>
+ <button type="button" class="wide" data-s="effects">Torna agli effetti standard</button></details>
  <details class="quick"><summary>Voci personalizzate</summary>
  <p class="hint">Puoi caricare una breve registrazione per ogni turno, gol o assist. Rimane solo su questo telefono fino alla chiusura. Dopo aver scelto i file, attiva l’audio.</p>
  <div data-s="clips"></div></details>
@@ -46,7 +58,43 @@ export function stadium(dialog,roster,club,listen,valid){
  const tick=clock(),deadline=Date.now()+5400000
  let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
  const sounds={goal:new Audio('gol.mp3'),test:new Audio('fischio.mp3')}
- const voices=new Map()
+ const voices=new Map(),generated=new Map()
+ const turns=names.slice(0,names.length/2).map((white,i)=>{
+  const pair=[white,names[i+names.length/2]]
+  if(roster){
+   const item=document.createElement('li')
+   item.textContent=keepers(names,i)
+   get('schedule').append(item)
+  }
+  return ['turn'+i,pair]
+ })
+ let preparing=false
+ function removeGenerated(){
+  for(const clip of generated.values()){clip.pause();URL.revokeObjectURL(clip.src)}
+  generated.clear()
+ }
+ async function prepare(list){
+  if(preparing||disposed||!valid())return
+  const progress=get('progress')
+  preparing=true
+  const controls=root.querySelectorAll('[data-s="studio"] button')
+  controls.forEach(b=>b.disabled=true)
+  try{
+   for(const [id,pair] of list){
+    if(voices.has(id)||generated.has(id))continue
+    if(!valid()||disposed)return
+    progress.textContent='Preparazione audio · '+(list.findIndex(x=>x[0]===id)+1)+' di '+list.length
+    const blob=await generate(id,pair)
+    if(disposed||!valid())return
+    generated.set(id,new Audio(URL.createObjectURL(blob)))
+   }
+   progress.textContent='Annunci pronti. Premi Attiva audio e prova i pulsanti.'
+  }catch(e){if(!disposed)progress.textContent=e.message+' Gli altri suoni restano disponibili.'}
+  finally{
+   preparing=false
+   controls.forEach(b=>b.disabled=false)
+  }
+ }
  for(const [id,title] of [['goal','Esultanza'],['assist','Assist'],...names.slice(0,names.length/2).map((_,i)=>['turn'+i,keepers(names,i)])]){
   const label=document.createElement('label'),field=document.createElement('input')
   label.textContent=title
@@ -67,7 +115,7 @@ export function stadium(dialog,roster,club,listen,valid){
  }
  function play(kind){
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
-  const clip=voices.get(kind)||sounds[kind]||sounds.test
+  const clip=voices.get(kind)||generated.get(kind)||sounds[kind]||sounds.test
   clip.currentTime=0
   clip.play().catch(e=>{if(!disposed&&e.name!=='AbortError')get('audio').textContent='Audio bloccato. Riattivalo dal telefono.'})
  }
@@ -105,6 +153,7 @@ export function stadium(dialog,roster,club,listen,valid){
   for(const clip of Object.values(sounds))clip.pause()
   for(const clip of voices.values()){clip.pause();URL.revokeObjectURL(clip.src)}
   voices.clear()
+  removeGenerated()
   root.textContent='Sessione terminata. Per ripartire riapri Modalità Stadio.'
  }
  function update(action='',index=0){
@@ -133,6 +182,13 @@ export function stadium(dialog,roster,club,listen,valid){
  root.onclick=async e=>{
   const k=e.target.closest('button')?.dataset.s
   if(!k)return
+  if(k==='comment')return prepare([['goal'],['assist']])
+  if(k==='turns'&&roster)return prepare(turns)
+  if(k==='effects'){
+   removeGenerated()
+   get('progress').textContent='Telecronaca disattivata. Restano le tue registrazioni e gli effetti.'
+   return
+  }
   if(k==='copy'){
    try{await navigator.clipboard.writeText(url.href);if(!disposed)get(k).textContent='Link copiato'}
    catch{if(disposed)return;get('network').textContent='Copia manualmente il link privato';const field=document.createElement('textarea');field.readOnly=true;field.value=url.href;root.append(field);field.select()}
@@ -142,7 +198,7 @@ export function stadium(dialog,roster,club,listen,valid){
    ready=true
    get('audio').textContent='Verifica il volume della cassa.'
    screen()
-   for(const sound of [...Object.values(sounds),...voices.values()]){
+   for(const sound of [...Object.values(sounds),...voices.values(),...generated.values()]){
     if(sound===sounds.test)continue
     sound.play().catch(()=>{})
     sound.pause()

@@ -821,3 +821,6 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 .stadium-board span{color:#8fe8bf;overflow-wrap:anywhere}
 .stadium p{margin:12px 0}
 .stadium .primary{margin-bottom:10px}
+.stadium [data-s="studio"] .button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;white-space:normal;padding:10px;font-size:14px}
+.stadium [data-s="studio"] ol{padding-inline-start:24px;overflow-wrap:anywhere}
+.stadium [data-s="progress"]{font-size:14px;line-height:1.45}

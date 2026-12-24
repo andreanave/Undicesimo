@@ -1,0 +1,60 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {voice} from './supabase/functions/voci-stadio/index.ts'
+
+const team={admin:true,club:1,data:{active:'one',players:{x:{name:'Milo'},y:{name:'Dado'},z:{name:'Altro'}},
+ matches:{one:{official:true,a:['x'],b:['y']}}}}
+const settings={SUPABASE_URL:'https://demo.invalid',SUPABASE_ANON_KEY:'test',FISH_API_KEY:'prova'}
+async function call(body,{state=team,config=settings,token='Bearer prova',status=200}={}){
+ const calls=[]
+ const request=new Request('https://esempio.invalid',{method:'POST',headers:{authorization:token},body:JSON.stringify({gid:1,...body})})
+ const result=await voice(request,k=>config[k],async(url,opt)=>{
+  calls.push({url,headers:opt.headers,body:JSON.parse(opt.body)})
+  return url.endsWith('/calcetto')?Response.json(state):new Response('audio',{status,headers:{'Content-Type':'audio/mpeg'}})
+ })
+ return {calls,result}
+}
+test('Stadio rifiuta accesso senza sessione, giocatori, gruppo errato e testo arbitrario',async()=>{
+ for(const [body,opt,code] of [[{event:'goal'},{token:''},401],[{event:'goal'},{state:{...team,admin:false}},403],
+  [{event:'goal',gid:2},{},403],[{event:'altro'},{},400],[{event:'assist'},{config:{...settings,FISH_API_KEY:''}},503]]){
+  const {calls,result}=await call(body,opt)
+  assert.equal(result.status,code)
+  assert.ok(calls.length<=1)
+ }
+})
+test('Il modello dipende dall’evento. Nessun nome per gol e assist, solo la coppia ufficiale per i cambi',async()=>{
+ const ids=[]
+ for(const event of ['goal','assist','turn0']){
+  const {calls,result}=await call({event,pair:['Milo','Dado'],text:'testo estraneo',reference_id:'altro'})
+  assert.equal(result.status,200)
+  assert.equal(result.headers.get('content-type'),'application/octet-stream')
+  assert.equal(calls.length,2)
+  assert.equal(calls[0].headers.authorization,'Bearer prova')
+  assert.equal(calls[1].url,'https://api.fish.audio/v1/tts')
+  assert.equal(calls[1].headers.model,'s3-pro-free')
+  assert.deepEqual(Object.keys(calls[1].body).sort(),['format','reference_id','text'])
+  assert.doesNotMatch(calls[1].body.text,/Altro|estraneo/)
+  if(event==='turn0')assert.match(calls[1].body.text,/Bianchi, Milo.*Neri, Dado/)
+  else assert.doesNotMatch(calls[1].body.text,/Milo|Dado/)
+  ids.push(calls[1].body.reference_id)
+ }
+ assert.notEqual(ids[0],ids[1])
+ assert.equal(ids[1],ids[2])
+})
+test('Cambi bloccati per rosa non aggiornata o partita conclusa',async()=>{
+ for(const pair of [['Dado','Milo'],['Milo','Altro'],null]){
+  const {result,calls}=await call({event:'turn0',pair})
+  assert.equal(result.status,409)
+  assert.equal(calls.length,1)
+ }
+ const state=structuredClone(team)
+ state.data.matches.one.done=true
+ assert.equal((await call({event:'turn0',pair:['Milo','Dado']},{state})).result.status,409)
+})
+test('Nessuna ripetizione a pagamento o con un altro modello in caso di limite',async()=>{
+ for(const status of [402,429]){
+  const {result,calls}=await call({event:'goal'},{status})
+  assert.equal(result.status,status)
+  assert.equal(calls.length,2)
+ }
+})

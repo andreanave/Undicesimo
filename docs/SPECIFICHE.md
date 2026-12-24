@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## Versione 33 · telecronaca opzionale
+
+Solo il master del gruppo abilitato può preparare gli annunci. La funzione voci-stadio rilegge la RPC calcetto con il token del richiedente. Per gol e assist genera una frase fissa senza dati di giocatori. Per ogni turno confronta i due nomi con la formazione ufficiale della gara attiva ancora aperta, in ordine Bianchi e Neri. In caso di discordanza non invia la richiesta a Fish Audio. Usa solo il testo costruito sul server, nessun ID del gruppo o della partita. L’operatore deve essere autorizzato a usare le voci e trasmettere i nomi.
+
+Su richiesta esplicita due pulsanti separati preparano le frasi generiche e i turni. La funzione usa i due modelli pubblici selezionati e il profilo s3-pro-free senza ripetizioni su altri piani. File e registrazioni restano nella sessione. In caso di interruzione la richiesta successiva salta le frasi già pronte. Priorità alla registrazione caricata, poi alla voce preparata, poi agli effetti standard. Nessuna generazione al tocco sul Watch, nessun effetto su premi, voti o referti.
+
 ## Versione 32 · precedenza sulle regole v31
 
 Per i premi sospesi shared-31 con almeno due voti per primo, anche con tre o più primi, il master può scegliere nessuno, un primo o due primi distinti. La funzione accetta la stringa vuota, un ID in testa, :pair se esattamente due o un array di due ID distinti in testa. Mantiene soglia, importi e consenso ai bonus della v31. I giocatori vedono i vincitori pubblicati, senza lista degli esclusi, conteggi o procedura di scelta. Questa regola sostituisce il blocco con tre primi perché il gruppo sta sperimentando la ripartizione.
