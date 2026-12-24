@@ -10,6 +10,7 @@ export function newerVersion(html,current){
  return false
 }
 export const releaseNotes={
+ '30.3':[['Riepilogo dei premi','Dopo il salvataggio dei premi il master può condividere i punti proposti. La foto definitiva mostra i bonus confermati, i totali e i vincitori per squadra.']],
  '30.2':[['Voti dei candidati','Il master vede i voti dei primi e il totale valido per ciascun premio sospeso. I voti individuali restano privati.']],
  '30.1':[['Premi in sospeso','Il master ora distingue subito chi è primo da solo dai pari merito. La soglia per il premio automatico resta oltre il 50% dei voti validi.']],
  '30':[

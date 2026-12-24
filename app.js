@@ -1,4 +1,4 @@
-import {newerVersion,releaseNotes} from './versione.mjs?v=30.2'
+import {newerVersion,releaseNotes} from './versione.mjs?v=30.3'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -8,7 +8,7 @@ import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts} from './polso-core.mjs'
 import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=30'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=30'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=30.3'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=30'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=30.2'
@@ -1715,14 +1715,14 @@ function unresolvedAwards(key,revision,list,totals={}){
   ${pairs.map(k=>`<label class="choose-seal" hidden>Coccarda · ${surveyCategories[k]}
    <select name="seal-${k}" disabled required><option value="">Scegli chi evidenziare</option><option value="a">Bianchi</option><option value="b">Neri</option></select>
    <small>Entrambi ricevono il premio. Una sola coccarda sulla figurina.</small></label>`).join('')}
-  <p class="hint">La conferma pubblica i premi. I bonus restano da approvare separatamente.</p>
+  <p class="hint">Salvando pubblichi i vincitori. Poi puoi condividere i punti proposti e decidere se applicarli.</p>
   ${btn('close','Decidi più tardi','wide')}`,async values=>{
    if(key!==mid||revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
    const decisions=Object.fromEntries(Object.keys(list).map(field=>[field,values[field]===':skip'?'':values[field]]))
    const featured=Object.fromEntries(pairs.filter(k=>values['seal-'+k]).map(k=>[k,values['seal-'+k]]))
    await reviewAwards(key,decisions,revision,featured)
    if(mid===key)await surveyAwards()
-  },'Conferma i premi')
+  },'Salva e pubblica i premi')
  const form=dialog.querySelector('form')
  form.onchange=()=>{
   for(const k of pairs){
@@ -1738,10 +1738,8 @@ async function surveyAwards(){
  const poll=m.poll
  if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
  const pending=poll.phase==='closed'
- const title=poll.phase==='applied'?'Bonus assegnati':pending?'Bonus in attesa':'Premi senza bonus'
+ const title=poll.phase==='applied'?'Punti definitivi':pending?'Premi salvati':'Punti definitivi · senza bonus'
  const cards=awardCards(poll,m.spotlight)
- const preview=ids(m).filter(id=>awardBonus(m,id,true)).map(id=>
-  `<p class="line"><strong>${name(id)}</strong><b>${pointsLabel(awardBonus(m,id,true))} pt</b></p>`).join('')
  const decide=pending&&s.admin
  if(decide&&m.awardRule==='majority-sum'){
   const key=mid,revision=s.revision
@@ -1753,12 +1751,23 @@ async function surveyAwards(){
   if(revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
   if(Object.keys(list).length)return unresolvedAwards(key,revision,list,data.totals)
  }
- open('Premi della partita',`<p><b>${title}</b></p>
-  ${decide?`<h3>Bonus proposti</h3>${preview||'Nessun bonus disponibile.'}
-   ${preview?btn('survey-confirm assegna','Assegna tutti i bonus…','primary wide'):''}
-   ${btn('survey-confirm salta','Mantieni solo i premi…','wide')}`:''}
-  <p class="hint">${m.awardRule==='majority-sum'?'Oltre metà delle preferenze, il premio è automatico. Negli altri casi decide il master. I bonus confermati si sommano.':'Per questa gara conta solo il bonus più alto. In parità nessun vincitore.'} Senza voti il premio resta libero.</p>
-  ${cards||'<p>Nessun vincitore.</p>'}`)
+ const result=matchSummary(m,P,false,decide)
+ const bonuses=result.teams.flat().some(row=>row.bonus)
+ const table=result.teams.map((rows,i)=>`<div class="points-team"><div><strong>${i?'Neri':'Bianchi'}</strong><span>Bonus</span><span>Totale</span></div>
+  ${rows.map(row=>`<div><span>${esc(row.name)}</span><span>${row.bonus?pointsLabel(row.bonus):'–'}</span><b>${pointsLabel(row.points)}</b></div>`).join('')}</div>`).join('')
+ open('Premi della partita',`<div class="award-review">
+  <strong>${title}</strong>
+  <p class="hint">${decide?'Totali provvisori con i bonus proposti. La classifica non è ancora cambiata.':pending?'Il master deve ancora confermare i bonus. Qui vedi solo i punti del risultato.':'Questi totali sono già in classifica.'}</p>
+  ${btn('share',decide?'Anteprima e condivisione':'Condividi il riepilogo','wide')}
+  ${table}
+  ${cards||'<p>Nessun vincitore.</p>'}
+  ${decide?`<div class="award-actions">
+   ${bonuses?btn('survey-confirm assegna','Assegna tutti i bonus…','primary wide'):''}
+   ${btn('survey-confirm salta','Mantieni solo i premi…','wide')}
+   ${btn('close','Decidi più tardi','wide')}
+
+  </div>`:''}</div>`)
+
 }
 function confirmSurvey(action){
  const key=mid
@@ -1769,8 +1778,11 @@ function confirmSurvey(action){
  }
  if(!s.admin||!Object.hasOwn(choices,action))return
  const [title,message,label]=choices[action]
- open(title,`<p>${message}</p>`,async()=>{
+ const revision=s.revision
+ open(title,`<p class="award-confirm">${message}</p>${action==='chiudi'?'':btn('survey','Torna al riepilogo','wide')}`,async()=>{
+  if(key!==mid||revision!==s.revision)throw Error('Riapri la partita per aggiornare i dati.')
   await survey(key,action)
+  if(mid===key&&action!=='chiudi'&&['applied','skipped'].includes(m.poll?.phase))await surveyAwards()
   toast(action==='chiudi'?'Premi pubblicati':action==='assegna'?'Bonus assegnati':'Premi confermati senza bonus')
  },label)
 }
@@ -2270,8 +2282,14 @@ async function run(action,id){
  case 'modify':case 'new':return schedule(action==='modify')
  case 'share':{
   if(!directReport(m))return share()
-  const key=mid
-  return showSummary(matchSummary(m,P),()=>{
+  const key=mid,revision=s.revision
+  let propose=false
+  if(s.admin&&m.awardRule==='majority-sum'&&m.poll?.phase==='closed'){
+   const data=await reviewAwards(key)
+   if(key!==mid||s.gate||!s.admin||revision!==s.revision)throw Error('Riapri la partita per aggiornare i dati.')
+   propose=!Object.keys(data.leaders??data).length
+  }
+  return showSummary(matchSummary(m,P,false,propose),()=>{
    if(!s.gate&&mid===key)share()
   })
  }

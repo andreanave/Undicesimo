@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.2','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.3','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -34,6 +34,13 @@ try{
    assert.deepEqual(upcoming.a,[])
    state.data={...payload.data,players}
    state.data.matches.game.awaitingVotes=true
+   return {data:true}
+  }
+  if(action==='poll'&&payload.operation==='assegna'){
+   assert.equal(state.admin,true)
+   assert.equal(payload.mid,'game')
+   assert.equal(decided,true)
+   state.data.matches.game.poll.phase='applied'
    return {data:true}
   }
   writes.push({action,payload})
@@ -170,7 +177,7 @@ try{
   return {data:true}
  })
  if(process.env.SOLO_VERSIONE){
-  let remote='30.2',reloads=0,checks=0
+  let remote='30.3',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -593,6 +600,31 @@ try{
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()
  assert.equal(decided,true)
  assert.equal(closed,true)
+ await page.evaluate(()=>{
+  Object.defineProperties(navigator,{canShare:{value:()=>true,configurable:true},share:{value:async()=>{},configurable:true}})
+ })
+ const review=page.locator('dialog .award-review')
+ assert.equal(await review.locator('.points-team b').count(),10)
+ for(const proposed of [true,false]){
+  if(!proposed){
+   await act('survey-confirm assegna')
+   await submit()
+   await review.getByText('Punti definitivi').waitFor()
+  }
+  await review.locator('[data-act=share]').click()
+  const panel=page.locator('.summary-dialog')
+  await panel.locator('img').waitFor()
+  await panel.locator('img').evaluate(img=>img.decode())
+  const sizes=await panel.locator('.summary-buttons>*').evaluateAll(els=>els.map(el=>[el.offsetWidth,el.offsetHeight]))
+  assert.deepEqual(sizes[0],sizes[1])
+  assert.equal((await panel.locator('a').getAttribute('download')).includes('provvisorio'),proposed)
+  assert.equal(state.data.matches.game.poll.phase,proposed?'closed':'applied')
+  await capture(proposed?'proposta':'definitiva',390)
+  await panel.locator('.line button').click()
+ }
+ await page.evaluate(()=>{delete navigator.canShare;delete navigator.share})
+ await review.locator('[data-act=share]').waitFor()
+ await page.locator('dialog[open]>.line button').click()
  assert.deepEqual(errors,[])
  assert.equal(state.data.active,nextId)
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:scheda:'))),false)

@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Riepilogo dei punti · versione 30.3
+
+Il salvataggio dei vincitori pubblica i nomi e chiude le decisioni sui premi. Rimane possibile rimandare la scelta sui bonus. Con fase closed e nessuna voce sospesa il master può generare una foto provvisoria, anche riaprendo la gara. Prima della decisione i giocatori vedono solo i punti già acquisiti. In fase applied il totale include il bonus secondo la formula della gara. In fase skipped restano i nomi dei vincitori e i soli punti base. Il totale indica la variazione della singola partita, non il rating complessivo. Un trattino nella tabella premi indica un vincitore assente. Nessun conteggio delle preferenze viene esportato.
+
 ## Conteggi privati · versione 30.2
 
 Il master richiede a fine_gara l’operazione dubbi con payload {"totals":true}. A urna chiusa riceve leaders (stesso dizionario della v30) e totals. Per ogni voce sospesa votes è il numero di voti di ciascun primo, valid la somma delle preferenze della voce. La soglia è la parte intera di valid/2 più uno. I pari ricevono lo stesso conteggio. Le due quantità vengono cancellate con la decisione e restano fuori dai dati di gruppo, dalle immagini e dai bonus. Senza aggregati si mostra «Conteggio non disponibile». I vecchi client ricevono solo il dizionario originale.

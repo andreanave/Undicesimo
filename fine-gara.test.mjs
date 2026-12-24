@@ -92,3 +92,24 @@ test('classifica e riepilogo applicano lo stesso cumulo solo alle nuove partite 
  delete final.awardRule
  assert.equal(rating(),51.5)
 })
+
+test('Foto con bonus proposti, cumulati o esclusi, senza modificare il referto',()=>{
+ const players=Object.fromEntries([...'abcdefghij'].map(name=>[name,{name,base:50}]))
+ const final={...game,done:true,score:null,outcome:1,scoring:6,awardRule:'majority-sum',poll:{phase:'closed',awards:{'mvp-a':'a','attack-a':'a','keeper-b':'f'}}}
+ const original=structuredClone(final)
+ const proposal=matchSummary(final,players,false,true)
+ assert.equal(proposal.proposed,true)
+ assert.equal(proposal.teams[0][0].points,1.75)
+ assert.equal(proposal.teams[1][0].points,-.75)
+ assert.equal(proposal.teams[0][0].bonus,.75)
+ assert.deepEqual(proposal.prizes[0].recipients,['a','–'])
+ assert.deepEqual(final,original)
+ assert.equal(matchSummary(final,players).teams[0][0].points,1)
+ final.poll.phase='applied'
+ assert.deepEqual(matchSummary(final,players).teams,proposal.teams)
+ final.poll.phase='skipped'
+ const skipped=matchSummary(final,players,false,true)
+ assert.equal(skipped.proposed,false)
+ assert.equal(skipped.teams[1][0].points,-1)
+ assert.deepEqual(skipped.prizes,proposal.prizes)
+})

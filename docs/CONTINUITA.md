@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Rilascio 30.3 · foto del dopopartita
+
+Dopo la 30.2 pubblicare insieme gli HTML, app.js, versione.mjs, riepilogo.mjs e style.css. Nessuna modifica lato server. Verificare che salvare i premi e riaprire la partita conservi le scelte. Provare due premi allo stesso giocatore, una categoria senza vincitore e i percorsi con e senza bonus. Il file provvisorio ha suffisso -provvisorio e dicitura interna. Il file finale viene rigenerato dai dati riletti. I file già scaricati restano copie statiche. Per il ritorno ripubblicare le risorse precedenti con versione superiore.
+
 ## Rilascio 30.2 · menu premi
 
 1. Dopo partite_in_attesa applicare la migrazione totali_premi. Verificare che gli utenti ordinari restino esclusi da dubbi e che i vecchi client ottengano il dizionario storico. Usare node tools/check-gruppi.mjs in ambiente isolato e node tools/check-gruppi-ui.mjs con dati simulati.
