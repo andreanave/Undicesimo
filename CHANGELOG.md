@@ -4,6 +4,7 @@
 
 - I primi di ciascun premio sospeso mostrano voti, totale valido e soglia nel pannello master. Nessuna modifica alla classifica o alla foto condivisa.
 - Migrazione additiva dopo partite_in_attesa. I totali privati vengono cancellati alla decisione. Procedura e limiti in CONTINUITA.
+- Lo script di recupero distingue il parametro del gruppo dalla colonna omonima della copia privata. Test con lo stesso nome di colonna.
 
 ## Versione 30.1 · premi in sospeso
 

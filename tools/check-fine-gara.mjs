@@ -145,7 +145,7 @@ export async function testFinal({run,get,actor,file,rpc}){
  await actor(0)
  assert.equal((await call()).submitted,4)
  await assert.rejects(call('chiudi',{revision,submitted:2,report}),/cambiati/)
- await run("reset role; create table spogliatoio.pr30_backup as select club_id as id,jsonb_agg(to_jsonb(u)) as urne from spogliatoio.urne u where gara='final' group by club_id")
+ await run("reset role; create table spogliatoio.pr30_backup as select club_id as id,null::jsonb as gruppo,jsonb_agg(to_jsonb(u)) as urne from spogliatoio.urne u where gara='final' group by club_id")
  await actor(0)
  await call('chiudi',{revision:(await rpc()).revision,submitted:4,report})
  const check=await rpc()
