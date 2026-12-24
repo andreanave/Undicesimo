@@ -1,4 +1,4 @@
-import {newerVersion,releaseNotes} from './versione.mjs?v=30'
+import {newerVersion,releaseNotes} from './versione.mjs?v=30.2'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -11,7 +11,7 @@ import {surveyCategories,surveyPoints,awardBonus,publishOutcome,reportScoring,ou
 import {matchSummary,showSummary} from './riepilogo.mjs?v=30'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=30'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=30'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=30.2'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=30'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -1685,20 +1685,32 @@ function awardCards(poll,spotlight={}){
     `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong>${id&&spotlight[field+'-'+(i?'b':'a')]===id?'<span class="award">'+icon('medal',15)+'Coccarda</span>':''}</span>`).join('')}</div></div>`
  }).join('')
 }
-function unresolvedAwards(key,revision,list){
+function unresolvedAwards(key,revision,list,totals={}){
  const rows=Object.entries(list).map(([field,players])=>{
   const [category,side]=field.split('-')
   const label=surveyCategories[category]+' · '+teamLabels[side]
-  const reason=players.length>1?'Parità in testa':'Primo unico, al massimo metà delle preferenze'
-  return `<div class="award-card"><label>${esc(label)}
-   <small>${reason}</small>
-   <select required name="${esc(field)}"><option value="">Scegli…</option>
-   ${players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}</option>`).join('')}
-   <option value=":skip">Nessun premio</option></select></label></div>`
+  const tie=players.length>1
+  const {votes,valid}=totals[field]||{}
+  const known=Number.isInteger(votes)&&Number.isInteger(valid)&&votes>0&&votes*players.length<=valid&&2*votes<=valid
+  const tally=known?votes+' su '+valid:''
+  const threshold=known?'Per il premio automatico '+(Math.floor(valid/2)+1)+' su '+valid:'Conteggio non disponibile'
+  const reason=tie?'Pari merito in '+players.length:'Primo unico'
+  const prompt=tie?'Scegli tra i primi':'Assegna il premio?'
+  return `<div class="award-decision">
+   <label for="award-${esc(field)}">${esc(label)}</label>
+   <div class="award-status ${tie?'tied':''}" id="status-${esc(field)}">
+    <strong>${reason}</strong><span>${threshold}</span>
+    <ul>${players.map(id=>`<li><span>${accessLabel(id)}</span>${known?`<b>${tally}</b>`:''}</li>`).join('')}</ul>
+   </div>
+   <select required id="award-${esc(field)}" aria-describedby="status-${esc(field)}" name="${esc(field)}"><option value="">${prompt}</option>
+   ${players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}${known?' · '+tally:''}</option>`).join('')}
+   <option value=":skip">Nessun premio</option></select></div>`
  }).join('')
  const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
-  <p class="hint">Solo tu vedi i candidati. Puoi scegliere un nome tra i primi o lasciare libera la voce. Puoi anche rimandare tutte le decisioni.</p>
+  <div class="award-guide">Il premio è automatico solo con <b>più del 50%</b> dei voti validi. Chi passa non conta.
+   <p>Solo tu vedi chi è in testa. Se compare un solo nome, ha più voti degli altri ma non supera la metà.</p>
+  </div>
   ${rows}
   ${pairs.map(k=>`<label class="choose-seal" hidden>Coccarda · ${surveyCategories[k]}
    <select name="seal-${k}" disabled required><option value="">Scegli chi evidenziare</option><option value="a">Bianchi</option><option value="b">Neri</option></select>
@@ -1718,7 +1730,7 @@ function unresolvedAwards(key,revision,list){
    const sides=['a','b'].map(side=>form.elements[k+'-'+side])
    const show=sides.every(el=>el.value&&el.value!==':skip')
    menu.disabled=menu.parentElement.hidden=!show
-   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+el.selectedOptions[0].textContent)
+   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+(P[el.value]?.name??''))
   }
  }
 }
@@ -1735,10 +1747,11 @@ async function surveyAwards(){
   const key=mid,revision=s.revision
   open('Premi della partita','<p role="status">Verifica dei premi in corso…</p>')
   const panel=dialog.querySelector('form')
-  const list=await reviewAwards(key)
+  const data=await reviewAwards(key)
+  const list=data.leaders??data
   if(mid!==key||!s.admin||!panel.isConnected||!dialog.open)return
   if(revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
-  if(Object.keys(list).length)return unresolvedAwards(key,revision,list)
+  if(Object.keys(list).length)return unresolvedAwards(key,revision,list,data.totals)
  }
  open('Premi della partita',`<p><b>${title}</b></p>
   ${decide?`<h3>Bonus proposti</h3>${preview||'Nessun bonus disponibile.'}

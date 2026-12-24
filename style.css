@@ -757,3 +757,22 @@ dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}
 .release-notes>div p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
 .release-notes b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
 .release-notes .hint{font-size:13px;margin:14px 0}
+
+/* Arbitraggio dei premi, solo nel modulo master */
+.award-guide{font-size:14px;line-height:1.45;color:var(--muted);margin:12px 0 18px}
+.award-guide b{color:#fff}
+.award-guide p{margin:6px 0 0}
+.award-decision{border-top:1px solid var(--line);padding:15px 0;min-width:0}
+.award-decision label{font-size:16px;font-weight:750;margin:0 0 7px;line-height:1.3}
+.award-status{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;font-size:14px}
+.award-status strong{font-size:12px;color:#afd4ff;background:#213957;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.award-status.tied strong{color:#ffda8b;background:#403329}
+.award-status span{overflow-wrap:anywhere;min-width:0}
+.award-status.tied span{color:var(--muted);font-size:13px}
+.award-decision select{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:10px 0 0;font-size:16px;text-overflow:ellipsis}
+.award-status>span{font-size:13px;color:var(--muted)}
+.award-status ul{width:100%;margin:2px 0 0;padding:0;list-style:none}
+.award-status li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}
+.award-status li span,.award-status.tied li span{font-size:15px;color:inherit;font-weight:650}
+.award-status li b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#afd4ff}
+.award-status.tied li b{color:#ffda8b}

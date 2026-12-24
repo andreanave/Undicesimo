@@ -1,5 +1,16 @@
 # Registro del progetto
 
+## Versione 30.2 · voti dei candidati
+
+- I primi di ciascun premio sospeso mostrano voti, totale valido e soglia nel pannello master. Nessuna modifica alla classifica o alla foto condivisa.
+- Migrazione additiva dopo partite_in_attesa. I totali privati vengono cancellati alla decisione. Procedura e limiti in CONTINUITA.
+- Lo script di recupero distingue il parametro del gruppo dalla colonna omonima della copia privata. Test con lo stesso nome di colonna.
+
+## Versione 30.1 · premi in sospeso
+
+- Nel pannello master il nome del primo unico è visibile prima della scelta. Le parità indicano quanti giocatori sono in testa. Etichette separate dai titoli anche sui telefoni piccoli.
+- Nessuna migrazione o variazione di soglia, premi, bonus e permessi. Verificare con dati simulati il rinvio, la scelta della coccarda e la conferma separata dei bonus.
+
 ## Versione 30 · aggiornamento automatico e rilascio del dopopartita
 
 - La PWA controlla il documento pubblicato all’apertura e quando torna in primo piano. Una versione maggiore attende la chiusura dei moduli. Le novità si leggono una volta per versione e account sul dispositivo o dal menu Account. L’aggiornamento dei dati resta separato.

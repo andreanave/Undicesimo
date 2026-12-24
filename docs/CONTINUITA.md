@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## Rilascio 30.2 · menu premi
+
+1. Dopo partite_in_attesa applicare la migrazione totali_premi. Verificare che gli utenti ordinari restino esclusi da dubbi e che i vecchi client ottengano il dizionario storico. Usare node tools/check-gruppi.mjs in ambiente isolato e node tools/check-gruppi-ui.mjs con dati simulati.
+2. Per una gara già chiusa il recupero è facoltativo e separato. Solo con una copia privata verificata immediatamente precedente alla chiusura, confrontare gruppo, partita, squadre, partecipazione ed esiti. Dentro una transazione impostare SET LOCAL premi.gruppo e SET LOCAL premi.gara ai valori verificati, eseguire tools/ripristina-totali-premi.sql e verificare i soli totali prima del commit. In caso di discordanza fare rollback. Non esporre la copia via API.
+3. Pubblicare entrambi gli HTML e le risorse aggiornate insieme. Provare su iPhone i menu, il rinvio e l’eventuale coccarda. Per tornare alla RPC precedente usare tools/ritorno-totali-premi.sql prima di ogni rollback v30. La colonna privata resta per la riapplicazione. Se si decide con la vecchia RPC, la migrazione successiva pulisce i residui. Se il ritorno diventa definitivo, eliminare la colonna dopo aver verificato le decisioni pendenti.
+
 ## Rilascio v30 e versioni successive
 
 La v30 richiede, nell’ordine, recupero password, partecipazione al voto e partite in attesa. Le tre migrazioni sono state applicate sul progetto collegato. Verificate le impronte delle due funzioni, gli accessi alla tabella di recupero, la conservazione dei dati e la distribuzione di `recupera-password`. La copia di sicurezza `spogliatoio.pr30_backup` è riservata al database. Contiene lo stato precedente di gruppi, urne, funzioni e permessi. Nessun recupero dei voti individuali. Conservarla solo per il ripristino del rilascio e pianificarne la rimozione alla fine del collaudo. In presenza di decisioni o cambi successivi non sovrascrivere il gruppo. Il ritorno SQL delle partite in attesa blocca la rimozione dei premi sospesi. Le versioni storiche dei documenti indicano quali parti erano locali prima del rilascio.

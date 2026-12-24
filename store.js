@@ -413,7 +413,7 @@ export async function reviewAwards(gara,decisions,revision,featured={}){
  if(local||state.gate||!state.admin||!state.club||state.data.matches[gara]?.poll?.phase!=='closed')
   throw Error('Riapri i premi dal profilo master.')
  const {data,error}=await db.rpc('fine_gara',{gid:state.club,gara,
-  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions,featured}:{}})
+  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions,featured}:{totals:true}})
  if(error)throw Error(error.message)
  if(decisions)await load()
  return data
