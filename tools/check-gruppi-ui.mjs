@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import assert from 'node:assert/strict'
 const base='https://esempio.test/Undicesimo/'
-const mime={'.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
+const mime={'.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
 const players=Object.fromEntries(Array.from({length:10},(_,i)=>['x'+i,{name:'Ala '+i,number:i+1,role:'Da definire',base:50,look:i,face:{cut:7,beard:2,hat:2}}]))
 players.x9.number=null
 const ids=Object.keys(players)
@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:31','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:32','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -176,8 +176,44 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_VERSIONE){
-  let remote='31',reloads=0,checks=0
+ if(process.env.SOLO_STADIO){
+  await page.setViewportSize({width:320,height:680})
+  await page.goto(path)
+  await act('account')
+  assert.equal(await page.locator('[data-act=stadio]').count(),0)
+  Object.assign(state,{admin:true,me:null})
+  await page.reload()
+  await act('account')
+  await act('close')
+  await act('view squadre')
+  await act('generate')
+  await page.locator('summary').filter({hasText:'Ordine portieri'}).click()
+  const turns=page.locator('.keeper-order select[data-team=a]')
+  const first=await turns.first().locator('option:checked').innerText()
+  await turns.first().selectOption('4')
+  assert.equal(await turns.last().locator('option:checked').innerText(),first)
+  await act('close')
+  await act('account')
+  await act('stadio')
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  assert.match(await page.locator('[data-s=shift]').innerText(),/Bianchi/)
+  await hit('unlock')
+  await hit('goal')
+  assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
+  await hit('change')
+  await hit('start')
+  await page.waitForTimeout(600)
+  await hit('pause')
+  await hit('resume')
+  await capture('stadio',320)
+  await hit('end')
+  await hit('stop')
+  await page.getByText('Sessione terminata.',{exact:false}).waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
+ }else if(process.env.SOLO_VERSIONE){
+  let remote='32',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -200,7 +236,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='32'
+  remote='33'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -208,7 +244,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v32').waitFor()
+  await page.getByText('App ricaricata · v33').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
@@ -591,7 +627,8 @@ try{
  await page.getByText('Decidi più tardi',{exact:true}).click()
  assert.equal(decided,false)
  await act('survey')
- assert.equal(await page.locator('#award-keeper-a').inputValue(),':skip')
+ assert.equal(await page.locator('#award-keeper-a option[value^=\":pair\"]').count(),3)
+ await page.selectOption('#award-keeper-a',':skip')
  assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
  await page.selectOption('dialog [name=keeper-b]','x5')
  assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)

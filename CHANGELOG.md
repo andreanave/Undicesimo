@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Versione 32 · premi in sospeso e prova Stadio
+
+- Superato il blocco delle parità multiple. Il master sceglie fino a due primi o nessuno senza cambiare la formula e senza attribuzioni retroattive.
+- Ordine portieri modificabile in anteprima. Menu Stadio riservato, collegamento Watch separato via Realtime, cronometro, pausa, schermo attivo temporaneo e prove locali. Fischio ed esultanza creati con Sound. Registrazioni facoltative per turno, gol e assist, solo per la sessione. Nomi a schermo, nessuna sintesi vocale integrata.
+- Prove Node, PGlite con ritorno, Chromium, WebKit per Stadio e simulazione del polso. Restano da verificare su dispositivi fisici audio, ricezione in campo, blocco e durata della batteria. Procedura e ritorno in docs/CONTINUITA.md.
+
 ## Versione 31 · premi condivisi e contributi al gol
 
 - Il master può premiare due primi a pari merito o nessuno. Con tre o più primi e con meno di due preferenze il premio resta libero. Foto, classifica, coccarde e palmarès gestiscono la coppia.

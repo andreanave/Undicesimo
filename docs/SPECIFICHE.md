@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## Versione 32 · precedenza sulle regole v31
+
+Per i premi sospesi shared-31 con almeno due voti per primo, anche con tre o più primi, il master può scegliere nessuno, un primo o due primi distinti. La funzione accetta la stringa vuota, un ID in testa, :pair se esattamente due o un array di due ID distinti in testa. Mantiene soglia, importi e consenso ai bonus della v31. I giocatori vedono i vincitori pubblicati, senza lista degli esclusi, conteggi o procedura di scelta. Questa regola sostituisce il blocco con tre primi perché il gruppo sta sperimentando la ripartizione.
+
+Stadio usa l’ordine delle formazioni ufficiali. Ogni 360 secondi giocati avanza di un posto ciclicamente, con preavviso negli ultimi 15 secondi e fine al minuto 60. Il timer parte al ricevimento del comando sul telefono. Le pause non contano. Limite di sicurezza di 90 minuti dall’apertura anche in pausa. Nessun aggiornamento al referto o alle impostazioni iOS. Il link contiene nel frammento la formazione e una chiave casuale da 192 bit. Il canale riceve comandi e indici, scarta duplicati e messaggi oltre 15 secondi. Nessun recupero automatico di suoni persi. La chiusura interrompe l’ascolto ma il link conserva i nomi. Solo il QR trasferisce i conteggi.
+
 ## Versione 31 · regole dei nuovi referti 5 contro 5
 
 La RPC fine_gara applica pointsRule = shared-31. Senza questo campo resta la formula della gara originale. Risultato +1/0/−1. Bonus azioni = min(1,50, 0,25 × (gol + assist)) per giocatore con tabellino, zero con solo esito. Durante la fase closed i bonus sono proposti al master. Con applied entrano in classifica insieme, con skipped si mantiene il solo risultato. In assenza totale di schede non c’è un secondo passaggio e la chiusura del referto conferma anche le azioni. La chiusura con 1–4 schede non assegna premi votati.

@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 32 · scelta premi e Stadio
+
+Applicare 20261224000300_scelta_premi.sql dopo premi_condivisi. Controllare prima e dopo firma e permessi della funzione e impronta delle urne. La migrazione controlla il corpo iniziale, cambia solo la funzione e non assegna premi. Per tornare alla 31 ripristinare il frontend precedente e applicare tools/ritorno-scelta-premi.sql. Le assegnazioni eventualmente confermate restano leggibili. Non ripristinare i dati delle gare.
+
+Verificare con `node --test --test-isolation=none *.test.mjs`, `node tools/check-gruppi.mjs`, `node tools/check-gruppi-ui.mjs`, `SOLO_STADIO=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1, e `CHROMIUM=/usr/bin/chromium python tools/check-polso.py`. Pubblicare entrambi gli ingressi, moduli, pagina polso, CSS e MP3. Realtime richiede Broadcast pubblico, con argomento casuale diverso a ogni apertura e senza dati anagrafici nei messaggi. Se il canale è indisponibile rimangono i comandi locali.
+
+Prova reale separata. In Master → Modalità Stadio collegare la cassa, attivare l’audio e verificare fischio e gol. Inviare solo a sé il link privato della sessione e verificare dal Watch la prova audio, avvio, cambio, pausa e ripresa. Usare squadre di esempio per simulare gol. Verificare che alla fine lo schermo riprenda il blocco normale e che il QR resti disponibile. Non ripetere una marcatura se manca l’audio.
+
 ## Versione 31 · rilascio
 
 Applicare premi_condivisi dopo totali_premi. Le firme di fine_gara e proteggi_schede sono controllate e i ruoli non cambiano. Il trigger ammette il nuovo campo alla chiusura di un referto in attesa. Eseguire node tools/check-gruppi.mjs in isolamento, i test Node e la prova mobile tools/check-gruppi-ui.mjs. Verificare su Pages gli ingressi e tutte le dipendenze aggiornate. Provare manualmente WhatsApp su iPhone.

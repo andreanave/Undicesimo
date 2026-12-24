@@ -1,0 +1,175 @@
+import {readRoster} from './polso-core.mjs'
+export const duration=3600000,turn=360000
+export function clock(){
+ let start=null,played=0,ended=false
+ const elapsed=now=>Math.min(duration,played+(start===null?0:Math.max(0,now-start)))
+ return (action,now=Date.now())=>{
+  if(!ended){
+   if(action==='start'&&start===null&&!played)start=now
+   if(action==='resume'&&start===null&&played)start=now
+   if(action==='pause'||action==='stop'||elapsed(now)>=duration){
+    played=elapsed(now)
+    start=null
+    ended=action==='stop'||played>=duration
+   }
+  }
+  const ms=elapsed(now)
+  return {ms,round:Math.floor(ms/turn),running:start!==null,ended}
+ }
+}
+export function keepers(names,round){
+ const half=names.length/2,i=round%half
+ return 'Bianchi, '+names[i]+'. Neri, '+names[i+half]+'.'
+}
+const format=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')
+
+export function stadium(dialog,roster,club,listen,valid){
+ const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
+ const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
+ const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
+ const url=new URL('polso.html?v=32',location.href)
+ if(club>1)url.searchParams.set('gruppo',club)
+ url.hash='stadio/'+key+'/'+(roster||'prova')
+ const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
+ root.innerHTML=`<p>${roster?'Squadre confermate':'Prova · Nomi di esempio'} · 60 minuti</p>
+ <div class="stadium-board"><strong data-s="time">00:00</strong><b data-s="shift"></b><span data-s="line" role="status"></span></div>
+ <div class="stadium-controls">${actions([['start','Inizia'],['pause','Pausa'],['resume','Riprendi'],['end','Termina…'],['stop','Conferma fine'],['cancel','Indietro']])}</div>
+ <p class="hint">Collega la cassa nelle impostazioni Bluetooth. Tieni questa finestra in primo piano e riduci la luminosità. Chiudendo fermi la sessione. Nessuna modifica al referto.</p>
+ <p data-s="screen"></p><button type="button" class="primary wide" data-s="unlock">Attiva audio e prova fischio</button>
+ <div class="stadium-controls">${actions([['goal','Prova gol'],['change','Prova cambio'],['assist','Prova assist'],['test','Fischio']])}</div>
+ <details class="quick"><summary>Voci personalizzate</summary>
+ <p class="hint">Puoi caricare una breve registrazione per ogni turno, gol o assist. Rimane solo su questo telefono fino alla chiusura. Dopo aver scelto i file, attiva l’audio.</p>
+ <div data-s="clips"></div></details>
+ <p data-s="audio" role="status"></p><p data-s="network">Collegamento…</p>
+ <button type="button" data-s="copy" disabled class="wide">Copia link Watch privato</button>
+ <p class="hint">Invialo solo a te in Messaggi. Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal Watch prova Stadio → Prova audio prima di iniziare. Per il referto usa sempre il QR.</p>`
+ const tick=clock(),deadline=Date.now()+5400000
+ let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
+ const sounds={goal:new Audio('gol.mp3'),test:new Audio('fischio.mp3')}
+ const voices=new Map()
+ for(const [id,title] of [['goal','Esultanza'],['assist','Assist'],...names.slice(0,names.length/2).map((_,i)=>['turn'+i,keepers(names,i)])]){
+  const label=document.createElement('label'),field=document.createElement('input')
+  label.textContent=title
+  field.type='file'
+  field.accept='audio/*'
+  field.onchange=()=>{
+   const before=voices.get(id)
+   if(before){before.pause();URL.revokeObjectURL(before.src);voices.delete(id)}
+   const file=field.files[0]
+   if(!file)return
+   if(file.size>5000000){field.value='';get('audio').textContent='Usa un file entro 5 MB.';return}
+   const clip=new Audio(URL.createObjectURL(file))
+   voices.set(id,clip)
+   clip.play().catch(()=>{if(!disposed)get('audio').textContent='Registrazione non disponibile. Prova un MP3.'})
+  }
+  label.append(field)
+  get('clips').append(label)
+ }
+ function play(kind){
+  if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
+  const clip=voices.get(kind)||sounds[kind]||sounds.test
+  clip.currentTime=0
+  clip.play().catch(e=>{if(!disposed&&e.name!=='AbortError')get('audio').textContent='Audio bloccato. Riattivalo dal telefono.'})
+ }
+ function announce(line,kind){
+  get('line').textContent=line
+  if(kind)play(kind)
+ }
+ async function screen(){
+  if(disposed||document.hidden||requesting||lock||!ready)return
+  requesting=true
+  try{
+   const handle=await navigator.wakeLock.request('screen')
+   if(disposed||document.hidden){await handle.release();return}
+   lock=handle
+   get('screen').textContent='Schermo attivo · Fine automatica dopo 60′ di gioco o 90′ dall’apertura'
+   handle.addEventListener('release',()=>{
+    if(!disposed&&lock===handle){lock=null;get('screen').textContent='Schermo libero · Verifica il blocco automatico.'}
+   })
+  }catch{if(!disposed)get('screen').textContent='Schermo attivo non disponibile. Evita il blocco del telefono.'}
+  finally{requesting=false}
+ }
+ function visibility(){
+  if(document.hidden){lock?.release();lock=null}
+  else {update();screen()}
+ }
+ function finish(){
+  if(disposed)return
+  disposed=true
+  clearInterval(interval)
+  document.removeEventListener('visibilitychange',visibility)
+  window.removeEventListener('pagehide',finish)
+  dialog.removeEventListener('close',finish)
+  lock?.release()
+  disconnect?.()
+  for(const clip of Object.values(sounds))clip.pause()
+  for(const clip of voices.values()){clip.pause();URL.revokeObjectURL(clip.src)}
+  voices.clear()
+  root.textContent='Sessione terminata. Per ripartire riapri Modalità Stadio.'
+ }
+ function update(action='',index=0){
+  if(disposed)return
+  if(!root.isConnected||!dialog.open||!valid()||Date.now()>=deadline)return finish()
+  const t=tick(action)
+  if(t.ended)return finish()
+  get('time').textContent=format(t.ms)
+  get('shift').textContent=(t.running?'Cambio tra '+format(turn-t.ms%turn):t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
+  for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
+   get(k).hidden=confirm||!visible
+  }
+  get('stop').hidden=get('cancel').hidden=!confirm
+  if(t.running&&round!==t.round){
+   round=t.round
+   announce((round?'Cambio portieri! ':'Si parte! ')+keepers(names,round),'turn'+round%(names.length/2))
+  }else if(t.running&&t.round<9&&turn-t.ms%turn<=15000&&warning!==t.round){
+   warning=t.round
+   announce('Tra quindici secondi in porta. '+keepers(names,t.round+1),'test')
+  }
+  if(action==='goal')announce('Gol di '+names[index]+'! Che spettacolo!','goal')
+  if(action==='assist')announce('Assist di '+names[index]+'. Un passaggio al bacio!','assist')
+  if(action==='change')announce('Cambio portieri! '+keepers(names,t.round+1),'turn'+((t.round+1)%(names.length/2)))
+  if(action==='test')announce('Prova audio','test')
+ }
+ root.onclick=async e=>{
+  const k=e.target.closest('button')?.dataset.s
+  if(!k)return
+  if(k==='copy'){
+   try{await navigator.clipboard.writeText(url.href);if(!disposed)get(k).textContent='Link copiato'}
+   catch{if(disposed)return;get('network').textContent='Copia manualmente il link privato';const field=document.createElement('textarea');field.readOnly=true;field.value=url.href;root.append(field);field.select()}
+   return
+  }
+  if(k==='unlock'){
+   ready=true
+   get('audio').textContent='Verifica il volume della cassa.'
+   screen()
+   for(const sound of [...Object.values(sounds),...voices.values()]){
+    if(sound===sounds.test)continue
+    sound.play().catch(()=>{})
+    sound.pause()
+   }
+   return update('test')
+  }
+  confirm=k==='end'
+  update(k)
+ }
+ const seen=new Set()
+ disconnect=listen('stadio-'+key,p=>{
+  if(disposed||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
+  const id=p.at+'-'+p.seq
+  if(seen.has(id)||!['test','pause','resume','start','stop','goal','assist'].includes(p.action))return
+  if(['goal','assist'].includes(p.action)&&(!Number.isInteger(p.index)||!names[p.index]))return
+  seen.add(id)
+  get('network').textContent='Watch · Comando ricevuto'
+  update(p.action,p.index)
+ },ok=>{
+  if(disposed)return
+  get('network').textContent=ok?'Canale pronto · Prova il collegamento':'Canale offline · Usa i comandi locali'
+  get('copy').disabled=!ok
+ })
+ if(!disconnect)get('network').textContent='Solo prova locale'
+ const interval=setInterval(()=>update(),500)
+ dialog.addEventListener('close',finish)
+ window.addEventListener('pagehide',finish)
+ document.addEventListener('visibilitychange',visibility)
+ update()
+}

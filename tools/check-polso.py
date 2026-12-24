@@ -99,5 +99,19 @@ with sync_playwright() as pw:
     page.goto('https://polso.test/polso.html?v=23#gara/' + token)
     expect(score).to_have_text('1 – 0')
     assert token not in page.evaluate('JSON.stringify(localStorage)')
+    sent = []
+    def relay(route):
+        sent.append(route.request.post_data_json['messages'][0])
+        route.fulfill(status=202,headers={'Access-Control-Allow-Origin': '*'})
+    page.route('**/realtime/v1/api/broadcast',relay)
+    page.goto('https://polso.test/polso.html?v=32#stadio/'+'a'*48+'/prova')
+    key('stadium').tap()
+    key('audio-start').tap()
+    key('p0').tap()
+    with page.expect_response('**/realtime/v1/api/broadcast'):
+        key('e0').tap()
+    assert [m['payload']['action'] for m in sent] == ['start','goal']
+    assert sent[-1]['payload']['index'] == 0
+    assert 'Leo' not in str(sent)
     browser.close()
     print('Segnapunti verificato su tre dimensioni simulate.')

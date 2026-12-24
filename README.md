@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## Modalità Stadio · prova master
+
+Prima di confermare le squadre apri **Ordine portieri** e scambia i turni. In **Master → Modalità Stadio** collega una cassa Bluetooth all’iPhone, attiva l’audio e copia il link privato di questa sessione sul Watch. Il link fisso resta indipendente. Dal Watch usa **Stadio → Prova audio** e poi **Inizia**. Tieni l’app in primo piano e riduci la luminosità. I suoni richiedono rete e audio consentito. Il timer si ferma dopo 60 minuti giocati. Chiudendo la finestra termina la sessione. A fine gara importa il QR come prima.
+
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 
 ## Gruppi e profili
