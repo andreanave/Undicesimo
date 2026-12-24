@@ -31,3 +31,64 @@ test('in parità nessun vincitore e fra più premi vale solo il bonus più alto'
  match.poll.phase='applied'
  assert.equal(awardBonus(match,'f'),.5)
 })
+
+test('per squadra e premio contano solo voti espressi, più del 50% e bonus cumulativi confermati',()=>{
+ const ballots={
+  a:{'mvp-b':'g','keeper-b':'h','attack-b':'h'},
+  b:{'mvp-b':'g','keeper-b':'h','attack-b':'h'},
+  c:{'mvp-b':'f','keeper-b':'f','attack-b':'f'},
+  d:{'mvp-b':'','keeper-b':'g','attack-b':'h'}
+ }
+ assert.deepEqual(simulateAwards(game,ballots),{'mvp-b':'g','attack-b':'h'})
+ const awards=Object.fromEntries(['mvp','attack','defence','keeper','playmaker'].map(k=>[k+'-a','a']))
+ const match={...game,scoring:6,awardRule:'majority-sum',poll:{phase:'closed',awards}}
+ assert.equal(awardBonus(match,'a'),0)
+ assert.equal(awardBonus(match,'a',true),1.5)
+ match.poll.phase='applied'
+ assert.equal(awardBonus(match,'a'),1.5)
+ assert.equal(awardBonus({...match,awardRule:undefined},'a'),.5)
+ match.poll.phase='skipped'
+ assert.equal(awardBonus(match,'a'),0)
+})
+
+import {remember,receipt,forgetClosed} from './ricevute.mjs'
+test('ricevuta facoltativa limitata a dispositivo, account, gruppo, profilo e gara aperta',()=>{
+ const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+ const state={uid:'a',club:1,data:{matches:{prima:{},seconda:{}}}}
+ const status={key:'prima',player:'p',phase:'open',voted:true}
+ const choices={'mvp-a':'x'}
+ try{
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+   getItem(k){return this[k]??null},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}
+  }})
+  assert.equal(remember(state,status,choices),true)
+  assert.deepEqual(receipt(state,status),choices)
+  for(const patch of [{voted:false},{key:'seconda'},{phase:'closed'},{player:'q'}])
+   assert.equal(receipt(state,{...status,...patch}),null)
+  for(const patch of [{uid:'b'},{club:2},{gate:'blocked'}])
+   assert.equal(receipt({...state,...patch},status),null)
+  state.data.matches.prima.done=true
+  forgetClosed(state)
+  assert.equal(receipt(state,status),null)
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Storage disabilitato')}})
+  assert.equal(remember(state,status,choices),false)
+  assert.equal(receipt(state,status),null)
+ }finally{
+  if(old)Object.defineProperty(globalThis,'localStorage',old)
+  else delete globalThis.localStorage
+ }
+})
+
+import {stats} from './engine.mjs'
+import {matchSummary} from './riepilogo.mjs'
+test('classifica e riepilogo applicano lo stesso cumulo solo alle nuove partite approvate',()=>{
+ const players=Object.fromEntries([...'abcdefghij'].map(name=>[name,{name,base:50}]))
+ const final={...game,date:'2026-03-04',done:true,score:null,outcome:1,scoring:6,awardRule:'majority-sum',poll:{phase:'closed',awards:{'mvp-a':'a','attack-a':'a'}}}
+ const rating=()=>stats({players,matches:{final}},'a').rating
+ assert.equal(rating(),51)
+ final.poll.phase='applied'
+ assert.equal(rating(),51.75)
+ assert.equal(matchSummary(final,players).teams[0][0].points,1.75)
+ delete final.awardRule
+ assert.equal(rating(),51.5)
+})

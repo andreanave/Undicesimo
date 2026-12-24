@@ -1,7 +1,8 @@
+import {forgetClosed} from './ricevute.mjs?v=30'
 import {inviteToken,loginId,invitePassword,checkPassword} from './access.mjs?v=10'
-import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=19'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=30'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=24'
+import {demo} from './engine.mjs?v=30'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -49,17 +50,20 @@ async function load(){
   state.gate='setup'
   return refresh()
  }
- data.final=null
- const key=data.data?.active,game=data.data?.matches?.[key]
- if(!data.gate&&data.club&&game?.official&&!game.done&&game.a?.length===5&&game.b?.length===5&&
-   (data.admin||game.a.includes(data.me)||game.b.includes(data.me))){
+ // Una sola convocazione per le presenze, più eventuali referti ancora aperti.
+ const matches=data.data?.matches??{}
+ const keys=Object.keys(matches).filter(key=>{
+  const game=matches[key]
+  return !data.gate&&data.club&&(key===data.data.active||game.awaitingVotes)&&
+   game.official&&!game.done&&game.a?.length===5&&game.b?.length===5
+ })
+ const statuses=await Promise.all(keys.map(async key=>{
   const result=await db.rpc('fine_gara',{gid:data.club,gara:key,operazione:'stato'})
-  if(seq!==lastRead)return
-  if(result.error){
-   if(state.final?.key===key&&state.uid===data.uid)throw Error('Impossibile aggiornare il voto. Riprova.')
-   data.final={key,phase:'error'}
-  }else data.final={...result.data,key}
- }
+  return [key,result.error?{key,phase:'error'}:{...result.data,key}]
+ }))
+ if(seq!==lastRead)return
+ data.finals=Object.fromEntries(statuses)
+ forgetClosed(data)
  const json=JSON.stringify(data)
  if(json===previous)return
  previous=json
@@ -381,10 +385,23 @@ export async function registerInvite(token,username,password,confirm){
 
 // La scheda non indica mai il votante. Il server lo ricava dalla sessione.
 export async function finishGame(key,game,operazione,fields){
- if(local||state.gate||!state.club||key!==state.data.active)throw Error('Partita cambiata.')
+ const current=state.data.matches?.[key]
+ if(local||state.gate||!state.club||!current||current.done||
+   (key!==state.data.active&&!current.awaitingVotes))throw Error('Partita cambiata.')
  const {date,time,a,b}=game
  const {error}=await db.rpc('fine_gara',{gid:state.club,gara:key,operazione,
   payload:{date,time,teams:{a,b},...fields}})
  await load()
  if(error)throw Error(error.message)
+}
+
+// Solo il master può leggere i candidati rimasti e confermare la decisione.
+export async function reviewAwards(gara,decisions,revision){
+ if(local||state.gate||!state.admin||!state.club||state.data.matches[gara]?.poll?.phase!=='closed')
+  throw Error('Riapri i premi dal profilo master.')
+ const {data,error}=await db.rpc('fine_gara',{gid:state.club,gara,
+  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions}:{}})
+ if(error)throw Error(error.message)
+ if(decisions)await load()
+ return data
 }

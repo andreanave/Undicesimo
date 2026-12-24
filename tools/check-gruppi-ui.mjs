@@ -25,6 +25,16 @@ try{
   if(action==='read'&&payload._club===1)return {data:{...state,club:1,settings:{...state.settings,name:'Luna'}}}
   assert.equal(payload._club,2)
   if(action==='read')return {data:state}
+  if(action==='save'&&state.data.active==='game'&&payload.data.active!=='game'){
+   assert.equal(state.admin,true)
+   const upcoming=payload.data.matches[payload.data.active]
+   assert.equal(upcoming.date,'2030-01-09')
+   assert.equal(upcoming.place,game.place)
+   assert.deepEqual(upcoming.a,[])
+   state.data={...payload.data,players}
+   state.data.matches.game.awaitingVotes=true
+   return {data:true}
+  }
   writes.push({action,payload})
   if(action==='profile'){
    const {_club,...patch}=payload
@@ -119,7 +129,7 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
- let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true
+ let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
   assert.equal(gid,2)
@@ -128,7 +138,7 @@ try{
    const remaining=ids.slice(voted?submitted:submitted+1)
    if(!voted)remaining.unshift('x0')
    const missing=phase==='open'&&showPending?{pending:remaining.filter(id=>ids.indexOf(id)<active),inactive:remaining.filter(id=>ids.indexOf(id)>=active)}:{}
-   return {data:{phase,player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,...missing}:{})}}
+   return {data:{phase,ended:phase==='open',player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,...missing}:{})}}
   }
   if(operazione==='vota'){
    assert.equal(payload.player,undefined)
@@ -137,12 +147,20 @@ try{
    voted=true;submitted++
    return {data:true}
   }
+  if(operazione==='dubbi')return {data:decided?{}:{'keeper-a':['x0','x2','x4'],'attack-b':['x6']}}
+  if(operazione==='decidi'){
+   assert.deepEqual(payload.decisions,{'keeper-a':'x4','attack-b':''})
+   assert.equal(state.admin,true)
+   state.data.matches.game.poll.awards['keeper-a']='x4'
+   decided=true
+   return {data:true}
+  }
   assert.equal(operazione,'chiudi')
   assert.equal(payload.submitted,submitted)
   assert.equal(payload.report.outcome,1)
   assert.equal(state.admin,true)
   closed=true
-  state.data.matches.game={...game,...payload.report,surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
+  state.data.matches.game={...game,...payload.report,awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
  manage=true
@@ -329,9 +347,26 @@ try{
  await page.locator('dialog').evaluate(el=>{el.scrollTop=0;el.querySelector('.error')?.remove()})
  await capture('voto',390)
  await submit()
+ await page.locator('dialog .choices').waitFor()
+ assert.equal(submitted,0)
+ assert.equal(await ballot.locator('.choices tbody tr').count(),5)
+ await capture('riepilogo-voti',390)
+ await ballot.locator('.revise').click()
+ assert.equal(await ballot.locator('[name=mvp-b]').inputValue(),'x6')
+ await page.selectOption('dialog [name=mvp-b]','x7')
+ await submit()
+ assert.equal(submitted,0)
+ await submit()
  await ballot.waitFor({state:'hidden'})
  await page.reload()
- await page.getByText('Scheda inviata',{exact:false}).waitFor()
+ await page.locator('.receipt').waitFor()
+ assert.equal(submitted,1)
+ await act('receipt')
+ assert.match(await page.locator('dialog .choices').innerText(),/Ala 7/)
+ assert.equal(await page.locator('dialog select, dialog input, dialog button:not([type=button])').count(),0)
+ await act('close')
+ assert.equal(await page.locator('.hero [data-act=yes]').count(),0)
+ await capture('conclusa',390)
  assert.equal(await page.locator('.missing-votes').count(),0)
  assert.equal(await page.locator('[data-act=result]').count(),0)
  Object.assign(state,{admin:true,me:null})
@@ -362,6 +397,7 @@ try{
  await refresh()
  await act('live-vote')
  await pick()
+ await submit()
  await submit()
  await page.getByText('5/10 schede',{exact:false}).first().waitFor()
  assert.deepEqual(await remaining.locator('li').allTextContents(),['Ala 5','Ala 6','Ala 7','Ala 8','Ala 9'])
@@ -398,6 +434,22 @@ try{
  assert.deepEqual(writes,[])
  assert.equal(closed,false)
  assert.equal(submitted,5)
+ await act('new')
+ await submit()
+ await page.locator('.past-vote').waitFor()
+ const nextId=state.data.active
+ assert.notEqual(nextId,'game')
+ assert.equal(state.responses[nextId],undefined)
+ await page.evaluate(()=>window.scrollTo(0,0))
+ await capture('prossima',390)
+ Object.assign(state,{admin:false,me:'x0'})
+ await page.goto(path+'#vota/game')
+ await page.locator('.receipt').waitFor()
+ assert.equal(await page.locator('[data-act=new]').count(),0)
+ Object.assign(state,{admin:true,me:null})
+ await page.goto(path)
+ await act('match game')
+ await page.locator('.final-progress').waitFor()
  await act('result')
  await act('detailed')
  await page.locator('dialog input[name=x0-0]').fill('1')
@@ -407,9 +459,23 @@ try{
  assert.equal(await page.locator('dialog .missing-votes li').count(),5)
  await capture('conferma',390)
  await submit()
+ await page.locator('dialog [name=keeper-a]').waitFor()
+ await capture('dubbi',390)
+ assert.equal(await page.locator('[data-act="survey-confirm assegna"]').count(),0)
+ await page.getByText('Decidi più tardi',{exact:true}).click()
+ assert.equal(decided,false)
+ await act('survey')
+ await page.selectOption('dialog [name=keeper-a]','x4')
+ await page.selectOption('dialog [name=attack-b]',':skip')
+ await submit()
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()
+ assert.equal(decided,true)
  assert.equal(closed,true)
  assert.deepEqual(errors,[])
+ assert.equal(state.data.active,nextId)
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:scheda:'))),false)
+ state.data.active='game'
+ delete state.data.matches[nextId]
  state.data.matches.game=game
  phase='waiting';voted=false;submitted=0
  console.log('OK voto automatico, scheda unica, simulazione isolata, PNG e chiusura del master')

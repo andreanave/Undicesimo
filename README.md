@@ -14,6 +14,10 @@ Il [recupero password](docs/ACCESSI.md#recuperare-un-accesso) mantiene nome uten
 
 In **Panoramica → Fine partita**, solo il master vede chi deve ancora votare. **In attesa del voto** raccoglie gli attivi con scheda mancante. **Accesso da verificare** rimanda a inviti e accessi. I nomi restano fuori dal link e dal riepilogo condiviso. La [modifica SQL per il sondaggio](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) è ancora locale.
 
+Per le gare ufficiali 5 contro 5, un’ora dopo l’inizio la partita appare conclusa. Il master può aprire la convocazione successiva senza chiudere il voto. **Partite** mantiene il collegamento al vecchio referto. I partecipanti possono rivedere le scelte prima dell’invio e, se lasciano una copia sul dispositivo personale, consultarle fino alla chiusura. [Nuova procedura e ritorno](docs/CONTINUITA.md#partite-in-attesa--versione-30).
+
+La proposta per le nuove gare assegna direttamente la coccarda a chi supera la metà delle preferenze della voce per quel colore. In caso di parità o di primo unico con metà dei voti o meno, il master può decidere dopo la gara. I bonus si sommano solo se approvati. Nessuna modifica ai vecchi referti.
+
 ## Prima di scendere in campo · versione 29
 
 - Come master apri **Panoramica → Controllo prepartita**. Verifica presenze, stato delle squadre e quanti presenti possono votare. Dalla lista puoi passare alla gestione degli inviti.

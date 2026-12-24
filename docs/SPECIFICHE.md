@@ -246,6 +246,28 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Fine del gioco e referti indipendenti · proposta v30
+
+- Per la gara ufficiale con dieci presenti il server restituisce `ended` dopo 60 minuti reali dall’inizio in Europe/Rome. Finché il master non registra l’esito, `done` resta assente. I non convocati del gruppo vedono solo fase e fine del gioco. Restano valide le soglie di attivazione del voto. Le partite prive di squadre valide seguono la procedura di preparazione esistente.
+- `data.active` identifica la gara che raccoglie le presenze. Se il master crea una nuova convocazione dopo la fine del gioco, il trigger marca la precedente con `awaitingVotes:true`. Accetta solo una nuova chiave, data successiva e formazioni vuote, conservando rosa e gare. Il client propone il turno del gruppo. Il server impedisce di fabbricare il marcatore e mantiene il blocco su squadre, risposte e partecipanti. Restano separati ID del gruppo e della gara. La chiusura toglie il marcatore alla sola gara indicata. I punti si aggiornano a quel passaggio, anche se la prossima gara è già pronta.
+- Il client legge tutte le gare in attesa oltre all’attiva. Un link di voto o di bozza riapre la gara indicata. Il QR del Watch è accettato solo se il codice della formazione identifica una singola gara non ancora registrata. Non riutilizzare i conteggi della gara precedente sulla nuova.
+- **Rivedi i voti** mostra le dieci selezioni compresi i “Passo” e consente di correggerle, senza scritture. Solo **Conferma e invia** invia il voto. Dopo la risposta positiva e se l’opzione è selezionata, `ricevute.mjs` conserva localmente gli ID scelti separati per gruppo, UID, gara e giocatore. L’app mostra la ricevuta solo dopo conferma del server che quel profilo ha votato, a sondaggio aperto. Al primo aggiornamento dell’account che rileva la chiusura o la rimozione della gara, la copia viene eliminata. Evitare la copia sui dispositivi condivisi. Il browser può esporre i dati locali a chi ne controlla l’archiviazione. Nessuna sincronizzazione tra dispositivi o recupero retroattivo. Storage indisponibile o risposta interrotta possono lasciare un voto valido senza copia.
+
+### Esito dei premi in v30
+
+Regola proposta per i referti con `awardRule = majority-sum`. Ogni coppia categoria e colore è indipendente. Escludere le astensioni, sommare i voti espressi e confrontare il doppio del massimo con quel totale. Se lo supera vince il primo. Se non ci sono voti nessuna coccarda. Altrimenti conservare solo gli ID a pari massimo nella colonna privata `urne.sospesi`, anche se ce n’è uno solo. Cancellare conteggi e votanti nella stessa transazione.
+
+| Preferenze di esempio | Azione |
+| --- | --- |
+| 5, 3, 1 | Premio al primo |
+| 4, 3, 2 oppure 4, 2, 2 | Il master valuta il primo oppure nessun premio |
+| 3, 3, 1 | Il master sceglie tra i primi due oppure nessun premio |
+| Solo “Passo” | Nessun premio |
+
+A voto chiuso `fine_gara` accetta dal solo master attivo `dubbi` per leggere i candidati e `decidi` per confermare una decisione per ogni voce sospesa. Richiede revisione corrente e chiavi esatte. Stringa vuota significa nessun premio. La scelta è unica e definitiva. Rimandare lascia invariati i candidati. Nessun bonus prima della decisione e della successiva conferma separata. Il server respinge anche i vecchi client che tentano di saltare la revisione.
+
+Ogni MVP vale 0,50 e ogni reparto 0,25. Per MVP e due reparti lo stesso giocatore ottiene 1 punto aggiuntivo se approvato. Il massimo dei cinque premi è 1,50. L’esito continua a dare +1, 0 o −1. Gli assist e i gol restano statistiche. Le gare senza il nuovo marcatore conservano la formula precedente.
+
 ## Partecipazione al voto · versione 30 in preparazione
 
 La chiamata `fine_gara` con operazione `stato` aggiunge due liste solo nella risposta al master del gruppo durante il voto aperto della gara attiva. Si parte dai dieci titolari delle squadre ufficiali e si escludono gli ID di scheda già presenti in `votanti`, anche se l’account è cambiato. Prima della prima scheda l’insieme dei votanti è vuoto. I restanti ID, ordinati per squadra e posizione, sono suddivisi secondo gli stessi controlli di abilitazione del voto.

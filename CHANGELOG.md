@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Prossima convocazione, riepilogo personale e premi sospesi · v30 in locale
+
+- Separati tempo di gioco, convocazione attiva e chiusura del referto. Una gara in attesa rimane raggiungibile da Panoramica, Partite e dai suoi link. La nuova convocazione parte senza presenze. Il QR del Watch identifica la formazione anche dopo il cambio.
+- Prima della conferma la scheda si può correggere. Dopo l’invio si può rileggerne una copia locale facoltativa. Nessuna nuova preferenza personale è salvata sul server.
+- Per le nuove chiusure la soglia proposta è oltre metà dei voti espressi per premio e colore. I primi senza maggioranza, anche a pari merito, attendono una decisione privata del master. In precedenza bastava il primo unico e contava solo il bonus più alto. La nuova formula somma i premi confermati e conserva la formula storica.
+- Test Node e PGlite con due gare, schede tardive, autorizzazioni, ripristino, parità, primo senza maggioranza e bonus. Prove browser con dati inventati. [Procedure e verifiche ancora necessarie](docs/CONTINUITA.md#partite-in-attesa--versione-30). Nessuna pubblicazione o modifica ai dati reali.
+
 ## Chi deve ancora votare · versione 30 in locale
 
 - Il solo contatore poteva far pensare che un compagno avesse dimenticato di votare anche quando mancava ancora l’attivazione. In Panoramica e nella conferma finale il master vede i due gruppi separati. Può copiare il link al voto o aprire la gestione degli inviti. La scheda informa i giocatori della visibilità della partecipazione.

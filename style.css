@@ -680,3 +680,19 @@ dialog[data-ballot] [data-act=logout]{order:1}
 .verify-access{background:var(--raised);border-radius:14px;padding:14px;overflow-wrap:anywhere}
 .verify-access input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;accent-color:var(--green);flex:none}
 .checks~.person{display:flex;align-items:center;gap:12px}
+
+/* Fine del gioco, raccolta delle schede e nuova convocazione. */
+.hero .end-state,.choice-count{display:flex;align-items:center;gap:8px;color:var(--green);font-weight:700}
+.hero .end-state{margin:18px 0 6px}
+.hero .end-state+p{margin:0;color:var(--muted);font-size:14px}
+.past-vote{justify-content:space-between;text-align:left}
+.past-vote small{display:block;color:var(--mint);margin-top:4px}
+.closed-pitch,.receipt{margin-top:16px}
+.closed-pitch .field{max-width:560px;margin:12px auto}
+.choices{border-collapse:collapse;table-layout:fixed;width:100%;margin:16px 0;font-size:clamp(13px,3.8vw,16px)}
+.choices th,.choices td{overflow-wrap:anywhere;padding:12px 3px;text-align:left;border-bottom:1px solid var(--line)}
+.choices thead th{color:var(--mint)}
+.choices tbody th{font-weight:560;text-transform:capitalize}
+.choices td{font-weight:730}
+.choices span,.choice-count{color:var(--muted);font-size:13px;font-weight:510}
+dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}

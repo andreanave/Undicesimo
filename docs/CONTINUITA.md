@@ -1,5 +1,14 @@
 # Riprendere o migrare Undicesimo
 
+## Partite in attesa · versione 30
+
+Sviluppo locale. Confermare la regola dei premi e l’esito delle votazioni in corso con il master prima di distribuire. La versione precedente cancella i conteggi alla chiusura. Per una gara ancora aperta concordare il trattamento dei casi dubbi prima di chiuderla. Mai forzare la chiusura o ricostruire preferenze personali.
+
+1. Eseguire i test di partecipazione indicati sotto. Verificare su Supabase di prova la definizione di `fine_gara` dopo la migrazione della partecipazione e il trigger `proteggi_schede` della v27. Conservare una copia privata verificata di funzioni, permessi, dati e urne. Controllare che la colonna `sospesi` sia assente e che la tabella delle urne resti inaccessibile ai client.
+2. Applicare per ultima [la migrazione delle gare in attesa](../supabase/migrations/20261223212543_partite_in_attesa.sql). Confrontare i dati salvo la nuova colonna inizialmente vuota. Nessuna reinstallazione della rosa. Ripetere le prove con due gare, voto tardivo, chiusura della precedente, candidato errato, rifiuto dei bonus prematuri e conferma valida. Verificare che un giocatore non possa ottenere le candidature sospese.
+3. Provare [il ritorno](../tools/ritorno-partite-in-attesa.sql) prima del rilascio. Si ferma in presenza di gare in attesa o premi da decidere. In tal caso mantenere il client compatibile e concordare le decisioni reali col master. Mai eliminare le urne per sbloccare il ritorno. Il ritorno ripristina le funzioni dopo la migrazione di partecipazione e rimuove solo la colonna vuota. Per gare già approvate con bonus cumulativi mantenere il motore compatibile con `majority-sum`.
+4. Dopo autorizzazione, ripetere sul progetto corretto i controlli e applicare le migrazioni v30 in ordine cronologico. Pubblicare insieme HTML, CSS, app, store, ricevute, motore, calcoli, simulazione e riepilogo. Verificare la versione servita da Pages. Provare su iPhone installato la rilettura nello stesso contesto e il passaggio a un secondo account. Sul Watch verificare separatamente il QR dopo la creazione della prossima convocazione. Il test di apertura già svolto non verifica il nuovo percorso.
+
 ## Partecipazione al voto · versione 30
 
 Modifica locale indipendente dal recupero password. Attendere la chiusura del sondaggio prima di ogni pubblicazione.
@@ -7,7 +16,7 @@ Modifica locale indipendente dal recupero password. Attendere la chiusura del so
 1. Eseguire `node tools/check-gruppi.mjs` per simulare l’installazione, l’accesso anonimo, il master collegato a un partecipante, il normale giocatore, i cambi di fase e il ritorno con schede già inviate. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs`, ripetendo l’ultimo con `WEBKIT=1 SOLO_AGGIORNAMENTO=1`. I dati sono fittizi.
 2. In un ambiente di prova già a v29, conservare copia privata verificata della definizione e dei permessi di `public.fine_gara(integer,text,text,jsonb)`. Applicare la [migrazione sulla partecipazione](../supabase/migrations/20261223211238_partecipazione_voto.sql). Modifica esclusivamente la risposta del ramo di lettura della funzione v27. Se la versione del corpo è diversa, fermarsi e confrontarla con [fine-gara.sql](../fine-gara.sql). Evitare la reinstallazione e la sostituzione forzata.
 3. Controllare che i permessi siano invariati, che gli elenchi compaiano solo al master a sondaggio aperto e che i gruppi e le urne rimangano identici. Provare anche il [ritorno SQL](../tools/ritorno-partecipazione-voto.sql). Ripetere i controlli sulla destinazione autorizzata prima di distribuire i due HTML, il CSS e il JavaScript della v30. Su iPhone verificare la copia del link e la navigazione a Inviti dalla PWA.
-4. Si può ritirare questa modifica SQL da sola. Il client torna al contatore quando mancano gli elenchi. Il ritorno non modifica le schede o gli account. Per ritirare tutta la v30 seguire anche le istruzioni sul recupero password.
+4. Se è installata la migrazione delle gare in attesa, ritirarla prima di quella della partecipazione. Il client torna al contatore quando mancano gli elenchi. Il ritorno non modifica le schede o gli account. Per ritirare tutta la v30 seguire anche le istruzioni sul recupero password.
 
 ## Recupero password · versione 30
 

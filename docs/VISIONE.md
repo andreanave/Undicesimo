@@ -88,6 +88,10 @@ La [presentazione pubblica di DeciMatch](https://decimatch.live/#gioca) mostra i
 
 Il master seleziona la scheda di una persona che conosce e le invia in privato un solo collegamento. Il destinatario sceglie le proprie credenziali e completa il profilo. Il master mantiene la gestione delle ammissioni senza conoscere le password dei compagni. Per chi partecipa già a un altro gruppo dello stesso master si riutilizza il collegamento esistente tramite Gruppi.
 
+### Dopo il fischio finale
+
+La convocazione successiva non deve dipendere dal voto dell’ultimo giocatore. La conclusione sportiva è visibile al gruppo, mentre il risultato e i punti richiedono la conferma del master. Prima dell’invio il giocatore può rivedere le scelte. Il gruppo non deve poterle ricostruire dall’app. Un premio conteso può restare in sospeso anche dopo la registrazione del risultato.
+
 ### Promemoria di voto
 
 Nella v30 in preparazione il master può distinguere chi deve ancora votare da chi ha bisogno di aiuto con l’accesso. L’invito o il promemoria rimane personale. Il gruppo non riceve una lista degli assenti e le preferenze restano separate dalle identità.

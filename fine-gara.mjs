@@ -1,4 +1,4 @@
-import {teamWinner,surveyCategories} from './match.mjs?v=19'
+import {teamWinner,surveyCategories} from './match.mjs?v=30'
 
 // Solo per la prova in memoria. I voti veri sono aggregati sul server.
 export function simulateAwards(game,ballots){
@@ -11,7 +11,7 @@ export function simulateAwards(game,ballots){
    if(choice&&choice!==player&&game[side].includes(choice))counts[choice]=(counts[choice]??0)+1
   }
   const winner=teamWinner(game[side],counts)
-  if(winner)awards[field]=winner
+  if(winner&&2*counts[winner]>Object.values(counts).reduce((a,b)=>a+b,0))awards[field]=winner
  }
  return awards
 }
