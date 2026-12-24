@@ -1,5 +1,37 @@
 # Registro del progetto
 
+## Versione 30 · aggiornamento automatico e rilascio del dopopartita
+
+- La PWA controlla il documento pubblicato all’apertura e quando torna in primo piano. Una versione maggiore attende la chiusura dei moduli. Le novità si leggono una volta per versione e account sul dispositivo o dal menu Account. L’aggiornamento dei dati resta separato.
+- Rilascio delle funzionalità documentate nelle quattro tappe locali sotto. Sul server installate e verificate le tre migrazioni e la funzione di recupero. Le decisioni sui premi e sui bonus restano separate. Vedi [continuità e ripristino](docs/CONTINUITA.md).
+- Test Node, database isolato con ritorno, Chromium e WebKit con profili fittizi. Verificato il rifiuto della richiesta di recupero vuota. Restano le prove della PWA installata, del QR Watch dopo una nuova convocazione e del recupero con account di prova reali.
+
+
+## Esito personale, coccarde e TOTM · v30 in locale
+
+- Dopo la decisione sui bonus ogni partecipante vede il proprio risultato, il rating e gli spostamenti delle sei abilità. Anche il master collegato a un giocatore può rivedere il riepilogo. La simulazione è accessibile da Account → Prova fine partita.
+- La figurina mette in evidenza i premi della settimana e i migliori del mese per categoria. Le decorazioni non alterano la classifica. [Criteri e casi limite](docs/SPECIFICHE.md#esito-personale-e-coccarde).
+- La migrazione ancora in preparazione delle partite in attesa include i nuovi campi del referto, il confronto tra colori e il ritorno verificato localmente. Il file sostituisce la bozza precedente mai distribuita. Nessuna modifica alle partite esistenti.
+- Verificati calcoli, autorizzazioni e calendario con Node e PGlite. Provati i flussi su browser con profili fittizi. Da verificare nella PWA installata dopo la distribuzione. Nessuna pubblicazione.
+
+## Prossima convocazione, riepilogo personale e premi sospesi · v30 in locale
+
+- Separati tempo di gioco, convocazione attiva e chiusura del referto. Una gara in attesa rimane raggiungibile da Panoramica, Partite e dai suoi link. La nuova convocazione parte senza presenze. Il QR del Watch identifica la formazione anche dopo il cambio.
+- Prima della conferma la scheda si può correggere. Dopo l’invio si può rileggerne una copia locale facoltativa. Nessuna nuova preferenza personale è salvata sul server.
+- Per le nuove chiusure la soglia proposta è oltre metà dei voti espressi per premio e colore. I primi senza maggioranza, anche a pari merito, attendono una decisione privata del master. In precedenza bastava il primo unico e contava solo il bonus più alto. La nuova formula somma i premi confermati e conserva la formula storica.
+- Test Node e PGlite con due gare, schede tardive, autorizzazioni, ripristino, parità, primo senza maggioranza e bonus. Prove browser con dati inventati. [Procedure e verifiche ancora necessarie](docs/CONTINUITA.md#partite-in-attesa--versione-30). Nessuna pubblicazione o modifica ai dati reali.
+
+## Chi deve ancora votare · versione 30 in locale
+
+- Il solo contatore poteva far pensare che un compagno avesse dimenticato di votare anche quando mancava ancora l’attivazione. In Panoramica e nella conferma finale il master vede i due gruppi separati. Può copiare il link al voto o aprire la gestione degli inviti. La scheda informa i giocatori della visibilità della partecipazione.
+- [Migrazione e ritorno](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) provati in PGlite. Prove simulate di aggiornamento a 9 e 10 voti, cambio stato dell’account e accesso giocatore in Chromium e WebKit. Restano da verificare il rilascio su Supabase e la PWA su iPhone. Nessuna modifica alle regole dei punti.
+
+## Recupero password · versione 30 in locale
+
+- Per evitare un secondo account dopo una password dimenticata, il master conferma la propria password e ottiene nome utente e link privato revocabile, valido una volta per 30 minuti. Il giocatore sceglie la nuova password. La sostituzione del vecchio account resta distinta.
+- Il master può distinguere nome in rosa e nome sulla maglia. Se un link di voto trova una vecchia sessione, l’uscita conserva gruppo e gara. Invariati anonimato e punteggi.
+- Prove con dati fittizi in Node, PGlite, Chromium e WebKit. API Auth simulata. Da verificare in un ambiente Supabase di prova e su iPhone. Nessuna distribuzione durante le votazioni. [Passaggi e ritorno](docs/CONTINUITA.md#recupero-password--versione-30).
+
 ## Controllo prepartita e recupero degli accessi · versione 29
 
 - Il master può ora recuperare l’accesso a una scheda dal telefono, con una conferma dedicata. Prima serviva intervenire manualmente sul database. Il vecchio account Auth rimane, quindi il giocatore sceglie un nuovo nome utente. La protezione del master e dei profili condivisi prevale sulla richiesta di scollegamento.

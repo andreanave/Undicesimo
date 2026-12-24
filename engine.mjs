@@ -1,4 +1,4 @@
-import {awardBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=19'
+import {awardBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=30'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']

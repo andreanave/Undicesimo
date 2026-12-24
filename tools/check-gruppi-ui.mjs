@@ -17,6 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -25,6 +26,16 @@ try{
   if(action==='read'&&payload._club===1)return {data:{...state,club:1,settings:{...state.settings,name:'Luna'}}}
   assert.equal(payload._club,2)
   if(action==='read')return {data:state}
+  if(action==='save'&&state.data.active==='game'&&payload.data.active!=='game'){
+   assert.equal(state.admin,true)
+   const upcoming=payload.data.matches[payload.data.active]
+   assert.equal(upcoming.date,'2030-01-09')
+   assert.equal(upcoming.place,game.place)
+   assert.deepEqual(upcoming.a,[])
+   state.data={...payload.data,players}
+   state.data.matches.game.awaitingVotes=true
+   return {data:true}
+  }
   writes.push({action,payload})
   if(action==='profile'){
    const {_club,...patch}=payload
@@ -64,6 +75,27 @@ try{
  })
  // Stato di prova separato dal percorso classico di registrazione.
  let manage=false
+ let resetHash,resetCalls=0
+ await page.exposeFunction('resetRpc',({gid,pid,azione,impronta_link,versione})=>{
+  assert.equal(gid,2)
+  assert.equal(pid,'x1')
+  assert.equal(versione,4)
+  if(azione==='revoca'){resetHash=null;return {data:true}}
+  assert.equal(azione,'crea')
+  assert.match(impronta_link,/^[0-9a-f]{64}$/)
+  resetHash=impronta_link
+  return {data:{username:'mare.2',until:'2040-01-02T03:04:00Z'}}
+ })
+ await page.exposeFunction('passwordReset',async({token,username,password})=>{
+  assert.equal(username,'mare.2')
+  assert.equal(password,'Rosa!10')
+  assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex'),resetHash)
+  resetCalls++
+  resetHash=null
+  anonymous=false
+  return {data:{code:'ok'}}
+ })
+ await page.exposeFunction('exitSession',()=>{anonymous=true;return {error:null}})
  const recoveries=[]
  await page.exposeFunction('manageRpc',({gid,azione,pid,impronta_link,versione})=>{
   if(!manage)return {error:{code:'PGRST202'}}
@@ -81,9 +113,9 @@ try{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
-    auth:{getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
-    functions:{invoke:(name,options)=>name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
+    functions:{invoke:(name,options)=>name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
+    rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -98,12 +130,17 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
- let phase='waiting',submitted=0,voted=false,closed=false
+ let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
   assert.equal(gid,2)
   assert.equal(gara,'game')
-  if(operazione==='stato')return {data:{phase,player:'x0',voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active:7}:{})}}
+  if(operazione==='stato'){
+   const remaining=ids.slice(voted?submitted:submitted+1)
+   if(!voted)remaining.unshift('x0')
+   const missing=phase==='open'&&showPending?{pending:remaining.filter(id=>ids.indexOf(id)<active),inactive:remaining.filter(id=>ids.indexOf(id)>=active)}:{}
+   return {data:{phase,ended:phase==='open',player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,...missing}:{})}}
+  }
   if(operazione==='vota'){
    assert.equal(payload.player,undefined)
    assert.equal(payload.choices['mvp-a'],'x1')
@@ -111,14 +148,123 @@ try{
    voted=true;submitted++
    return {data:true}
   }
+  if(operazione==='dubbi')return {data:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6']}}
+  if(operazione==='decidi'){
+   assert.deepEqual(payload.decisions,{'keeper-a':'x4','keeper-b':'x5','attack-b':''})
+   assert.deepEqual(payload.featured,{keeper:'b'})
+   assert.equal(state.admin,true)
+   state.data.matches.game.poll.awards['keeper-a']='x4'
+   decided=true
+   return {data:true}
+  }
   assert.equal(operazione,'chiudi')
   assert.equal(payload.submitted,submitted)
   assert.equal(payload.report.outcome,1)
   assert.equal(state.admin,true)
   closed=true
-  state.data.matches.game={...game,...payload.report,surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
+  state.data.matches.game={...game,...payload.report,awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_VERSIONE){
+  let remote='30',reloads=0,checks=0
+  await page.setViewportSize({width:390,height:844})
+  await page.route(/verifica=|aggiorna=/,async route=>{
+   if(route.request().isNavigationRequest())reloads++
+   else checks++
+   const html=await readFile('gruppo.html','utf8')
+   return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v='+remote)})
+  })
+  await page.goto(path)
+  await page.locator('dialog .release-notes').waitFor()
+  await capture('novita',390)
+  await act('close')
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  await act('account')
+  await act('release-notes')
+  await page.locator('.release-notes').waitFor()
+  await act('close')
+  await act('page 1')
+  await act('profile x0')
+  await act('personal x0')
+  const shirt=page.locator('dialog [name=nickname]')
+  await shirt.fill('Nuovo')
+  remote='31'
+  state.data.players.x1.base=55
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
+  assert.equal(await shirt.inputValue(),'Nuovo')
+  assert.equal(reloads,0)
+  assert.ok(checks>=3)
+  await act('close')
+  await page.getByText('App ricaricata · v31').waitFor()
+  assert.equal(page.url(),path+'#giocatori')
+  assert.equal(reloads,1)
+  await page.locator('.roster').waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK aggiornamento automatico, dati sotto il modulo, note una volta sola e ritorno alla rosa')
+ }else if(process.env.SOLO_COCCARDE){
+
+ // Calendario simulato, comprese la prima settimana del mese e la gara seguente.
+ const names=['Brio','Dado','Milo','Riga','Zeta','Otto','Lupo','Remo','Tino','Vito']
+ ids.forEach((id,i)=>Object.assign(players[id],{name:names[i],face:i?{cut:i*3,hair:i%4,beard:i%3}:players[id].face}))
+ const awards={'mvp-a':'x0','defence-a':'x1','attack-a':'x0','keeper-b':'x5','playmaker-b':'x6'}
+ const after={...game,done:true,scoring:6,score:[3,1],outcome:1,awardRule:'majority-sum',surveyEnabled:true,
+  poll:{phase:'applied',awards},spotlight:awards,resultsAt:'2030-01-02T21:15:00Z',
+  stats:Object.fromEntries(ids.map((id,i)=>[id,[i===0?2:i===1||i===6?1:0,i===0?1:0,0,0]]))}
+ const past={...after,date:'2029-12-26',resultsAt:'2029-12-26T21:15:00Z',spotlight:{'mvp-a':'x0'},poll:{phase:'skipped',awards:{'mvp-a':'x0'}}}
+ state.data.matches={game:after,old:past}
+ await page.clock.setFixedTime(new Date('2030-01-03T09:00:00Z'))
+ for(const width of [390,320,430]){
+  await page.setViewportSize({width,height:844})
+  await page.goto(path)
+  await page.locator('.progression').waitFor()
+  await page.waitForTimeout(1050)
+  assert.equal(await page.locator('.growth-art strong').textContent(),'52,75')
+  assert.equal(await page.locator('.growth-axes>div').count(),6)
+  assert.ok(await page.locator('.growth-axes i').first().evaluate(el=>el.clientWidth>90))
+  await capture('crescita',width)
+  await act('close')
+  await act('page 1')
+  await page.locator('.seal.weekly').first().waitFor()
+  assert.equal(await page.locator('.seal.monthly').count(),1)
+  await capture('coccarde',width)
+  await act('profile x0')
+  await page.locator('.distinctions').waitFor()
+  assert.equal(await page.locator('.distinctions>div').count(),3)
+  await capture('riconoscimenti',width)
+  await act('growth')
+  await page.locator('.progression').waitFor()
+  await act('close')
+  await page.reload()
+  await page.locator('.roster').waitFor()
+  assert.equal(await page.locator('dialog[open]').count(),0)
+  await page.evaluate(()=>localStorage.clear())
+ }
+ state.me='x7'
+ await page.goto(path)
+ await page.locator('.growth-art.down').waitFor()
+ await page.waitForTimeout(1050)
+ await capture('calo',430)
+ await act('close')
+ Object.assign(state,{admin:true,me:null})
+ await page.goto(path)
+ await page.locator('.growth-art.up').waitFor()
+ await act('close')
+ assert.deepEqual(errors,[])
+ assert.deepEqual(writes,[])
+ await page.evaluate(()=>localStorage.clear())
+ Object.assign(state,{admin:false,me:'x0'})
+ state.data.matches.game=game
+ phase='open'
+ await page.goto(path)
+ await page.locator('dialog[data-ballot]').waitFor()
+ assert.equal(await page.locator('.progression').count(),0)
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:esito:'))),false)
+ console.log('OK riepilogo personale, calo, master in campo, coccarde e TOTM a 320/390/430 px')
+
+ }else{
  manage=true
  Object.assign(state,{admin:true,me:null})
  for(const width of [320,390,430]){
@@ -139,6 +285,13 @@ try{
   await page.locator('.linked-list summary').click()
   await capture('accessi',width)
   await page.locator('[data-linked="1"]').click()
+  await capture('accesso-attivo',width)
+  await act('password-link')
+  await capture('password-master',width)
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="1"]').click()
+  await page.locator('.linked-list summary').click()
   await act('recover-link')
   await capture('recupero',width)
   await page.locator('dialog .primary').click()
@@ -150,6 +303,7 @@ try{
   await act('invites')
   await page.locator('.linked-list summary').click()
   await page.locator('[data-linked="1"]').click()
+  await page.locator('.linked-list summary').click()
   await act(op)
   await page.locator('.verify-access input').check()
   await page.locator('dialog .primary').evaluate(button=>{button.click();button.click()})
@@ -161,6 +315,53 @@ try{
   await act('close')
  }
  assert.deepEqual(recoveries,['scollega','recupera'])
+ const manageOne=async()=>{
+  await act('account')
+  await act('invites')
+  await page.locator('.linked-list summary').click()
+  await page.locator('[data-linked="1"]').click()
+ }
+ const issueLink=async()=>{
+  await manageOne()
+  await act('password-link')
+  await page.fill('dialog [name=current]','Master!8')
+  await page.locator('dialog .primary').click()
+  const message=await page.locator('dialog textarea').inputValue()
+  assert.match(message,/mare[.]2/)
+  assert.doesNotMatch(message,/Master!8/)
+  const link=message.match(/https:[^ ]+?gruppo=2#recupero\/[a-f0-9]{64}/)[0]
+  await act('close')
+  return link
+ }
+ await issueLink()
+ await manageOne()
+ await act('password-revoke')
+ await page.locator('dialog .primary').click()
+ await page.locator('dialog').waitFor({state:'hidden'})
+ assert.equal(resetHash,null)
+ const resetLink=await issueLink()
+ phase='open'
+ Object.assign(state,{admin:false,me:'x1'})
+ await page.goto(resetLink)
+ await act('logout')
+ await page.locator('.signin [name=username]').fill('mare.2')
+ await page.fill('[name=password]','Rosa!10')
+ await page.fill('[name=confirm]','Rosa!11')
+ await page.click('.signin .primary')
+ await page.locator('.signin [role=alert]:not(:empty)').waitFor()
+ assert.equal(resetCalls,0)
+ await page.fill('[name=confirm]','Rosa!10')
+ await capture('password-giocatore',430)
+ await page.click('.signin .primary')
+ await page.locator('dialog[data-ballot][open]').waitFor()
+ assert.equal(new URL(page.url()).hash,'')
+ assert.match(await page.locator('dialog .final-lead b').innerText(),/Ala 1 · Bianchi/)
+ assert.equal(await page.locator('dialog option[value=x1]').count(),0)
+ assert.equal(resetCalls,1)
+ assert.equal(submitted,0)
+ assert.deepEqual(recoveries,['scollega','recupera'])
+ phase='waiting'
+ console.log('OK link privato, revoca, nuova password, sessione aperta e ritorno al voto')
  Object.assign(state,{admin:false,me:'x0'})
  await page.addInitScript(()=>{
   if(location.search.includes('avvisi='))
@@ -248,19 +449,66 @@ try{
  await page.locator('dialog').evaluate(el=>{el.scrollTop=0;el.querySelector('.error')?.remove()})
  await capture('voto',390)
  await submit()
+ await page.locator('dialog .choices').waitFor()
+ assert.equal(submitted,0)
+ assert.equal(await ballot.locator('.choices tbody tr').count(),5)
+ await capture('riepilogo-voti',390)
+ await ballot.locator('.revise').click()
+ assert.equal(await ballot.locator('[name=mvp-b]').inputValue(),'x6')
+ await page.selectOption('dialog [name=mvp-b]','x7')
+ await submit()
+ assert.equal(submitted,0)
+ await submit()
  await ballot.waitFor({state:'hidden'})
  await page.reload()
- await page.getByText('Scheda inviata',{exact:false}).waitFor()
+ await page.locator('.receipt').waitFor()
+ assert.equal(submitted,1)
+ await act('receipt')
+ assert.match(await page.locator('dialog .choices').innerText(),/Ala 7/)
+ assert.equal(await page.locator('dialog select, dialog input, dialog button:not([type=button])').count(),0)
+ await act('close')
+ assert.equal(await page.locator('.hero [data-act=yes]').count(),0)
+ await capture('conclusa',390)
+ assert.equal(await page.locator('.missing-votes').count(),0)
  assert.equal(await page.locator('[data-act=result]').count(),0)
  Object.assign(state,{admin:true,me:null})
  await page.reload()
  await page.getByText('Hai già votato',{exact:false}).waitFor()
- voted=false;submitted=4
+ const remaining=page.locator('.final-progress .missing-votes')
+ showPending=false
+ await refresh()
+ await remaining.waitFor({state:'hidden'})
+ showPending=true;submitted=9;active=9
+ await refresh()
+ await remaining.getByText('Ala 9').waitFor()
+ assert.match(await remaining.innerText(),/Accesso da verificare/)
+ assert.equal(await remaining.locator('[data-act=copy-vote]').count(),0)
+ assert.equal(await remaining.locator('[data-act=invites]').count(),1)
+ active=10
+ await refresh()
+ await remaining.getByText('In attesa del voto',{exact:false}).waitFor()
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.copiedVote=t}}}))
+ await act('copy-vote')
+ assert.equal(await page.evaluate(()=>window.copiedVote),path+'#vota/game')
+ await page.evaluate(()=>{delete navigator.clipboard})
+ submitted=10
+ await refresh()
+ await page.locator('.votes-complete').waitFor()
+ assert.equal(await remaining.count(),0)
+ active=7;voted=false;submitted=4
  await refresh()
  await act('live-vote')
  await pick()
  await submit()
+ await submit()
  await page.getByText('5/10 schede',{exact:false}).first().waitFor()
+ assert.deepEqual(await remaining.locator('li').allTextContents(),['Ala 5','Ala 6','Ala 7','Ala 8','Ala 9'])
+ for(const width of [320,430,390]){
+  await page.setViewportSize({width,height:844})
+  await page.locator('.final-progress').evaluate(el=>el.scrollIntoView({block:'center'}))
+  await capture('mancanti',width)
+ }
+ console.log('OK elenco riservato, accessi da verificare, link, aggiornamento e dieci voti')
  await capture('master',390)
  await act('account')
  await act('simulate')
@@ -272,6 +520,9 @@ try{
  await submit()
  await page.locator('dialog .with').click()
  await capture('premi',390)
+ await page.locator('dialog .growth-demo').click()
+ await page.locator('.progression').waitFor()
+ await page.locator('.progression .prev').click()
  await page.locator('dialog .image').click()
  await page.locator('.summary-dialog img').waitFor({timeout:30000})
  const testImage=await page.locator('.summary-dialog img').evaluate(async img=>{
@@ -288,17 +539,51 @@ try{
  assert.deepEqual(writes,[])
  assert.equal(closed,false)
  assert.equal(submitted,5)
+ await act('new')
+ await submit()
+ await page.locator('.past-vote').waitFor()
+ const nextId=state.data.active
+ assert.notEqual(nextId,'game')
+ assert.equal(state.responses[nextId],undefined)
+ await page.evaluate(()=>window.scrollTo(0,0))
+ await capture('prossima',390)
+ Object.assign(state,{admin:false,me:'x0'})
+ await page.goto(path+'#vota/game')
+ await page.locator('.receipt').waitFor()
+ assert.equal(await page.locator('[data-act=new]').count(),0)
+ Object.assign(state,{admin:true,me:null})
+ await page.goto(path)
+ await act('match game')
+ await page.locator('.final-progress').waitFor()
  await act('result')
  await act('detailed')
  await page.locator('dialog input[name=x0-0]').fill('1')
  await submit()
  await page.locator('.revise').waitFor()
  assert.equal(closed,false)
+ assert.equal(await page.locator('dialog .missing-votes li').count(),5)
  await capture('conferma',390)
  await submit()
+ await page.locator('dialog [name=keeper-a]').waitFor()
+ await capture('dubbi',390)
+ assert.equal(await page.locator('[data-act="survey-confirm assegna"]').count(),0)
+ await page.getByText('Decidi più tardi',{exact:true}).click()
+ assert.equal(decided,false)
+ await act('survey')
+ await page.selectOption('dialog [name=keeper-a]','x4')
+ assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
+ await page.selectOption('dialog [name=keeper-b]','x5')
+ await page.selectOption('dialog [name=seal-keeper]','b')
+ await page.selectOption('dialog [name=attack-b]',':skip')
+ await submit()
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()
+ assert.equal(decided,true)
  assert.equal(closed,true)
  assert.deepEqual(errors,[])
+ assert.equal(state.data.active,nextId)
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:scheda:'))),false)
+ state.data.active='game'
+ delete state.data.matches[nextId]
  state.data.matches.game=game
  phase='waiting';voted=false;submitted=0
  console.log('OK voto automatico, scheda unica, simulazione isolata, PNG e chiusura del master')
@@ -595,4 +880,5 @@ try{
  assert.equal(writes.length,1)
  assert.deepEqual(errors,[])
  console.log('OK',browser.version(),'inviti, registrazione, scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, riserve, intesa, equilibrio, PNG e consenso push simulato')
+ }
 }finally{await browser.close()}

@@ -8,6 +8,20 @@ Ogni gruppo gestisce la propria rosa, il campo abituale e il turno settimanale. 
 
 Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal-telefono--versione-26) installato, il master può scegliere **Account → Invita giocatori** e condividere un link privato per scheda. [Istruzioni per gli inviti](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo).
 
+## Versione 30
+
+Al primo passaggio dalla v29, scegli **Account → Aggiorna app** se vedi ancora la versione precedente. Dalla v30 l’app controlla le pubblicazioni all’apertura e al rientro. Il controllo dei dati avviene anche sotto un modulo aperto. Il ricaricamento aspetta che lo chiudi. **Account → Novità della versione** riapre il riepilogo.
+
+**La tua partita** mostra rating, abilità e premi dopo la conferma finale. Dalla scheda si può riaprire l’ultimo riepilogo. Le coccarde dorate durano fino alla prossima gara, al massimo sette giorni. Nei primi sette giorni del mese compaiono anche quelle viola della selezione TOTM. [Criteri delle coccarde](docs/SPECIFICHE.md#esito-personale-e-coccarde). Il master può provare il popup da **Account → Prova fine partita → Prova il riepilogo personale** con dati simulati.
+
+Il [recupero password](docs/ACCESSI.md#recuperare-un-accesso) mantiene nome utente e scheda. Per installarlo segui la [procedura di rilascio](docs/CONTINUITA.md#recupero-password--versione-30). In v29 «Rigenera invito» sostituisce l’account.
+
+In **Panoramica → Fine partita**, solo il master vede chi deve ancora votare. **In attesa del voto** raccoglie gli attivi con scheda mancante. **Accesso da verificare** rimanda a inviti e accessi. I nomi restano fuori dal link e dal riepilogo condiviso. La [modifica SQL per il sondaggio](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) è inclusa nella v30.
+
+Per le gare ufficiali 5 contro 5, un’ora dopo l’inizio la partita appare conclusa. Il master può aprire la convocazione successiva senza chiudere il voto. **Partite** mantiene il collegamento al vecchio referto. I partecipanti possono rivedere le scelte prima dell’invio e, se lasciano una copia sul dispositivo personale, consultarle fino alla chiusura. [Nuova procedura e ritorno](docs/CONTINUITA.md#partite-in-attesa--versione-30).
+
+La regola per le nuove gare assegna direttamente la coccarda a chi supera la metà delle preferenze della voce per quel colore. In caso di parità o di primo unico con metà dei voti o meno, il master può decidere dopo la gara. I bonus si sommano solo se approvati. Nessuna modifica ai vecchi referti.
+
 ## Prima di scendere in campo · versione 29
 
 - Come master apri **Panoramica → Controllo prepartita**. Verifica presenze, stato delle squadre e quanti presenti possono votare. Dalla lista puoi passare alla gestione degli inviti.
@@ -91,8 +105,8 @@ La versione 27 richiede la [migrazione del dopopartita](docs/CONTINUITA.md#fine-
 
 1. Conferma le formazioni ufficiali 5 contro 5. Un’ora dopo l’inizio il voto si apre se almeno cinque dei dieci sono attivi. Per esempio, con inizio alle 20 il modulo compare dalle 21, ora italiana.
 2. All’apertura dell’app ogni partecipante trova la propria scheda. Scegli almeno un nome tra MVP, difensore, attaccante, regista e portiere. Puoi scegliere un Bianco e un Nero per premio, escluso te stesso, oppure lasciare “Passo”. Dopo l’invio torni all’app. Se giochi da master con profilo collegato, scegli **Vota come…** dalla panoramica. Vale un solo invio anche cambiando account.
-3. Da master controlla il contatore e apri **Referto e chiusura**. Registra il solo esito oppure gol e assist, anche dalla bozza Watch. Tocca **Rivedi e chiudi…**, poi **Chiudi partita e assegna punti**. Vince chi riceve più voti per premio e colore. In parità o senza voti la coccarda resta libera. La classifica include subito i punti dell’esito.
-4. In **Premi · Decidi i bonus** puoi rimandare la scelta chiudendo la finestra, confermare tutti i bonus sportivi oppure tenere solo i premi. La scelta confermata è definitiva. MVP vale +0,50 e un premio di reparto +0,25. Per ciascun giocatore vale solo il bonus più alto della partita. Tutti i premi vinti restano visibili.
+3. Da master controlla il contatore e apri **Referto e chiusura**. Registra il solo esito oppure gol e assist, anche dalla bozza Watch. Tocca **Rivedi e chiudi…**, poi **Chiudi partita e assegna punti**. Oltre metà delle preferenze valide di una squadra dà il premio automatico. Senza preferenze il premio resta libero. La classifica include subito i punti dell’esito.
+4. In **Premi e bonus da confermare** risolvi parità e primi senza maggioranza, anche scegliendo nessun premio. Se confermi due premi discrezionali nella stessa categoria scegli una coccarda. Puoi rimandare oppure confermare i premi. Poi approva tutti i bonus o mantieni i soli premi. La scelta confermata è definitiva. MVP vale +0,50 e un premio di reparto +0,25. I bonus della v30 si sommano fino a +1,50 per giocatore. Tutti i premi vinti restano visibili.
 5. Condividi una nuova immagine dopo l’eventuale applicazione dei bonus. In **Giocatori → Carriera** trovi la migliore serie di vittorie, i premi sportivi e i bonus realmente assegnati.
 
 Vedi [installazione e recupero](docs/CONTINUITA.md#sondaggio-facoltativo-del-gruppo) e [regole del sondaggio](docs/SPECIFICHE.md#sondaggio-condiviso).

@@ -1,4 +1,4 @@
-import {surveyCategories,awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=19'
+import {surveyCategories,awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=30'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
 export function matchSummary(game,players,draft=false){

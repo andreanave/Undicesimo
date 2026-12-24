@@ -1,7 +1,8 @@
+import {forgetClosed} from './ricevute.mjs?v=30'
 import {inviteToken,loginId,invitePassword,checkPassword} from './access.mjs?v=10'
-import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=19'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=30'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=24'
+import {demo} from './engine.mjs?v=30'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -49,17 +50,32 @@ async function load(){
   state.gate='setup'
   return refresh()
  }
- data.final=null
- const key=data.data?.active,game=data.data?.matches?.[key]
- if(!data.gate&&data.club&&game?.official&&!game.done&&game.a?.length===5&&game.b?.length===5&&
-   (data.admin||game.a.includes(data.me)||game.b.includes(data.me))){
+ // Una sola convocazione per le presenze, più eventuali referti ancora aperti.
+ const matches=data.data?.matches??{}
+ const keys=Object.keys(matches).filter(key=>{
+  const game=matches[key]
+  return !data.gate&&data.club&&(key===data.data.active||game.awaitingVotes)&&
+   game.official&&!game.done&&game.a?.length===5&&game.b?.length===5
+ })
+ const statuses=await Promise.all(keys.map(async key=>{
   const result=await db.rpc('fine_gara',{gid:data.club,gara:key,operazione:'stato'})
-  if(seq!==lastRead)return
-  if(result.error){
-   if(state.final?.key===key&&state.uid===data.uid)throw Error('Impossibile aggiornare il voto. Riprova.')
-   data.final={key,phase:'error'}
-  }else data.final={...result.data,key}
+  return [key,result.error?{key,phase:'error'}:{...result.data,key}]
+ }))
+ if(seq!==lastRead)return
+ data.finals=Object.fromEntries(statuses)
+ data.resultPlayer=data.me
+ const published=Object.keys(matches).find(k=>matches[k].resultsAt)
+ if(data.admin&&!data.gate&&published){
+  // L'account master può rivedere il proprio esito senza cambiare ruolo.
+  if(state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&state.resultPlayer)
+   data.resultPlayer=state.resultPlayer
+  else{
+   const result=await db.rpc('fine_gara',{gid:data.club,gara:published,operazione:'stato',payload:{profile:true}})
+   if(seq!==lastRead)return
+   data.resultPlayer=result.data?.player??null
+  }
  }
+ forgetClosed(data)
  const json=JSON.stringify(data)
  if(json===previous)return
  previous=json
@@ -75,7 +91,7 @@ async function change(action,payload){
 export async function connect(render,fail){
  refresh=render
  if(local){
-  if(/^#(attiva|invito)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
+  if(/^#(attiva|invito|recupero)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
@@ -83,11 +99,12 @@ export async function connect(render,fail){
  const {data,error}=await db.auth.getSession()
  if(error)throw error
  if(!data.session){state.gate='login';return render()}
- if(/^#(attiva|invito)\//.test(location.hash)){state.gate='session';return render()}
+ if(/^#(attiva|invito|recupero)\//.test(location.hash)){state.gate='session';return render()}
  await load()
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
  document.addEventListener('visibilitychange',sync)
+ window.addEventListener('pageshow',event=>{if(event.persisted)sync()})
  db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user.id!==data.session.user.id))location.reload()
  })
@@ -144,7 +161,7 @@ export async function renameLogin(value,current){
  return next
 }
 export async function logout(){
- if(selected&&!/^#(attiva|invito)\//.test(location.hash))history.replaceState(null,'',location.pathname)
+ if(selected&&!/^#(attiva|invito|recupero|vota)\//.test(location.hash))history.replaceState(null,'',location.pathname)
  const {error}=await db.auth.signOut({scope:'local'})
  if(error)throw Error('Uscita non riuscita.')
  location.reload()
@@ -286,13 +303,16 @@ export async function alerts(op,fields={}){
  return data
 }
 
+async function tokenDigest(token){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
+  n=>n.toString(16).padStart(2,'0')).join('')
+}
 export async function invitations(azione='lista',pid=null,precedente=null){
  if(local||!state.admin||!state.club)throw Error('Solo il master può gestire gli inviti.')
  const gid=state.club
  const recovery=['recupera','scollega'].includes(azione)
  const token=azione==='crea'||azione==='recupera'?inviteToken():null
- const digest=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),
-  n=>n.toString(16).padStart(2,'0')).join(''):null
+ const digest=token?await tokenDigest(token):null
  const params={gid,azione,pid,impronta_link:digest,versione:recovery?precedente:null}
  let result=azione==='lista'||recovery?await db.rpc('gestione_rosa',params):null
  // Prima del rilascio SQL o dopo il ritorno alla v28 resta disponibile la lista classica.
@@ -309,6 +329,46 @@ export async function invitations(azione='lista',pid=null,precedente=null){
  url.searchParams.set('gruppo',gid)
  url.hash='invito/'+token
  return {url:url.href,until:recovery?data.until:data}
+}
+export async function passwordLink(pid,versione,current){
+ if(local||state.gate||!state.admin||!state.club||versione!==state.revision)
+  throw Error('Riapri la lista del gruppo.')
+ const gid=state.club
+ const create=current!==undefined
+ if(create){
+  const {data,error}=await db.auth.getUser()
+  if(error||!data?.user?.email||data.user.id!==state.uid)throw Error('Accedi di nuovo come master.')
+  await verifyCurrent(data.user,current)
+ }
+ const token=create?inviteToken():null
+ const digest=token?await tokenDigest(token):null
+ if(state.club!==gid||versione!==state.revision)throw Error('Riapri la lista del gruppo.')
+ const {data,error}=await db.rpc('recupero_master',{gid,pid,azione:create?'crea':'revoca',impronta_link:digest,versione})
+ if(error||gid!==state.club)throw Error(error?.code==='P0001'?error.message:'Recupero non disponibile. Riapri la lista e riprova.')
+ if(!create)return
+ const url=new URL('./gruppo.html',location.href)
+ url.searchParams.set('gruppo',gid)
+ url.hash='recupero/'+token
+ return {...data,url:url.href}
+}
+
+export async function resetFromLink(token,username,password,confirm){
+ if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Riapri il link privato.')
+ loginId(username)
+ checkPassword(password,confirm)
+ const {data,error}=await db.functions.invoke('recupera-password',{body:{token,username,password}})
+ if(error||data?.code!=='ok'){
+  const info=await error?.context?.json?.().catch(()=>null)
+  if(info?.code==='weak')throw Error('Controlla i requisiti della password e riprova.')
+  throw Error(info?.code==='invalid'?'Nome o link non valido. Chiedi un nuovo link al master.':
+   'Cambio non confermato. Prova ad accedere con la nuova password. Se necessario chiedi un nuovo link.')
+ }
+ history.replaceState(null,'',location.pathname+location.search)
+ try{await login(username,password)}
+ catch{
+  refresh()
+  throw Error('Password aggiornata. Accedi con il tuo nome utente e la nuova password.')
+ }
 }
 export async function registerInvite(token,username,password,confirm){
  if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Link incompleto. Riapri il messaggio privato.')
@@ -338,10 +398,23 @@ export async function registerInvite(token,username,password,confirm){
 
 // La scheda non indica mai il votante. Il server lo ricava dalla sessione.
 export async function finishGame(key,game,operazione,fields){
- if(local||state.gate||!state.club||key!==state.data.active)throw Error('Partita cambiata.')
+ const current=state.data.matches?.[key]
+ if(local||state.gate||!state.club||!current||current.done||
+   (key!==state.data.active&&!current.awaitingVotes))throw Error('Partita cambiata.')
  const {date,time,a,b}=game
  const {error}=await db.rpc('fine_gara',{gid:state.club,gara:key,operazione,
   payload:{date,time,teams:{a,b},...fields}})
  await load()
  if(error)throw Error(error.message)
+}
+
+// Solo il master può leggere i candidati rimasti e confermare la decisione.
+export async function reviewAwards(gara,decisions,revision,featured={}){
+ if(local||state.gate||!state.admin||!state.club||state.data.matches[gara]?.poll?.phase!=='closed')
+  throw Error('Riapri i premi dal profilo master.')
+ const {data,error}=await db.rpc('fine_gara',{gid:state.club,gara,
+  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions,featured}:{}})
+ if(error)throw Error(error.message)
+ if(decisions)await load()
+ return data
 }

@@ -1,13 +1,37 @@
+import {testRecovery} from './check-recupero-password.mjs'
 import assert from 'node:assert/strict'
 export async function testRoster({run,get,actor,file,rpc}){
  await run(file('fine-gara.sql'))
  const setup=file('gestione-rosa.sql'),back=file('tools/ritorno-gestione-rosa.sql')
  const snapshot=()=>get("select jsonb_agg(to_jsonb(c) order by id) from spogliatoio.club c")
+ // La gara è già aperta quando il giocatore perde l'accesso.
+ const teams={a:[...'abcde'],b:[...'fghij']}
+ const meta={date:'2020-04-04',time:'20:00',teams}
+ const match={...teams,date:meta.date,time:meta.time,size:10,official:true}
+ const yes=Object.fromEntries([...'abcdefghij'].map(id=>[id,'yes']))
+ await get("update spogliatoio.club set data=jsonb_set(jsonb_set(data,'{matches,recovery}',$1),'{active}',to_jsonb('recovery'::text)),responses=jsonb_set(responses,'{recovery}',$2) where id=1 returning id",[JSON.stringify(match),JSON.stringify(yes)])
+ const ballot=(action='stato')=>get("select public.fine_gara(1,'recovery',$1,$2)",[action,JSON.stringify({...meta,choices:{'mvp-b':'f'}})])
+ await actor(2)
+ await ballot('vota')
+ await run('reset role')
  const before=await snapshot()
  await run(setup)
  await run(back)
  await run(setup)
  assert.deepEqual(await snapshot(),before)
+ await testRecovery({run,get,actor,file,rpc})
+ // Prova l’invio dopo il reset, poi riparti dalla stessa urna per il caso v29.
+ await run('begin')
+ await actor(2)
+ assert.equal((await ballot()).voted,true)
+ await actor(8)
+ assert.equal((await ballot()).voted,false)
+ await ballot('vota')
+ assert.equal((await ballot()).voted,true)
+ await actor(0)
+ assert.equal((await ballot()).submitted,2)
+ await run('rollback')
+ console.log('OK voto dopo recupero password con lo stesso account, scheda precedente mantenuta')
  const revision=before[0].revision
  const manage=(op='lista',pid=null,hash=null,v=revision,gid=1)=>get('select public.gestione_rosa($1,$2,$3,$4,$5)',[gid,op,pid,hash,v])
  const digest='9'.repeat(64)
@@ -76,5 +100,13 @@ export async function testRoster({run,get,actor,file,rpc}){
  assert.equal((await get("select public.riscatta_invito($1,'prenota','nuovo.test')",[next])).code,'invalid')
  await actor('a')
  assert.equal((await rpc()).me,'g')
+ assert.equal((await ballot()).phase,'open')
+ assert.equal((await ballot()).voted,false)
+ await ballot('vota')
+ assert.equal((await ballot()).voted,true)
+ await assert.rejects(ballot('vota'),/già inviata/)
+ await actor(0)
+ assert.equal((await ballot()).submitted,2)
+ console.log('OK voto dopo cambio account durante il sondaggio, una sola scheda')
  console.log('OK gestione rosa, protezioni, recupero atomico, ritorno e nuovo accesso')
 }

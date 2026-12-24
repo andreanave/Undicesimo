@@ -208,7 +208,8 @@ export function reportDraft(match,parts){
 
 export function awardBonus(game,id,preview=false){
  if(game.scoring!==6||(!preview&&game.poll?.phase!=='applied'))return 0
- return Math.max(0,...awardsFor(game,id).map(surveyPoints))
+ const values=awardsFor(game,id).map(surveyPoints)
+ return game.awardRule==='majority-sum'?values.reduce((sum,v)=>sum+v,0):Math.max(0,...values)
 }
 export function contribution({result,row,votes,marks,scoring,awards=[],bonus=0}){
  if(scoring===6)return (result>0?1:result<0?-1:0)+bonus

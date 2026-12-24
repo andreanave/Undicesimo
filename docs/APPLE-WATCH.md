@@ -2,6 +2,12 @@
 
 Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. Per i nuovi referti conta l’esito della squadra (+1, 0, −1). Il master salva il risultato da iPhone.
 
+## Minuto di gioco · proposta da provare
+
+Registrare l’ora di ogni tocco su Gol o Assist insieme a gara, giocatore e tipo di azione. Usare l’orario della partita come riferimento iniziale, con un comando facoltativo **Inizia partita** per i ritardi. Un gol alle 21:12:34 con inizio alle 21:00 equivale a 12 minuti e 34 secondi trascorsi, quindi 13′. Il momento è quello del tocco. Per un assist segnato dopo il gol si potrebbe proporre l’abbinamento all’azione precedente.
+
+Per realizzarlo occorre conservare gli eventi sul Watch, gestire annullamenti e trasferire la sequenza all’iPhone insieme ai totali. Le vecchie gare restano senza minuti se manca l’orario. Nessuna modifica al segnapunti in v30.
+
 ## Link fisso
 
 Il link fisso è facoltativo. Con il comando rapido già funzionante basta sostituire l’URL della prova una volta sola. Chi conosce il link può leggere anche le formazioni future fino alla revoca. Conservalo nel comando personale. Evita la condivisione del comando, gli screenshot del link e l’invio in chat.

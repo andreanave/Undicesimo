@@ -1,6 +1,24 @@
 # Specifiche della prima versione
 
+## Esito personale e coccarde
+
+Versione 30. Le preferenze, i conteggi e le identità dei votanti non vengono inclusi nei nuovi campi del referto.
+
+1. Per ogni categoria e colore oltre metà dei voti validi dà il premio automatico. I «Passo» non sono voti validi. Alla chiusura del voto, prima di svuotare i conteggi, il server copia in `spotlight` le sole chiavi dei premi automatici e i relativi ID giocatore. Per esempio `{"mvp-a":"p4"}`. Un premio con maggioranza su entrambi i lati produce due coccarde.
+2. Quando il master risolve i dubbi, nessuna scelta manuale sostituisce una maggioranza. Se non c’è una maggioranza e il master assegna la voce a una sola squadra, l’unico premiato riceve la coccarda. Se premia entrambe, il campo `featured` della richiesta `decidi` indica la squadra da evidenziare per ciascuna categoria interessata, per esempio `{"keeper":"b"}`. Senza una scelta valida il server rifiuta l'intera decisione. Entrambi mantengono il premio e gli eventuali bonus. Nessun premio significa nessuna coccarda.
+3. Il server scrive `resultsAt` con l’istante di conferma finale dei bonus, sia per `applied` sia per `skipped`. Senza schede vale la chiusura del referto. Solo le gare concluse di formula 6 con questo istante e stato definitivo attivano le novità. La versione precedente non genera avvisi retroattivi.
+4. Il popup sceglie l’esito pubblicato più recentemente tra le gare del giocatore. Mostra il confronto prima e dopo quella partita in ordine di calendario, ricalcolato con lo stesso motore delle schede, a parità di rating iniziale. Il limite di 99 può attenuare la differenza mostrata. Il giocatore deve prima terminare eventuali votazioni obbligatorie. In locale si memorizza solo l’ultimo avviso visto per gruppo, account e giocatore con ID gara e istante. Su un altro dispositivo o dopo aver cancellato i dati il popup può riapparire. In assenza di memoria persistente vale solo la sessione. Riapertura dalla propria scheda. Il master ottiene il solo ID a lui collegato con `fine_gara`, operazione `stato`, parametro `profile: true`, senza impersonare altri account.
+5. Le coccarde dorate dell’ultima gara appaiono dalla pubblicazione per un massimo di 168 ore e cessano al calcio d’inizio della gara ufficiale successiva. Una futura convocazione non le cancella. Un singolo scudo per giocatore riporta la sigla principale, con precedenza a MVP, e il numero di ulteriori coccarde. La scheda le elenca tutte. Il referto mantiene il ricordo della distinzione.
+6. Dal giorno 1 al 7 compresi, ora di Roma, le coccarde viola TOTM (Team of the Month) evidenziano per ciascuna delle cinque categorie chi ha più coccarde nelle partite del mese solare precedente. Si conta la data della gara. Si considerano i soli esiti definitivi disponibili al momento della lettura. Tutti i primi a pari merito con almeno una coccarda sono inclusi. Nessun premio se la categoria è vuota. Nessuna delle due decorazioni aumenta punti, abilità o pesi nel bilanciamento.
+
 Questo documento descrive il comportamento attuale. Le regole di calcolo valgono anche per una riscrittura in un altro linguaggio. Il [caso di prova](esempio.json) contiene solo dati inventati.
+
+## Recupero password · versione 30
+
+- Per creare un link servono master attivo, revisione corrente e conferma con password negli ultimi cinque minuti secondo il token Auth. La revoca richiede master e revisione. Il nome utente appare solo nel messaggio privato del singolo recupero, mai nella rosa.
+- Un solo link per gruppo e scheda. Il client genera 32 byte casuali, invia l’impronta SHA-256 alla funzione `recupero_master` e mette il segreto esadecimale nel frammento `#recupero/…`. Il server conserva l’impronta, il termine di 30 minuti, le identità vincolate e un indicatore della versione delle credenziali. Il link non apre una sessione. La semplice visualizzazione non lo consuma.
+- L’Edge Function `recupera-password` riceve soltanto token, nome utente e nuova password. Valida formato e regole del modulo, usa `consuma_recupero` con privilegi server e modifica solo la password dell’UID restituito tramite l’API amministrativa Auth. Il riscatto elimina il record una sola volta e ricontrolla proprietario, giocatore, nome, versione delle credenziali, stato attivo e scadenza. Escludere master, giocatore collegato al master, account condivisi tra gruppi, sospesi o con invito pendente. Se Auth fallisce dopo il consumo serve un nuovo link.
+- Dopo la conferma il client rimuove il frammento e usa il normale accesso. Restano invariati identità, presenze, figurina, storico e voto per gruppo, gara e scheda. L’uscita da una vecchia sessione conserva la destinazione del link di voto. Esempio con la scheda 8 di Aurora e un sondaggio aperto. Chi ha già inviato resta conteggiato una volta. Chi non ha votato può ancora farlo fino alla chiusura.
 
 ## Identità visiva e avvio
 
@@ -239,6 +257,37 @@ costo = differenza delle somme dei rating
 6. Due tocchi su avversari scambiano gli ID nei rispettivi indici. Se il secondo tocco è sullo stesso nome, deselezionarlo. Un compagno sostituisce la selezione. Conservare gli scambi in memoria per consentire di annullarli in ordine inverso. Cambiare proposta richiede conferma per scartare gli scambi.
 7. La chiusura dell’anteprima non salva nulla. Alla conferma ricontrollare master, partita attiva e aperta, revisione, capienza, squadre pari con ID unici e corrispondenza esatta con i presenti. Salvare insieme `a`, `b` e `official=true` tramite il normale salvataggio del master. I cambi di formazione modificano il codice del Watch. I dati della vecchia bozza non vengono trasferiti.
 
+## Fine del gioco e referti indipendenti · v30
+
+- Per la gara ufficiale con dieci presenti il server restituisce `ended` dopo 60 minuti reali dall’inizio in Europe/Rome. Finché il master non registra l’esito, `done` resta assente. I non convocati del gruppo vedono solo fase e fine del gioco. Restano valide le soglie di attivazione del voto. Le partite prive di squadre valide seguono la procedura di preparazione esistente.
+- `data.active` identifica la gara che raccoglie le presenze. Se il master crea una nuova convocazione dopo la fine del gioco, il trigger marca la precedente con `awaitingVotes:true`. Accetta solo una nuova chiave, data successiva e formazioni vuote, conservando rosa e gare. Il client propone il turno del gruppo. Il server impedisce di fabbricare il marcatore e mantiene il blocco su squadre, risposte e partecipanti. Restano separati ID del gruppo e della gara. La chiusura toglie il marcatore alla sola gara indicata. I punti si aggiornano a quel passaggio, anche se la prossima gara è già pronta.
+- Il client legge tutte le gare in attesa oltre all’attiva. Un link di voto o di bozza riapre la gara indicata. Il QR del Watch è accettato solo se il codice della formazione identifica una singola gara non ancora registrata. Non riutilizzare i conteggi della gara precedente sulla nuova.
+- **Rivedi i voti** mostra le dieci selezioni compresi i “Passo” e consente di correggerle, senza scritture. Solo **Conferma e invia** invia il voto. Dopo la risposta positiva e se l’opzione è selezionata, `ricevute.mjs` conserva localmente gli ID scelti separati per gruppo, UID, gara e giocatore. L’app mostra la ricevuta solo dopo conferma del server che quel profilo ha votato, a sondaggio aperto. Al primo aggiornamento dell’account che rileva la chiusura o la rimozione della gara, la copia viene eliminata. Evitare la copia sui dispositivi condivisi. Il browser può esporre i dati locali a chi ne controlla l’archiviazione. Nessuna sincronizzazione tra dispositivi o recupero retroattivo. Storage indisponibile o risposta interrotta possono lasciare un voto valido senza copia.
+
+### Esito dei premi in v30
+
+Regola per i referti con `awardRule = majority-sum`. Ogni coppia categoria e colore è indipendente. Escludere le astensioni, sommare i voti espressi e confrontare il doppio del massimo con quel totale. Se lo supera vince il primo. Se non ci sono voti nessuna coccarda. Altrimenti conservare solo gli ID a pari massimo nella colonna privata `urne.sospesi`, anche se ce n’è uno solo. Cancellare conteggi e votanti nella stessa transazione.
+
+| Preferenze di esempio | Azione |
+| --- | --- |
+| 5, 3, 1 | Premio al primo |
+| 4, 3, 2 oppure 4, 2, 2 | Il master valuta il primo oppure nessun premio |
+| 3, 3, 1 | Il master sceglie tra i primi due oppure nessun premio |
+| Solo “Passo” | Nessun premio |
+
+A voto chiuso `fine_gara` accetta dal solo master attivo `dubbi` per leggere i candidati e `decidi` per confermare una decisione per ogni voce sospesa. Richiede revisione corrente e chiavi esatte. Stringa vuota significa nessun premio. La scelta è unica e definitiva. Rimandare lascia invariati i candidati. Nessun bonus prima della decisione e della successiva conferma separata. Il server respinge anche i vecchi client che tentano di saltare la revisione.
+
+Ogni MVP vale 0,50 e ogni reparto 0,25. Per MVP e due reparti lo stesso giocatore ottiene 1 punto aggiuntivo se approvato. Il massimo dei cinque premi è 1,50. L’esito continua a dare +1, 0 o −1. Gli assist e i gol restano statistiche. Le gare senza il nuovo marcatore conservano la formula precedente.
+
+## Partecipazione al voto · versione 30
+
+La chiamata `fine_gara` con operazione `stato` aggiunge due liste solo nella risposta al master del gruppo durante il voto aperto della gara attiva. Si parte dai dieci titolari delle squadre ufficiali e si escludono gli ID di scheda già presenti in `votanti`, anche se l’account è cambiato. Prima della prima scheda l’insieme dei votanti è vuoto. I restanti ID, ordinati per squadra e posizione, sono suddivisi secondo gli stessi controlli di abilitazione del voto.
+
+- `pending` contiene chi è attivo e può inviare la scheda. Il master può copiare il solo link del sondaggio, con gruppo e gara. Non parte alcun messaggio automatico.
+- `inactive` contiene chi deve verificare l’accesso. Il master può aprire la gestione degli inviti. Esempio con nove voti e una decima scheda ancora da collegare. Solo quella scheda compare tra gli accessi da verificare. Dopo l’attivazione passa tra i voti attesi e all’invio scompare.
+- La panoramica aggiorna l’elenco con la lettura ordinaria. Il riepilogo di chiusura mostra la situazione al momento dell’apertura. Se arriva un voto durante la conferma il server rifiuta la chiusura su un conteggio superato. I nomi si ricavano dalla rosa e dalla maglia. Senza liste valide resta il contatore.
+- Nessun nome di accesso, orario di voto, preferenza o conteggio per candidato viene inviato. Il partecipante è informato che il master vede chi manca. I due elenchi non vengono salvati, pubblicati o inclusi nel PNG.
+
 ## Voto prima del referto · versione 27
 
 Per la gara attiva del gruppo con due cinquine ufficiali, distinte e coincidenti con i dieci «sì», questo percorso sostituisce l’apertura manuale dopo il referto. La sessione è verificata con lo stesso controllo del gruppo. Il server considera ora iniziale la data e l’ora locali della gara in Europe/Rome. Somma 60 minuti reali, anche oltre mezzanotte. Alle 20 si può iniziare a votare dalle 21. La RPC calcola lo stato a richiesta. Nessun processo pianificato e nessuna notifica automatica.
@@ -354,3 +403,9 @@ Un solo invito per coppia gruppo e scheda. Solo un master attivo di quel gruppo 
 La funzione Edge riceve token, nome e password personale su HTTPS. Verifica formato, lunghezza e requisiti prima di richiedere al DB una prenotazione tramite RPC riservata al servizio. Nessun parametro per UID, privilegi, scheda o gruppo. Il gruppo nel collegamento serve alla navigazione. Il DB blocca gruppo e invito in ordine, verifica scadenza e disponibilità della scheda e restituisce un UUID per il tentativo. Fino a dodici prenotazioni per link, due minuti di attesa in caso di esito incerto. Un errore di nome già usato libera la prenotazione senza associare utenti esistenti.
 
 La Admin API crea un nuovo utente confermato nel dominio tecnico con quel riferimento in app_metadata. La conferma richiede nome tecnico e riferimento concordi. Nessun uso di user_metadata per autorizzare. Il DB inserisce la mappatura, incrementa la revisione, inserisce il marcatore letterale `personal` per una password già scelta dal titolare ed elimina l'invito nella stessa transazione. Il marcatore è distinto da ogni impronta iniziale dei vecchi account. Se Auth ha creato l'utente e la conferma è andata persa, il tentativo successivo ritrova solo quell'utente e completa la mappatura. Non aggiorna alcuna password. Resta necessario il normale login. La vecchia procedura `#attiva/` mantiene il cambio obbligatorio per i vecchi inviti. Nessuna modifica al calcolo del sondaggio o ai referti.
+
+## Novità e aggiornamento della PWA · v30
+
+Al caricamento e al rientro in primo piano il client verifica la versione numerica dello script nel documento HTML di origine, senza inviare frammenti, credenziali di gioco o parametri del gruppo. Richiesta senza cache con timeout di sei secondi. La navigazione automatica scatta solo per una versione superiore e preserva percorso, gruppo, frammento e sezione. L'avvio subito dopo la sostituzione del documento non innesca un altro controllo. Rete assente o risposta incompatibile lasciano la pagina aperta. Il controllo manuale rimane disponibile.
+
+Accesso, moduli e voto obbligatorio hanno la precedenza. La finestra dei risultati personali precede le note. Il popup delle novità viene segnato come mostrato per account e versione su quel dispositivo. Se l'archiviazione è indisponibile vale per la pagina aperta. Si può rileggere da Account. Le letture da Supabase sono indipendenti dalla verifica della versione e continuano al rientro e ogni quindici secondi in primo piano.
