@@ -63,6 +63,18 @@ async function load(){
  }))
  if(seq!==lastRead)return
  data.finals=Object.fromEntries(statuses)
+ data.resultPlayer=data.me
+ const published=Object.keys(matches).find(k=>matches[k].resultsAt)
+ if(data.admin&&!data.gate&&published){
+  // L'account master può rivedere il proprio esito senza cambiare ruolo.
+  if(state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&state.resultPlayer)
+   data.resultPlayer=state.resultPlayer
+  else{
+   const result=await db.rpc('fine_gara',{gid:data.club,gara:published,operazione:'stato',payload:{profile:true}})
+   if(seq!==lastRead)return
+   data.resultPlayer=result.data?.player??null
+  }
+ }
  forgetClosed(data)
  const json=JSON.stringify(data)
  if(json===previous)return
@@ -396,11 +408,11 @@ export async function finishGame(key,game,operazione,fields){
 }
 
 // Solo il master può leggere i candidati rimasti e confermare la decisione.
-export async function reviewAwards(gara,decisions,revision){
+export async function reviewAwards(gara,decisions,revision,featured={}){
  if(local||state.gate||!state.admin||!state.club||state.data.matches[gara]?.poll?.phase!=='closed')
   throw Error('Riapri i premi dal profilo master.')
  const {data,error}=await db.rpc('fine_gara',{gid:state.club,gara,
-  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions}:{}})
+  operazione:decisions?'decidi':'dubbi',payload:decisions?{revision,decisions,featured}:{}})
  if(error)throw Error(error.message)
  if(decisions)await load()
  return data

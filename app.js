@@ -1,3 +1,4 @@
+import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
@@ -256,6 +257,7 @@ function render(){
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
  $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
+ ribbons=decorations(M)
  checkVote()
  if(s.gate)return accessScreen()
  if(local&&location.hash.startsWith('#attiva/'))return location.replace('gruppo.html'+location.search+location.hash)
@@ -269,6 +271,7 @@ function render(){
    return person(id,chip(id),'#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
+ showNews()
 }
 function balanceCard(){
  const r=balanceReport(M)
@@ -575,13 +578,80 @@ const roleNames=['Difensori','Centrocampisti','Attaccanti','Da definire']
 const roleCodes=['DIF','CEN','ATT','OVR']
 let roleFilter='all',order='name'
 const statIndex={goals:0,assists:1}
+const shorts={mvp:'MVP',attack:'ATT',defence:'DIF',keeper:'POR',playmaker:'REG'}
+let ribbons=new Map(),readyForNews=false
+const viewed=new Set()
+function seals(id){
+ const all=ribbons.get(id)||[]
+ return [false,true].map(monthly=>{
+  const items=all.filter(b=>!!b.month===monthly).sort((a,b)=>Number(b.role==='mvp')-Number(a.role==='mvp'))
+  if(!items.length)return ''
+  const kind=monthly?'TOTM':'In evidenza'
+  const text=kind+' · '+items.map(b=>surveyCategories[b.role]).join(', ')
+  return `<span class="seal ${monthly?'monthly':'weekly'}" role="img" aria-label="${text}" title="${text}">
+    <b>${monthly?'TOTM':shorts[items[0].role]}</b>${items.length>1?`<small>+${items.length-1}</small>`:''}</span>`
+ }).join('')
+}
+function distinctions(id){
+ const all=ribbons.get(id)||[]
+ if(!all.length)return ''
+ return '<div class="distinctions">'+all.map(b=>{
+  const month=b.month&&new Date(b.month+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long'})
+  const label=b.month?'TOTM · '+month:teamLabels[b.side]+' · '+date(b)
+  return `<div class="${b.month?'monthly':'weekly'}">${icon(b.month?'cup':'medal',24)}
+    <span>${surveyCategories[b.role]}<small>${label}</small></span></div>`
+ }).join('')+'</div>'
+}
+function progression(data,id,key,again){
+ const info=growth(data,id,key)
+ if(!info)return
+ const {old,rating,delta,record,axes}=info
+ const g=data.matches[key]
+ const tone=n=>n>0?'up':n<0?'down':'level'
+ const deltaText=n=>n?(n>0?'↑ ':'↓ ')+Math.abs(n).toLocaleString('it-IT'):'='
+ const scoreline=Array.isArray(g.score)?g.score.join(' – '):''
+ const team=record.white?'Bianchi':'Neri'
+ const verdict=record.result>0?'Vittoria':record.result<0?'Sconfitta':'Pareggio'
+ const awards=record.awards.map(role=>`<span>${icon('medal',16)}${surveyCategories[role]}</span>`).join('')
+ open(again?'Prova · Crescita':'La tua partita',`
+  <div class="progression">
+   <div class="growth-head"><b>${esc(shirtName(P[id]))}</b><span>${date(g)}</span></div>
+   <div class="growth-art ${tone(delta)}">
+    ${avatar(P[id],true)}
+    <div><small>OVR · DA ${old.toLocaleString('it-IT')}</small>
+    <strong class="${Number.isInteger(rating)?'':'decimal'}">${rating.toLocaleString('it-IT')}</strong>
+    <b>${delta?deltaText(delta):'Invariato'}</b></div>
+   </div>
+   <div class="growth-score"><b>${verdict} · ${team}</b><span>${scoreline?'Bianchi '+scoreline+' Neri':''}</span></div>
+   ${awards?'<div class="growth-awards">'+awards+'</div>':''}
+   <div class="growth-axes">${axes.map(a=>`<div class="${tone(a.delta)}">
+    <span>${a.label}</span><b>${a.value}</b><strong aria-label="Variazione ${pointsLabel(a.delta)}">${deltaText(a.delta)}</strong>
+    <i style="--before:${a.before}%;--after:${a.value}%"></i>
+   </div>`).join('')}</div>
+   <p class="hint">Risultato ${pointsLabel(record.result)} pt${record.bonus?' · Premi +'+record.bonus.toLocaleString('it-IT')+' pt':''}${record.complete?' · '+record.row[0]+' gol · '+record.row[1]+' assist':''}</p>
+   ${again?'<button class="primary wide prev" type="button">Torna alla prova</button>':btn('close','Continua','primary wide')}
+  </div>`)
+ if(again)dialog.querySelector('.prev').onclick=again
+}
+function showNews(){
+ if(!readyForNews||local||s.gate||!s.uid||dialog.open||document.hidden||mandatory())return
+ const id=s.resultPlayer,key=latestResult(s.data,id)
+ if(!key)return
+ const account='undicesimo:esito:'+JSON.stringify([s.club,s.uid,id])
+ const stamp=JSON.stringify([key,M[key].resultsAt])
+ if(viewed.has(account+stamp))return
+ try{if(localStorage.getItem(account)===stamp)return}catch{}
+ progression(s.data,id,key)
+ viewed.add(account+stamp)
+ try{localStorage.setItem(account,stamp)}catch{}
+}
 function sticker(id,r,metric='name'){
  const p=P[id],role=preferredRole(p),i=roles.indexOf(role)
  const stat=statIndex[metric]??0
- return `<span class="foil position-${i===3?(p.look??2)%4:i+1}">
+ return `<span class="foil ${ribbons.has(id)?'honoured':''} position-${i===3?(p.look??2)%4:i+1}">
   <span class="artwork">
    <span class="overall"><b class="${Number.isInteger(r.rating)?'':'fraction'}">${r.rating.toLocaleString('it-IT')}</b><span>${roleCodes[i]}</span></span>
-   ${avatar(p,true)}
+   ${avatar(p,true)}${seals(id)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
   <span class="player-name">${esc(shirtName(p))}</span>
@@ -739,6 +809,7 @@ function profileRoles(player,skills){
  </dl><span class="role-source">${note}</span>`
 }
 function profile(id){
+ ribbons=decorations(M)
  const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
  const skills=skillProfile(history)
  const delta=r.rating-p.base
@@ -774,6 +845,8 @@ function profile(id){
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${slides}
+ ${distinctions(id)}
+ ${id===s.resultPlayer&&latestResult(s.data,id)?btn('growth',icon('cup')+'Rivedi la tua partita','wide'):''}
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
  ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
@@ -1335,11 +1408,13 @@ function simulateFinal(){
    <div class="sides"><button class="without ${!bonus?'primary':''}" type="button">Solo premi</button>
     <button class="with ${bonus?'primary':''}" type="button">Con bonus</button></div>
    <button class="wide image" type="button">${icon('picture')}Vedi immagine finale</button>
-   ${awardCards(final.poll)}
+   <button class="wide growth-demo" type="button">Prova il riepilogo personale</button>
+   ${awardCards(final.poll,awards)}
    <h3>Rating prima e dopo</h3><p class="hint">Sotto ogni nome trovi i nuovi valori delle abilità cambiate.</p>${scores}
    <button type="button" class="wide prev">Rivedi il referto</button>
    <button type="button" class="wide primary again">Riprova il voto</button>`)
   dialog.querySelector('.prev').onclick=testReport
+  dialog.querySelector('.growth-demo').onclick=()=>progression(example,player,'prova',summary)
   dialog.querySelector('.again').onclick=vote
   dialog.querySelector('.with').onclick=()=>{bonus=true;summary()}
   dialog.querySelector('.without').onclick=()=>{bonus=false;summary()}
@@ -1437,6 +1512,7 @@ dialog.addEventListener('close',()=>{
   delete dialog.dataset.ballot
   delete dialog.dataset.receipt
   if(mandatory())liveVote(nextVote())
+  else showNews()
  }
 })
 // I due elenchi arrivano solo al master. In assenza del modulo SQL resta il conteggio.
@@ -1551,12 +1627,12 @@ async function surveyDialog(){
   toast('Scheda inviata')
  },'Invia la scheda')
 }
-function awardCards(poll){
+function awardCards(poll,spotlight={}){
  return Object.entries(surveyCategories).map(([field,label])=>{
   const sides=['a','b'].map(side=>poll.awards[field+'-'+side])
   if(!sides.some(Boolean))return ''
   return `<div class="award-card"><h3>${label}</h3><div class="sides">${sides.map((id,i)=>
-    `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong></span>`).join('')}</div></div>`
+    `<span class="winner">${i?'Neri':'Bianchi'}<strong>${id?name(id):'–'}</strong>${id&&spotlight[field+'-'+(i?'b':'a')]===id?'<span class="award">'+icon('medal',15)+'Coccarda</span>':''}</span>`).join('')}</div></div>`
  }).join('')
 }
 function unresolvedAwards(key,revision,list){
@@ -1570,23 +1646,38 @@ function unresolvedAwards(key,revision,list){
    ${players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}</option>`).join('')}
    <option value=":skip">Nessun premio</option></select></label></div>`
  }).join('')
+ const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
   <p class="hint">Solo tu vedi i candidati. Puoi scegliere un nome tra i primi o lasciare libera la voce. Puoi anche rimandare tutte le decisioni.</p>
   ${rows}
+  ${pairs.map(k=>`<label class="choose-seal" hidden>Coccarda · ${surveyCategories[k]}
+   <select name="seal-${k}" disabled required><option value="">Scegli chi evidenziare</option><option value="a">Bianchi</option><option value="b">Neri</option></select>
+   <small>Entrambi ricevono il premio. Una sola coccarda sulla figurina.</small></label>`).join('')}
   <p class="hint">La conferma pubblica i premi. I bonus restano da approvare separatamente.</p>
   ${btn('close','Decidi più tardi','wide')}`,async values=>{
    if(key!==mid||revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
-   const decisions=Object.fromEntries(Object.entries(values).map(([field,v])=>[field,v===':skip'?'':v]))
-   await reviewAwards(key,decisions,revision)
+   const decisions=Object.fromEntries(Object.keys(list).map(field=>[field,values[field]===':skip'?'':values[field]]))
+   const featured=Object.fromEntries(pairs.filter(k=>values['seal-'+k]).map(k=>[k,values['seal-'+k]]))
+   await reviewAwards(key,decisions,revision,featured)
    if(mid===key)await surveyAwards()
   },'Conferma i premi')
+ const form=dialog.querySelector('form')
+ form.onchange=()=>{
+  for(const k of pairs){
+   const menu=form.elements['seal-'+k]
+   const sides=['a','b'].map(side=>form.elements[k+'-'+side])
+   const show=sides.every(el=>el.value&&el.value!==':skip')
+   menu.disabled=menu.parentElement.hidden=!show
+   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+el.selectedOptions[0].textContent)
+  }
+ }
 }
 async function surveyAwards(){
  const poll=m.poll
  if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
  const pending=poll.phase==='closed'
  const title=poll.phase==='applied'?'Bonus assegnati':pending?'Bonus in attesa':'Premi senza bonus'
- const cards=awardCards(poll)
+ const cards=awardCards(poll,m.spotlight)
  const preview=ids(m).filter(id=>awardBonus(m,id,true)).map(id=>
   `<p class="line"><strong>${name(id)}</strong><b>${pointsLabel(awardBonus(m,id,true))} pt</b></p>`).join('')
  const decide=pending&&s.admin
@@ -2055,6 +2146,7 @@ async function run(action,id){
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
+ case 'growth':return progression(s.data,s.resultPlayer,latestResult(s.data,s.resultPlayer))
  case 'profile':return profile(id)
  case 'pairs':return pairs(id)
  case 'useProfile':
@@ -2093,6 +2185,8 @@ async function run(action,id){
  case 'rules':
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist restano statistiche. Le gare storiche conservano la formula precedente.</p>
+  <p>La coccarda dorata segnala un premiato per categoria fino al prossimo calcio d’inizio, per un massimo di sette giorni. Se entrambi superano metà delle preferenze hanno la coccarda entrambi. Se decide il master per entrambe le squadre, ne evidenzia uno.</p>
+  <p>La coccarda viola TOTM distingue chi ha raccolto più coccarde nella stessa categoria nel mese precedente, inclusi i pari merito. Compare dal 1° al 7. Le coccarde non aggiungono punti.</p>
   <p>Nelle nuove gare si vince direttamente con più della metà delle preferenze per premio e squadra, esclusi i «Passo». Negli altri casi il master può scegliere tra i primi o lasciare libero il premio. Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>
   <p>La figurina mostra il ruolo preferito. Dopo ${roleThreshold} gare valutate, il ruolo effettivo segue la voce più alta sopra 50 fra Attacco, Regia, Difesa e Porta. Se due voci sono prime a pari merito resta da definire. In porta si continua a fare a turno.</p>
@@ -2169,4 +2263,10 @@ document.addEventListener('click',e=>{
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
 window.onhashchange=()=>{dialog.close();scrollStart();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
-connect(render,fail).then(start).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!s.gate&&!dialog.open){
+  if(page===1)render()
+  else showNews()
+ }
+})
+connect(render,fail).then(start).then(()=>{readyForNews=true;showNews()}).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})

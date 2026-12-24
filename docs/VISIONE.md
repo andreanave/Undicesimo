@@ -99,3 +99,7 @@ Nella v30 in preparazione il master può distinguere chi deve ancora votare da c
 ### Accessi e preparazione della gara
 
 L’organizzatore deve poter aiutare un compagno che ha perso l’accesso anche a bordo campo. In v29 il recupero collega un nuovo account alla stessa scheda. La v30 in preparazione privilegia la continuità del profilo anche durante il voto. Il master verifica la persona, il giocatore sceglie la nuova password mantenendo l’account. Il controllo prepartita indica chi può votare e chi deve completare l’accesso. Queste informazioni restano riservate al master. Le notifiche sono facoltative e il riepilogo pubblico contiene solo i dati sportivi.
+
+## Riconoscimenti temporanei · proposta v30
+
+Al primo accesso dopo gli esiti il giocatore può vedere cosa è cambiato e ritrovare le sue prestazioni nella scheda. Le coccarde rendono visibile una settimana speciale senza gonfiare il rating. La selezione del mese valorizza la continuità in ciascuna categoria, anche in difesa e in porta.

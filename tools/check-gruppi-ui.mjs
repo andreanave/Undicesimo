@@ -147,9 +147,10 @@ try{
    voted=true;submitted++
    return {data:true}
   }
-  if(operazione==='dubbi')return {data:decided?{}:{'keeper-a':['x0','x2','x4'],'attack-b':['x6']}}
+  if(operazione==='dubbi')return {data:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6']}}
   if(operazione==='decidi'){
-   assert.deepEqual(payload.decisions,{'keeper-a':'x4','attack-b':''})
+   assert.deepEqual(payload.decisions,{'keeper-a':'x4','keeper-b':'x5','attack-b':''})
+   assert.deepEqual(payload.featured,{keeper:'b'})
    assert.equal(state.admin,true)
    state.data.matches.game.poll.awards['keeper-a']='x4'
    decided=true
@@ -163,6 +164,66 @@ try{
   state.data.matches.game={...game,...payload.report,awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_COCCARDE){
+ // Calendario simulato, comprese la prima settimana del mese e la gara seguente.
+ const names=['Brio','Dado','Milo','Riga','Zeta','Otto','Lupo','Remo','Tino','Vito']
+ ids.forEach((id,i)=>Object.assign(players[id],{name:names[i],face:i?{cut:i*3,hair:i%4,beard:i%3}:players[id].face}))
+ const awards={'mvp-a':'x0','defence-a':'x1','attack-a':'x0','keeper-b':'x5','playmaker-b':'x6'}
+ const after={...game,done:true,scoring:6,score:[3,1],outcome:1,awardRule:'majority-sum',surveyEnabled:true,
+  poll:{phase:'applied',awards},spotlight:awards,resultsAt:'2030-01-02T21:15:00Z',
+  stats:Object.fromEntries(ids.map((id,i)=>[id,[i===0?2:i===1||i===6?1:0,i===0?1:0,0,0]]))}
+ const past={...after,date:'2029-12-26',resultsAt:'2029-12-26T21:15:00Z',spotlight:{'mvp-a':'x0'},poll:{phase:'skipped',awards:{'mvp-a':'x0'}}}
+ state.data.matches={game:after,old:past}
+ await page.clock.setFixedTime(new Date('2030-01-03T09:00:00Z'))
+ for(const width of [390,320,430]){
+  await page.setViewportSize({width,height:844})
+  await page.goto(path)
+  await page.locator('.progression').waitFor()
+  await page.waitForTimeout(1050)
+  assert.equal(await page.locator('.growth-art strong').textContent(),'52,75')
+  assert.equal(await page.locator('.growth-axes>div').count(),6)
+  assert.ok(await page.locator('.growth-axes i').first().evaluate(el=>el.clientWidth>90))
+  await capture('crescita',width)
+  await act('close')
+  await act('page 1')
+  await page.locator('.seal.weekly').first().waitFor()
+  assert.equal(await page.locator('.seal.monthly').count(),1)
+  await capture('coccarde',width)
+  await act('profile x0')
+  await page.locator('.distinctions').waitFor()
+  assert.equal(await page.locator('.distinctions>div').count(),3)
+  await capture('riconoscimenti',width)
+  await act('growth')
+  await page.locator('.progression').waitFor()
+  await act('close')
+  await page.reload()
+  await page.locator('.roster').waitFor()
+  assert.equal(await page.locator('dialog[open]').count(),0)
+  await page.evaluate(()=>localStorage.clear())
+ }
+ state.me='x7'
+ await page.goto(path)
+ await page.locator('.growth-art.down').waitFor()
+ await page.waitForTimeout(1050)
+ await capture('calo',430)
+ await act('close')
+ Object.assign(state,{admin:true,me:null})
+ await page.goto(path)
+ await page.locator('.growth-art.up').waitFor()
+ await act('close')
+ assert.deepEqual(errors,[])
+ assert.deepEqual(writes,[])
+ await page.evaluate(()=>localStorage.clear())
+ Object.assign(state,{admin:false,me:'x0'})
+ state.data.matches.game=game
+ phase='open'
+ await page.goto(path)
+ await page.locator('dialog[data-ballot]').waitFor()
+ assert.equal(await page.locator('.progression').count(),0)
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:esito:'))),false)
+ console.log('OK riepilogo personale, calo, master in campo, coccarde e TOTM a 320/390/430 px')
+
+ }else{
  manage=true
  Object.assign(state,{admin:true,me:null})
  for(const width of [320,390,430]){
@@ -418,6 +479,9 @@ try{
  await submit()
  await page.locator('dialog .with').click()
  await capture('premi',390)
+ await page.locator('dialog .growth-demo').click()
+ await page.locator('.progression').waitFor()
+ await page.locator('.progression .prev').click()
  await page.locator('dialog .image').click()
  await page.locator('.summary-dialog img').waitFor({timeout:30000})
  const testImage=await page.locator('.summary-dialog img').evaluate(async img=>{
@@ -466,6 +530,9 @@ try{
  assert.equal(decided,false)
  await act('survey')
  await page.selectOption('dialog [name=keeper-a]','x4')
+ assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
+ await page.selectOption('dialog [name=keeper-b]','x5')
+ await page.selectOption('dialog [name=seal-keeper]','b')
  await page.selectOption('dialog [name=attack-b]',':skip')
  await submit()
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()
@@ -772,4 +839,5 @@ try{
  assert.equal(writes.length,1)
  assert.deepEqual(errors,[])
  console.log('OK',browser.version(),'inviti, registrazione, scorrimento avatar, storico, allineamento giocatore e master, gruppi e profilo a 320/390/430 px, riserve, intesa, equilibrio, PNG e consenso push simulato')
+ }
 }finally{await browser.close()}

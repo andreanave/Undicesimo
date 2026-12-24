@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Esito personale, coccarde e TOTM · v30 in locale
+
+- Dopo la decisione sui bonus ogni partecipante vede il proprio risultato, il rating e gli spostamenti delle sei abilità. Anche il master collegato a un giocatore può rivedere il riepilogo. La simulazione è accessibile da Account → Prova fine partita.
+- La figurina mette in evidenza i premi della settimana e i migliori del mese per categoria. Le decorazioni non alterano la classifica. [Criteri e casi limite](docs/SPECIFICHE.md#esito-personale-e-coccarde).
+- La migrazione ancora in preparazione delle partite in attesa include i nuovi campi del referto, il confronto tra colori e il ritorno verificato localmente. Il file sostituisce la bozza precedente mai distribuita. Nessuna modifica alle partite esistenti.
+- Verificati calcoli, autorizzazioni e calendario con Node e PGlite. Provati i flussi su browser con profili fittizi. Da verificare nella PWA installata dopo la distribuzione. Nessuna pubblicazione.
+
 ## Prossima convocazione, riepilogo personale e premi sospesi · v30 in locale
 
 - Separati tempo di gioco, convocazione attiva e chiusura del referto. Una gara in attesa rimane raggiungibile da Panoramica, Partite e dai suoi link. La nuova convocazione parte senza presenze. Il QR del Watch identifica la formazione anche dopo il cambio.

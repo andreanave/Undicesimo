@@ -10,6 +10,8 @@ Dalla versione 26 con il [modulo inviti](docs/CONTINUITA.md#inviti-personali-dal
 
 ## In preparazione · versione 30
 
+**La tua partita** mostra rating, abilità e premi dopo la conferma finale. Dalla scheda si può riaprire l’ultimo riepilogo. Le coccarde dorate durano fino alla prossima gara, al massimo sette giorni. Nei primi sette giorni del mese compaiono anche quelle viola della selezione TOTM. [Criteri delle coccarde](docs/SPECIFICHE.md#esito-personale-e-coccarde). Il master può provare il popup da **Account → Prova fine partita → Prova il riepilogo personale** con dati simulati.
+
 Il [recupero password](docs/ACCESSI.md#recuperare-un-accesso) mantiene nome utente e scheda. Sviluppo locale, da distribuire dopo la chiusura del sondaggio in corso seguendo la [procedura di rilascio](docs/CONTINUITA.md#recupero-password--versione-30). In v29 «Rigenera invito» sostituisce l’account.
 
 In **Panoramica → Fine partita**, solo il master vede chi deve ancora votare. **In attesa del voto** raccoglie gli attivi con scheda mancante. **Accesso da verificare** rimanda a inviti e accessi. I nomi restano fuori dal link e dal riepilogo condiviso. La [modifica SQL per il sondaggio](docs/CONTINUITA.md#partecipazione-al-voto--versione-30) è ancora locale.

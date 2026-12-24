@@ -1,5 +1,16 @@
 # Specifiche della prima versione
 
+## Esito personale e coccarde
+
+Proposta v30 in prova locale. Le preferenze, i conteggi e le identità dei votanti non vengono inclusi nei nuovi campi del referto.
+
+1. Per ogni categoria e colore oltre metà dei voti validi dà il premio automatico. I «Passo» non sono voti validi. Alla chiusura del voto, prima di svuotare i conteggi, il server copia in `spotlight` le sole chiavi dei premi automatici e i relativi ID giocatore. Per esempio `{"mvp-a":"p4"}`. Un premio con maggioranza su entrambi i lati produce due coccarde.
+2. Quando il master risolve i dubbi, nessuna scelta manuale sostituisce una maggioranza. Se non c’è una maggioranza e il master assegna la voce a una sola squadra, l’unico premiato riceve la coccarda. Se premia entrambe, il campo `featured` della richiesta `decidi` indica la squadra da evidenziare per ciascuna categoria interessata, per esempio `{"keeper":"b"}`. Senza una scelta valida il server rifiuta l'intera decisione. Entrambi mantengono il premio e gli eventuali bonus. Nessun premio significa nessuna coccarda.
+3. Il server scrive `resultsAt` con l’istante di conferma finale dei bonus, sia per `applied` sia per `skipped`. Senza schede vale la chiusura del referto. Solo le gare concluse di formula 6 con questo istante e stato definitivo attivano le novità. La versione precedente non genera avvisi retroattivi.
+4. Il popup sceglie l’esito pubblicato più recentemente tra le gare del giocatore. Mostra il confronto prima e dopo quella partita in ordine di calendario, ricalcolato con lo stesso motore delle schede, a parità di rating iniziale. Il limite di 99 può attenuare la differenza mostrata. Il giocatore deve prima terminare eventuali votazioni obbligatorie. In locale si memorizza solo l’ultimo avviso visto per gruppo, account e giocatore con ID gara e istante. Su un altro dispositivo o dopo aver cancellato i dati il popup può riapparire. In assenza di memoria persistente vale solo la sessione. Riapertura dalla propria scheda. Il master ottiene il solo ID a lui collegato con `fine_gara`, operazione `stato`, parametro `profile: true`, senza impersonare altri account.
+5. Le coccarde dorate dell’ultima gara appaiono dalla pubblicazione per un massimo di 168 ore e cessano al calcio d’inizio della gara ufficiale successiva. Una futura convocazione non le cancella. Un singolo scudo per giocatore riporta la sigla principale, con precedenza a MVP, e il numero di ulteriori coccarde. La scheda le elenca tutte. Il referto mantiene il ricordo della distinzione.
+6. Dal giorno 1 al 7 compresi, ora di Roma, le coccarde viola TOTM (Team of the Month) evidenziano per ciascuna delle cinque categorie chi ha più coccarde nelle partite del mese solare precedente. Si conta la data della gara. Si considerano i soli esiti definitivi disponibili al momento della lettura. Tutti i primi a pari merito con almeno una coccarda sono inclusi. Nessun premio se la categoria è vuota. Nessuna delle due decorazioni aumenta punti, abilità o pesi nel bilanciamento.
+
 Questo documento descrive il comportamento attuale. Le regole di calcolo valgono anche per una riscrittura in un altro linguaggio. Il [caso di prova](esempio.json) contiene solo dati inventati.
 
 ## Recupero password · versione 30 in preparazione

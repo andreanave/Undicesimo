@@ -14,6 +14,9 @@ begin
  then raise exception 'Versione inattesa. Controllare fine_gara e proteggi_schede.'; end if;
 
  corpo:=replace(corpo,$a$ elenco:=(g->'a')||(g->'b');$a$,$b$ elenco:=(g->'a')||(g->'b');
+ if operazione='stato' and master and payload @> '{"profile":true}' then
+  return jsonb_build_object('player',io);
+ end if;
  if operazione in ('dubbi','decidi') then
   if not master or auth.uid() is distinct from c.owner_uid or g#>>'{poll,phase}' is distinct from 'closed'
      or g->>'awardRule' is distinct from 'majority-sum'
@@ -34,9 +37,21 @@ begin
   end loop;
   if (select count(*) from jsonb_object_keys(payload->'decisions'))<>(select count(*) from jsonb_object_keys(urna.sospesi))
   then raise exception 'Controlla le voci'; end if;
+  -- Un solo segno per categoria salvo due maggioranze. Se entrambi
+  -- i premi sono discrezionali, la scelta della coccarda spetta al master.
+  for voce in select unnest(array['mvp','attack','defence','playmaker','keeper']) loop
+   if g->'spotlight' ?| array[voce||'-a',voce||'-b'] then continue; end if;
+   if premi ? (voce||'-a') and premi ? (voce||'-b') then
+    scelta:=payload#>>array['featured',voce];
+    if scelta is null or scelta not in ('a','b') then raise exception 'Scegli una coccarda'; end if;
+   elsif premi ? (voce||'-a') then scelta:='a';
+   elsif premi ? (voce||'-b') then scelta:='b';
+   else continue; end if;
+   g:=jsonb_set(g,array['spotlight',voce||'-'||scelta],premi->(voce||'-'||scelta));
+  end loop;
   update spogliatoio.urne u set sospesi='{}' where u.club_id=gid and u.gara=fine_gara.gara;
   update spogliatoio.club set revision=revision+1,
-    data=jsonb_set(data,array['matches',gara,'poll','awards'],premi) where id=gid;
+    data=jsonb_set(data,array['matches',gara],jsonb_set(g,'{poll,awards}',premi)) where id=gid;
   return 'true';
  end if;
 $b$);
@@ -49,7 +64,7 @@ $b$);
   ),'{}'::jsonb) where u.club_id=gid and u.gara=fine_gara.gara;
   update spogliatoio.urne u set fase='closed'$b$);
  corpo:=replace(corpo,$a$select case when count(*)=1 then min(key) end into vincitore$a$,$b$select case when count(*)=1 and 2*max(value::int)>(select sum(t.value::int) from jsonb_each_text(valore) t) then min(key) end into vincitore$b$);
- corpo:=replace(corpo,$a$g:=g||jsonb_build_object('poll',jsonb_build_object('phase','closed'$a$,$b$g:=g||jsonb_build_object('awardRule','majority-sum','poll',jsonb_build_object('phase','closed'$b$);
+ corpo:=replace(corpo,$a$g:=g||jsonb_build_object('poll',jsonb_build_object('phase','closed'$a$,$b$g:=g||jsonb_build_object('awardRule','majority-sum','spotlight',premi,'poll',jsonb_build_object('phase','closed'$b$);
  corpo:=replace(corpo,$a$or gara is distinct from c.data->>'active'$a$,$b$or (gara is distinct from c.data->>'active' and not (g ? 'awaitingVotes'))$b$);
  corpo:=replace(corpo,$a$if not master and not coalesce(elenco ? io,false) then raise$a$,$b$if operazione is distinct from 'stato' and not master and not coalesce(elenco ? io,false) then raise$b$);
  corpo:=replace(corpo,$a$if operazione='stato' then
@@ -60,8 +75,12 @@ $b$);
   end if;
   return jsonb_build_object('ended',now()>=inizio+interval '1 hour','phase',case when aperto$b$);
  corpo:=replace(corpo,$a$g:=g||jsonb_build_object('done',true$a$,$b$g:=(g-'awaitingVotes')||jsonb_build_object('done',true$b$);
+ corpo:=replace(corpo,$a$ if inviate>0 then
+  for voce,valore$a$,$b$ if inviate=0 then g:=g||jsonb_build_object('resultsAt',now()); end if;
+ if inviate>0 then
+  for voce,valore$b$);
  execute corpo;
- if (select md5(prosrc) from pg_proc where oid=funzione) is distinct from '813041b47bdeeb3bd336018c3663ef31'
+ if (select md5(prosrc) from pg_proc where oid=funzione) is distinct from 'b40ea351d274a896d09a30e892ea5d42'
  then raise exception 'Modifica di fine_gara non riuscita.'; end if;
 end;
 $migrazione$;
@@ -93,7 +112,7 @@ begin
  loop
   if gara.value ? 'awaitingVotes' and new.data->'matches'->gara.key @> '{"done":true}'
     and not exists(select from spogliatoio.urne u where u.club_id=old.id and u.gara=gara.key and u.fase='open')
-    and ((new.data->'matches'->gara.key) - array['done','scoring','stats','outcome','score','surveyEnabled','poll','awardRule']) =
+    and ((new.data->'matches'->gara.key) - array['done','scoring','stats','outcome','score','surveyEnabled','poll','awardRule','spotlight','resultsAt']) =
         (gara.value-'awaitingVotes')
   then continue; end if;
   if new.data->'matches'->gara.key is distinct from gara.value
@@ -117,6 +136,13 @@ begin
   then raise exception 'Votazioni in corso. Verifica la nuova convocazione e la data.'; end if;
   new.data:=jsonb_set(new.data,array['matches',k,'awaitingVotes'],'true');
  end if;
+ -- Solo la decisione definitiva sui bonus rende disponibile il riepilogo.
+ for gara in select key,value from jsonb_each(old.data->'matches') m
+   where m.value->>'awardRule'='majority-sum' and m.value#>>'{poll,phase}'='closed'
+     and new.data#>>array['matches',m.key,'poll','phase'] in ('applied','skipped')
+ loop
+  new.data:=jsonb_set(new.data,array['matches',gara.key,'resultsAt'],to_jsonb(now()));
+ end loop;
  return new;
 end;
 $$;

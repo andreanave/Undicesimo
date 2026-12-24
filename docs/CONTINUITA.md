@@ -1,5 +1,12 @@
 # Riprendere o migrare Undicesimo
 
+## Verifica delle coccarde · versione 30
+
+- La migrazione delle gare in attesa sotto è stata ampliata prima del rilascio. Se in un altro ambiente è già stata provata la bozza iniziale, verificare la versione esatta delle funzioni prima di applicare qualsiasi script. In un ambiente isolato ripartire dalla versione della partecipazione. Evitare di applicare due volte la migrazione. Nessun aggiornamento dello storico.
+- Distribuire anche `riconoscimenti.mjs`. Ripetere i test Node e PGlite sotto, poi eseguire `SOLO_COCCARDE=1 node tools/check-gruppi-ui.mjs` anche con `WEBKIT=1`. I test simulano il calendario a cavallo dell’anno e verificano l’assenza di scritture sul gruppo. Le regole sono nelle [specifiche](SPECIFICHE.md#esito-personale-e-coccarde).
+- Sul telefono controllare una sconfitta, più premi allo stesso giocatore, il ritorno in primo piano e il passaggio da master a giocatore. Il popup deve rispettare il voto obbligatorio ed essere rileggibile dalla scheda. Verificare che il numero di maglia e il volto restino leggibili in presenza di entrambe le coccarde. La prova in WebKit non copre la PWA installata.
+- Dopo il ritorno SQL i campi dei referti già pubblicati restano nel JSON. Conservare il client compatibile per i calcoli cumulativi e la lettura delle gare già decise. Non rimuovere o ricostruire risultati di produzione.
+
 ## Partite in attesa · versione 30
 
 Sviluppo locale. Confermare la regola dei premi e l’esito delle votazioni in corso con il master prima di distribuire. La versione precedente cancella i conteggi alla chiusura. Per una gara ancora aperta concordare il trattamento dei casi dubbi prima di chiuderla. Mai forzare la chiusura o ricostruire preferenze personali.
