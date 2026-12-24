@@ -102,10 +102,17 @@ export function teamWinner(team,counts={}){
  const leaders=team.filter(id=>counts[id]===high)
  return high>0&&leaders.length===1?leaders[0]:null
 }
+export const recipients=value=>Array.isArray(value)?value:typeof value==='string'?[value]:[]
+export const sharedPoints=key=>key==='mvp'?.25:.15
+export function actionPoints(game,id){
+ if(game.pointsRule!=='shared-31'||game.scoring!==6||!Array.isArray(game.score))return 0
+ const row=game.stats?.[id]
+ return Math.min(1.5,.25*[0,1].reduce((n,k)=>n+(Number.isInteger(row?.[k])&&row[k]>0?row[k]:0),0))
+}
 export function awardsFor(game,id,group=game.scoring===6?surveyCategories:categories){
  if(game.scoring===6&&['closed','applied','skipped'].includes(game.poll?.phase)){
   const side=game.a.includes(id)?'a':'b'
-  return Object.keys(group).filter(key=>Object.hasOwn(surveyCategories,key)&&game.poll.awards?.[key+'-'+side]===id)
+  return Object.keys(group).filter(key=>Object.hasOwn(surveyCategories,key)&&recipients(game.poll.awards?.[key+'-'+side]).includes(id))
  }
  if(game.scoring!==3||!game.tally)return []
  const team=game.a.includes(id)?game.a:game.b
@@ -208,11 +215,16 @@ export function reportDraft(match,parts){
 
 export function awardBonus(game,id,preview=false){
  if(game.scoring!==6||(!preview&&game.poll?.phase!=='applied'))return 0
- const values=awardsFor(game,id).map(surveyPoints)
- return game.awardRule==='majority-sum'?values.reduce((sum,v)=>sum+v,0):Math.max(0,...values)
+ const side=game.a.includes(id)?'a':'b'
+ const values=awardsFor(game,id).map(key=>Array.isArray(game.poll.awards[key+'-'+side])?sharedPoints(key):surveyPoints(key))
+ return game.awardRule==='majority-sum'?Math.round(values.reduce((sum,v)=>sum+v*100,0))/100:Math.max(0,...values)
+}
+export function totalBonus(game,id,preview=false){
+ const include=preview||game.poll?.phase==='applied'||(!game.poll&&game.done&&game.surveyEnabled===false)
+ return Math.round(100*(awardBonus(game,id,preview)+(include?actionPoints(game,id):0)))/100
 }
 export function contribution({result,row,votes,marks,scoring,awards=[],bonus=0}){
- if(scoring===6)return (result>0?1:result<0?-1:0)+bonus
+ if(scoring===6)return Math.round(100*((result>0?1:result<0?-1:0)+bonus))/100
  if(scoring===5)return result>0?1:0
  if(scoring===4)return result+Math.min(1.5,row[0]*.5)+row[1]*.25
  if(scoring===3)return result+Math.min(1.5,row[0]*.5)+awards.reduce((sum,key)=>sum+awardPoints(key),0)

@@ -1,8 +1,8 @@
 import {forgetClosed} from './ricevute.mjs?v=30'
 import {inviteToken,loginId,invitePassword,checkPassword} from './access.mjs?v=10'
-import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=30'
+import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=31'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=30'
+import {demo} from './engine.mjs?v=31'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'

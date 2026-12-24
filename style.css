@@ -804,3 +804,9 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 .summary-dialog .summary-buttons button[hidden]+a{grid-column:1/-1}
 .summary-dialog .wide{border:1px solid var(--line);background:var(--surface)}
 @media(max-width:370px){.summary-dialog .summary-buttons{grid-template-columns:1fr}}
+.vote-impact{margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:#101b2c;font-size:14px}
+.vote-impact strong{color:var(--amber)}
+.vote-impact[data-level=low] strong{color:#ffa798}
+.vote-impact[data-level=full] strong{color:var(--green)}
+.vote-impact p{font-size:14px;margin:6px 0;color:var(--muted)}
+.vote-impact a.button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;padding:8px;box-sizing:border-box}

@@ -1,5 +1,5 @@
-import {stats,playerHistory,skillProfile} from './engine.mjs?v=30'
-import {surveyCategories} from './match.mjs?v=30'
+import {stats,playerHistory,skillProfile} from './engine.mjs?v=31'
+import {recipients,surveyCategories} from './match.mjs?v=31'
 
 const week=7*86400000
 const rome=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
@@ -11,8 +11,9 @@ export function released(g){
 function medals(game){
  return Object.entries(game.spotlight??{}).flatMap(([field,id])=>{
   const [role,side]=field.split('-')
-  return Object.hasOwn(surveyCategories,role)&&['a','b'].includes(side)&&
-   game[side].includes(id)&&game.poll?.awards?.[field]===id?[{id,role,side}]:[]
+  if(!Object.hasOwn(surveyCategories,role)||!['a','b'].includes(side))return []
+  const winners=recipients(game.poll?.awards?.[field])
+  return recipients(id).filter(pid=>game[side].includes(pid)&&winners.includes(pid)).map(id=>({id,role,side}))
  })
 }
 // Nessuna modifica a premi, abilità o classifica. Le date del calendario sono italiane.

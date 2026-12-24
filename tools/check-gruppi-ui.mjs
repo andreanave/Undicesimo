@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30.3','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:31','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -146,7 +146,7 @@ try{
    const remaining=ids.slice(voted?submitted:submitted+1)
    if(!voted)remaining.unshift('x0')
    const missing=phase==='open'&&showPending?{pending:remaining.filter(id=>ids.indexOf(id)<active),inactive:remaining.filter(id=>ids.indexOf(id)>=active)}:{}
-   return {data:{phase,ended:phase==='open',player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,...missing}:{})}}
+   return {data:{phase,ended:phase==='open',player:state.admin?'x0':state.me,voted,opens:'2030-01-02T20:30:00Z',...(state.admin?{submitted,active,stable:3,ties:2,...missing}:{})}}
   }
   if(operazione==='vota'){
    assert.equal(payload.player,undefined)
@@ -157,14 +157,14 @@ try{
   }
   if(operazione==='dubbi'){
    assert.equal(payload.totals,true)
-   return {data:{leaders:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6']},
-    totals:decided?{}:{'keeper-a':{votes:2,valid:7},'keeper-b':{votes:4,valid:9}}}}
+   return {data:{leaders:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6','x7']},
+    totals:decided?{}:{'keeper-a':{votes:2,valid:7},'keeper-b':{votes:4,valid:9},'attack-b':{votes:4,valid:9}}}}
   }
   if(operazione==='decidi'){
-   assert.deepEqual(payload.decisions,{'keeper-a':'x4','keeper-b':'x5','attack-b':''})
-   assert.deepEqual(payload.featured,{keeper:'b'})
+   assert.deepEqual(payload.decisions,{'keeper-a':'','keeper-b':'x5','attack-b':':pair'})
+   assert.deepEqual(payload.featured,{})
    assert.equal(state.admin,true)
-   state.data.matches.game.poll.awards['keeper-a']='x4'
+   Object.assign(state.data.matches.game.poll.awards,{'keeper-b':'x5','attack-b':['x6','x7']})
    decided=true
    return {data:true}
   }
@@ -173,11 +173,11 @@ try{
   assert.equal(payload.report.outcome,1)
   assert.equal(state.admin,true)
   closed=true
-  state.data.matches.game={...game,...payload.report,awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
+  state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
  if(process.env.SOLO_VERSIONE){
-  let remote='30.3',reloads=0,checks=0
+  let remote='31',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -200,7 +200,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='31'
+  remote='32'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -208,7 +208,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v31').waitFor()
+  await page.getByText('App ricaricata · v32').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
@@ -576,12 +576,12 @@ try{
  await capture('conferma',390)
  await submit()
  await page.locator('dialog [name=keeper-a]').waitFor()
- assert.equal(await page.locator('.award-status.tied').count(),1)
+ assert.equal(await page.locator('.award-status.tied').count(),2)
  assert.match(await page.locator('#status-keeper-b').innerText(),/Ala 5/)
  assert.equal(await page.locator('#status-keeper-a li b').filter({hasText:'2 su 7'}).count(),3)
  assert.match(await page.locator('#status-keeper-b').innerText(),/5 su 9/)
  assert.match(await page.locator('#award-keeper-b option[value=x5]').innerText(),/4 su 9/)
- assert.match(await page.locator('#status-attack-b').innerText(),/Conteggio non disponibile/)
+ assert.match(await page.locator('#status-attack-b').innerText(),/0,15/)
  for(const width of [320,430,390]){
   await page.setViewportSize({width,height:844})
   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
@@ -591,11 +591,11 @@ try{
  await page.getByText('Decidi più tardi',{exact:true}).click()
  assert.equal(decided,false)
  await act('survey')
- await page.selectOption('dialog [name=keeper-a]','x4')
+ assert.equal(await page.locator('#award-keeper-a').inputValue(),':skip')
  assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
  await page.selectOption('dialog [name=keeper-b]','x5')
- await page.selectOption('dialog [name=seal-keeper]','b')
- await page.selectOption('dialog [name=attack-b]',':skip')
+ assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
+ await page.selectOption('dialog [name=attack-b]',':pair')
  await submit()
  await page.locator('[data-act="survey-confirm assegna"]').waitFor()
  assert.equal(decided,true)
@@ -605,6 +605,7 @@ try{
  })
  const review=page.locator('dialog .award-review')
  assert.equal(await review.locator('.points-team b').count(),10)
+ assert.match(await review.innerText(),/Ala 6 \/ Ala 7/)
  for(const proposed of [true,false]){
   if(!proposed){
    await act('survey-confirm assegna')

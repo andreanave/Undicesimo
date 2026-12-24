@@ -10,6 +10,11 @@ export function newerVersion(html,current){
  return false
 }
 export const releaseNotes={
+ '31':[
+  ['Premi condivisi','Due primi con almeno due voti a testa possono dividersi il premio. Con tre o più primi il premio resta libero.'],
+  ['Gol e assist','Nelle nuove gare valgono +0,25 ciascuno, fino a +1,50 complessivi per giocatore. Il master conferma i bonus.'],
+  ['Prima della chiusura','Il master vede quanti primi sono irraggiungibili e quante categorie sono in parità, senza vedere le preferenze.']
+ ],
  '30.3':[['Riepilogo dei premi','Dopo il salvataggio dei premi il master può condividere i punti proposti. La foto definitiva mostra i bonus confermati, i totali e i vincitori per squadra.']],
  '30.2':[['Voti dei candidati','Il master vede i voti dei primi e il totale valido per ciascun premio sospeso. I voti individuali restano privati.']],
  '30.1':[['Premi in sospeso','Il master ora distingue subito chi è primo da solo dai pari merito. La soglia per il premio automatico resta oltre il 50% dei voti validi.']],

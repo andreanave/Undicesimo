@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 31 · rilascio
+
+Applicare premi_condivisi dopo totali_premi. Le firme di fine_gara e proteggi_schede sono controllate e i ruoli non cambiano. Il trigger ammette il nuovo campo alla chiusura di un referto in attesa. Eseguire node tools/check-gruppi.mjs in isolamento, i test Node e la prova mobile tools/check-gruppi-ui.mjs. Verificare su Pages gli ingressi e tutte le dipendenze aggiornate. Provare manualmente WhatsApp su iPhone.
+
+La migrazione non converte lo storico. Un recupero eccezionale su una gara chiusa con bonus ancora da confermare richiede verifica della revisione e una copia privata coerente. Ripristinare la sola coppia e i suoi totali nell’urna, togliere il precedente vincitore dalla sola categoria e marcare il referto con pointsRule. Verificare in transazione anche il ripristino inverso. Non riportare nomi, ID o copie in Git. Il ritorno tools/ritorno-premi-condivisi.sql si blocca in presenza di referti v31. Se sono già stati confermati, mantenere la compatibilità e procedere con una correzione in avanti.
+
 ## Rilascio 30.3 · foto del dopopartita
 
 Dopo la 30.2 pubblicare insieme gli HTML, app.js, versione.mjs, riepilogo.mjs e style.css. Nessuna modifica lato server. Verificare che salvare i premi e riaprire la partita conservi le scelte. Provare due premi allo stesso giocatore, una categoria senza vincitore e i percorsi con e senza bonus. Il file provvisorio ha suffisso -provvisorio e dicitura interna. Il file finale viene rigenerato dai dati riletti. I file già scaricati restano copie statiche. Per il ritorno ripubblicare le risorse precedenti con versione superiore.

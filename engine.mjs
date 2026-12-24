@@ -1,4 +1,4 @@
-import {awardBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=30'
+import {totalBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=31'
 import {roster,fixture} from './rosa.mjs'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
@@ -18,7 +18,7 @@ export function playerHistory(data,id){
    const evaluated=game.scoring===6&&['closed','applied','skipped'].includes(game.poll?.phase)
    const complete=game.scoring===6&&Array.isArray(game.score)&&ids(game).every(pid=>
     [0,1].every(i=>Number.isInteger(game.stats?.[pid]?.[i])&&game.stats[pid][i]>=0))
-   return {evaluated,complete,key,white,result,votes,mvp,awards,fun,bonus:awardBonus(game,id),row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
+   return {evaluated,complete,key,white,result,votes,mvp,awards,fun,bonus:totalBonus(game,id),row:game.stats?.[id]??null,marks,scoring:game.scoring,published:!!game.tally}
   })
 }
 export function careerRecord(history){
@@ -48,13 +48,13 @@ export function stats(data,id){
   draws+=+(result===0)
   mvp+=+award
   if(modernScoring(game.scoring)){
-   // Conserva l’arrotondamento storico e aggiungi i quarti di punto una volta sola.
+   // Conserva l’arrotondamento storico e aggiungi i bonus una volta sola.
    form+=contribution(game)-game.bonus
    approved+=game.bonus
   }
   else if(legacy<8)form+=contribution(game)*.82**legacy++
  })
- return {totals,reports,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round(p.base+form)+approved))}
+ return {totals,reports,detailed,marks,badges,games:games.length,wins,draws,losses:games.length-wins-draws,mvp,rating:Math.min(99,Math.max(1,Math.round((Math.round(p.base+form)+approved)*100)/100))}
 }
 export function teamOptions(data,players){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')

@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Versione 31 · premi condivisi e contributi al gol
+
+- Il master può premiare due primi a pari merito o nessuno. Con tre o più primi e con meno di due preferenze il premio resta libero. Foto, classifica, coccarde e palmarès gestiscono la coppia.
+- Nuova formula per i referti v31, con gol e assist da 0,25 fino a 1,50 complessivi. Testo copiabile nel riepilogo master.
+- Prima della chiusura il master può controllare la partecipazione e il numero di primi irraggiungibili. Il promemoria apre WhatsApp, l’invio è manuale. Migrazione e ritorno in CONTINUITA.
+
 ## Versione 30.3 · foto con bonus e totali
 
 - Premi salvati sul server e anteprima provvisoria per il master. La foto definitiva riporta i punti della gara con i bonus approvati e i premi per squadra. Controlli allineati anche su schermi piccoli.

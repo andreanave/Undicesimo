@@ -61,3 +61,10 @@ test('TOTM al cambio anno, parità, conteggio per ruolo e settimana di visibilit
  assert.equal(decorations({...list,third},at('2030-01-07T22:59')).get('y').some(b=>b.role==='mvp'),false)
  assert.equal(decorations(list,at('2030-01-07T23:00')).size,0)
 })
+
+test('La coccarda condivisa appare su entrambi i profili',()=>{
+ const shared={'keeper-b':['y','z']}
+ const match={...game,b:['y','z'],pointsRule:'shared-31',spotlight:shared,poll:{phase:'applied',awards:shared}}
+ const badges=decorations({match},at('2030-01-04T10:00'))
+ for(const id of ['y','z'])assert.ok(badges.get(id).some(x=>x.role==='keeper'))
+})
