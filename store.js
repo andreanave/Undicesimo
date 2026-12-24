@@ -418,3 +418,11 @@ export async function reviewAwards(gara,decisions,revision,featured={}){
  if(decisions)await load()
  return data
 }
+
+// Canale effimero. Nessun aggiornamento dello stato condiviso.
+export function listenStadium(topic,receive,status){
+ if(!state.admin||!db?.channel)return
+ const channel=db.channel(topic).on('broadcast',{event:'campo'},({payload})=>receive(payload))
+ channel.subscribe(value=>status(value==='SUBSCRIBED'))
+ return ()=>db.removeChannel(channel)
+}

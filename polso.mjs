@@ -6,7 +6,27 @@ const example={tag:'prova',names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Va
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const button=(key,text,style='row')=>`<button data-key="${key}" class="${style}">${text}</button>`
 let roster,events=[],storageKey,canStore=true,timer
-const demo=!location.hash
+const session=/^#stadio\/([a-f0-9]{48})\/(.+)$/.exec(location.hash)
+const demo=!location.hash||session?.[2]==='prova'
+let sequence=0,queue=Promise.resolve()
+function send(action,index){
+ if(!session)return
+ const payload={action,index,at:Date.now(),seq:++sequence}
+ queue=queue.then(async()=>{
+  const {supabaseConfig:c}=await import('./config.js?v=10')
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),4500)
+  try{
+   const r=await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',signal:ctrl.signal,
+    headers:{apikey:c.key,'Content-Type':'application/json'},
+    body:JSON.stringify({messages:[{topic:'stadio-'+session[1],event:'campo',payload}]})})
+   if(!r.ok)throw Error()
+  }finally{clearTimeout(timeout)}
+ }).catch(()=>{
+  const note=document.createElement('p')
+  note.textContent='Audio offline · Guarda il telefono'
+  board.prepend(note)
+ })
+}
 const labels=['Gol','Assist']
 const side=i=>i<roster.names.length/2?'Bianchi':'Neri'
 const name=i=>escape(roster.names[i])
@@ -36,9 +56,10 @@ function list(message=''){
  const last=events[events.length-1]
  show(`<div class="header">${score()}${message?`<div class="toast" role="status">${message}</div>`:''}</div>
  <div class="grid">${roster.names.slice(0,half).map((_,i)=>player(i)+player(i+half)).join('')}</div>
+ ${session?button('stadium','Stadio · Timer') : ''}
  ${button('summary','Riepilogo'+(demo?'':' e QR'))}
  ${events.length?button('undo','Annulla · '+describe(last)+' ›','undo'):''}
- ${demo?'<p class="badge">Prova · Nessun invio</p>':''}
+ ${demo?'<p class="badge">Prova · Nessun referto</p>':''}
  ${!canStore?'<p class="note">Memoria non disponibile. Tieni aperta la pagina.</p>':''}`)
  if(message)timer=setTimeout(()=>board.querySelector('.toast')?.remove(),900)
 }
@@ -93,11 +114,14 @@ board.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const k=b.dataset.key
+ if(session&&k==='stadium')return show(['test','start','pause','resume','end'].map((a,i)=>button('audio-'+a,['Prova audio','Inizia','Pausa','Riprendi','Termina…'][i])).join('')+back())
+ if(session&&k==='audio-end')return show(button('audio-stop','Ferma lo stadio','cancel')+back())
+ if(session&&k.startsWith('audio-')){send(k.slice(6));return list('Controlla iPhone')}
  if(k==='reload')return location.reload()
  if(/^p\d+$/.test(k))return select(Number(k.slice(1)))
  if(/^e\d+$/.test(k)){
   const n=Number(k.slice(1))
-  try{persist([...events,n]);list('✓ '+describe(n))}catch{list('Massimo 99')}
+  try{persist([...events,n]);send(n%2?'assist':'goal',Math.floor(n/2));list('✓ '+describe(n))}catch{list('Massimo 99')}
  }else if(k==='undo')askRemoval(false)
  else if(k==='remove'){persist(events.slice(0,-1));list('Azione annullata')}
  else if(k==='summary')summary()
@@ -146,6 +170,6 @@ async function loadCurrent(key){
 }
 if(location.hash.startsWith('#gara/'))loadCurrent(location.hash.slice(6))
 else{
- try{start(demo?example:readRoster(location.hash.slice(1)))}
+ try{start(demo?example:readRoster(session?.[2]??location.hash.slice(1)))}
  catch{board.textContent='Link incompleto. Richiedi il link delle squadre.'}
 }

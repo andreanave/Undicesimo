@@ -810,3 +810,14 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 .vote-impact[data-level=full] strong{color:var(--green)}
 .vote-impact p{font-size:14px;margin:6px 0;color:var(--muted)}
 .vote-impact a.button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;padding:8px;box-sizing:border-box}
+
+.keeper-order,.stadium-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.keeper-order label{display:grid;gap:4px;margin:9px 0}
+.keeper-order select,.keeper-order label,.keeper-order div,.stadium button{min-width:0;width:100%}
+.stadium-controls button{min-height:48px;padding:8px;white-space:normal}
+.stadium-controls button[hidden]{display:none}
+.stadium-board{display:grid;gap:10px;text-align:center;padding:16px;border-radius:20px;background:linear-gradient(125deg,#142537,#0e4138);margin-bottom:12px}
+.stadium-board strong{font:800 44px/1 system-ui;font-variant-numeric:tabular-nums;color:#c5f77b}
+.stadium-board span{color:#8fe8bf;overflow-wrap:anywhere}
+.stadium p{margin:12px 0}
+.stadium .primary{margin-bottom:10px}

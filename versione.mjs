@@ -10,6 +10,7 @@ export function newerVersion(html,current){
  return false
 }
 export const releaseNotes={
+ '32':[['Turni in porta','Le squadre confermate seguono l’ordine dei cambi concordato prima del calcio d’inizio.'],['Premi','Un premio condiviso può andare a due giocatori. I bonus restano separati dalla pubblicazione dei premi.']],
  '31':[
   ['Premi condivisi','Due primi con almeno due voti a testa possono dividersi il premio. Con tre o più primi il premio resta libero.'],
   ['Gol e assist','Nelle nuove gare valgono +0,25 ciascuno, fino a +1,50 complessivi per giocatore. Il master conferma i bonus.'],

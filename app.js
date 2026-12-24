@@ -1,4 +1,6 @@
-import {newerVersion,releaseNotes} from './versione.mjs?v=31'
+import {stadium} from './stadio.mjs?v=32'
+import {listenStadium} from './store.js?v=32'
+import {newerVersion,releaseNotes} from './versione.mjs?v=32'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=31'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -11,7 +13,7 @@ import {surveyCategories,surveyPoints,totalBonus,recipients,sharedPoints,publish
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=31'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=32'
 import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -500,6 +502,8 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   <button type="button" class="next" aria-label="Proposta successiva">›</button>
  </div>
  <div class="draft-teams"></div>
+ <details class="quick"><summary>Ordine portieri · ogni 6 minuti</summary>
+ <p class="hint">Scegli un nome per scambiare due turni. Dopo l’ultimo riparte il primo.</p><div class="keeper-order"></div></details>
  ${bench.length?'<p class="hint">Riserve · '+bench.map(name).join(', ')+'</p>':''}
  <div class="line swap-note"><p class="hint" role="status"></p><button type="button" class="undo-swap">Annulla</button></div>
  <p class="hint">Il numero accanto al colore è il rating medio. Solo tu vedi questa anteprima.</p>
@@ -527,6 +531,14 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
    return `<div><div class="line lineup-title"><span><i class="c${i}"></i> ${teamLabels[side]}</span><b>${avg}</b></div>
     ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${ratings[id].toLocaleString('it-IT')}</b></button>`).join('')}</div>`
   }).join('')
+  const order=form.querySelector('.keeper-order')
+  order.innerHTML=['a','b'].map(side=>`<div><b>${teamLabels[side]}</b>${draft[side].map((id,i)=>`<label>${i*6}′<select data-team="${side}" data-turn="${i}" ${picked?'disabled':''}>${draft[side].map((x,j)=>`<option value="${j}" ${x===id?'selected':''}>${name(x)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')
+  order.onchange=({target})=>{
+   const {team,turn}=target.dataset,arr=draft[team].slice()
+   ;[arr[turn],arr[target.value]]=[arr[target.value],arr[turn]]
+   draft={...draft,[team]:arr}
+   paint()
+  }
   hint.textContent=picked?'Scegli chi scambiare tra i '+(picked.side==='a'?'Neri':'Bianchi')+'.':'Tocca due avversari per scambiarli.'
   undo.hidden=!history.length
   save.disabled=!!picked
@@ -1134,7 +1146,7 @@ function watchSetup(){
  if(s.club>1)url.searchParams.set('gruppo',s.club)
  url.hash=rosterLink(mid,m,P)
  const roster=ids(m).map(id=>P[id].name).join('\n')
- open('Segnapunti da polso',`${btn('watch-link','Link fisso Apple Watch','wide')}
+ open('Segnapunti da polso',`${btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide')}
  <p>Per una sola partita invia il link solo a te stesso in Messaggi. Contiene i nomi delle due squadre. Aprilo sull’orologio e fai una prova prima di giocare.</p>
  <a class="button primary wide" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Prova sul telefono</a>
  <button type="button" class="wide send-watch">Condividi link privato</button>
@@ -1402,7 +1414,7 @@ const pointsMessage=`⚽ Undicesimo · Punti della partita
 Vittoria +1 · Pareggio 0 · Sconfitta −1
 Gol e assist +0,25 ciascuno, fino a +1,50 complessivi a testa.
 MVP +0,50 · Difensore, attaccante, regista e portiere +0,25 ciascuno.
-Con almeno 5 schede servono 2 preferenze a testa per il premio. I “Passo” sono esclusi. Se due giocatori sono primi a pari merito, il master può premiare entrambi (+0,25 a testa per MVP, +0,15 per reparto) o nessuno. Con 3 o più primi il premio resta libero.
+Con almeno 5 schede servono 2 preferenze a testa per il premio. I “Passo” sono esclusi. Un premio può essere condiviso da due primi (+0,25 a testa per MVP, +0,15 per reparto).
 I bonus sono cumulabili e diventano definitivi con la conferma del master.`
 const surveyLabel=key=>pointsLabel(surveyPoints(key))
 // Nessun richiamo al salvataggio, neppure durante il passaggio dal voto al referto.
@@ -1486,7 +1498,7 @@ function ballotFields(game,player){
  <b>${name(player)} · ${game.a.includes(player)?'Bianchi':'Neri'}</b></div>
  <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Il master vede chi deve ancora votare. Le preferenze restano anonime.</p>
  ${pairedQuestions(player,surveyCategories,surveyQuestions,surveyLabel,game)}
- <p class="hint">Servono almeno 5 schede e 2 preferenze per vincere. Due primi possono condividere il premio. Da tre primi in su resta libero. I «Passo» sono esclusi. I bonus confermati dal master si sommano. Dopo l’invio non puoi modificare la scheda.</p>`
+ <p class="hint">Servono almeno 5 schede e 2 preferenze per vincere. Due primi possono condividere il premio. I «Passo» sono esclusi. I bonus confermati dal master si sommano. Dopo l’invio non puoi modificare la scheda.</p>`
 }
 const needsVote=(f)=>!s.gate&&f?.phase==='open'&&f.player&&!f.voted
 const nextVote=()=>needsVote(statusFor())?statusFor():Object.values(s.finals??{}).find(f=>needsVote(f))
@@ -1639,7 +1651,7 @@ function reviewFinal(key,game,report){
 }
 function currentVotes(f){
  if(f.submitted<5)return 'Con meno di 5 schede chiudi senza premi. Potrai confermare i bonus di gol e assist.'
- return 'Alla chiusura servono almeno due preferenze. Un primo con più di metà dei voti vince direttamente. Negli altri casi puoi confermare il primo unico o una coppia a pari merito. Da tre primi in su il premio resta libero.'
+ return 'Alla chiusura servono almeno due preferenze. Un primo con più di metà dei voti vince direttamente. Negli altri casi puoi confermare il primo unico o una coppia a pari merito.'
 }
 function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel,game=m){
  return Object.entries(group).map(([field,label])=>`<fieldset class="question">
@@ -1716,11 +1728,11 @@ function unresolvedAwards(key,revision,list,totals={}){
   const {votes,valid}=totals[field]||{}
   const known=Number.isInteger(votes)&&Number.isInteger(valid)&&votes>0&&votes*players.length<=valid
   const tally=known?votes+' su '+valid:''
-  const excluded=shared&&(players.length>2||!known||votes<2)
-  const split=shared&&players.length===2&&!excluded
-  const threshold=excluded?(players.length>2?'Da tre primi in su, nessun premio':'Servono almeno due voti a testa'):split?pointsLabel(sharedPoints(category))+' a testa':known?'Per il premio automatico '+(Math.floor(valid/2)+1)+' su '+valid:'Conteggio non disponibile'
+  const excluded=shared&&(!known||votes<2)
+  const split=shared&&tie&&!excluded
+  const threshold=excluded?'Servono almeno due voti a testa':split?'In coppia · '+pointsLabel(sharedPoints(category))+' a testa':known?'Per il premio automatico '+(Math.floor(valid/2)+1)+' su '+valid:'Conteggio non disponibile'
   const reason=tie?'Pari merito in '+players.length:'Primo unico'
-  const prompt=split?'Condividere il premio?':tie?'Scegli tra i primi':'Assegna il premio?'
+  const prompt=split?'Scegli uno o due nomi':tie?'Scegli tra i primi':'Assegna il premio?'
   return `<div class="award-decision">
    <label for="award-${esc(field)}">${esc(label)}</label>
    <div class="award-status ${tie?'tied':''}" id="status-${esc(field)}">
@@ -1728,12 +1740,13 @@ function unresolvedAwards(key,revision,list,totals={}){
     <ul>${players.map(id=>`<li><span>${accessLabel(id)}</span>${known?`<b>${tally}</b>`:''}</li>`).join('')}</ul>
    </div>
    <select required id="award-${esc(field)}" aria-describedby="status-${esc(field)}" name="${esc(field)}">${excluded?'':`<option value="">${prompt}</option>`}
-   ${excluded?'':split?'<option value=":pair">Premia entrambi</option>':players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}${known?' · '+tally:''}</option>`).join('')}
+   ${excluded?'':players.map(id=>`<option value="${esc(id)}">${accessLabel(id)}${known?' · '+tally:''}</option>`).join('')}
+   ${split?players.flatMap((id,i)=>players.slice(i+1).map((other,j)=>`<option value="${players.length===2?':pair':':pair-'+i+'-'+(i+j+1)}">${name(id)} + ${name(other)} · ${tally}</option>`)).join(''):''}
    <option value=":skip">Nessun premio</option></select></div>`
  }).join('')
  const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
-  <div class="award-guide">${shared?'Minimo due voti per persona. In caso di parità a due puoi premiare entrambi o nessuno. Con tre o più primi il premio resta libero.':'Il premio è automatico solo con più del 50% dei voti validi.'} Chi passa non conta.
+  <div class="award-guide">${shared?'Minimo due voti per persona. Tra i primi puoi scegliere un nome, una coppia o nessuno.':'Il premio è automatico solo con più del 50% dei voti validi.'} Chi passa non conta.
    <p>Solo tu vedi i candidati. «Primo unico» significa che un giocatore ha ricevuto più voti di ciascun altro.</p>
   </div>
   ${rows}
@@ -1743,7 +1756,10 @@ function unresolvedAwards(key,revision,list,totals={}){
   <p class="hint">Salvando pubblichi i vincitori. Poi puoi condividere i punti proposti e decidere se applicarli.</p>
   ${btn('close','Decidi più tardi','wide')}`,async values=>{
    if(key!==mid||revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
-   const decisions=Object.fromEntries(Object.keys(list).map(field=>[field,values[field]===':skip'?'':values[field]]))
+   const decisions=Object.fromEntries(Object.keys(list).map(field=>{
+    const value=values[field],pair=/^:pair-(\d+)-(\d+)$/.exec(value)
+    return [field,pair?[list[field][pair[1]],list[field][pair[2]]]:value===':skip'?'':value]
+   }))
    const featured=Object.fromEntries(pairs.filter(k=>values['seal-'+k]).map(k=>[k,values['seal-'+k]]))
    await reviewAwards(key,decisions,revision,featured)
    if(mid===key)await surveyAwards()
@@ -1755,7 +1771,7 @@ function unresolvedAwards(key,revision,list,totals={}){
    const sides=['a','b'].map(side=>form.elements[k+'-'+side])
    const show=sides.every(el=>el.value&&el.value!==':skip')
    menu.disabled=menu.parentElement.hidden=!show
-   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+(el.value===':pair'?'Coppia':P[el.value]?.name??''))
+   sides.forEach((el,i)=>menu.options[i+1].textContent=teamLabels[i?'b':'a']+' · '+(el.value.startsWith(':pair')?'Coppia':P[el.value]?.name??''))
   }
  }
 }
@@ -2199,7 +2215,7 @@ function account(){
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('release-notes',icon('medal')+'Novità della versione','wide')}${updateButton()}${btn('logout','Esci','wide')}`)
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('release-notes',icon('medal')+'Novità della versione','wide')}${updateButton()}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -2290,7 +2306,7 @@ async function run(action,id){
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist valgono +0,25 ciascuno, fino a +1,50 complessivi a testa. Le gare storiche conservano la formula precedente.</p>
   <p>La coccarda dorata segnala un premiato per categoria fino al prossimo calcio d’inizio, per un massimo di sette giorni. Se entrambi superano metà delle preferenze hanno la coccarda entrambi. Se decide il master per entrambe le squadre, ne evidenzia uno.</p>
   <p>La coccarda viola TOTM distingue chi ha raccolto più coccarde nella stessa categoria nel mese precedente, inclusi i pari merito. Compare dal 1° al 7. Le coccarde non aggiungono punti.</p>
-  <p>Servono 5 schede e almeno 2 preferenze per premiato. Oltre metà delle preferenze valide il premio è automatico. Il master può confermare un primo unico o due primi a pari merito (+0,25 MVP, +0,15 per reparto a testa). Con tre o più primi il premio resta libero. Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
+  <p>Servono 5 schede e almeno 2 preferenze per premiato. Oltre metà delle preferenze valide il premio è automatico. Il master può confermare un primo unico o due primi a pari merito (+0,25 MVP, +0,15 per reparto a testa). Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>
   <p>La figurina mostra il ruolo preferito. Dopo ${roleThreshold} gare valutate, il ruolo effettivo segue la voce più alta sopra 50 fra Attacco, Regia, Difesa e Porta. Se due voci sono prime a pari merito resta da definire. In porta si continua a fare a turno.</p>
   <p>Gli XP registrano le presenze e non cambiano la classifica.</p>`)
@@ -2350,6 +2366,14 @@ async function run(action,id){
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
+ case 'stadio':{
+  if(!s.admin)return
+  const club=s.club
+  const live=()=>s.admin&&s.club===club&&m?.a?.length&&m.official&&!m.done&&mid===s.data.active&&!changedAttendance()?rosterLink(mid,m,P):null
+  const roster=live()
+  open('Modalità Stadio','<section class="stadium"></section>')
+  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.club===club&&live()===roster)
+ }
  case 'watch-link':return watchManager()
  case 'result':return local?result():outcomeForm()
  case 'detailed':return result()
