@@ -776,3 +776,31 @@ dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}
 .award-status li span,.award-status.tied li span{font-size:15px;color:inherit;font-weight:650}
 .award-status li b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#afd4ff}
 .award-status.tied li b{color:#ffda8b}
+
+/* Controlli del dopopartita e foto condivisa */
+dialog:has(.award-guide,.award-review,.award-confirm) .wide,
+.summary-dialog .summary-buttons>*,.summary-dialog .wide{
+ box-sizing:border-box;min-width:0;width:100%;margin:10px 0 0;min-height:48px;
+ padding:12px 10px;line-height:1.25;font-size:15px;font-weight:750;border-radius:13px;
+ text-align:center;justify-content:center;align-items:center;overflow-wrap:anywhere
+}
+dialog:has(.award-guide,.award-review,.award-confirm)>.line button[data-act=close],
+.summary-dialog .line button{margin:0;flex:0 0 44px;height:44px;padding:0;display:grid;place-items:center}
+dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.line{margin-bottom:12px;padding-bottom:6px}
+.award-decision select,.choose-seal select{height:48px;border-radius:12px;padding-inline:12px;font-size:16px;box-sizing:border-box}
+.award-review>strong{color:var(--green);font-size:18px}
+.award-review .hint{margin:6px 0}
+.points-team{margin:14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.points-team>div{display:grid;grid-template-columns:minmax(0,1fr) 4em 4em;gap:4px;padding:9px 10px;font-size:14px;text-align:right}
+.points-team>div:first-child{background:#23324a;color:#c5d5ea}
+.points-team>div+div{border-top:1px solid var(--line)}
+.points-team>div>:first-child{text-align:left;overflow-wrap:anywhere}
+.points-team>div>span:nth-child(2){color:var(--muted)}
+.award-review .winner{box-sizing:border-box;justify-content:center;margin:0;padding:10px 4px;min-width:0;text-align:center;background:#203049;color:var(--muted)}
+.award-review .winner strong{color:var(--ink)}
+.award-review .sides{gap:8px}
+.summary-dialog .summary-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.summary-dialog .summary-buttons>*{margin:0;font-size:14px;padding-inline:5px}
+.summary-dialog .summary-buttons button[hidden]+a{grid-column:1/-1}
+.summary-dialog .wide{border:1px solid var(--line);background:var(--surface)}
+@media(max-width:370px){.summary-dialog .summary-buttons{grid-template-columns:1fr}}

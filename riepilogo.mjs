@@ -1,13 +1,16 @@
 import {surveyCategories,awardBonus,contribution,directReport,modernScoring,outcome as matchOutcome} from './match.mjs?v=30'
 
 // Il riepilogo usa solo i nomi della rosa e le statistiche di questa gara.
-export function matchSummary(game,players,draft=false){
+export function matchSummary(game,players,draft=false,propose=false){
  if(!game?.done||!directReport(game))throw Error('Salva prima il referto della partita.')
+ const proposed=propose&&!draft&&game.scoring===6&&game.poll?.phase==='closed'
+ const breakdown=game.scoring===6&&!draft&&(proposed||game.poll?.phase==='applied')
  const outcome=matchOutcome(game)
  const teams=[game.a,game.b].map((team,i)=>team.map(id=>{
   const row=game.stats?.[id]
-  const points=contribution({bonus:awardBonus(game,id),scoring:game.scoring,result:i?-outcome:outcome,row})
-  return {name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
+  const bonus=awardBonus(game,id,proposed)
+  const points=contribution({bonus,scoring:game.scoring,result:i?-outcome:outcome,row})
+  return {...(breakdown?{bonus}:{}),name:players[id].name,goals:row?.[0]??null,assists:row?.[1]??null,points}
  }).sort((a,b)=>b.points-a.points||b.goals-a.goals))
  const phase=game.scoring===6&&!draft&&['closed','applied','skipped'].includes(game.poll?.phase)?game.poll.phase:null
  const prizes=phase?Object.entries(surveyCategories).map(([key,label])=>{
@@ -17,7 +20,7 @@ export function matchSummary(game,players,draft=false){
   })
   return {label:label.replace('Miglior ','').replace(/^./,s=>s.toUpperCase()),recipients}
  }):[]
- return {teams,phase,prizes,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
+ return {teams,proposed,breakdown,phase,prizes,draft,score:game.score,whole:modernScoring(game.scoring),outcome,date:game.date,time:game.time,place:game.place,
   assists:teams.flat().reduce((sum,p)=>sum+p.assists,0)}
 }
 
@@ -108,8 +111,8 @@ function drawCard(s,{cup,crest}){
  const [a,b]=s.score??[]
  const won=i=>i?s.outcome<0:s.outcome>0
  const hero=s.phase?428:510
- const badge=s.simulation?'PROVA':s.draft?'DA CONFERMARE':'FINE PARTITA'
- const warning=s.draft||s.simulation
+ const badge=s.simulation?'PROVA':s.proposed?'PROVVISORIO':s.draft?'DA CONFERMARE':'FINE PARTITA'
+ const warning=s.draft||s.simulation||s.proposed
  box(369,118,342,58,29,warning?'#4c391e':'#18443d')
  text(badge,540,149,28,820,warning?'#ffd27f':'#88f2c5')
  for(const i of [0,1]){
@@ -136,8 +139,9 @@ function drawCard(s,{cup,crest}){
   box(44,top,992,block-22,37,won(i)?'#122c2e':'#141e30',won(i)?'#306254':'#2c3b50')
   kit(c,109,top+51,48,i===1)
   text(shirts[i],152,top+53,42,790,white,'left')
-  const columns=[550,707,910]
-  for(const [k,v] of ['GOL','ASSIST','PUNTI'].entries()){
+  const columns=s.breakdown?[427,558,914]:[550,707,910]
+  if(s.breakdown)text('BONUS',719,top+53,28,760,muted)
+  for(const [k,v] of ['GOL','ASSIST',s.breakdown?'TOTALE':'PUNTI'].entries()){
    if(s.score||k===2)text(v,columns[k],top+53,28,760,muted)
   }
   line(86,top+95,994,won(i)?'#295048':'#304158')
@@ -148,7 +152,7 @@ function drawCard(s,{cup,crest}){
   for(const [j,row] of rows.entries()){
    const y=offset+step*(j+.5)
    if(j)line(86,offset+j*step,994,'#ffffff0e')
-   const maxWidth=s.score?395:650
+   const maxWidth=s.breakdown?(s.score?264:510):s.score?395:650
    const chars=Array.from(row.name)
    c.font='640 '+size+'px Partita, sans-serif'
    while(chars.length&&c.measureText(chars.join('')).width>maxWidth)chars.pop()
@@ -157,6 +161,7 @@ function drawCard(s,{cup,crest}){
     text(row.goals??'–',columns[0],y+2,size,720,row.goals?white:muted)
     text(row.assists??'–',columns[1],y+2,size,640,row.assists?white:muted)
    }
+   if(s.breakdown)text(row.bonus?'+'+row.bonus.toLocaleString('it-IT'):'–',719,y+2,size-4,690,row.bonus?mint:muted,'center',144)
    const points=(row.points>0?'+':'')+row.points.toLocaleString('it-IT',{minimumFractionDigits:s.whole?0:2})
    const h=Math.min(59,step-6)
    box(columns[2]-89,y-h/2,178,h,h/2,row.points>0?'#b5ed6515':row.points<0?'#ff968c12':'#ffffff0a')
@@ -175,7 +180,7 @@ function drawCard(s,{cup,crest}){
    award.recipients.forEach((v,j)=>text(v,535+j*319,y,36,730,i||v==='–'?white:mint,'center',299))
   }
   const msg={applied:'Bonus inclusi nei punti',closed:'Bonus in attesa del master',skipped:'Premi senza bonus'}
-  text(msg[s.phase],540,1926,32,680,mint)
+  text(s.proposed?'Punti proposti · Bonus da confermare':msg[s.phase],540,1926,32,680,s.proposed?'#ffd27f':mint)
  }else{
   const footer=!s.score?[s.teams.flat().length+' giocatori','Solo esito']:[a+b+' gol',s.teams.flat().every(p=>p.assists!=null)?s.assists+' assist':'Assist incompleti',s.teams.flat().length+' giocatori']
   text(footer.join('    ·    '),540,1735,36,610,muted)
@@ -187,7 +192,7 @@ export async function summaryFile(summary){
  const canvas=drawCard(summary,await resources())
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
  if(!blob)throw Error('Immagine non disponibile.')
- return new File([blob],'Undicesimo-'+summary.date+(summary.simulation?'-prova':summary.draft?'-bozza':'')+'.png',{type:'image/png'})
+ return new File([blob],'Undicesimo-'+summary.date+(summary.simulation?'-prova':summary.proposed?'-provvisorio':summary.draft?'-bozza':'')+'.png',{type:'image/png'})
 }
 
 // Dialogo separato per lasciare il referto aperto e intatto sotto l’anteprima.
@@ -195,11 +200,11 @@ export async function showSummary(summary,shareLink){
  const panel=document.createElement('dialog')
  panel.className='summary-dialog'
  panel.setAttribute('aria-label','Riepilogo della partita')
- panel.innerHTML=`<div class="line"><h2>${summary.simulation?'Simulazione':summary.draft?'Bozza da confermare':'Fine partita'}</h2>
+ panel.innerHTML=`<div class="line"><h2>${summary.simulation?'Simulazione':summary.proposed?'Punti proposti':summary.draft?'Bozza da confermare':'Fine partita'}</h2>
   <button type="button" class="plain" aria-label="Chiudi riepilogo">✕</button></div>
   <p role="status">Preparazione immagine…</p>
   <img hidden alt="Riepilogo con risultato, gol, assist e punti dei giocatori">
-  <div class="summary-buttons"><button type="button" class="primary" hidden>Condividi immagine</button>
+  <div class="summary-buttons"><button type="button" class="primary" hidden>Condividi PNG</button>
   <a hidden download>Scarica PNG</a></div>
   ${shareLink?'<button type="button" class="plain wide">Condividi il link della partita</button>':''}`
  const status=panel.querySelector('[role=status]')
@@ -231,7 +236,7 @@ export async function showSummary(summary,shareLink){
     }
    }
   }
-  status.textContent=summary.simulation?'Immagine di prova. Nessun punto registrato.':summary.draft?'La classifica resta invariata finché non salvi il referto.':
+  status.textContent=summary.proposed?'I totali includono i bonus proposti. La classifica resta invariata.':summary.simulation?'Immagine di prova. Nessun punto registrato.':summary.draft?'La classifica resta invariata finché non salvi il referto.':
    native.hidden?'Scarica il PNG e allegalo al messaggio.':'Scegli WhatsApp e il gruppo dal menu di condivisione.'
  }catch{
   status.textContent='Immagine non disponibile. Controlla la connessione e riprova.'

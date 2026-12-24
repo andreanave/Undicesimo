@@ -1,5 +1,10 @@
 # Registro del progetto
 
+## Versione 30.3 · foto con bonus e totali
+
+- Premi salvati sul server e anteprima provvisoria per il master. La foto definitiva riporta i punti della gara con i bonus approvati e i premi per squadra. Controlli allineati anche su schermi piccoli.
+- Nessuna migrazione o variazione dei punteggi. Per i casi di prova vedere CONTINUITA.
+
 ## Versione 30.2 · voti dei candidati
 
 - I primi di ciascun premio sospeso mostrano voti, totale valido e soglia nel pannello master. Nessuna modifica alla classifica o alla foto condivisa.
