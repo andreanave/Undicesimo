@@ -1,5 +1,12 @@
 # Registro del progetto
 
+## Versione 30 · aggiornamento automatico e rilascio del dopopartita
+
+- La PWA controlla il documento pubblicato all’apertura e quando torna in primo piano. Una versione maggiore attende la chiusura dei moduli. Le novità si leggono una volta per versione e account sul dispositivo o dal menu Account. L’aggiornamento dei dati resta separato.
+- Rilascio delle funzionalità documentate nelle quattro tappe locali sotto. Sul server installate e verificate le tre migrazioni e la funzione di recupero. Le decisioni sui premi e sui bonus restano separate. Vedi [continuità e ripristino](docs/CONTINUITA.md).
+- Test Node, database isolato con ritorno, Chromium e WebKit con profili fittizi. Verificato il rifiuto della richiesta di recupero vuota. Restano le prove della PWA installata, del QR Watch dopo una nuova convocazione e del recupero con account di prova reali.
+
+
 ## Esito personale, coccarde e TOTM · v30 in locale
 
 - Dopo la decisione sui bonus ogni partecipante vede il proprio risultato, il rating e gli spostamenti delle sei abilità. Anche il master collegato a un giocatore può rivedere il riepilogo. La simulazione è accessibile da Account → Prova fine partita.

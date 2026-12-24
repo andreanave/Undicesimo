@@ -104,6 +104,7 @@ export async function connect(render,fail){
  const sync=()=>{if(!document.hidden)load().catch(fail)}
  setInterval(sync,15000)
  document.addEventListener('visibilitychange',sync)
+ window.addEventListener('pageshow',event=>{if(event.persisted)sync()})
  db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user.id!==data.session.user.id))location.reload()
  })

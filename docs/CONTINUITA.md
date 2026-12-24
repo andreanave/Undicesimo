@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## Rilascio v30 e versioni successive
+
+La v30 richiede, nell’ordine, recupero password, partecipazione al voto e partite in attesa. Le tre migrazioni sono state applicate sul progetto collegato. Verificate le impronte delle due funzioni, gli accessi alla tabella di recupero, la conservazione dei dati e la distribuzione di `recupera-password`. La copia di sicurezza `spogliatoio.pr30_backup` è riservata al database. Contiene lo stato precedente di gruppi, urne, funzioni e permessi. Nessun recupero dei voti individuali. Conservarla solo per il ripristino del rilascio e pianificarne la rimozione alla fine del collaudo. In presenza di decisioni o cambi successivi non sovrascrivere il gruppo. Il ritorno SQL delle partite in attesa blocca la rimozione dei premi sospesi. Le versioni storiche dei documenti indicano quali parti erano locali prima del rilascio.
+
+A ogni pubblicazione aumentare il numero di versione del modulo in entrambi gli HTML, adeguare i riferimenti alle risorse cambiate e aggiornare `versione.mjs` con le note pertinenti. Distribuire i file insieme. Anche un ritorno al comportamento precedente deve avere un numero superiore per propagarsi automaticamente. Verificare su Pages le due pagine e il contenuto dei moduli. Eseguire `SOLO_VERSIONE=1 node tools/check-gruppi-ui.mjs` anche con `WEBKIT=1`. Controllare sul telefono la riapertura con il modulo di modifica ancora aperto. Alla prima installazione dalla v29 può essere necessario il comando manuale.
+
 ## Verifica delle coccarde · versione 30
 
 - La migrazione delle gare in attesa sotto è stata ampliata prima del rilascio. Se in un altro ambiente è già stata provata la bozza iniziale, verificare la versione esatta delle funzioni prima di applicare qualsiasi script. In un ambiente isolato ripartire dalla versione della partecipazione. Evitare di applicare due volte la migrazione. Nessun aggiornamento dello storico.
@@ -9,7 +15,7 @@
 
 ## Partite in attesa · versione 30
 
-Sviluppo locale. Confermare la regola dei premi e l’esito delle votazioni in corso con il master prima di distribuire. La versione precedente cancella i conteggi alla chiusura. Per una gara ancora aperta concordare il trattamento dei casi dubbi prima di chiuderla. Mai forzare la chiusura o ricostruire preferenze personali.
+Nella v30 il master decide i premi sospesi dopo la chiusura. La versione precedente cancella i conteggi alla chiusura. Per una gara ancora aperta concordare il trattamento dei casi dubbi prima di chiuderla. Mai forzare la chiusura o ricostruire preferenze personali.
 
 1. Eseguire i test di partecipazione indicati sotto. Verificare su Supabase di prova la definizione di `fine_gara` dopo la migrazione della partecipazione e il trigger `proteggi_schede` della v27. Conservare una copia privata verificata di funzioni, permessi, dati e urne. Controllare che la colonna `sospesi` sia assente e che la tabella delle urne resti inaccessibile ai client.
 2. Applicare per ultima [la migrazione delle gare in attesa](../supabase/migrations/20261223212543_partite_in_attesa.sql). Confrontare i dati salvo la nuova colonna inizialmente vuota. Nessuna reinstallazione della rosa. Ripetere le prove con due gare, voto tardivo, chiusura della precedente, candidato errato, rifiuto dei bonus prematuri e conferma valida. Verificare che un giocatore non possa ottenere le candidature sospese.
@@ -18,7 +24,7 @@ Sviluppo locale. Confermare la regola dei premi e l’esito delle votazioni in c
 
 ## Partecipazione al voto · versione 30
 
-Modifica locale indipendente dal recupero password. Attendere la chiusura del sondaggio prima di ogni pubblicazione.
+Modulo indipendente dal recupero password.
 
 1. Eseguire `node tools/check-gruppi.mjs` per simulare l’installazione, l’accesso anonimo, il master collegato a un partecipante, il normale giocatore, i cambi di fase e il ritorno con schede già inviate. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs`, ripetendo l’ultimo con `WEBKIT=1 SOLO_AGGIORNAMENTO=1`. I dati sono fittizi.
 2. In un ambiente di prova già a v29, conservare copia privata verificata della definizione e dei permessi di `public.fine_gara(integer,text,text,jsonb)`. Applicare la [migrazione sulla partecipazione](../supabase/migrations/20261223211238_partecipazione_voto.sql). Modifica esclusivamente la risposta del ramo di lettura della funzione v27. Se la versione del corpo è diversa, fermarsi e confrontarla con [fine-gara.sql](../fine-gara.sql). Evitare la reinstallazione e la sostituzione forzata.
@@ -27,7 +33,7 @@ Modifica locale indipendente dal recupero password. Attendere la chiusura del so
 
 ## Recupero password · versione 30
 
-Solo sviluppo locale. Attendere la chiusura del sondaggio prima di qualsiasi rilascio. Conservare il client v29 e una copia privata verificata dell’ambiente. La v30 aggiunge tabella privata, funzioni SQL ed Edge Function. Durante l’installazione non riscrive account, inviti, gruppi o urne.
+Procedura di installazione. Conservare il client v29 e una copia privata verificata dell’ambiente. La v30 aggiunge tabella privata, funzioni SQL ed Edge Function. Durante l’installazione non riscrive account, inviti, gruppi o urne.
 
 1. Ripetere le prove del punto 2 della v29 con Node 24 e `deno check supabase/functions/recupera-password/index.ts`. Il controllo gruppi include migrazione e ritorno in PGlite, ruoli, protezioni, scadenza, revoca, riuso, errore di Auth e sondaggio aperto. Auth e browser usano dati simulati.
 2. Provare prima su un progetto Supabase isolato già a v29. Controllare che la tabella e le funzioni v30 siano assenti. Annotare revisione, conteggi e impronte di gruppi e urne senza dati identificativi. Applicare solo la [migrazione v30](../supabase/migrations/20261223205824_recupero_password.sql). Verificare che i valori siano invariati, che la tabella sia vuota e inaccessibile ai client e che le RPC siano riservate rispettivamente ad authenticated e service_role.

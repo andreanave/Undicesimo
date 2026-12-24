@@ -30,9 +30,9 @@ La funzione di registrazione rifiuta schede occupate, un secondo master e il riu
 
 ### Recuperare un accesso
 
-#### Password dimenticata · versione 30 in preparazione
+#### Password dimenticata · versione 30
 
-La procedura sarà disponibile dopo l’aggiornamento del server e dell’app. Se la persona riesce ad accedere e cerca solo la votazione, inviale il link della gara. Se ha ancora aperto un altro account, può usare un pannello privato e le credenziali attuali.
+La procedura richiede la versione 30 del server e dell’app. Se la persona riesce ad accedere e cerca solo la votazione, inviale il link della gara. Se ha ancora aperto un altro account, può usare un pannello privato e le credenziali attuali.
 
 1. Verifica l’identità del destinatario su un canale conosciuto. Apri **Account → Invita giocatori e gestisci accessi → Gestisci accessi**. Controlla gruppo, nome in rosa e maglia.
 2. Scegli **Recupera password**, conferma la tua password di master nell’app e tocca **Crea link privato**. Solo i giocatori attivi di un singolo gruppo, senza protezioni, sono idonei.

@@ -17,6 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:30','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -164,7 +165,47 @@ try{
   state.data.matches.game={...game,...payload.report,awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_COCCARDE){
+ if(process.env.SOLO_VERSIONE){
+  let remote='30',reloads=0,checks=0
+  await page.setViewportSize({width:390,height:844})
+  await page.route(/verifica=|aggiorna=/,async route=>{
+   if(route.request().isNavigationRequest())reloads++
+   else checks++
+   const html=await readFile('gruppo.html','utf8')
+   return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v='+remote)})
+  })
+  await page.goto(path)
+  await page.locator('dialog .release-notes').waitFor()
+  await capture('novita',390)
+  await act('close')
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  await act('account')
+  await act('release-notes')
+  await page.locator('.release-notes').waitFor()
+  await act('close')
+  await act('page 1')
+  await act('profile x0')
+  await act('personal x0')
+  const shirt=page.locator('dialog [name=nickname]')
+  await shirt.fill('Nuovo')
+  remote='31'
+  state.data.players.x1.base=55
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
+  assert.equal(await shirt.inputValue(),'Nuovo')
+  assert.equal(reloads,0)
+  assert.ok(checks>=3)
+  await act('close')
+  await page.getByText('App ricaricata · v31').waitFor()
+  assert.equal(page.url(),path+'#giocatori')
+  assert.equal(reloads,1)
+  await page.locator('.roster').waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK aggiornamento automatico, dati sotto il modulo, note una volta sola e ritorno alla rosa')
+ }else if(process.env.SOLO_COCCARDE){
+
  // Calendario simulato, comprese la prima settimana del mese e la gara seguente.
  const names=['Brio','Dado','Milo','Riga','Zeta','Otto','Lupo','Remo','Tino','Vito']
  ids.forEach((id,i)=>Object.assign(players[id],{name:names[i],face:i?{cut:i*3,hair:i%4,beard:i%3}:players[id].face}))

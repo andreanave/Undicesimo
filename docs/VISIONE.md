@@ -41,7 +41,7 @@ I [due accessi dell’organizzatore](ACCESSI.md) separano gestione e partecipazi
 
 Il server verifica l’identità e l’appartenenza alle formazioni, accetta una sola scheda per persona e riserva la chiusura al master. I premi si pubblicano alla chiusura. La classifica varia solo con una seconda decisione esplicita. Evitare di conservare i collegamenti tra votanti e candidati. Prima del rilascio verificare accessi concorrenti, revoca, voto duplicato e possibili deduzioni in gruppi piccoli.
 
-Il master registra i gol e gli assist. Il sondaggio del gruppo propone cinque domande con due scelte facoltative per domanda. Si votano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Sono azioni osservate in partita, anche durante i turni in porta. La scelta per colore dà spazio anche a chi ha perso. Con quattro compagni selezionabili e cinque premi, imporre un nome diverso ogni volta costringerebbe a saltare almeno una voce. Si possono premiare più qualità della stessa persona. La regola concordata per la prova limita l’effetto in classifica al singolo bonus più alto per gara, al massimo mezzo punto contro un punto per la vittoria. Dopo le prime partite, verificare con il gruppo la durata del voto e la distribuzione dei premi. La demo conserva le sue domande originali.
+Il master registra i gol e gli assist. Il sondaggio del gruppo propone cinque domande con due scelte facoltative per domanda. Si votano MVP, miglior difensore, miglior attaccante, miglior regista e miglior portiere. Sono azioni osservate in partita, anche durante i turni in porta. La scelta per colore dà spazio anche a chi ha perso. Con quattro compagni selezionabili e cinque premi, imporre un nome diverso ogni volta costringerebbe a saltare almeno una voce. Si possono premiare più qualità della stessa persona. La v30 permette di sommare i premi approvati fino a un punto e mezzo per gara. Le gare precedenti conservano la regola del singolo bonus più alto. Dopo le prime partite, verificare con il gruppo la durata del voto e la distribuzione dei premi. La demo conserva le sue domande originali.
 
 Il [grafico delle caratteristiche](VALUTAZIONI.md) aiuta a capire perché due persone con lo stesso rating possono essere complementari. Si usano gol, assist e premi osservabili. Le impressioni sullo scatto e sulla resistenza restano distinte. L’eventuale impiego delle caratteristiche nella generazione delle squadre va verificato quando ci sarà abbastanza storico.
 
@@ -94,12 +94,12 @@ La convocazione successiva non deve dipendere dal voto dell’ultimo giocatore. 
 
 ### Promemoria di voto
 
-Nella v30 in preparazione il master può distinguere chi deve ancora votare da chi ha bisogno di aiuto con l’accesso. L’invito o il promemoria rimane personale. Il gruppo non riceve una lista degli assenti e le preferenze restano separate dalle identità.
+Nella v30 il master può distinguere chi deve ancora votare da chi ha bisogno di aiuto con l’accesso. L’invito o il promemoria rimane personale. Il gruppo non riceve una lista degli assenti e le preferenze restano separate dalle identità.
 
 ### Accessi e preparazione della gara
 
-L’organizzatore deve poter aiutare un compagno che ha perso l’accesso anche a bordo campo. In v29 il recupero collega un nuovo account alla stessa scheda. La v30 in preparazione privilegia la continuità del profilo anche durante il voto. Il master verifica la persona, il giocatore sceglie la nuova password mantenendo l’account. Il controllo prepartita indica chi può votare e chi deve completare l’accesso. Queste informazioni restano riservate al master. Le notifiche sono facoltative e il riepilogo pubblico contiene solo i dati sportivi.
+L’organizzatore deve poter aiutare un compagno che ha perso l’accesso anche a bordo campo. In v29 il recupero collega un nuovo account alla stessa scheda. La v30 privilegia la continuità del profilo anche durante il voto. Il master verifica la persona, il giocatore sceglie la nuova password mantenendo l’account. Il controllo prepartita indica chi può votare e chi deve completare l’accesso. Queste informazioni restano riservate al master. Le notifiche sono facoltative e il riepilogo pubblico contiene solo i dati sportivi.
 
-## Riconoscimenti temporanei · proposta v30
+## Riconoscimenti temporanei · v30
 
 Al primo accesso dopo gli esiti il giocatore può vedere cosa è cambiato e ritrovare le sue prestazioni nella scheda. Le coccarde rendono visibile una settimana speciale senza gonfiare il rating. La selezione del mese valorizza la continuità in ciascuna categoria, anche in difesa e in porta.

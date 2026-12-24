@@ -46,8 +46,8 @@ Considerare le ultime otto gare valutabili del giocatore in ordine di data decre
 
 Il grafico parte da 50 e arriva a 99. Ogni gara precedente pesa il 18% in meno. Arrotondare dopo la somma. Due premi Difensore consecutivi valgono 50 + 12 + 12 × 0,82 = 71,84, arrotondato a 72. Toccando un’etichetta si leggono le informazioni disponibili. Un 50 può significare storico assente, nessuna preferenza, parità o nessun premio. Le vecchie coccarde Scatto e Polmoni d’acciaio restano leggibili nel formato 3.
 
-Gli indicatori sono descrittivi. I premi di reparto compaiono anche senza bonus. L'MVP resta in bacheca. Nei referti storici il master può applicare il bonus più alto per giocatore una sola volta. Nella v30 in preparazione i referti con regola majority-sum sommano una sola volta tutti i bonus confermati (+0,50 per MVP e +0,25 per reparto). Il grafico non modifica la classifica o il bilanciamento. In futuro confrontare la copertura dei dati e l'equilibrio su un campione di gare prima di modificare i pesi.
+Gli indicatori sono descrittivi. I premi di reparto compaiono anche senza bonus. L'MVP resta in bacheca. Nei referti storici il master può applicare il bonus più alto per giocatore una sola volta. Nella v30 i referti con regola majority-sum sommano una sola volta tutti i bonus confermati (+0,50 per MVP e +0,25 per reparto). Il grafico non modifica la classifica o il bilanciamento. In futuro confrontare la copertura dei dati e l'equilibrio su un campione di gare prima di modificare i pesi.
 
-## Premi e coccarde · proposta v30
+## Premi e coccarde · v30
 
 Il premio di squadra incide sulle abilità secondo le regole della scheda e può dare bonus se il master li approva. La coccarda evidenzia un premio sulla figurina senza modificare alcun calcolo. Esempio con maggioranze di 6 su 9 e 5 su 8 nella stessa categoria, una per squadra. Entrambi hanno la coccarda. Se il secondo riceve 4 su 8 e il master gli conferma il premio, la coccarda resta al primo. [Calendario e TOTM](SPECIFICHE.md#esito-personale-e-coccarde).

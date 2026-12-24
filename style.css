@@ -750,3 +750,10 @@ dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}
  @keyframes appear-stat{from{transform:translateY(6px);opacity:0}}
  @keyframes move-stat{from{width:var(--before)}}
 }
+
+.release-notes>.kicker{color:var(--green);margin:0 0 8px}
+.release-notes>div{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.release-notes>div svg{flex:none;color:var(--mint);margin-top:2px}
+.release-notes>div p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.release-notes b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
+.release-notes .hint{font-size:13px;margin:14px 0}

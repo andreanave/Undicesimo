@@ -1,3 +1,4 @@
+import {newerVersion,releaseNotes} from './versione.mjs?v=30'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=30'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -43,6 +44,54 @@ function resumeUpdate(){
  return true
 }
 const updated=resumeUpdate()
+function reloadTarget(){
+ const target=new URL(location.href)
+ target.searchParams.set('aggiorna',[Date.now(),page,view||'auto',filter].join('-'))
+ return target
+}
+let checking=false,waitingUpdate=false,reloading=false
+function installWhenIdle(){
+ if(!waitingUpdate||reloading||document.hidden||s.gate||mandatory()||
+  document.querySelector('dialog[open],form :focus,form button:disabled[type=submit]'))return false
+ reloading=true
+ location.replace(reloadTarget().href)
+ return true
+}
+async function checkRelease(){
+ if(local||checking||reloading||document.hidden||!appVersion)return
+ if(installWhenIdle())return
+ checking=true
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),6000)
+ try{
+  const path=new URL(location.pathname,location.origin)
+  path.searchParams.set('verifica',Date.now())
+  const response=await fetch(path,{cache:'no-store',signal:controller.signal,redirect:'error',referrerPolicy:'no-referrer'})
+  if(response.ok&&newerVersion(await response.text(),appVersion))waitingUpdate=true
+ }catch{
+  // Connessione assente o instabile. Riprova alla prossima apertura.
+ }finally{
+  checking=false
+  clearTimeout(timeout)
+  showNews()
+ }
+}
+function releasePopup(manual=false){
+ const key='undicesimo:novita:'+s.uid+':'+appVersion
+ const notes=releaseNotes[appVersion]
+ if(!notes||s.gate||local)return
+ if(!manual){
+  if(viewed.has(key))return
+  try{if(localStorage.getItem(key))return}catch{}
+ }
+ open('Novità di Undicesimo',`<div class="release-notes">
+  <span class="kicker">Versione ${esc(appVersion)}</span>
+  ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
+  <p class="hint">L’app controlla gli aggiornamenti a ogni apertura.</p>
+  ${btn('close','Continua','primary wide')}</div>`)
+ viewed.add(key)
+ try{localStorage.setItem(key,'1')}catch{}
+}
 async function updateApp(){
  const button=dialog.querySelector('[data-act="update-app"]')
  if(!button||button.disabled||!dialog.open)return
@@ -50,8 +99,7 @@ async function updateApp(){
  button.disabled=true
  button.textContent='Verifico la connessione…'
  dialog.querySelector('.error')?.remove()
- const target=new URL(location.href)
- target.searchParams.set('aggiorna',[Date.now(),page,view||'auto',filter].join('-'))
+ const target=reloadTarget()
  const controller=new AbortController()
  const cancel=()=>controller.abort()
  const timeout=setTimeout(cancel,10000)
@@ -635,12 +683,14 @@ function progression(data,id,key,again){
 }
 function showNews(){
  if(!readyForNews||local||s.gate||!s.uid||dialog.open||document.hidden||mandatory())return
+ if(installWhenIdle()||reloading)return
  const id=s.resultPlayer,key=latestResult(s.data,id)
- if(!key)return
+ if(!key)return checking?undefined:releasePopup()
  const account='undicesimo:esito:'+JSON.stringify([s.club,s.uid,id])
  const stamp=JSON.stringify([key,M[key].resultsAt])
- if(viewed.has(account+stamp))return
- try{if(localStorage.getItem(account)===stamp)return}catch{}
+ let seen=viewed.has(account+stamp)
+ try{seen=seen||localStorage.getItem(account)===stamp}catch{}
+ if(seen)return checking?undefined:releasePopup()
  progression(s.data,id,key)
  viewed.add(account+stamp)
  try{localStorage.setItem(account,stamp)}catch{}
@@ -2097,7 +2147,7 @@ function account(){
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
  ${s.me?btn('setup','Configura il profilo','wide'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
+ ${s.admin?btn('watch-link','Link fisso Apple Watch','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${s.me?btn('personal '+s.me,'Maglia, ruolo e bio','wide')+btn('profile '+s.me,'La mia scheda','wide'):''}${btn('release-notes',icon('medal')+'Novità della versione','wide')}${updateButton()}${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid
@@ -2141,6 +2191,7 @@ function scrollStart(){
 async function run(action,id){
  switch(action){
  case 'close':return dialog.close()
+ case 'release-notes':return releasePopup(true)
  case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();return run('match',id)
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
@@ -2264,9 +2315,12 @@ document.addEventListener('click',e=>{
 })
 window.onhashchange=()=>{dialog.close();scrollStart();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
 document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)checkRelease()
  if(!document.hidden&&!s.gate&&!dialog.open){
   if(page===1)render()
   else showNews()
  }
 })
+window.addEventListener('pageshow',e=>{if(e.persisted)checkRelease()})
+if(!updated)checkRelease()
 connect(render,fail).then(start).then(()=>{readyForNews=true;showNews()}).catch(e=>{main.textContent='Connessione non riuscita. '+e.message})
