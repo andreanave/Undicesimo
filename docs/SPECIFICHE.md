@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 36.4 · un cambio per entrambe le squadre
+
+L’iPhone mantiene un solo tempo giocato per entrambe le squadre. Il Watch proietta l’ultimo stato ricevuto. Mostrare i secondi trascorsi per difetto e quelli rimanenti per eccesso. Preavviso solo visivo a 15 secondi dal cambio. Ai minuti 6, 12, 18, 24, 30, 36, 42, 48 e 54 segnalare insieme i due nuovi portieri. Dal minuto 54 mostrare il tempo alla fine. Le pause non avanzano il turno. A 60 minuti chiudere senza un altro cambio. Il segnapunti rimane locale fino al trasferimento tramite QR.
+
 ## Versione 36.3 · altezza della pagina installata
 
 Nell’app mobile installata ricalcolare l’altezza in pixel all’apertura, al ripristino e al ridimensionamento. In verticale a schermo intero, se manca una porzione compatibile con lo spazio superiore, usare l’altezza dello schermo. Altrimenti usare quella della finestra. La barra include lo spazio inferiore per i gesti. Nel browser mantenere le unità dinamiche CSS.

@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36.4 · un cambio per entrambe le squadre
+
+Eseguire `node --test --test-isolation=none *.test.mjs`, `CHROMIUM=/usr/bin/chromium python tools/check-polso.py`, `node tools/check-stadio-link.mjs` e `SOLO_STADIO=1 node tools/check-gruppi-ui.mjs`. Ripetere gli ultimi due con WEBKIT=1. Usare solo dati di prova. Verificare su cassa reale le due intensità, le voci e il primo cambio dopo sei minuti effettivi. Nessuna migrazione o modifica alle funzioni remote. Per ripristinare ripubblicare le risorse della 36.3 con versioni superiori, inclusi i moduli del segnapunti.
+
 ## Versione 36.3 · altezza della pagina installata
 
 Eseguire `SOLO_PWA=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. La prova simula unità CSS ridotte di 59 o 62 px, verifica anche innerHeight ridotto e controlla bordo inferiore, contatto con la pagina e pulsante Classifica dopo la rotazione. Ripetere dalla Home di iPhone dopo l’aggiornamento e al rientro dallo sfondo. Nessuna migrazione. Per ripristinare, ripubblicare le risorse della 36.2 con una versione superiore.

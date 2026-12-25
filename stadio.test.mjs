@@ -38,3 +38,15 @@ test('La telecronaca esaurisce le varianti e cambia frase fra due giri',()=>{
  assert.equal(next([]),undefined)
  assert.equal(next(['goal']),'goal')
 })
+
+import {matchTime} from './polso-core.mjs'
+test('Stesso minuto di gioco e conto alla rovescia sul telefono e sul polso',()=>{
+ for(let round=0;round<10;round++){
+  const t=matchTime(round*turn)
+  assert.equal(t.round,round)
+  assert.equal(t.remaining,'06:00')
+  assert.equal(t.last,round===9)
+  assert.equal(matchTime((round+1)*turn-1).remaining,'00:01')
+ }
+ assert.equal(matchTime(duration).remaining,'00:00')
+})

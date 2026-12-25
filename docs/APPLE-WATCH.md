@@ -1,5 +1,9 @@
 # Registrare le azioni da Apple Watch
 
+## Versione 36.4 · un cambio per entrambe le squadre
+
+Prima di iniziare prepara i cambi con i nomi se vuoi sentirli. Attiva l’audio e usa Prova cambio. Il fischio di cambio è più grave e più tenue di quello iniziale. Per sentire solo la frase con i due nomi seleziona **Solo voce ai cambi con nomi pronti**. Se manca la voce del turno resta il fischio. Le prove sono disponibili prima della gara o in pausa. A 55 minuti e a fine gara senti la telecronaca solo se preparata. Non serve cambiare impostazioni Bluetooth.
+
 ## Cronometro della sessione privata
 
 Dal telefono apri la modalità Stadio e attiva l’audio. Invia solo a te il link privato appena copiato e tieni il pannello aperto. Il link fisso serve al segnapunti indipendente. Sul Watch attendi Pronto e prova Stadio · Timer, Inizia, Pausa e Riprendi. Verifica il tempo anche sul telefono. Ricevuto indica che il telefono ha risposto. In caso di attesa controlla la rete e che la sessione sia ancora quella del link. A 5:45 il preavviso è visivo, a 6:00 ascolta un solo cambio. Prova al risveglio del polso e alla fine usa Termina e Ferma lo stadio. Trasferisci ancora i conteggi tramite QR.
