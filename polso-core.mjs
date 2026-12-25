@@ -42,3 +42,12 @@ export function readCounts(key,match,code){
  if(values.length!==2*ids.length||values.some(n=>n>99))throw Error('Conteggi non validi.')
  return Object.fromEntries(ids.map((id,i)=>[id,[values[i*2],values[i*2+1],0,0]]))
 }
+
+// Un solo turno per entrambe le squadre. Il telefono pubblica il tempo giocato.
+export const duration=3600000,turn=360000
+export function matchTime(ms){
+ const seconds=Math.floor(ms/1000)
+ const fmt=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
+ return {elapsed:fmt(seconds),round:Math.floor(ms/turn),last:ms>=duration-turn,
+  remaining:fmt(ms>=duration?0:turn/1000-seconds%(turn/1000))}
+}

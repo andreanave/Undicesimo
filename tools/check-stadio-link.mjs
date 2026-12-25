@@ -16,9 +16,13 @@ try{
  await page.addInitScript(()=>{
   window.sounds=[]
   window.Audio=class{
-   constructor(file){this.file=file}
-   play(){window.sounds.push(this.file);return Promise.resolve()}
-   pause(){}
+   constructor(file){this.file=file;this.src=file}
+   play(){
+    window.sounds.push(this.file.startsWith('blob:')?'voce':this.file)
+    this.timer=setTimeout(()=>this.onended?.(),30)
+    return Promise.resolve()
+   }
+   pause(){clearTimeout(this.timer)}
   }
   window.WebSocket=class{
    constructor(){window.ws=this;this.readyState=1;setTimeout(()=>this.onopen(),0)}
@@ -55,22 +59,52 @@ try{
  const cmd=async k=>{await tap('stadium');await tap('audio-'+k)}
  const text=async t=>page.locator('.timer').filter({hasText:t}).waitFor()
  await text('Pronto')
+ const testTurn=async voiceOnly=>page.evaluate(only=>{
+  window.sounds=[]
+  document.querySelector('[data-s=voiceOnly]').checked=only
+  document.querySelector('[data-s=change]').click()
+ },voiceOnly)
+ const fields=page.locator('[data-s=clips] input')
+ await fields.nth(3).setInputFiles({name:'prova.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('simulazione')})
+ await testTurn(false)
+ await page.waitForFunction(()=>sounds.includes('voce'))
+ assert.deepEqual(await page.evaluate(()=>sounds),['cambio.mp3','voce'])
+ await testTurn(true)
+ assert.deepEqual(await page.evaluate(()=>sounds),['voce'])
+ await fields.nth(3).setInputFiles([])
+ await page.evaluate(()=>window.sounds=[])
  await cmd('start')
  await text('Cambio')
+ assert.deepEqual(await page.evaluate(()=>sounds),['avvio.mp3'])
  await cmd('pause')
  await text('Pausa')
  await cmd('resume')
  await text('Cambio')
+ assert.deepEqual(await page.evaluate(()=>sounds),['avvio.mp3'])
  await page.evaluate(()=>{window.sounds=[];const now=Date.now;Date.now=()=>now()+346000})
  await page.waitForFunction(()=>document.querySelector('[data-s=line]').textContent.includes('quindici'))
  assert.deepEqual(await page.evaluate(()=>sounds),[])
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+15000})
  await page.waitForFunction(()=>document.querySelector('[data-s=line]').textContent.includes('Cambio portieri'))
- assert.deepEqual(await page.evaluate(()=>sounds),['fischio.mp3'])
+ assert.deepEqual(await page.evaluate(()=>sounds),['cambio.mp3'])
+ assert.match(await page.locator('[data-s=line]').textContent(),/Bianchi, Max.*Neri, Gio/)
+ await page.evaluate(()=>{
+  window.receive({action:'assist',index:0,at:Date.now(),seq:456})
+  window.dispatchEvent(new Event('online'))
+ })
+ for(let i=2;i<=9;i++){
+  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+360000})
+  await page.waitForFunction(n=>sounds.length>=n,i)
+  assert.deepEqual(await page.evaluate(()=>sounds),Array(i).fill('cambio.mp3'))
+ }
+ await page.waitForFunction(()=>document.querySelector('[data-s=shift]').textContent.includes('Fine tra'))
+ await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+61000})
+ await page.waitForFunction(()=>document.querySelector('[data-s=time]').textContent.startsWith('55:'))
  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
  await cmd('end')
  await tap('audio-stop')
  await text('Fine')
  assert.match(await page.locator('.stadium').textContent(),/Sessione terminata/)
+ assert.deepEqual(await page.evaluate(()=>sounds),Array(9).fill('cambio.mp3'))
  console.log('OK collegamento simulato, pausa, ripresa, cambio singolo, riconnessione e fine')
 }finally{await browser.close()}

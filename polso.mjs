@@ -1,4 +1,4 @@
-import {readRoster,counts,returnCode,rosterLink} from './polso-core.mjs'
+import {readRoster,counts,returnCode,rosterLink,matchTime,duration} from './polso-core.mjs?v=36.4'
 import qrcode from './vendor/qrcode.mjs'
 
 const board=document.querySelector('#board')
@@ -11,7 +11,6 @@ const demo=!location.hash||session?.[2]==='prova'
 let sequence=0,queue=Promise.resolve()
 let socket,joined=false,retry,remote,waiting,note='',noticeUntil=0,ref=0
 const topic=session?'stadio-'+session[1]:''
-const fmt=n=>[Math.floor(n/60000),Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
 function notice(text){
  note=text
  noticeUntil=Date.now()+3200
@@ -24,15 +23,15 @@ function paint(){
  const fresh=remote&&(remote.ended||now-remote.at<18000)
  let text='In attesa di iPhone'
  if(fresh){
-  const ms=Math.min(3600000,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
-  const remaining=ms>=3240000?'Fine '+fmt(3600000-ms):'Cambio '+fmt(360000-ms%360000)
-  text=remote.ended?'Fine · '+fmt(ms):remote.running?fmt(ms)+' · '+remaining:remote.ms?'Pausa · '+fmt(ms):'Pronto · 00:00'
+  const ms=Math.min(duration,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
+  const {elapsed,remaining,last}=matchTime(ms)
+  text=remote.ended?'Fine · '+elapsed:remote.running?elapsed+' · '+(last?'Fine ':'Cambio ')+remaining:remote.ms?'Pausa · '+elapsed:'Pronto · 00:00'
  }
  if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
  el.textContent=text+(waiting?' · Invio…':noticeUntil>now?' · '+note:'')
 }
 function onTimer(t){
- if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>3600000||
+ if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>duration||
     typeof t.running!=='boolean'||typeof t.ended!=='boolean'||Math.abs(Date.now()-t.at)>15000)return
  if(!remote||t.at>=remote.at)remote=t
  if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}

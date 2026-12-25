@@ -1,5 +1,5 @@
-import {readRoster} from './polso-core.mjs'
-export const duration=3600000,turn=360000
+import {readRoster,turn,duration,matchTime} from './polso-core.mjs?v=36.4'
+export {turn,duration}
 export function clock(){
  let start=null,played=0,ended=false
  const elapsed=now=>Math.min(duration,played+(start===null?0:Math.max(0,now-start)))
@@ -14,15 +14,13 @@ export function clock(){
    }
   }
   const ms=elapsed(now)
-  return {ms,round:Math.floor(ms/turn),running:start!==null,ended}
+  return {ms,round:matchTime(ms).round,running:start!==null,ended}
  }
 }
 export function keepers(names,round){
  const half=names.length/2,i=round%half
  return 'Bianchi, '+names[i]+'. Neri, '+names[i+half]+'.'
 }
-const format=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')
-
 // Esaurisce il mazzo prima di riutilizzare una frase.
 export function rotation(){
  let bag=[],previous
@@ -40,7 +38,7 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=36',location.href)
+ const url=new URL('polso.html?v=36.4',location.href)
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -48,8 +46,10 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  <div class="stadium-board"><strong data-s="time">00:00</strong><b data-s="shift"></b><span data-s="line" role="status"></span></div>
  <div class="stadium-controls">${actions([['start','Inizia'],['pause','Pausa'],['resume','Riprendi'],['end','Termina…'],['stop','Conferma fine'],['cancel','Indietro']])}</div>
  <p class="hint">Collega la cassa nelle impostazioni Bluetooth. Tieni questa finestra in primo piano e riduci la luminosità. Chiudendo fermi la sessione. Nessuna modifica al referto.</p>
- <p data-s="screen"></p><button type="button" class="primary wide" data-s="unlock">Attiva audio e prova fischio</button>
- <div class="stadium-controls">${actions([['goal','Prova gol'],['change','Prova cambio'],['assist','Prova assist'],['test','Fischio']])}</div>
+ <p data-s="screen"></p><button type="button" class="primary wide" data-s="unlock">Attiva audio e prova avvio</button>
+ <div class="stadium-controls">${actions([['goal','Prova gol'],['change','Prova cambio'],['assist','Prova assist'],['test','Prova avvio']])}</div>
+ <label><input type="checkbox" data-s="voiceOnly"> Solo voce ai cambi con nomi pronti</label>
+ <p class="hint">Un cambio per entrambe le squadre ogni 6 minuti di gioco. Senza voce pronta sentirai un solo fischio breve.</p>
  <details class="quick" data-s="studio"><summary>Telecronaca · Fish Audio</summary>
  <p class="hint">Voci sintetiche della community. Usa solo voci e nomi per cui disponi dei diritti. Ascolta i modelli su Fish Audio.</p>
  <div class="stadium-controls">
@@ -73,7 +73,7 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  <p class="hint">Invialo solo a te in Messaggi. Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal Watch prova Stadio → Prova audio prima di iniziare. Per il referto usa sempre il QR.</p>`
  const tick=clock(),deadline=Date.now()+5400000
  let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
- const sounds={goal:new Audio('gol.mp3'),test:new Audio('fischio.mp3')}
+ const sounds={goal:new Audio('gol.mp3'),test:new Audio('avvio.mp3'),change:new Audio('cambio.mp3')}
  const voices=new Map(),generated=new Map()
  const turns=names.slice(0,names.length/2).map((white,i)=>{
   const pair=[white,names[i+names.length/2]]
@@ -176,11 +176,20 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  function play(kind){
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const choice=picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
-  const clip=voices.get(kind)||generated.get(choice||kind)||sounds[kind]||sounds.test
-  if(kind.startsWith('turn')||kind==='test')silence()
+  const clip=voices.get(kind)||generated.get(choice||kind)||sounds[kind]
+  if(kind==='test')silence()
+  if(!clip)return
   if(pending.length>=3)pending.shift()
   pending.push({kind,clip})
   pump()
+ }
+ function signal(index,start=false){
+  const kind='turn'+index%(names.length/2)
+  const voice=voices.has(kind)||generated.has(kind)
+  get('line').textContent=(start?'Si parte! ':'Cambio portieri! ')+keepers(names,index)
+  silence()
+  if(start||!voice||!get('voiceOnly').checked)play(start?'test':'change')
+  if(voice)play(kind)
  }
  function announce(line,kind){
   get('line').textContent=line
@@ -233,35 +242,31 @@ export function stadium(dialog,roster,club,listen,valid,generate){
    const outro=ready&&generated.get('end')
    if(outro)generated.delete('end')
    finish()
-   if(ready){
-    const whistle=sounds.test
-    whistle.currentTime=0
+   if(outro){
     const release=()=>{
-     whistle.pause()
-     whistle.onended=null
-     if(outro){outro.pause();URL.revokeObjectURL(outro.src)}
+     outro.pause()
+     outro.onended=outro.onerror=null
+     URL.revokeObjectURL(outro.src)
      dialog.removeEventListener('close',release)
     }
     dialog.addEventListener('close',release)
-    whistle.onended=()=>{
-     if(!outro||!root.isConnected)return release()
-     outro.onended=outro.onerror=release
-     outro.play().catch(release)
-    }
-    whistle.play().catch(release)
+    outro.onended=outro.onerror=release
+    outro.play().catch(release)
    }
    return
   }
-  get('time').textContent=format(t.ms)
-  get('shift').textContent=(t.running?'Cambio tra '+format(turn-t.ms%turn):t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
+  const {elapsed,remaining,last}=matchTime(t.ms)
+  get('time').textContent=elapsed
+  get('shift').textContent=(t.running?(last?'Fine tra ':'Cambio tra ')+remaining:t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
   for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
    get(k).hidden=confirm||!visible
   }
+  for(const k of ['goal','assist','test','change'])get(k).disabled=t.running
   get('stop').hidden=get('cancel').hidden=!confirm
-  if(t.running&&round!==t.round){
+  if(t.running&&round<t.round){
    round=t.round
-   announce((round?'Cambio portieri! ':'Si parte! ')+keepers(names,round),'turn'+round%(names.length/2))
-  }else if(t.running&&t.round<9&&turn-t.ms%turn<=15000&&warning!==t.round){
+   signal(round,round===0)
+  }else if(t.running&&!last&&turn-t.ms%turn<=15000&&warning!==t.round){
    warning=t.round
    announce('Tra quindici secondi in porta. '+keepers(names,t.round+1))
   }
@@ -271,8 +276,8 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   }
   if(action==='goal')announce('Gol di '+names[index]+'! Che spettacolo!','goal')
   if(action==='assist')announce('Assist di '+names[index]+'. Un passaggio al bacio!','assist')
-  if(action==='change')announce('Cambio portieri! '+keepers(names,t.round+1),'turn'+((t.round+1)%(names.length/2)))
-  if(action==='test')announce('Prova audio','test')
+  if(action==='change'&&!t.running)signal(t.round+1)
+  if(action==='test'&&!t.running)announce('Prova audio','test')
  }
  root.onclick=async e=>{
   const k=e.target.closest('button')?.dataset.s

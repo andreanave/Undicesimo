@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.4 · un cambio per entrambe le squadre
+
+Il vecchio effetto conteneva più colpi ed era usato anche in mancanza di commenti. Ora avvio e cambio usano due estratti diversi, ciascuno con un solo colpo attenuato. Niente fischio automatico per assist, ultimi minuti e fine. Un solo annuncio con i due portieri. iPhone e Watch condividono il calcolo dei secondi residui. Verifiche con orologio simulato, consegne duplicate, pause e riconnessione. Da ascoltare sul campo.
+
 ## Versione 36.3 · altezza della pagina installata
 
 In modalità installata una pagina alta 793 px su una finestra di 852 px poteva lasciare una fascia vuota sotto la navigazione. Ora la griglia usa direttamente l’altezza misurata in pixel anche quando solo navigator.standalone segnala la modalità installata. Prova di regressione con dati fittizi, rotazione e due diverse altezze della barra di stato. Da confermare sul dispositivo fisico.
