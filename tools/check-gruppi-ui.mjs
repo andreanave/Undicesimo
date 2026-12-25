@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.1','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -143,6 +143,7 @@ try{
   assert.equal(gid,2)
   assert.equal(gara,'game')
   if(operazione==='stato'){
+   if(payload?.profile&&process.env.SOLO_MASTER&&state.unlinked)return {data:{player:null}}
    const remaining=ids.slice(voted?submitted:submitted+1)
    if(!voted)remaining.unshift('x0')
    const missing=phase==='open'&&showPending?{pending:remaining.filter(id=>ids.indexOf(id)<active),inactive:remaining.filter(id=>ids.indexOf(id)>=active)}:{}
@@ -195,6 +196,56 @@ try{
   assert.deepEqual(writes,[])
   assert.deepEqual(errors,[])
   console.log('OK bozza automatica privata senza salvataggio')
+ }else if(process.env.SOLO_MASTER){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  const original=structuredClone(state.data)
+  await page.setViewportSize({width:393,height:852})
+  await page.goto(path)
+  await page.locator('.field').waitFor()
+  assert.equal(await page.locator('.final-progress').count(),0)
+  assert.equal(await page.locator('[data-act=result]').count(),1)
+  await capture('master-prima',393)
+  await act('account')
+  await capture('master-menu',393)
+  const openSelf=()=>page.locator('dialog .master-self').click()
+  await openSelf()
+  await capture('master-profilo',393)
+  await act('customize x0')
+  await page.locator('[data-random]').click()
+  await page.getByText('Salva avatar',{exact:true}).click()
+  await page.locator('dialog[open]').waitFor({state:'hidden'})
+  assert.equal(writes.length,1)
+  assert.equal(writes[0].action,'save')
+  assert.equal(writes[0].payload.revision,state.revision)
+  const saved=writes[0].payload.data
+  assert.notDeepEqual(saved.players.x0.face,original.players.x0.face)
+  original.players.x0.face=saved.players.x0.face
+  assert.deepEqual(saved,original)
+  state.data=saved
+  state.revision++
+  await page.reload()
+  await act('account')
+  await openSelf()
+  await act('personal x0')
+  await page.fill('input[name=nickname]','Fulmine')
+  await page.getByText('Salva scheda',{exact:true}).click()
+  await page.locator('.player-intro').waitFor()
+  original.players.x0.nickname='Fulmine'
+  assert.deepEqual(writes[1].payload.data,original)
+  await act('close')
+  await act('profile x1')
+  await page.locator('.player-intro').waitFor()
+  assert.equal(await page.locator('[data-act="customize x1"],[data-act="personal x1"]').count(),0)
+  await act('close')
+  await act('account')
+  assert.equal(await page.locator('[data-act=stadio]').count(),1)
+  assert.deepEqual(errors,[])
+  state.unlinked=true
+  await page.reload()
+  await act('account')
+  assert.equal(await page.locator('.master-self').count(),0)
+  assert.equal(writes.length,2)
+  console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -256,7 +307,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36',reloads=0,checks=0
+  let remote='36.1',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -272,7 +323,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.1']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
