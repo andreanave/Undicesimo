@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## Bozza locale · ordinamento e riepilogo personale
+
+Giocatori e Classifica usano il rating esatto decrescente, poi il nome maglia in ordine alfabetico italiano. Il selettore di entrambe le pagine modifica la vista, senza cambiare i punti. La preferenza è locale al browser, al gruppo e all’account. In assenza di memoria persistente vale nella sessione.
+
+Alla prima apertura utile dopo la pubblicazione dell’ultimo esito personale definitivo la figurina mostra l’OVR intero e il confronto preciso. Le sei abilità confrontano le due finestre storiche prima e dopo la gara. La riduzione movimento mostra subito i numeri finali. La funzione di ripetizione nella scheda rimane disponibile.
+
 ## Versione 35 · riconoscimenti e squadre
 
 Durante la finestra settimanale ogni assegnatario di un premio riceve il distintivo della categoria anche in caso di condivisione. La selezione in evidenza determina la finitura oro, gli altri premi la finitura ghiaccio. Il viola mensile prevale sull’oro. Il valore arrotondato della figurina serve solo alla visualizzazione. La scheda mostra la precisione del rating usato nei calcoli.

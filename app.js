@@ -9,7 +9,7 @@ import {automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPai
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts} from './polso-core.mjs'
-import {surveyCategories,surveyPoints,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
+import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
@@ -316,8 +316,7 @@ function render(){
   ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
-  ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div><section>${list.sort((a,b)=>score(b)-score(a)).map((id,i)=>{
-   const r=stats(s.data,id)
+  ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div>${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
    return person(id,chip(id),'#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
@@ -651,7 +650,24 @@ function select(label,key,options,current){
 }
 const roleNames=['Difensori','Centrocampisti','Attaccanti','Da definire']
 const roleCodes=['DIF','CEN','ATT','OVR']
-let roleFilter='all',order='name'
+let roleFilter='all'
+const orders={rating:'Rating',name:'Nome',...(local?{mvp:'MVP'}:{wins:'Vittorie'}),goals:'Gol',assists:'Assist'}
+const orderKey=()=> 'undicesimo:ordine:'+JSON.stringify([s.club,s.uid||s.me||'master'])
+const orderMemory=new Map()
+function preferredOrder(){
+ const key=orderKey()
+ let value=orderMemory.get(key)
+ try{value??=localStorage.getItem(key)}catch{}
+ return Object.hasOwn(orders,value)?value:'rating'
+}
+function orderControl(){
+ return select('Ordina per','order',orders,preferredOrder())
+}
+function ordered(list,order=preferredOrder()){
+ const value=r=>r.totals[statIndex[order]]??r[order]??0
+ return list.map(id=>({id,r:stats(s.data,id)}))
+  .sort((a,b)=>value(b.r)-value(a.r)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
+}
 const statIndex={goals:0,assists:1}
 const shorts={mvp:'MVP',attack:'ATT',defence:'DIF',keeper:'POR',playmaker:'REG'}
 let ribbons=new Map(),readyForNews=false
@@ -688,24 +704,45 @@ function progression(data,id,key,again){
  const team=record.white?'Bianchi':'Neri'
  const verdict=record.result>0?'Vittoria':record.result<0?'Sconfitta':'Pareggio'
  const awards=record.awards.map(role=>`<span>${icon('medal',16)}${surveyCategories[role]}</span>`).join('')
+ const prizes=awardBonus(g,id)
+ const actions=Math.round((record.bonus-prizes)*100)/100
+ const exact=n=>n.toLocaleString('it-IT',{minimumFractionDigits:2})
  open(again?'Prova · Crescita':'La tua partita',`
   <div class="progression">
    <div class="growth-head"><b>${esc(shirtName(P[id]))}</b><span>${date(g)}</span></div>
    <div class="growth-art ${tone(delta)}">
-    ${avatar(P[id],true)}
-    <div><small>OVR · DA ${old.toLocaleString('it-IT')}</small>
-    <strong class="${Number.isInteger(rating)?'':'decimal'}">${rating.toLocaleString('it-IT')}</strong>
-    <b>${delta?deltaText(delta):'Invariato'}</b></div>
+    <div class="growth-card">${sticker(id,{...stats(data,id),rating})}</div>
+    <div class="growth-total"><small>OVR PRIMA</small><span>${exact(old)}</span>
+     <small>OVR ORA</small><strong>${exact(rating)}</strong>
+     <b>${delta?deltaText(delta):'Invariato'}</b></div>
    </div>
    <div class="growth-score"><b>${verdict} · ${team}</b><span>${scoreline?'Bianchi '+scoreline+' Neri':''}</span></div>
    ${awards?'<div class="growth-awards">'+awards+'</div>':''}
    <div class="growth-axes">${axes.map(a=>`<div class="${tone(a.delta)}">
-    <span>${a.label}</span><b>${a.value}</b><strong aria-label="Variazione ${pointsLabel(a.delta)}">${deltaText(a.delta)}</strong>
+    <span>${a.label}</span><b>${a.delta?`<em>${a.before} → </em>`:""}${a.value}</b><strong aria-label="Variazione ${pointsLabel(a.delta)}">${deltaText(a.delta)}</strong>
     <i style="--before:${a.before}%;--after:${a.value}%"></i>
    </div>`).join('')}</div>
-   <p class="hint">Risultato ${pointsLabel(record.result)} pt${record.bonus?' · Bonus +'+record.bonus.toLocaleString('it-IT')+' pt':''}${record.complete?' · '+record.row[0]+' gol · '+record.row[1]+' assist':''}</p>
+   <div class="growth-points">
+    <span>Risultato<b>${pointsLabel(record.result)} pt</b></span>
+    ${record.complete?`<span>${record.row[0]} gol · ${record.row[1]} assist<b>${pointsLabel(actions)} pt</b></span>`:''}
+    ${record.awards.length?`<span>Premi<b>${pointsLabel(prizes)} pt</b></span>`:''}
+   </div>
    ${again?'<button class="primary wide prev" type="button">Torna alla prova</button>':btn('close','Continua','primary wide')}
   </div>`)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const numbers=[...dialog.querySelectorAll('.growth-axes b')]
+  const overall=dialog.querySelector('.growth-card .overall b')
+  const start=performance.now()
+  function evolve(now){
+   if(!overall.isConnected||!dialog.open)return
+   const t=Math.min(1,Math.max(0,(now-start-180)/720))
+   const step=(a,b)=>Math.round(a+(b-a)*(1-(1-t)**3))
+   overall.textContent=step(old,rating)
+   axes.forEach((a,i)=>{if(a.delta)numbers[i].lastChild.textContent=step(a.before,a.value)})
+   if(t<1)requestAnimationFrame(evolve)
+  }
+  evolve(start)
+ }
  if(again)dialog.querySelector('.prev').onclick=again
 }
 function showNews(){
@@ -740,14 +777,12 @@ function sticker(id,r,metric='name'){
  </span>`
 }
 function album(list){
- const entries=list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter)
-  .map(id=>({id,r:stats(s.data,id)}))
- const value=r=>r.totals[statIndex[order]]??r[order]??0
- entries.sort((a,b)=>value(b.r)-value(a.r)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
+ const order=preferredOrder()
+ const entries=ordered(list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter),order)
  return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
  <div class="album-tools">
  ${select('Ruolo preferito','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
- ${select('Ordina per','order',{name:'Nome',rating:'Rating',...(local?{mvp:'MVP'}:{wins:'Vittorie'}),goals:'Gol',assists:'Assist'},order)}
+ ${orderControl()}
  </div>
  <div class="roster">${entries.map(({id,r})=>btn('profile '+id,sticker(id,r,order),'sticker')).join('')}</div>
  ${!entries.length?`<p>${list.length?'Nessun giocatore in questo ruolo.':'Aggiungi il primo giocatore per iniziare la raccolta.'}</p>`:''}`
@@ -755,7 +790,11 @@ function album(list){
 main.addEventListener('change',e=>{
  const field=e.target.name
  if(field==='filterRole')roleFilter=e.target.value
- else if(field==='order')order=e.target.value
+ else if(field==='order'&&Object.hasOwn(orders,e.target.value)){
+  const key=orderKey()
+  orderMemory.set(key,e.target.value)
+  try{localStorage.setItem(key,e.target.value)}catch{}
+ }
  else return
  render()
  main.querySelector(`[name="${field}"]`).focus({preventScroll:true})

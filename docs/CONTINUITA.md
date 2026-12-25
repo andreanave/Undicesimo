@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Bozza locale · evoluzione e preferenze
+
+Con `SOLO_COCCARDE=1 node tools/check-gruppi-ui.mjs` controllare l’evoluzione, il calo, il ritorno alla scheda, l’ordinamento condiviso tra le viste e la persistenza dopo ricarica. Nessuna migrazione. Prima della futura pubblicazione aggiornare le versioni delle risorse e verificare la PWA.
+
 ## Versione 35 · album e bozza del master
 
 Nessuna migrazione o novità pubblica. Verificare con squadre fittizie che il master a capienza raggiunta possa rivedere la bozza, che il giocatore non la veda e che la chiusura senza conferma non salvi. Provare anche un premiato fuori evidenza e un OVR frazionario. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile per volta tra `SOLO_BOZZA=1`, `SOLO_COCCARDE=1` e `SOLO_VERSIONE=1`. Ripetere con `WEBKIT=1` e controllare la PWA su dispositivo. Per tornare indietro ripubblicare il codice precedente con versione e riferimenti alle risorse incrementati.
