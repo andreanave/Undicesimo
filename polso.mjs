@@ -9,23 +9,129 @@ let roster,events=[],storageKey,canStore=true,timer
 const session=/^#stadio\/([a-f0-9]{48})\/(.+)$/.exec(location.hash)
 const demo=!location.hash||session?.[2]==='prova'
 let sequence=0,queue=Promise.resolve()
+let socket,joined=false,retry,remote,waiting,note='',noticeUntil=0,ref=0
+const topic=session?'stadio-'+session[1]:''
+const fmt=n=>[Math.floor(n/60000),Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+function notice(text){
+ note=text
+ noticeUntil=Date.now()+3200
+ paint()
+}
+function paint(){
+ const el=board.querySelector('.timer')
+ if(!el)return
+ const now=Date.now()
+ const fresh=remote&&(remote.ended||now-remote.at<18000)
+ let text='In attesa di iPhone'
+ if(fresh){
+  const ms=Math.min(3600000,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
+  const remaining=ms>=3240000?'Fine '+fmt(3600000-ms):'Cambio '+fmt(360000-ms%360000)
+  text=remote.ended?'Fine · '+fmt(ms):remote.running?fmt(ms)+' · '+remaining:remote.ms?'Pausa · '+fmt(ms):'Pronto · 00:00'
+ }
+ if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
+ el.textContent=text+(waiting?' · Invio…':noticeUntil>now?' · '+note:'')
+}
+function onTimer(t){
+ if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>3600000||
+    typeof t.running!=='boolean'||typeof t.ended!=='boolean'||Math.abs(Date.now()-t.at)>15000)return
+ if(!remote||t.at>=remote.at)remote=t
+ if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}
+ paint()
+}
+// Protocollo Phoenix v1 di Realtime. Solo messaggi della sessione corrente.
+function frame(event,payload,channel='realtime:'+topic){
+ socket.send(JSON.stringify({topic:channel,event,payload,ref:String(++ref)}))
+}
+function closeSocket(){
+ clearTimeout(retry)
+ const old=socket
+ socket=null
+ joined=false
+ old?.close()
+}
+async function connect(){
+ if(!session||document.hidden||socket||remote?.ended)return
+ try{
+  const {supabaseConfig:c}=await import('./config.js?v=10')
+  if(socket||document.hidden)return
+  const ws=socket=new WebSocket(c.url.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(c.key)+'&vsn=1.0.0')
+  let join
+  ws.onopen=()=>{
+   if(ws!==socket)return
+   join=String(ref+1)
+   frame('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},postgres_changes:[],private:false}})
+  }
+  ws.onmessage=e=>{
+   if(ws!==socket)return
+   let msg
+   try{msg=JSON.parse(e.data)}catch{return}
+   if(msg.topic!=='realtime:'+topic)return
+   if(msg.event==='phx_reply'&&msg.ref===join){
+    if(msg.payload?.status!=='ok')return ws.close()
+    joined=true
+    send('sync')
+   }
+   if(msg.event==='broadcast'&&msg.payload?.event==='timer')onTimer(msg.payload.payload)
+   if(['phx_error','phx_close'].includes(msg.event))ws.close()
+  }
+  ws.onclose=()=>{
+   if(ws!==socket)return
+   closeSocket()
+   retry=setTimeout(connect,3000)
+  }
+ }catch{retry=setTimeout(connect,5000)}
+}
 function send(action,index){
  if(!session)return
  const payload={action,index,score:currentScore(),at:Date.now(),seq:++sequence}
+ const id=payload.at+'-'+payload.seq
+ if(action!=='sync'){
+  if(waiting?.action===action&&index===undefined&&Date.now()-waiting.at<2000)return
+  waiting={id,action,at:payload.at}
+ }
+ const message={topic,event:'campo',payload}
+ if(joined&&socket?.readyState===1){
+  try{
+   frame('broadcast',{type:'broadcast',event:'campo',payload})
+   // La connessione può sembrare aperta al risveglio. Ritenta una sola
+   // volta con lo stesso identificativo, senza ripetere suoni o conteggi.
+   if(['start','pause','resume','stop'].includes(action))setTimeout(()=>{
+    if(waiting?.id===id&&Date.now()-payload.at<5000)post(message,id)
+   },1800)
+   return
+  }catch{closeSocket();connect()}
+ }
+ post(message,id)
+}
+function post(message,id){
+ // Il segnapunti continua a funzionare anche durante la riconnessione.
  queue=queue.then(async()=>{
+  if(Date.now()-message.payload.at>12000)throw Error()
   const {supabaseConfig:c}=await import('./config.js?v=10')
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),4500)
   try{
    const r=await fetch(c.url+'/realtime/v1/api/broadcast',{method:'POST',signal:ctrl.signal,
     headers:{apikey:c.key,'Content-Type':'application/json'},
-    body:JSON.stringify({messages:[{topic:'stadio-'+session[1],event:'campo',payload}]})})
+    body:JSON.stringify({messages:[message]})})
    if(!r.ok)throw Error()
   }finally{clearTimeout(timeout)}
  }).catch(()=>{
-  const note=document.createElement('p')
-  note.textContent='Audio offline · Guarda il telefono'
-  board.prepend(note)
+  if(waiting?.id===id)waiting=null
+  notice('Audio offline')
  })
+}
+if(session){
+ const wake=()=>{closeSocket();connect()}
+ document.addEventListener('visibilitychange',wake)
+ window.addEventListener('pagehide',closeSocket)
+ window.addEventListener('pageshow',wake)
+ window.addEventListener('online',wake)
+ setInterval(paint,500)
+ setInterval(()=>{
+  if(document.hidden||remote?.ended)return
+  if(!joined||!remote||Date.now()-remote.at>18000)wake()
+  else frame('heartbeat',{},'phoenix')
+ },12000)
 }
 const labels=['Gol','Assist']
 const side=i=>i<roster.names.length/2?'Bianchi':'Neri'
@@ -37,6 +143,13 @@ const back=(key='back')=>button(key,'← Indietro<span class="return-note">La X 
 function show(html){
  clearTimeout(timer)
  board.innerHTML=html
+ if(session){
+  const header=board.querySelector('.header')
+  if(header||board.querySelector('[data-key="audio-test"]')){
+   (header||board).insertAdjacentHTML(header?'beforeend':'afterbegin','<div class="timer"></div>')
+   paint()
+  }
+ }
  window.scrollTo(0,0)
 }
 function persist(next){
@@ -120,7 +233,7 @@ board.onclick=e=>{
  const k=b.dataset.key
  if(session&&k==='stadium')return show(['test','start','pause','resume','end'].map((a,i)=>button('audio-'+a,['Prova audio','Inizia','Pausa','Riprendi','Termina…'][i])).join('')+back())
  if(session&&k==='audio-end')return show(button('audio-stop','Ferma lo stadio','cancel')+back())
- if(session&&k.startsWith('audio-')){send(k.slice(6));return list('Controlla iPhone')}
+ if(session&&k.startsWith('audio-')){send(k.slice(6));return list()}
  if(k==='reload')return location.reload()
  if(/^p\d+$/.test(k))return select(Number(k.slice(1)))
  if(/^e\d+$/.test(k)){

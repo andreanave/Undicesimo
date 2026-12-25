@@ -1,5 +1,17 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36 · rilascio delle due bozze e timer
+
+Eseguire i comandi della versione 35, anche con SOLO_STADIO=1, e node tools/check-stadio-link.mjs in Chromium e WebKit. Ripetere node tools/check-identita.mjs e CHROMIUM=/usr/bin/chromium python tools/check-polso.py. Il test di collegamento simula messaggi duplicati e salti di tempo con dati fittizi. Verificare su Pages entrambi gli ingressi, moduli e segnapunti. Ripetere le prove reali della guida Apple Watch. Nessuna migrazione. Per ripristinare, ripubblicare le risorse della 35 incrementando i riferimenti di versione anche sul Watch e riaprire la sessione.
+
+## Bozza locale · accessori sul giocatore
+
+Provare Accessori con un ciuffo alto, corona e occhiali, poi cambiare forma del viso e ripristinare. Controllare anche la fascia sulla manica. Nessuna migrazione. Prima del rilascio aggiornare i riferimenti di art.js. La dimostrazione privata resta fuori dalla repository.
+
+## Bozza locale · evoluzione e preferenze
+
+Con `SOLO_COCCARDE=1 node tools/check-gruppi-ui.mjs` controllare l’evoluzione, il calo, il ritorno alla scheda, l’ordinamento condiviso tra le viste e la persistenza dopo ricarica. Nessuna migrazione. Prima della futura pubblicazione aggiornare le versioni delle risorse e verificare la PWA.
+
 ## Versione 35 · album e bozza del master
 
 Nessuna migrazione o novità pubblica. Verificare con squadre fittizie che il master a capienza raggiunta possa rivedere la bozza, che il giocatore non la veda e che la chiusura senza conferma non salvi. Provare anche un premiato fuori evidenza e un OVR frazionario. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile per volta tra `SOLO_BOZZA=1`, `SOLO_COCCARDE=1` e `SOLO_VERSIONE=1`. Ripetere con `WEBKIT=1` e controllare la PWA su dispositivo. Per tornare indietro ripubblicare il codice precedente con versione e riferimenti alle risorse incrementati.

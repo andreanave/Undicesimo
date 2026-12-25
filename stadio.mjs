@@ -40,7 +40,7 @@ export function stadium(dialog,roster,club,listen,valid,generate){
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=33',location.href)
+ const url=new URL('polso.html?v=36',location.href)
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -219,10 +219,16 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   removeGenerated()
   root.textContent='Sessione terminata. '+(score?'Ultimo punteggio dal Watch · '+score+'. ':'')+'Per ripartire riapri Modalità Stadio.'
  }
- function update(action='',index=0){
+ let lastUpdate=0
+ function publish(t,ack){
+  lastUpdate=Date.now()
+  disconnect?.publish?.({at:lastUpdate,ms:t.ms,running:t.running,ended:t.ended,ack})
+ }
+ function update(action='',index=0,ack){
   if(disposed)return
   if(!root.isConnected||!dialog.open||!valid()||Date.now()>=deadline)return finish()
   const t=tick(action)
+  if(action||t.ended||Date.now()-lastUpdate>=8000)publish(t,ack)
   if(t.ended){
    const outro=ready&&generated.get('end')
    if(outro)generated.delete('end')
@@ -257,7 +263,7 @@ export function stadium(dialog,roster,club,listen,valid,generate){
    announce((round?'Cambio portieri! ':'Si parte! ')+keepers(names,round),'turn'+round%(names.length/2))
   }else if(t.running&&t.round<9&&turn-t.ms%turn<=15000&&warning!==t.round){
    warning=t.round
-   announce('Tra quindici secondi in porta. '+keepers(names,t.round+1),'test')
+   announce('Tra quindici secondi in porta. '+keepers(names,t.round+1))
   }
   if(t.running&&!finalMinutes&&t.ms>=duration-300000){
    finalMinutes=true
@@ -301,20 +307,27 @@ export function stadium(dialog,roster,club,listen,valid,generate){
   update(k)
  }
  const seen=new Set()
+ let lastControl=0
  disconnect=listen('stadio-'+key,p=>{
   if(disposed||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
   const id=p.at+'-'+p.seq
-  if(seen.has(id)||!['test','pause','resume','start','stop','goal','assist','sync'].includes(p.action))return
+  if(seen.has(id)){publish(tick(''),id);return}
+  if(!['test','pause','resume','start','stop','goal','assist','sync'].includes(p.action))return
   if(['goal','assist'].includes(p.action)&&(!Number.isInteger(p.index)||!names[p.index]))return
+  if(['start','pause','resume','stop'].includes(p.action)){
+   if(p.at<lastControl)return
+   lastControl=p.at
+  }
   if(p.at>=lastAt&&Array.isArray(p.score)&&p.score.length===2&&p.score.every(n=>Number.isInteger(n)&&n>=0&&n<=792)){
    lastAt=p.at
    score='Bianchi '+p.score.join(' – ')+' Neri'
   }
   seen.add(id)
   get('network').textContent='Watch · Comando ricevuto'
-  update(p.action,p.index)
+  update(p.action,p.index,id)
  },ok=>{
   if(disposed)return
+  lastUpdate=0
   get('network').textContent=ok?'Canale pronto · Prova il collegamento':'Canale offline · Usa i comandi locali'
   get('copy').disabled=!ok
  })

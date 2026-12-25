@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:35','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -256,7 +256,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='35',reloads=0,checks=0
+  let remote='36',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -272,7 +272,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['35']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -288,7 +288,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='36'
+  remote='37'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -296,7 +296,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v36').waitFor()
+  await page.getByText('App ricaricata · v37').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
@@ -309,7 +309,7 @@ try{
  const names=['Brio','Dado','Milo','Riga','Zeta','Otto','Lupo','Remo','Tino','Vito']
  ids.forEach((id,i)=>Object.assign(players[id],{name:names[i],face:i?{cut:i*3,hair:i%4,beard:i%3}:players[id].face}))
  const awards={'mvp-a':'x0','defence-a':'x1','attack-a':'x0','keeper-b':'x5','playmaker-b':'x6'}
- const after={...game,done:true,scoring:6,score:[3,1],outcome:1,awardRule:'majority-sum',surveyEnabled:true,
+ const after={...game,pointsRule:'shared-31',done:true,scoring:6,score:[3,1],outcome:1,awardRule:'majority-sum',surveyEnabled:true,
   poll:{phase:'applied',awards},spotlight:awards,resultsAt:'2030-01-02T21:15:00Z',
   stats:Object.fromEntries(ids.map((id,i)=>[id,[i===0?2:i===1||i===6?1:0,i===0?1:0,0,0]]))}
  const past={...after,date:'2029-12-26',resultsAt:'2029-12-26T21:15:00Z',spotlight:{'mvp-a':'x0'},poll:{phase:'skipped',awards:{'mvp-a':'x0'}}}
@@ -320,19 +320,27 @@ try{
   await page.goto(path)
   await page.locator('.progression').waitFor()
   await page.waitForTimeout(1050)
-  assert.equal(await page.locator('.growth-art strong').textContent(),'52,75')
+  assert.equal(await page.locator('.growth-art strong').textContent(),'53,50')
   assert.equal(await page.locator('.growth-axes>div').count(),6)
   assert.ok(await page.locator('.growth-axes i').first().evaluate(el=>el.clientWidth>90))
+  assert.equal(await page.locator('.growth-card .overall b').textContent(),'54')
+  assert.match(await page.locator('.growth-axes').innerText(),/→/)
   await capture('crescita',width)
   await act('close')
   await act('page 1')
   await page.locator('.seal.weekly').first().waitFor()
-  assert.equal(await page.locator('.roster [data-act="profile x0"] .overall b').textContent(),'53')
-  assert.equal(await page.locator('.seal.monthly').count(),1)
+  assert.equal(await page.locator('.roster [data-act="profile x0"] .overall b').textContent(),'54')
+  assert.equal(await page.locator('.roster .seal.monthly').count(),1)
   await capture('coccarde',width)
+  assert.equal(await page.locator('[name=order]').inputValue(),'rating')
+  await page.selectOption('[name=order]','name')
+  await act('page 3')
+  assert.equal(await page.locator('[name=order]').inputValue(),'name')
+  await page.selectOption('[name=order]','goals')
+  await act('page 1')
   await act('profile x0')
   await page.locator('.distinctions').waitFor()
-  assert.match(await page.locator('.ovr-detail').innerText(),/52,75/)
+  assert.match(await page.locator('.ovr-detail').innerText(),/53,50/)
   assert.equal(await page.locator('.distinctions>div').count(),3)
   await capture('riconoscimenti',width)
   await act('growth')
@@ -340,6 +348,7 @@ try{
   await act('close')
   await page.reload()
   await page.locator('.roster').waitFor()
+  assert.equal(await page.locator('[name=order]').inputValue(),'goals')
   assert.equal(await page.locator('dialog[open]').count(),0)
   await page.evaluate(()=>localStorage.clear())
  }

@@ -424,7 +424,12 @@ export function listenStadium(topic,receive,status){
  if(!state.admin||!db?.channel)return
  const channel=db.channel(topic).on('broadcast',{event:'campo'},({payload})=>receive(payload))
  channel.subscribe(value=>status(value==='SUBSCRIBED'))
- return ()=>db.removeChannel(channel)
+ let last
+ const close=()=>{Promise.resolve(last).finally(()=>db.removeChannel(channel))}
+ close.publish=payload=>{
+  last=channel.send({type:'broadcast',event:'timer',payload}).catch(()=>{})
+ }
+ return close
 }
 
 export async function stadiumClip(event,pair,variant=0){

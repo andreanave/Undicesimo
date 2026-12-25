@@ -15,7 +15,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:35','1'))
+ await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36','1'))
  let logged=false
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
@@ -81,6 +81,11 @@ try{
    assert.equal(await page.locator('nav button.on').getAttribute('data-act'),'page '+i)
    await checkLayout(name,width)
    if(name==='giocatori'){
+    await page.locator('[data-act="album rosa"]').click()
+    await page.locator('.roster .club-tile').first().click()
+    await checkLayout('ritratto',width)
+    await page.keyboard.press('Escape')
+    await page.locator('[data-act="album carte"]').click()
     await page.locator('.sticker').first().click()
     await page.locator('dialog .featured').waitFor()
     await checkLayout('scheda',width)

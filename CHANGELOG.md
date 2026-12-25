@@ -1,5 +1,19 @@
 # Registro del progetto
 
+## Versione 36 · gruppo e controlli da polso
+
+Panoramica con maglie, ritratti e vista Figurine, classifica personale, evoluzione e accessori delle due bozze precedenti. Nessun annuncio in app. Due segnali ravvicinati potevano sembrare un doppio cambio. Preavviso visivo a 15 secondi e un solo annuncio o fischio al cambio. Il Watch mostra tempo, conto alla rovescia e ricezione sul telefono. Riconnessione al risveglio e secondo tentativo per i comandi del timer.
+
+Verificati 102 test Node, interfaccia e collegamento simulato in Chromium e WebKit, segnapunti e identità in Chromium. Scambio di prova su canale isolato. Restano da verificare latenza, audio e sospensione su dispositivi fisici. Nessuna migrazione.
+
+## Bozza locale · accessori sul giocatore
+
+L’editor mostra le alternative sulla persona selezionata. Copricapi, occhiali, fascia e collane sono stati ridisegnati per ridurre le sovrapposizioni con capelli, occhi e divisa. Verifiche Node e interfaccia locale. Restano da controllare le combinazioni su iPhone.
+
+## In lavorazione · evoluzione della figurina
+
+L’album si apriva per nome e non ricordava le preferenze. Ora parte dal rating come la classifica e condivide con essa la scelta personale sul dispositivo. Nel riepilogo individuale la figurina e le abilità passano dai valori precedenti a quelli dopo la gara. Il dettaglio separa risultato, azioni e premi. Invariati punti e dati di gruppo. Verifiche con dati fittizi e test Node, resta la prova su iPhone.
+
 ## Versione 35 · figurine e proposte private
 
 Le sole menzioni in evidenza lasciavano senza coccarda parte dei premiati. L’album ora mostra tutti i premi settimanali, inclusi quelli condivisi. Cornici diverse distinguono i riconoscimenti. OVR intero in griglia, barra precisa nella scheda. A rosa completa il master vede direttamente la proposta calcolata sui dati del gruppo, con uno storico pesato con prudenza.
