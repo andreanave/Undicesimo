@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.5 · registro delle azioni e audio
+
+Il registro del Watch ora aggiorna una bozza del master sul dispositivo della sessione, inclusi minuti disponibili e annullamenti. QR ancora disponibile per i conteggi. Due coppie di fischietti CC0 in sostituzione dei suoni attenuati, tre volumi separati e commenti contestuali tramite voce italiana locale. Verifiche con dati fittizi, collegamento simulato e prove di regressione. Restano da verificare la resa della cassa e la sospensione del Watch su dispositivi fisici.
+
 ## Versione 36.4 · un cambio per entrambe le squadre
 
 Il vecchio effetto conteneva più colpi ed era usato anche in mancanza di commenti. Ora avvio e cambio usano due estratti diversi, ciascuno con un solo colpo attenuato. Niente fischio automatico per assist, ultimi minuti e fine. Un solo annuncio con i due portieri. iPhone e Watch condividono il calcolo dei secondi residui. Verifiche con orologio simulato, consegne duplicate, pause e riconnessione. Da ascoltare sul campo.

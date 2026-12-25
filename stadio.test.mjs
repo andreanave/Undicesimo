@@ -50,3 +50,18 @@ test('Stesso minuto di gioco e conto alla rovescia sul telefono e sul polso',()=
  }
  assert.equal(matchTime(duration).remaining,'00:00')
 })
+
+import {goalContext,checkLog,minuteLabel} from './polso-core.mjs'
+test('Registro del Watch e telecronaca su dati fittizi',()=>{
+ const names=['A','B','C','D']
+ const log={tag:'x',events:[0,3,4],times:[0,null,65],rev:1}
+ assert.deepEqual(checkLog(log,'x',4),[[1,0],[0,1],[1,0],[0,0]])
+ for(const bad of [{tag:'y'},{events:[1,-1,3]},{times:[]},{times:[0,null,3601]},{rev:0}])
+  assert.throws(()=>checkLog({...log,...bad},'x',4))
+ assert.deepEqual([0,59,60,3600,null].map(minuteLabel),['1′','1′','2′','60′','—'])
+ assert.match(goalContext(log.events,names),/Pareggio dei Neri/)
+ assert.match(goalContext([0,4,0],names),/Sorpasso.*Doppietta/)
+ assert.match(goalContext([0,4,6],names),/Rimonta/)
+ assert.match(goalContext([0,2,0,0],names),/Tripletta/)
+ assert.equal(goalContext([0,3],names),'')
+})

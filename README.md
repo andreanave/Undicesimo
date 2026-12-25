@@ -2,13 +2,17 @@
 
 ## Prova facoltativa · Telecronaca
 
+In **Fischietto e volumi** scegli Campo o Palestra. Prova a volume moderato. Le tre regolazioni agiscono su fischi, esultanza e voci. Il volume generale dipende dalla cassa e dal sistema. Le preferenze restano sul dispositivo.
+
+Registrazioni di fischietti da Freesound, tutte [CC0](https://creativecommons.org/publicdomain/zero/1.0/), ritagliate, filtrate e adattate di livello. La coppia Campo usa [metal whistle.wav di strongbot](https://freesound.org/people/strongbot/sounds/568995/). Per Palestra l’avvio usa [SpliceSound](https://freesound.org/people/SpliceSound/sounds/218318/) e il cambio [Rosa-Orenes256](https://freesound.org/people/Rosa-Orenes256/sounds/538422/).
+
 In Modalità Stadio scegli **Prepara gol e assist** per la prova breve o **Prepara telecronaca completa** per tutte le varianti e il finale. Avvia la preparazione con anticipo, poi attiva l’audio. Le frasi disponibili durano fino alla chiusura del pannello.
 
 Nella versione 33 il master può preparare da Stadio due frasi generiche e, separatamente, gli annunci con i nomi dei portieri. Richiede la funzione voci-stadio e una chiave Fish Audio configurata sul server. [Procedura di prova e ripristino](docs/CONTINUITA.md).
 
 ## Modalità Stadio · prova master
 
-Prima di confermare le squadre apri **Ordine portieri** e scambia i turni. In **Master → Modalità Stadio** collega una cassa Bluetooth all’iPhone, attiva l’audio e copia il link privato di questa sessione sul Watch. Il link fisso resta indipendente. Dal Watch usa **Stadio → Prova audio** e poi **Inizia**. Tieni l’app in primo piano e riduci la luminosità. I suoni richiedono rete e audio consentito. Il timer si ferma dopo 60 minuti giocati. Chiudendo la finestra termina la sessione. A fine gara importa il QR come prima.
+Prima di confermare le squadre apri **Ordine portieri** e scambia i turni. In **Master → Modalità Stadio** collega una cassa Bluetooth all’iPhone, attiva l’audio e copia il link privato di questa sessione sul Watch. Il link fisso resta indipendente. Dal Watch usa **Stadio → Prova audio** e poi **Inizia**. Tieni l’app in primo piano e riduci la luminosità. I suoni richiedono rete e audio consentito. Il timer si ferma dopo 60 minuti giocati. Chiudendo la finestra termina la sessione. Il link della sessione aggiorna la bozza sul telefono. A fine gara controlla il referto. Usa il QR come riserva.
 
 Web app statica in italiano per un gruppo di calcetto. Nessuna compilazione richiesta. La rosa iniziale e le squadre sono pubbliche. Il gruppo accede con nome utente e password. Supabase conserva le modifiche condivise.
 

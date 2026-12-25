@@ -1,4 +1,4 @@
-import {stadium} from './stadio.mjs?v=36.4'
+import {stadium} from './stadio.mjs?v=36.5'
 import {listenStadium,stadiumClip} from './store.js?v=36.1'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
@@ -8,7 +8,7 @@ import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredR
 import {automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=35'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
-import {teamCode,rosterLink,readCounts} from './polso-core.mjs?v=36.4'
+import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.5'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
@@ -445,6 +445,7 @@ function dashboard(){
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
  <div class="grid ${view}"><section>
+ ${m.done&&s.admin?watchDraft()?.html??'':''}
  ${m.done?results():`<div class="line">${title('people','Presenze')}<strong class="count">${count}<span> / ${m.size}</span></strong></div>
  <div class="meter">${Array.from({length:m.size},(_,i)=>`<i class="${i<count?'filled':''}"></i>`).join('')}</div>
  <div class="line callup"><span>${attendanceLabel(count,m.size)}</span>
@@ -1381,6 +1382,37 @@ function outcomeForm(side){
   showSummary(matchSummary(preview,P,true)).catch(fail)
  }
 }
+// Bozza privata su questo dispositivo. Il salvataggio ufficiale resta nel referto.
+function watchBook(){
+ if(!s.admin||!s.uid||!s.club||!m?.a?.length||!m.b?.length)return null
+ const tag=teamCode(mid,m),size=m.a.length+m.b.length
+ const key='undicesimo:cronaca:'+JSON.stringify([s.uid,s.club,mid,tag])
+ const read=()=>{
+  const log=JSON.parse(localStorage.getItem(key)||'null')
+  if(log)checkLog(log,tag,size)
+  return log
+ }
+ return {read,save(log){
+  checkLog(log,tag,size)
+  const previous=read()
+  if(previous?.rev>log.rev||previous?.rev===log.rev&&JSON.stringify(log)!==JSON.stringify(previous))throw Error('Registro precedente')
+  if(previous?.rev!==log.rev)localStorage.setItem(key,JSON.stringify(log))
+ }}
+}
+function watchDraft(){
+ try{
+  const log=watchBook()?.read()
+  if(!log?.events.length)return null
+  const players=[...m.a,...m.b]
+  const totals=checkLog(log,log.tag,players.length)
+  const rows=Object.fromEntries(players.map((pid,i)=>[pid,[...totals[i],0,0]]))
+  const list=log.events.map((n,i)=>{
+   const j=Math.floor(n/2)
+   return `<li>${minuteLabel(log.times[i])} · ${n%2?'Assist':'Gol'} · ${name(players[j])} · ${j<m.a.length?'Bianchi':'Neri'}</li>`
+  }).join('')
+  return {rows,html:`<details class="quick"><summary>Registro Watch · ${log.events.length} azioni</summary><p class="hint">Su questo telefono. Il trattino indica un tempo sconosciuto. Le correzioni del referto non cambiano il registro.</p><ol>${list}</ol></details>`}
+ }catch{return null}
+}
 function result(draft){
  if(!s.admin||!m?.a?.length||(m.done&&(local||!directReport(m))))throw Error('Referto non disponibile.')
  if(!m.done&&changedAttendance())throw Error('Controlla le presenze prima di registrare il risultato.')
@@ -1388,7 +1420,8 @@ function result(draft){
  const teams=[match.a,match.b]
  const draftKey='undicesimo-referto:'+key+':'+JSON.stringify(teams)
  const previous=local?JSON.parse(localStorage.getItem(draftKey)):null
- const rows=draft??(match.done&&match.stats?structuredClone(match.stats):previous?.rows)??Object.fromEntries(participants.map(id=>[id,[0,0,0,0]]))
+ const book=watchDraft()
+ const rows=draft??(!match.done?book?.rows:null)??(match.done&&match.stats?structuredClone(match.stats):previous?.rows)??Object.fromEntries(participants.map(id=>[id,[0,0,0,0]]))
  const counter=(id,j)=>`<div class="counter">
   <button type="button" aria-label="Togli ${fields[j]} a ${name(id)}" data-step="-1">−</button>
   <input type="number" inputmode="numeric" name="${id}-${j}" aria-label="${fields[j]} di ${name(id)}" min="0" max="99" required value="${rows[id][j]??''}">
@@ -1399,6 +1432,7 @@ function result(draft){
  const assistOn=participants.some(id=>rows[id][1])
  open(match.done?'Correggi referto':'Referto',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
  <div class="live" aria-live="polite"></div>
+ ${book?(!draft&&!match.done?'<p class="hint">Bozza dal Watch · Verifica i conteggi prima di confermare.</p>':'')+book.html:''}
  ${local?'':`<p class="hint">${reportHint(match)} ${match.scoring===4?'':'Se non conosci il risultato esatto, usa Solo esito.'}</p>`}
  ${local?'':'<button type="button" class="wide draft-image">'+icon('picture')+'Condividi bozza</button>'}
  <details class="quick notes"><summary>Importa appunti o Comandi Rapidi</summary>
@@ -2532,14 +2566,14 @@ async function run(action,id){
  case 'watch':return watchSetup()
  case 'stadio':{
   if(!s.admin)return
-  const club=s.club
+  const club=s.club,owner=s.uid
   const live=()=>s.admin&&s.club===club&&m?.a?.length&&m.official&&!m.done&&mid===s.data.active&&!changedAttendance()?rosterLink(mid,m,P):null
   const roster=live()
   open('Modalità Stadio','<section class="stadium"></section>')
-  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.club===club&&live()===roster,stadiumClip)
+  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&live()===roster,stadiumClip,roster?watchBook():null)
  }
  case 'watch-link':return watchManager()
- case 'result':return local?result():outcomeForm()
+ case 'result':return local||(!m.done&&watchDraft())?result():outcomeForm()
  case 'detailed':return result()
  case 'live-vote':return liveVote()
  case 'receipt':return showReceipt()

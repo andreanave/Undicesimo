@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## Versione 36.5 · registro delle azioni e audio
+
+Il Watch conserva i codici azione (doppio dell’indice in rosa, più uno per assist) e in parallelo i secondi di gioco al tocco. Con stato in esecuzione ricevuto da meno di 18 secondi, proiettare il tempo del telefono fino al tocco. Mostrare 1′ per 0–59 s, 2′ per 60–119 s e al massimo 60′. Usare null quando il tempo non è disponibile. Inviare sul canale privato di sessione il registro completo, senza nomi, con tag della formazione e revisione crescente. Ripetere ogni cinque secondi se manca la conferma, a pagina visibile e sessione attiva. Eliminare l’ultimo evento elimina anche il tempo corrispondente.
+
+Sul telefono validare tag, conteggi, lunghezze e tempi. Conservare la bozza in memoria locale persistente per account, gruppo, partita e formazione. Rifiutare revisioni più vecchie. Le ripetizioni non sommano azioni. La chiusura del timer non assegna punti. Le modifiche manuali prevalgono alla conferma. La cronologia originale resta sul dispositivo. Il QR importa solo i totali.
+
+Al gol ricostruire il vantaggio della squadra che ha segnato, ignorando gli assist. Annunciare pareggio se il margine arriva a zero e sorpasso se arriva a uno dopo il primo gol della partita. Se la squadra era stata sotto, annunciare la rimonta. Segnalare anche il secondo e il terzo gol personale.
+
 ## Versione 36.4 · un cambio per entrambe le squadre
 
 L’iPhone mantiene un solo tempo giocato per entrambe le squadre. Il Watch proietta l’ultimo stato ricevuto. Mostrare i secondi trascorsi per difetto e quelli rimanenti per eccesso. Preavviso solo visivo a 15 secondi dal cambio. Ai minuti 6, 12, 18, 24, 30, 36, 42, 48 e 54 segnalare insieme i due nuovi portieri. Dal minuto 54 mostrare il tempo alla fine. Le pause non avanzano il turno. A 60 minuti chiudere senza un altro cambio. Il segnapunti rimane locale fino al trasferimento tramite QR.
