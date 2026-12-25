@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Versione 35 · figurine e proposte private
+
+Le sole menzioni in evidenza lasciavano senza coccarda parte dei premiati. L’album ora mostra tutti i premi settimanali, inclusi quelli condivisi. Cornici diverse distinguono i riconoscimenti. OVR intero in griglia, barra precisa nella scheda. A rosa completa il master vede direttamente la proposta calcolata sui dati del gruppo, con uno storico pesato con prudenza.
+
+Verificati test Node e interfaccia con dati fittizi, inclusi aggiornamento silenzioso e isolamento della bozza. Da provare la PWA su iPhone. Nessuna modifica ai dati.
+
 ## Versione 34 · aggiornamenti silenziosi
 
 La versione tecnica non richiede un annuncio. Senza note pubbliche non compaiono né il popup né la voce Novità. Rimangono aggiornamento automatico, aggiornamento manuale ed esiti personali. Rimosso l’annuncio della 33. Verifiche superate con Node e SOLO_VERSIONE su Chromium e WebKit. Nessuna modifica ai dati.

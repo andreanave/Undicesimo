@@ -38,7 +38,10 @@ test('Rating con decimali, addendi della partita e abilità come in scheda',()=>
 })
 test('Le coccarde non assegnano punti e non seguono automaticamente ogni premio',()=>{
  const single={...game,spotlight:{'mvp-a':'x','keeper-b':'x'}}
- assert.equal(decorations({single},at('2030-01-04T10:00')).get('x').length,1)
+ const all=decorations({single},at('2030-01-04T10:00'))
+ assert.equal(all.get('x').length,2)
+ assert.equal(all.get('x').filter(x=>x.featured).length,1)
+ assert.equal(all.get('y')[0].featured,false)
  assert.deepEqual(stats({players,matches:{single}},'x'),stats(data,'x'))
  assert.equal(decorations({game:{...game,poll:{phase:'closed',awards}}},at('2030-01-04T10:00')).size,0)
 })
@@ -67,4 +70,11 @@ test('La coccarda condivisa appare su entrambi i profili',()=>{
  const match={...game,b:['y','z'],pointsRule:'shared-31',spotlight:shared,poll:{phase:'applied',awards:shared}}
  const badges=decorations({match},at('2030-01-04T10:00'))
  for(const id of ['y','z'])assert.ok(badges.get(id).some(x=>x.role==='keeper'))
+})
+
+test('Ogni premio resta visibile anche quando solo uno è in evidenza',()=>{
+ const match={...game,b:['y','z'],spotlight:{'mvp-a':'x'},poll:{phase:'applied',awards:{...awards,'keeper-b':['y','z']}}}
+ const result=decorations({match},at('2030-01-03T08:00'))
+ assert.deepEqual(result.get('x').map(b=>b.role),['mvp','attack'])
+ for(const id of ['y','z'])assert.equal(result.get(id)[0].featured,false)
 })

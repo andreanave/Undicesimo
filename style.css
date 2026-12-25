@@ -171,7 +171,6 @@ dialog .error{color:var(--red)}
 .artwork:after{background:linear-gradient(transparent 78%,var(--dark));opacity:.8}
 .overall,.emblem{position:absolute;top:7cqw;z-index:1;color:var(--trim)}
 .overall{left:6cqw;font-size:6.5cqw;font-weight:850;font-style:italic;letter-spacing:-.3cqw;text-shadow:0 2px 6px #0003}
-.overall b.fraction{font-size:10cqw;letter-spacing:-.4cqw}
 .overall b{display:block;font-size:19cqw;letter-spacing:-1.3cqw;line-height:.96;font-weight:1000}
 .emblem{right:7cqw;top:8cqw}
 .emblem svg{width:15cqw;height:15cqw;stroke-width:1.4}
@@ -698,19 +697,8 @@ dialog[data-ballot] [data-act=logout]{order:1}
 dialog[data-ballot] .verify-access{font-size:14px;line-height:1.4;margin:12px 0}
 
 /* Le coccarde restano ai lati del volto, senza spostare nome o statistiche. */
-.foil.honoured{background:linear-gradient(150deg,var(--dark),#101d30 82%) padding-box,linear-gradient(135deg,#fff8c7,#d2852d 28%,#fff5b8 50%,#b47026 74%,#ffeb8a) border-box;box-shadow:0 3px 15px #febd3426}
-.foil:has(.monthly){background:linear-gradient(150deg,#302567,#101d30 82%) padding-box,linear-gradient(135deg,#ebe2ff,#9666ff,#98f8ff,#7947d6,#e4cbff) border-box}
 .weekly{--medal:#ffda80;--flash:#fff4cd;--bronze:#bc7822}
 .monthly{--medal:#c8afff;--flash:#e1fbff;--bronze:#9572ff}
-.seal{position:absolute;top:39cqw;width:25cqw;height:26cqw;z-index:2;display:grid;place-items:center;filter:drop-shadow(0 1.4cqw 1cqw #07092499)}
-.seal.weekly{left:2cqw}
-.seal.monthly{right:1.6cqw}
-.seal:before,.seal:after{content:'';position:absolute;inset:0;clip-path:polygon(50% 0,100% 14%,94% 69%,78% 85%,50% 100%,22% 85%,6% 69%,0 14%)}
-.seal:before{background:linear-gradient(125deg,var(--flash),var(--bronze) 30%,var(--flash) 45%,var(--medal) 68%,var(--bronze))}
-.seal:after{inset:1.4cqw;background:linear-gradient(158deg,#20253d 30%,#0b1322 31% 63%,#25293e)}
-.seal b{z-index:1;letter-spacing:-.3cqw;font-size:7.8cqw;font-weight:1000;color:var(--medal)}
-.seal.monthly b{font-size:6.25cqw}
-.seal small{font-weight:900;position:absolute;top:-3cqw;right:0;z-index:2;padding:1cqw 2cqw;background:var(--flash);color:#152038;border-radius:4cqw;font-size:5.7cqw}
 .distinctions{display:grid;gap:6px;margin:12px 0}
 .distinctions>div{display:flex;align-items:center;padding:9px 13px;gap:10px;font-weight:760;border-radius:12px;background:linear-gradient(124deg,#ffffff0c,transparent),var(--field);color:var(--medal)}
 .distinctions small{background:none;padding:2px 0 0;display:block;color:var(--muted);font-weight:500}
@@ -824,3 +812,29 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 .stadium [data-s="studio"] .button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;white-space:normal;padding:10px;font-size:14px}
 .stadium [data-s="studio"] ol{padding-inline-start:24px;overflow-wrap:anywhere}
 .stadium [data-s="progress"]{font-size:14px;line-height:1.45}
+
+/* Cornici e distintivi dell’album */
+.foil{border-radius:11cqw 11cqw 7cqw 7cqw}
+.foil.gold{--dark:#351f19;--mid:#966123;--trim:#fff1b1;--kit:#ffcc58;--sheen:#fff9dd}
+.foil.ice{--dark:#08254a;--mid:#235e9d;--trim:#bcf5ff;--kit:#61cefc;--sheen:#eefcff}
+.foil.lunar{--dark:#231345;--mid:#6943ac;--trim:#e5dcff;--kit:#ba87ff;--sheen:#aaffff}
+.foil:is(.gold,.ice,.lunar){
+ border-width:1.55cqw;border-radius:15cqw 15cqw 8cqw 8cqw;
+ background:linear-gradient(155deg,var(--mid),var(--dark) 57%,#0a1425) padding-box,
+ linear-gradient(125deg,var(--sheen),var(--kit) 20%,var(--mid) 36%,var(--sheen) 50%,var(--kit) 69%,var(--mid) 80%,var(--sheen)) border-box;
+ box-shadow:0 6px 16px #0004}
+.foil:is(.gold,.ice,.lunar)::after{content:"";position:absolute;inset:1.6cqw;border:.5cqw solid var(--trim);border-radius:12cqw 12cqw 5cqw 5cqw;opacity:.5;pointer-events:none}
+.foil:is(.gold,.ice,.lunar) .artwork{background:
+ repeating-conic-gradient(from 6deg at 52% 96%,transparent 0 9deg,#fff1 10deg 14deg,transparent 15deg 23deg),
+ radial-gradient(ellipse at 53% 80%,var(--kit),var(--mid) 43%,var(--dark) 83%)}
+.foil:is(.gold,.ice,.lunar) .player-name{background:linear-gradient(115deg,var(--kit),var(--sheen),var(--trim) 60%,var(--kit));transform:none;width:94%;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);padding-inline:7cqw}
+.earned{--medal:#a9eaff;--flash:#eafaff;--bronze:#4aa7df}
+.medal-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw;width:92%;margin-top:2cqw}
+.seal{display:grid;place-items:center;min-width:19cqw;height:12cqw;background:linear-gradient(125deg,var(--bronze),var(--flash) 45%,var(--medal) 70%,var(--bronze));color:#081729;font-size:5.7cqw;letter-spacing:-.25cqw;font-weight:1000;clip-path:polygon(0 0,100% 0,94% 76%,50% 100%,6% 76%);padding:0 2cqw 1cqw}
+.ovr-detail{margin:14px 0;background:#ffffff08;border:1px solid #ffffff15;padding:12px 15px;border-radius:16px}
+.ovr-detail b{font-variant-numeric:tabular-nums;color:var(--green)}
+.ovr-detail meter{display:block;width:100%;margin-top:8px;height:12px;accent-color:var(--green)}
+.ovr-detail meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#49cfad,#c5f77b)}
+.roster .sticker{display:flex;align-items:stretch}
+.roster .foil{height:100%}
+.roster .mini-stats{margin-top:auto;padding-top:4cqw}

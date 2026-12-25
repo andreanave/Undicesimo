@@ -28,7 +28,17 @@ export function decorations(matches,now=Date.now()){
  const current=games.filter(g=>(g.done||g.official)&&kickoff(g)<=today)
   .sort((a,b)=>kickoff(b).localeCompare(kickoff(a)))[0]
  if(released(current)&&now>=Date.parse(current.resultsAt)&&now<Date.parse(current.resultsAt)+week){
-  for(const {id,role,side} of medals(current))add(id,{role,side,date:current.date})
+  // L'oro resta riservato alla selezione della gara. Ogni altro premio ha il proprio distintivo.
+  const highlights=medals(current)
+  for(const [field,value] of Object.entries(current.poll?.awards??{})){
+   const [role,side]=field.split('-')
+   if(!Object.hasOwn(surveyCategories,role)||!['a','b'].includes(side))continue
+   for(const id of new Set(recipients(value))){
+    if(!current[side].includes(id))continue
+    const featured=highlights.some(x=>x.id===id&&x.role===role&&x.side===side)
+    add(id,{role,side,date:current.date,featured})
+   }
+  }
  }
  // La selezione del mese è visibile nei primi sette giorni del mese successivo.
  if(+today.slice(8,10)>7)return result
