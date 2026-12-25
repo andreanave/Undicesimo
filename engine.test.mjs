@@ -340,7 +340,7 @@ test('Le nuove parti del viso e della divisa mantengono gli indici precedenti',(
  for(const [key,value] of Object.entries(p.face))assert.equal(f[key],value)
  for(const key of ['shape','nose','brow','eyes','iris','neck','pattern','shirt'])assert.equal(f[key],0)
  assert.equal(markKeys.length,12)
- assert.equal(faceOptions.cut[1].length,32)
+ assert.equal(faceOptions.cut[1].length,36)
  assert.equal(faceOptions.hair[1].length,14)
 })
 
@@ -565,4 +565,14 @@ test('Cinque premi, un solo bonus per giocatore e decimali esatti dopo la decisi
  data.players.z.base=1
  assert.equal(stats(data,'y').rating,99)
  assert.equal(stats(data,'z').rating,1)
+})
+
+test('Dettagli del ritratto facoltativi e compatibili con le miniature',()=>{
+ for(const key of ['scene','beard','eyes','cut']){
+  const drawings=faceOptions[key][1].map((_,i)=>avatar({face:{[key]:i}},true))
+  assert.equal(new Set(drawings).size,drawings.length,key)
+  assert.doesNotMatch(drawings.join(''),/NaN|undefined/)
+ }
+ assert.doesNotMatch(avatar({face:{cut:1}},true),/class="scenery"/)
+ assert.doesNotMatch(avatar({face:{scene:1}}),/class="scenery"/)
 })

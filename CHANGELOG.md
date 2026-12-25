@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## Versione 36.2 · rating, presenze e ritratto
+
+La barra mobile include lo spazio dei gesti. I bordi delle finestre restano fermi durante lo scorrimento. L’editor separa il ritratto dai controlli e aggiunge quattro tagli, tre sguardi, due barbe e sei decorazioni laterali. La disponibilità salvata resta esplicita e si cambia con Modifica.
+
+Il rating è intero nelle viste generali. Il profilo mostra lo storico preciso. Il sondaggio del gruppo non misura scatto e resistenza, quindi ora il grafico e l’esito mostrano solo quattro voci aggiornabili. Calcoli invariati. Verifiche Node, Chromium e WebKit con dati simulati. Resta la prova su iPhone installato.
+
 ## Versione 36.1 · scheda personale del master
 
 Il master collegato può aprire la propria scheda, modificare avatar, maglia, ruolo e bio senza uscire. In precedenza solo l’esito sfruttava il collegamento. Rimossi il riquadro di fine gara anticipato e il doppio referto. Revisione della barra mobile, dei ritratti e dei messaggi. Verifiche Node e interfaccia simulata. Da provare la PWA su iPhone.

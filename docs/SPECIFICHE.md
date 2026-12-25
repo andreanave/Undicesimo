@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## Versione 36.2 · rating, presenze e ritratto
+
+L’arrotondamento all’intero più vicino, con metà verso l’alto, è solo visivo. Per esempio 52,50 appare come 53. Ordinamento e bilanciamento usano ancora 52,50. Arrotondare la media solo dopo averla calcolata sui valori precisi. Punti e bonus mantengono le frazioni. Nel profilo ricostruire OVR e variazione per ogni gara conclusa con gli stessi dati e la stessa funzione del riepilogo personale, in ordine dalla più recente.
+
+Nei gruppi mostrare in senso orario Attacco, Porta, Difesa e Regia. Il grafico a sei assi resta nella demo con votazioni pertinenti. Nessuna modifica alle formule. Nel ritratto conservare gli indici esistenti e aggiungere i tagli 32–35, gli sguardi 6–8 e le barbe 9–10. Il campo facoltativo `scene` vale 0 in assenza di decorazione, da 1 a 6 per Stadio, Fulmini, Spighe, Codice, Palestra e Chef. La miniatura usa il colore associato.
+
+Mostrare le due risposte solo a chi deve ancora scegliere. Per una risposta salvata mostrare presenza, assenza o lista d’attesa con Modifica. Richiedere conferma del cambio e rileggere lo stato aggiornato.
+
 ## Versione 36.1 · scheda personale del master
 
 Il collegamento di gruppo già restituito da fine_gara con profile=true identifica la scheda personale del master. Il menu e gli strumenti di modifica usano questo riferimento. Il salvataggio master usa save con revisione e modifica solo i campi personali della scheda associata. Il giocatore continua a usare profile. Le credenziali rimangono separate. Durante l’attesa precedente alla fine della partita il pannello dei voti resta nascosto.
@@ -275,7 +283,7 @@ rating = limita tra 1 e 99 il valore floor(base + forma + 0.5) + premi
 
 Arrotondare una volta sola prima di aggiungere i bonus del sondaggio di gruppo. I quarti di punto si conservano anche nella figurina e nel bilanciamento. In assenza di partite vale la base. Con la versione 4, una vittoria con quattro gol e un assist vale 2,75 punti. Con base 50 e nessun’altra gara, la figurina mostra 53. Con la versione 3, base 50, vittoria, quattro gol e una coccarda difesa si ottengono 50 + 1 + 1,5 + 0,5 = 53. Il bonus massimo delle sette coccarde è 4. Nel [caso di prova](esempio.json) i due candidati bianchi alla corsa sono a pari merito e non ricevono quel premio. Ciascun colore ha un MVP. In questo esempio di versione 3 gli assist non influenzano la forma. Per replicare JavaScript, quando la parte decimale è esattamente 0,5 arrotondare verso l’alto.
 
-## Grafico a sei assi
+## Grafico a sei assi della demo
 
 Partire da `playerHistory` in ordine decrescente di data. Mantenere solo le gare con `scoring = 3` e conteggi pubblicati, inclusi quelli tutti a zero. Prendere al massimo le prime otto. Gli indici i vanno da 0 a 7 dopo il filtro. I premi si ricavano dai conteggi e dai colori come descritto sopra.
 
