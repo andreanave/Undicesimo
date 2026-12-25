@@ -64,15 +64,16 @@ async function load(){
  if(seq!==lastRead)return
  data.finals=Object.fromEntries(statuses)
  data.resultPlayer=data.me
- const published=Object.keys(matches).find(k=>matches[k].resultsAt)
- if(data.admin&&!data.gate&&published){
-  // L'account master può rivedere il proprio esito senza cambiare ruolo.
+ const profileGame=data.data?.active||Object.keys(matches)[0]
+ if(data.admin&&!data.gate&&data.club&&profileGame){
+  // Il master mantiene il suo ruolo anche quando modifica la propria scheda.
   if(state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&state.resultPlayer)
    data.resultPlayer=state.resultPlayer
   else{
-   const result=await db.rpc('fine_gara',{gid:data.club,gara:published,operazione:'stato',payload:{profile:true}})
+   const result=await db.rpc('fine_gara',{gid:data.club,gara:profileGame,operazione:'stato',payload:{profile:true}})
    if(seq!==lastRead)return
-   data.resultPlayer=result.data?.player??null
+   const player=result.data?.player
+   data.resultPlayer=player&&Object.hasOwn(data.data.players,player)?player:null
   }
  }
  forgetClosed(data)
@@ -215,8 +216,11 @@ export async function saveConfirmedLineup(mid,teams,revision,imported){
  saveLocalState(copy)
 }
 export async function saveProfile(id,patch){
- if(!id||state.me!==id)throw Error('Cambia prima il profilo attivo.')
- if(!local)return change('profile',patch)
+ const master=!local&&state.admin&&state.resultPlayer===id
+ if(!id||state.gate||(!master&&state.me!==id))throw Error('Cambia prima il profilo attivo.')
+ if(!local&&!master)return change('profile',patch)
+ if(master&&Object.keys(patch).some(k=>!['face','nickname','role','bio','age','number'].includes(k)))
+  throw Error('Modifica del profilo non consentita.')
  return updateData(data=>{
   const player=data.players[id]
   Object.assign(player,patch)

@@ -1,5 +1,5 @@
 import {stadium} from './stadio.mjs?v=36'
-import {listenStadium,stadiumClip} from './store.js?v=36'
+import {listenStadium,stadiumClip} from './store.js?v=36.1'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -13,7 +13,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=36'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=36.1'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -415,7 +415,7 @@ function dashboard(){
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
  ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
- ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
+ ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin&&(local||s.me)?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
@@ -878,7 +878,7 @@ function availableShirts(form,id){
  field.addEventListener('input',update)
  update()
 }
-const myProfile=id=>s.me===id&&Object.hasOwn(P,id)
+const myProfile=id=>!!id&&Object.hasOwn(P,id)&&(s.me===id||(!local&&s.admin&&s.resultPlayer===id))
 function roleChoice(player){
  return select('Ruolo preferito','role',Object.fromEntries(roles.map(v=>[v,v])),preferredRole(player))
 }
@@ -1706,6 +1706,7 @@ function pendingVotes(f,actions=false){
 function finalCard(){
  const f=statusFor()
  if(!f||mid!==f.key||m.done||f.phase==='inactive')return ''
+ if(f.phase==='waiting'&&!awaiting(mid))return ''
  if(f.phase==='error')return '<section>Votazioni non raggiungibili. Riprova tra poco.</section>'
  const mine=f.voted?myReceipt(f):''
  if(!s.admin)return f.voted?'<section class="receipt">✓ Scheda inviata · In attesa del master'+mine+'</section>':''
@@ -2300,9 +2301,11 @@ function showInvitation(id,{url,until},recovery=false,alias=null){
  dialog.addEventListener('close',()=>{if(field.isConnected)dialog.replaceChildren()},{once:true})
 }
 function account(){
+ const self=s.resultPlayer
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p><p class="hint">Per ritrovare i tuoi dati su un altro dispositivo, accedi con lo stesso account.</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
+ ${s.admin&&myProfile(self)?btn('profile '+self,avatar(P[self])+'La mia scheda · '+esc(shirtName(P[self]))+icon('right',16),'wide master-self'):''}
  ${s.admin&&s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):''}
  ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
  ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}

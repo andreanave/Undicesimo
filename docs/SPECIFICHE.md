@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 36.1 · scheda personale del master
+
+Il collegamento di gruppo già restituito da fine_gara con profile=true identifica la scheda personale del master. Il menu e gli strumenti di modifica usano questo riferimento. Il salvataggio master usa save con revisione e modifica solo i campi personali della scheda associata. Il giocatore continua a usare profile. Le credenziali rimangono separate. Durante l’attesa precedente alla fine della partita il pannello dei voti resta nascosto.
+
 ## Versione 36 · timer e identità
 
 Le due viste Rosa e Figurine condividono filtri e ordinamento. I ritratti mostrano nome maglia, ruolo preferito e OVR intero. I decimali restano nella scheda personale.

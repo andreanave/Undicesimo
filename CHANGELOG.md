@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.1 · scheda personale del master
+
+Il master collegato può aprire la propria scheda, modificare avatar, maglia, ruolo e bio senza uscire. In precedenza solo l’esito sfruttava il collegamento. Rimossi il riquadro di fine gara anticipato e il doppio referto. Revisione della barra mobile, dei ritratti e dei messaggi. Verifiche Node e interfaccia simulata. Da provare la PWA su iPhone.
+
 ## Versione 36 · gruppo e controlli da polso
 
 Panoramica con maglie, ritratti e vista Figurine, classifica personale, evoluzione e accessori delle due bozze precedenti. Nessun annuncio in app. Due segnali ravvicinati potevano sembrare un doppio cambio. Preavviso visivo a 15 secondi e un solo annuncio o fischio al cambio. Il Watch mostra tempo, conto alla rovescia e ricezione sul telefono. Riconnessione al risveglio e secondo tentativo per i comandi del timer.
