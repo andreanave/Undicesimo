@@ -1,5 +1,5 @@
-import {stadium} from './stadio.mjs?v=33'
-import {listenStadium,stadiumClip} from './store.js?v=33'
+import {stadium} from './stadio.mjs?v=36'
+import {listenStadium,stadiumClip} from './store.js?v=36'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -13,9 +13,9 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=33'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=36'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
-import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
+import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -317,7 +317,11 @@ function render(){
   ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div>${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
-   return person(id,chip(id),'#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
+   const field=preferredOrder()
+   const value=field==='name'?i+1:field in statIndex?actionTotal(r,statIndex[field]):r[field]
+   const label=typeof value==='number'?value.toLocaleString('it-IT'):value
+   if(!i&&field!=='name')return btn('profile '+id,avatar(P[id],true)+'<span>'+esc(shirtName(P[id]))+'</span><strong>'+esc(label)+'</strong>','club-leading')
+   return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):btn('account','Gestisci account','plain')}${btn('rules','Come funziona il rating?','plain')}</footer>`
  showNews()
@@ -378,16 +382,18 @@ function endedDashboard(){
 function dashboard(){
  if(awaiting(mid))return endedDashboard()
  view??=directReport(m)||!m.a?.length?'presenze':'squadre'
+ const confirmed=m.official&&!m.done&&m.a?.length&&!changedAttendance()
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
  return `<div class="hero">
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
+ ${confirmed?`<div class="kick"><b>${jersey('',true)}Bianchi</b><strong>${esc(m.time)}</strong><b>${jersey('',false)}Neri</b></div>`:''}
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
  <div class="actions ${s.me&&!m.done?'player-actions':''}">${m.done?afterMatch():s.me?btn('yes',icon('check')+(me==='bench'?'In riserva':me!=='yes'&&(count>=m.size||reserves().length)?'Riserva':'Ci sono'),['yes','bench'].includes(me)?'primary':'')+btn('no',icon('x')+'Non ci sono',me==='no'?'danger':''):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
  ${mid===s.data.active?otherGames():''}
- ${preGameTools()}
+ ${confirmed?'':preGameTools()}
  ${finalCard()}
  ${m.done&&s.admin&&mid===s.data.active?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  <div class="mobileTabs">${btn('view presenze',m.done?'Risultato':'Presenze · '+count+'/'+m.size,view==='presenze'?'primary':'')}${btn('view squadre','Squadre',view==='squadre'?'primary':'')}</div>
@@ -413,7 +419,8 @@ function dashboard(){
  ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
- </section></div>`
+ </section></div>
+ ${confirmed?preGameTools()+(view==='squadre'?starters():''):''}`
 }
 const lineupReady=()=>local||Array.isArray(s.teamRules)
 function selectReserves(all){
@@ -776,6 +783,20 @@ function sticker(id,r,metric='name'){
   <span class="mini-stats">${[r.games,actionTotal(r,stat),local?r.mvp:r.wins].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],local?'MVP':'Vittorie'][j]}</span>`).join('')}</span>
  </span>`
 }
+let cards=false
+function portraitCard(id,r,big=false){
+ const p=P[id],role=preferredRole(p)
+ const tone=['#528672','#5e849c','#847493','#88694c'][p.look%4]||'#578470'
+ return `<span class="club-player ${big?'big':''}" style="--tone:${tone}">
+  <img src="logo.svg" alt="">${avatar(p,true)}
+  <strong class="overall"><b>${Math.round(r.rating)}</b></strong>
+  <span class="cap"><b class="player-name">${esc(shirtName(p))}</b><span class="player-role">${role==='Da definire'?'Ruolo da definire':esc(role)}</span> · #${esc(p.number||'–')}${seals(id)}</span></span>`
+}
+function starters(){
+ const lineup=ids(m)
+ return `<div class="line club-heading"><h2>In campo</h2><span>${lineup.length} convocati</span></div>
+ <div class="club-row">${lineup.map(id=>btn('profile '+id,portraitCard(id,stats(s.data,id)),'club-tile')).join('')}</div>`
+}
 function album(list){
  const order=preferredOrder()
  const entries=ordered(list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter),order)
@@ -784,7 +805,8 @@ function album(list){
  ${select('Ruolo preferito','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
  ${orderControl()}
  </div>
- <div class="roster">${entries.map(({id,r})=>btn('profile '+id,sticker(id,r,order),'sticker')).join('')}</div>
+ <div class="club-tabs">${btn('album rosa','Rosa',cards?'':'primary')}${btn('album carte','Figurine',cards?'primary':'')}</div>
+ <div class="roster">${entries.map(({id,r})=>btn('profile '+id,cards?sticker(id,r,order):portraitCard(id,r),cards?'sticker':'club-tile')).join('')}</div>
  ${!entries.length?`<p>${list.length?'Nessun giocatore in questo ruolo.':'Aggiungi il primo giocatore per iniziare la raccolta.'}</p>`:''}`
 }
 main.addEventListener('change',e=>{
@@ -958,7 +980,8 @@ function profile(id){
  const index=sequence.indexOf(id)
  const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
  open('Scheda giocatore',`<div class="player-intro">
- <div class="featured">${sticker(id,r)}</div>
+ <div class="featured">${cards&&page===1?sticker(id,r):portraitCard(id,r,true)}</div>
+ <div class="club-strip">${[r.games,actionTotal(r,0),actionTotal(r,1)].map((v,i)=>'<div><b>'+v+'</b>'+['Partite','Gol','Assist'][i]+'</div>').join('')}</div>
  <div class="identity">${profileRoles(p,skills)}
  ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
@@ -2332,6 +2355,7 @@ async function run(action,id){
  case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();return run('match',id)
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
+ case 'album':cards=id==='carte';render();return
  case 'view':view=id;render();return
  case 'filter':filter=id;return render()
  case 'growth':return progression(s.data,s.resultPlayer,latestResult(s.data,s.resultPlayer))

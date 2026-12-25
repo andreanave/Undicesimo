@@ -100,6 +100,7 @@ with sync_playwright() as pw:
     expect(score).to_have_text('1 – 0')
     assert token not in page.evaluate('JSON.stringify(localStorage)')
     sent = []
+    page.add_init_script('window.WebSocket = class { close(){} }')
     def relay(route):
         sent.append(route.request.post_data_json['messages'][0])
         route.fulfill(status=202,headers={'Access-Control-Allow-Origin': '*'})

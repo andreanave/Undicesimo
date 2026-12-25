@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36 · rilascio delle due bozze e timer
+
+Eseguire i comandi della versione 35, anche con SOLO_STADIO=1, e node tools/check-stadio-link.mjs in Chromium e WebKit. Ripetere node tools/check-identita.mjs e CHROMIUM=/usr/bin/chromium python tools/check-polso.py. Il test di collegamento simula messaggi duplicati e salti di tempo con dati fittizi. Verificare su Pages entrambi gli ingressi, moduli e segnapunti. Ripetere le prove reali della guida Apple Watch. Nessuna migrazione. Per ripristinare, ripubblicare le risorse della 35 incrementando i riferimenti di versione anche sul Watch e riaprire la sessione.
+
 ## Bozza locale · accessori sul giocatore
 
 Provare Accessori con un ciuffo alto, corona e occhiali, poi cambiare forma del viso e ripristinare. Controllare anche la fascia sulla manica. Nessuna migrazione. Prima del rilascio aggiornare i riferimenti di art.js. La dimostrazione privata resta fuori dalla repository.

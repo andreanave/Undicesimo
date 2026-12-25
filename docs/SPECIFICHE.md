@@ -1,6 +1,12 @@
 # Specifiche della prima versione
 
-## Bozza locale · ordinamento e riepilogo personale
+## Versione 36 · timer e identità
+
+Le due viste Rosa e Figurine condividono filtri e ordinamento. I ritratti mostrano nome maglia, ruolo preferito e OVR intero. I decimali restano nella scheda personale.
+
+Il preavviso diventa solo visivo. Al cambio si riproduce la voce disponibile o un fischio. Il telefono pubblica tempo giocato, stato, istante e identificativo ricevuto sullo stesso canale temporaneo dopo i comandi e circa ogni otto secondi. Il Watch stima il tempo tra aggiornamenti e dopo 18 secondi senza dati mostra attesa. Il comando del timer senza conferma può partire una seconda volta via HTTP con lo stesso identificativo dopo 1,8 secondi. Il telefono scarta duplicati e controlli più vecchi. La ricezione non certifica l’uscita audio. Nessun salvataggio dei messaggi nel database.
+
+## Versione 36 · ordinamento e riepilogo personale
 
 Giocatori e Classifica usano il rating esatto decrescente, poi il nome maglia in ordine alfabetico italiano. Il selettore di entrambe le pagine modifica la vista, senza cambiare i punti. La preferenza è locale al browser, al gruppo e all’account. In assenza di memoria persistente vale nella sessione.
 
