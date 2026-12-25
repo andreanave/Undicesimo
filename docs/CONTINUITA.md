@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 35 · album e bozza del master
+
+Nessuna migrazione o novità pubblica. Verificare con squadre fittizie che il master a capienza raggiunta possa rivedere la bozza, che il giocatore non la veda e che la chiusura senza conferma non salvi. Provare anche un premiato fuori evidenza e un OVR frazionario. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile per volta tra `SOLO_BOZZA=1`, `SOLO_COCCARDE=1` e `SOLO_VERSIONE=1`. Ripetere con `WEBKIT=1` e controllare la PWA su dispositivo. Per tornare indietro ripubblicare il codice precedente con versione e riferimenti alle risorse incrementati.
+
 ## Versione 33 · prova telecronaca
 
 Provare anche la preparazione completa, la sequenza gol e assist a distanza di un secondo, l’avviso al 55° e il finale. Aggiornare anche polso.html e polso.mjs. Il Watch trasmette i due totali a ogni comando, senza modificare il referto. Il QR resta necessario. Le due voci sono state provate con frasi generiche sul profilo gratuito, non tutte le varianti.

@@ -42,11 +42,35 @@ export function playerSignals(past,id){
  }
  return sum/(count+3)
 }
+// Regressione logistica regolarizzata. Una riga per gara, un coefficiente per giocatore.
+// Il contributo alla proposta è limitato per non sovrastimare pochi risultati.
+export function learnedForm(past){
+ const rows=past.slice(0,8).map((g,i)=>({
+  ids:[...g.a,...g.b],split:g.a.length,target:(outcome(g)+1)/2,weight:.85**i
+ }))
+ const weights=new Map()
+ for(let step=0;step<40;step++){
+  const gradient=new Map()
+  for(const row of rows){
+   const sign=i=>i<row.split?1:-1
+   const margin=row.ids.reduce((sum,id,i)=>sum+sign(i)*(weights.get(id)||0),0)
+   const error=row.weight*(row.target-1/(1+Math.exp(-margin)))
+   row.ids.forEach((id,i)=>gradient.set(id,(gradient.get(id)||0)+sign(i)*error))
+  }
+  for(const [id,g] of gradient)weights.set(id,.91*(weights.get(id)||0)+.03*g)
+ }
+ return id=>Math.tanh(weights.get(id)||0)
+}
+export function automaticDraft(data,players,settings){
+ const options=balancedOptions(data,[...players].sort(),settings)
+ return options[0]
+}
 export function balancedOptions(data,players,{rules=[],rating,roles=[]}){
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
  if(new Set(players).size!==players.length||players.some(id=>!Object.hasOwn(data.players,id)))throw Error('Controlla i presenti.')
  const past=Object.values(data.matches??{}).filter(g=>g.done).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
- const strengths=new Map(players.map(id=>[id,rating(id)+playerSignals(past,id)]))
+ const learned=learnedForm(past)
+ const strengths=new Map(players.map(id=>[id,rating(id)+playerSignals(past,id)+learned(id)]))
  const pairs=new Map(players.map(id=>[id,new Map(players.map(other=>[other,pairEvidence(past,id,other)]))]))
  const options=[]
  const hi=players.length/2

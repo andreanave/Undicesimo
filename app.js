@@ -1,11 +1,11 @@
 import {stadium} from './stadio.mjs?v=33'
 import {listenStadium,stadiumClip} from './store.js?v=33'
-import {newerVersion,releaseNotes} from './versione.mjs?v=34'
-import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=31'
+import {newerVersion,releaseNotes} from './versione.mjs?v=35'
+import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
-import {provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=3'
+import {automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=35'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts} from './polso-core.mjs'
@@ -14,7 +14,7 @@ import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=33'
-import {careerRecord,teamOptions,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
+import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -356,6 +356,7 @@ function afterMatch(){
 function masterShortcut(count){
  if(local)return btn('account','Scegli profilo','primary')
  if(m.a?.length&&!changedAttendance())return btn('result',icon('plus',17)+'Referto','primary')
+ if(count===m.size&&count%2===0&&lineupReady())return btn('prepare',icon('shuffle',17)+'Rivedi bozza','primary')
  if(count>=4&&count%2===0&&count<=m.size)return btn('prepare',icon('shuffle',17)+'Prepara squadre','primary')
  return btn('answers',icon('people',17)+'Presenze','primary')
 }
@@ -481,12 +482,13 @@ function teamRulesDialog(){
 }
 function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGroup?.includes(id))){
  if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
- const group=importedGroup??present(),key=mid,revision=s.revision,rules=s.teamRules??[]
+ const group=[...(importedGroup??present())].sort(),key=mid,revision=s.revision,rules=s.teamRules??[]
  if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
- const choices=lineupReady()?balancedOptions(s.data,group,{rating:score,rules,roles:roles.slice(0,3)}):teamOptions(s.data,group)
+ if(!lineupReady())throw Error('Attendi il caricamento delle regole del gruppo.')
+ const choices=balancedOptions(s.data,group,{rating:score,rules,roles:roles.slice(0,3)})
  let currentAllowed=true
  try{checkPairRules(m,rules)}catch{currentAllowed=false}
- const ready=!importedGroup&&currentAllowed&&m.a?.length&&!changedAttendance()
+ const ready=!importedGroup&&m.official&&currentAllowed&&m.a?.length&&!changedAttendance()
  if(ready){
   const same=t=>t.a.every(id=>m.a.includes(id))||t.a.every(id=>m.b.includes(id))
   const previous=choices.findIndex(same)
@@ -501,7 +503,7 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   <strong class="proposal" aria-live="polite"></strong>
   <button type="button" class="next" aria-label="Proposta successiva">›</button>
  </div>
- <div class="draft-teams"></div>
+ <div class="draft-teams"></div><div class="draft-analysis"></div>
  <details class="quick"><summary>Ordine portieri · ogni 6 minuti</summary>
  <p class="hint">Scegli un nome per scambiare due turni. Dopo l’ultimo riparte il primo.</p><div class="keeper-order"></div></details>
  ${bench.length?'<p class="hint">Riserve · '+bench.map(name).join(', ')+'</p>':''}
@@ -514,11 +516,11 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
    checkPairRules(draft,rules)
    const origin=history.length?'changed':ready&&option===0?m.origin??'unknown':'suggested'
    if(lineupReady())await saveConfirmedLineup(key,{a:draft.a,b:draft.b,bench,origin},revision,!!importedGroup)
-   else await updateData(d=>Object.assign(d.matches[key],draft,{official:true}))
+   else throw Error('Ricarica le regole del gruppo.')
    view='squadre'
    render()
    toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
- },'Conferma squadre')
+ },'Conferma e pubblica squadre')
  const form=dialog.querySelector('form'),panel=form.querySelector('.draft-teams')
  const hint=form.querySelector('[role=status]'),undo=form.querySelector('.undo-swap')
  const save=form.querySelector('.primary')
@@ -531,6 +533,7 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
    return `<div><div class="line lineup-title"><span><i class="c${i}"></i> ${teamLabels[side]}</span><b>${avg}</b></div>
     ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${ratings[id].toLocaleString('it-IT')}</b></button>`).join('')}</div>`
   }).join('')
+  form.querySelector('.draft-analysis').innerHTML=draftSummary(draft)
   const order=form.querySelector('.keeper-order')
   order.innerHTML=['a','b'].map(side=>`<div><b>${teamLabels[side]}</b>${draft[side].map((id,i)=>`<label>${i*6}′<select data-team="${side}" data-turn="${i}" ${picked?'disabled':''}>${draft[side].map((x,j)=>`<option value="${j}" ${x===id?'selected':''}>${name(x)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')
   order.onchange=({target})=>{
@@ -586,19 +589,31 @@ function replacement(){
 function changedAttendance(){
  return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
 }
+function draftSummary({a,b}){
+ const mean=t=>t.reduce((n,id)=>n+score(id),0)/t.length
+ const gap=Math.abs(mean(a)-mean(b)).toFixed(2).replace('.',',')
+ const games=Math.min(8,Object.values(M).filter(g=>g.done).length)
+ return `<div class="hint"><strong>Scarto OVR medio · ${gap}</strong><br>${games?'Storico · '+games+(games===1?' gara. ':' gare. '):''}La proposta considera rating, ruoli, intese e azioni dei referti completi.${games<5?' Pochi risultati disponibili.':''}</div>`
+}
 function pitch(){
- const stale=!m.done&&(changedAttendance()||!m.a?.length)
+ const stale=!m.done&&(!m.official||changedAttendance()||!m.a?.length)
  let teams=[m.a,m.b],note=''
  if(stale){
   const group=present()
-  const draft=s.admin&&lineupReady()?provisionalTeams(m,group,s.teamRules??[],score):null
+  const full=group.length===m.size&&group.length%2===0
+  let draft=null
+  if(s.admin&&lineupReady()&&group.length<=m.size){
+   try{
+    draft=full?automaticDraft(s.data,group,{rating:score,rules:s.teamRules??[],roles:roles.slice(0,3)}):provisionalTeams(m,group,s.teamRules??[],score)
+   }catch(e){return `<p class="warn">${esc(e.message)}</p>`}
+  }
   if(!draft){
    const reason=group.length>m.size?'Controlla il numero di presenti.':
     group.length<2||!s.admin?'In attesa delle squadre ufficiali.':'Nessuna proposta disponibile. Controlla le regole e le presenze.'
    return `<p class="hint">${reason}</p><div class="pending-roster">${group.map(id=>person(id,chip(id),'Presente')).join('')}</div>`
   }
   teams=[draft.a,draft.b]
-  note=`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
+  note=full?`<strong>Bozza automatica · Solo master</strong>${draftSummary(draft)}${btn('prepare','Rivedi bozza','wide')}`:`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
  }
  const avg=t=>(t.reduce((n,id)=>n+score(id),0)/t.length).toFixed(1).replace('.',',')
  return note+`<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Neri':'Bianchi'} <b>${avg(t)}</b></span>`).join('')}</div>
@@ -643,14 +658,14 @@ let ribbons=new Map(),readyForNews=false
 const viewed=new Set()
 function seals(id){
  const all=ribbons.get(id)||[]
- return [false,true].map(monthly=>{
-  const items=all.filter(b=>!!b.month===monthly).sort((a,b)=>Number(b.role==='mvp')-Number(a.role==='mvp'))
-  if(!items.length)return ''
-  const kind=monthly?'TOTM':'In evidenza'
-  const text=kind+' · '+items.map(b=>surveyCategories[b.role]).join(', ')
-  return `<span class="seal ${monthly?'monthly':'weekly'}" role="img" aria-label="${text}" title="${text}">
-    <b>${monthly?'TOTM':shorts[items[0].role]}</b>${items.length>1?`<small>+${items.length-1}</small>`:''}</span>`
- }).join('')
+ if(!all.length)return ''
+ const medals=all.filter(b=>!b.month).sort((a,b)=>Number(b.role==='mvp')-Number(a.role==='mvp'))
+ const monthly=all.filter(b=>b.month)
+ if(monthly.length)medals.push(monthly[0])
+ return `<span class="medal-strip">${medals.map(b=>{
+  const label=b.month?'TOTM · '+monthly.map(x=>surveyCategories[x.role]).join(', '):surveyCategories[b.role]+' · '+teamLabels[b.side]+(b.featured?' · In evidenza':'')
+  return `<span class="seal ${b.month?'monthly':b.featured?'weekly':'earned'}" role="img" aria-label="${label}" title="${label}">${b.month?'TOTM':shorts[b.role]}</span>`
+ }).join('')}</span>`
 }
 function distinctions(id){
  const all=ribbons.get(id)||[]
@@ -658,7 +673,7 @@ function distinctions(id){
  return '<div class="distinctions">'+all.map(b=>{
   const month=b.month&&new Date(b.month+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long'})
   const label=b.month?'TOTM · '+month:teamLabels[b.side]+' · '+date(b)
-  return `<div class="${b.month?'monthly':'weekly'}">${icon(b.month?'cup':'medal',24)}
+  return `<div class="${b.month?'monthly':b.featured?'weekly':'earned'}">${icon(b.month?'cup':'medal',24)}
     <span>${surveyCategories[b.role]}<small>${label}</small></span></div>`
  }).join('')+'</div>'
 }
@@ -710,14 +725,17 @@ function showNews(){
 function sticker(id,r,metric='name'){
  const p=P[id],role=preferredRole(p),i=roles.indexOf(role)
  const stat=statIndex[metric]??0
- return `<span class="foil ${ribbons.has(id)?'honoured':''} position-${i===3?(p.look??2)%4:i+1}">
+ const awards=ribbons.get(id)||[]
+ const edition=awards.some(x=>x.month)?'lunar':awards.some(x=>x.featured)?'gold':awards.length?'ice':''
+ return `<span class="foil ${edition} position-${i===3?(p.look??2)%4:i+1}">
   <span class="artwork">
-   <span class="overall"><b class="${Number.isInteger(r.rating)?'':'fraction'}">${r.rating.toLocaleString('it-IT')}</b><span>${roleCodes[i]}</span></span>
-   ${avatar(p,true)}${seals(id)}
+   <span class="overall"><b>${Math.round(r.rating)}</b><span>${roleCodes[i]}</span></span>
+   ${avatar(p,true)}
    <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
   <span class="player-name">${esc(shirtName(p))}</span>
   <span class="role-line"><span class="player-role">${role==='Da definire'?'Ruolo da definire':role}</span>${id===s.me?'<span class="you">Tu</span>':''}</span>
+  ${seals(id)}
   <span class="mini-stats">${[r.games,actionTotal(r,stat),local?r.mvp:r.wins].map((n,j)=>`<span><b>${n}</b>${['Partite',fields[stat],local?'MVP':'Vittorie'][j]}</span>`).join('')}</span>
  </span>`
 }
@@ -907,6 +925,8 @@ function profile(id){
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${slides}
+ <div class="ovr-detail"><div class="line"><strong>Overall</strong><b>${r.rating.toLocaleString('it-IT',{minimumFractionDigits:2})} / 99</b></div>
+ <meter min="0" max="99" value="${r.rating}" aria-label="Overall preciso"></meter></div>
  ${distinctions(id)}
  ${id===s.resultPlayer&&latestResult(s.data,id)?btn('growth',icon('cup')+'Rivedi la tua partita','wide'):''}
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
@@ -2304,7 +2324,7 @@ async function run(action,id){
  case 'rules':
   if(!local)return open('Come funziona il rating?',`<p>Si parte da 50. Ogni vittoria aggiunge un punto a ciascun vincitore, fino a 99.</p>
   <p>Nelle nuove gare la sconfitta sottrae un punto, fino a un minimo di 1. Il pareggio vale zero. Gol e assist valgono +0,25 ciascuno, fino a +1,50 complessivi a testa. Le gare storiche conservano la formula precedente.</p>
-  <p>La coccarda dorata segnala un premiato per categoria fino al prossimo calcio d’inizio, per un massimo di sette giorni. Se entrambi superano metà delle preferenze hanno la coccarda entrambi. Se decide il master per entrambe le squadre, ne evidenzia uno.</p>
+  <p>Ogni premiato riceve un distintivo. L’oro segnala chi è in evidenza per categoria fino al prossimo calcio d’inizio, per un massimo di sette giorni. Se entrambi superano metà delle preferenze hanno la coccarda entrambi. Se decide il master per entrambe le squadre, ne evidenzia uno.</p>
   <p>La coccarda viola TOTM distingue chi ha raccolto più coccarde nella stessa categoria nel mese precedente, inclusi i pari merito. Compare dal 1° al 7. Le coccarde non aggiungono punti.</p>
   <p>Servono 5 schede e almeno 2 preferenze per premiato. Oltre metà delle preferenze valide il premio è automatico. Il master può confermare un primo unico o due primi a pari merito (+0,25 MVP, +0,15 per reparto a testa). Puoi vincere più premi e i bonus confermati si sommano. MVP vale ${surveyLabel("mvp")}, ciascun reparto ${surveyLabel("attack")}. Il rating conserva i decimali dei bonus.</p>
   <p>Nel grafico contano le ultime otto gare valutate. Fino a tre gol e tre assist per gara valgono 4 ciascuno in attacco e regia. Ogni premio di reparto vale 12 sulla sua voce. Il grafico non cambia la classifica.</p>

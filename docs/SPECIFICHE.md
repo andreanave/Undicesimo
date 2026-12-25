@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## Versione 35 · riconoscimenti e squadre
+
+Durante la finestra settimanale ogni assegnatario di un premio riceve il distintivo della categoria anche in caso di condivisione. La selezione in evidenza determina la finitura oro, gli altri premi la finitura ghiaccio. Il viola mensile prevale sull’oro. Il valore arrotondato della figurina serve solo alla visualizzazione. La scheda mostra la precisione del rating usato nei calcoli.
+
+Con tutti i posti coperti e le regole disponibili, il master vede la prima soluzione valida della graduatoria calcolata sugli identificativi ordinati. La bozza viene ricalcolata localmente ed è privata fino alla conferma esplicita. Se le incompatibilità escludono tutte le soluzioni la conferma resta bloccata.
+
+Alla forza individuale si somma tanh del coefficiente appreso sulle ultime otto gare concluse. Per ogni partita il vettore x vale +1 per squadra A, −1 per B e 0 per gli assenti. Obiettivo 1 per vittoria A, 0,5 per pareggio e 0 per vittoria B. Da pesi nulli, 40 iterazioni simultanee con w nuovo = 0,91 w + 0,03 Σ x (obiettivo − sigmoide(x·w)) 0,85^i, dove i parte da zero per la gara più recente. Senza risultati il contributo è nullo e in ogni caso resta entro un punto. Lo scarto mostrato confronta le medie OVR, senza stimare percentuali di vittoria.
+
 ## Versione 33 · telecronaca opzionale
 
 Il pacchetto completo richiede fino a 22 richieste sequenziali per sessione, interrompibili fra le frasi. Per gol e assist estrarre senza ripetizione fra le varianti pronte, evitando di ripetere l’ultima al nuovo giro. In coda fino a tre annunci oltre a quello in corso. Il cambio in porta e il fischio interrompono la coda. Al minuto 55 avvisare una volta. Alla fine fermare il timer, suonare il fischio e riprodurre il saluto. Mostrare l’ultimo punteggio ricevuto dal Watch, anche dopo annullamento, senza usarlo per il referto.

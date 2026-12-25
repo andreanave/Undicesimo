@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:34','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:35','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -176,7 +176,26 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_STADIO){
+ if(process.env.SOLO_BOZZA){
+  state.data.matches.game={...game,a:[],b:[],official:false}
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('view squadre')
+  assert.equal(await page.locator('.field').count(),0)
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.reload()
+  await act('view squadre')
+  await page.getByText('Bozza automatica · Solo master').waitFor()
+  assert.equal(await page.locator('.field .player').count(),10)
+  await capture('bozza',390)
+  await act('prepare')
+  await page.getByText('Conferma e pubblica squadre').waitFor()
+  await act('close')
+  assert.deepEqual(confirmations,[])
+  assert.deepEqual(writes,[])
+  assert.deepEqual(errors,[])
+  console.log('OK bozza automatica privata senza salvataggio')
+ }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
    window.mockVoice=async body=>{
@@ -189,7 +208,7 @@ try{
   await page.goto(path)
   await act('account')
   assert.equal(await page.locator('[data-act=stadio]').count(),0)
-  Object.assign(state,{admin:true,me:null})
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.reload()
   await act('account')
   await act('close')
@@ -237,7 +256,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='34',reloads=0,checks=0
+  let remote='35',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -253,7 +272,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['34']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['35']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -269,7 +288,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='35'
+  remote='36'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -277,7 +296,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v35').waitFor()
+  await page.getByText('App ricaricata · v36').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
@@ -308,10 +327,12 @@ try{
   await act('close')
   await act('page 1')
   await page.locator('.seal.weekly').first().waitFor()
+  assert.equal(await page.locator('.roster [data-act="profile x0"] .overall b').textContent(),'53')
   assert.equal(await page.locator('.seal.monthly').count(),1)
   await capture('coccarde',width)
   await act('profile x0')
   await page.locator('.distinctions').waitFor()
+  assert.match(await page.locator('.ovr-detail').innerText(),/52,75/)
   assert.equal(await page.locator('.distinctions>div').count(),3)
   await capture('riconoscimenti',width)
   await act('growth')
@@ -923,7 +944,7 @@ try{
  await page.getByText('Vedi le squadre',{exact:true}).click()
  await page.getByText('Prepara le squadre',{exact:true}).waitFor()
  assert.equal(confirmations.length,0)
- await page.getByText('Conferma squadre',{exact:true}).click()
+ await page.getByText('Conferma e pubblica squadre',{exact:true}).click()
  await page.locator('dialog').waitFor({state:'hidden'})
  assert.deepEqual(confirmations[0].bench,['x0','x10'])
  await act('view presenze')

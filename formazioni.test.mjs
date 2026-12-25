@@ -49,3 +49,18 @@ test('Nove presenti, otto confermati. Il nuovo entra senza spostare gli altri nÃ
  assert.deepEqual([empty.a.length,empty.b.length],[5,4])
  assert.deepEqual([...empty.a,...empty.b].sort(),group)
 })
+
+import {learnedForm,automaticDraft} from './formazioni.mjs'
+test('La bozza Ã¨ privata, stabile anche cambiando ordine e non scrive nel calendario',()=>{
+ const game={a:['a','b'],b:['c','d'],date:'2030-01-02',done:true,score:[3,2]}
+ const data={players,matches:{game,next:{a:[],b:[]}}}
+ const original=structuredClone(data)
+ const estimate=learnedForm([game])
+ assert.ok(estimate('a')>0&&estimate('c')<0)
+ assert.equal(estimate('nuovo'),0)
+ const opts={rating:()=>50,rules:[['a','b']]}
+ const draft=automaticDraft(data,Object.keys(players),opts)
+ assert.deepEqual(draft,automaticDraft(data,Object.keys(players).reverse(),opts))
+ assert.doesNotThrow(()=>checkPairRules(draft,opts.rules))
+ assert.deepEqual(data,original)
+})
