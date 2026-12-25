@@ -842,3 +842,9 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 .roster .sticker{display:flex;align-items:stretch}
 .roster .foil{height:100%}
 .roster .mini-stats{margin-top:auto;padding-top:4cqw}
+
+/* Prova accessori sul proprio volto. */
+.fittings{position:relative;display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:thin}
+.fittings button{box-sizing:border-box;display:flex;flex-direction:column;flex:0 0 82px;align-items:center;gap:4px;padding:5px 2px 6px;border:1px solid transparent;border-radius:12px;background:#ffffff0b;color:inherit;font-size:11px;--dark:#121f2b;--trim:#d2f3dd;--kit:#298665}
+.fittings button[aria-pressed=true]{border-color:#b9ef85;color:#cffa99;background:#224039}
+.fittings button svg.portrait{position:static;width:70px;height:63px;max-width:none;transform:none}

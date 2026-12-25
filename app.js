@@ -15,7 +15,7 @@ import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=33'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
-import {avatar,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
+import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=25.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -1023,6 +1023,7 @@ function customize(id,first=false){
   }
   const arrow=(step,action)=>`<button type="button" aria-label="${label}, ${action}" data-field="${field}" data-step="${step}">${icon('right',19)}</button>`
   const row=`<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
+  if(panels[1][1].includes(field))return row+`<div class="fittings" role="group" aria-label="${label}" data-fit="${field}"></div>`
   if(field!=='cut')return row
   return row+`<details class="hair-catalog"><summary>Sfoglia i ${values.length} tagli</summary>
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
@@ -1068,6 +1069,14 @@ function customize(id,first=false){
  catalog.ontoggle=()=>{if(catalog.open){length=groupForCut();showCuts()}}
  function paint(){
   if(catalog.open)showCuts()
+  for(const strip of editor.querySelectorAll('[data-fit]')){
+   if(strip.closest('[hidden]'))continue
+   const focused=strip.contains(document.activeElement)
+   strip.innerHTML=fitting(p,face,strip.dataset.fit)
+   const active=strip.querySelector('[aria-pressed=true]')
+   if(focused)active.focus({preventScroll:true})
+   strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
+  }
   editor.querySelector('.mirror').innerHTML=avatar({...p,face},true)
   for(const node of editor.querySelectorAll('[data-label]')){
    const key=node.dataset.label
@@ -1092,6 +1101,7 @@ function customize(id,first=false){
    for(const node of editor.querySelectorAll('[data-pane]'))node.hidden=node.dataset.pane!==panel
    for(const node of editor.querySelectorAll('[data-panel]'))node.setAttribute('aria-pressed',String(node===b))
    dialog.scrollTop=0
+   if(panel==='1')paint()
    return
   }
   if(b.hasAttribute('data-undo'))face={...saved}

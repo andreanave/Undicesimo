@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Bozza locale · accessori sul giocatore
+
+L’editor mostra le alternative sulla persona selezionata. Copricapi, occhiali, fascia e collane sono stati ridisegnati per ridurre le sovrapposizioni con capelli, occhi e divisa. Verifiche Node e interfaccia locale. Restano da controllare le combinazioni su iPhone.
+
 ## In lavorazione · evoluzione della figurina
 
 L’album si apriva per nome e non ricordava le preferenze. Ora parte dal rating come la classifica e condivide con essa la scelta personale sul dispositivo. Nel riepilogo individuale la figurina e le abilità passano dai valori precedenti a quelli dopo la gara. Il dettaglio separa risultato, azioni e premi. Invariati punti e dati di gruppo. Verifiche con dati fittizi e test Node, resta la prova su iPhone.

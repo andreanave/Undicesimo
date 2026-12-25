@@ -153,8 +153,8 @@ const marks={
 }
 export const markKeys=Object.keys(marks)
 function captainBand(portrait){
- return portrait?`<path d="M57 56L68.5 54L70.8 62L59 64Z" fill="#ffdc40" stroke="#ba721c" stroke-width=".6"/>
- <path d="M65 57Q61 56 62 59Q63 62 66 60" fill="none" stroke="#31240c" stroke-width="1.3" stroke-linecap="round"/>`:
+ return portrait?`<path d="M59.4 54.8L68.3 53L70 59.3L60 61Z" fill="#ffdc40" stroke="#ba721c" stroke-width=".6"/>
+ <path d="M65.9 55.8Q62.1 54.9 63 58Q63.7 60 66.3 58.2" fill="none" stroke="#31240c" stroke-width="1.3" stroke-linecap="round"/>`:
  '<path d="M36 43L41 42L44 46L37 48Z" fill="#ffdc40"/>'
 }
 export const faceOptions={
@@ -239,13 +239,44 @@ function outfit(f,portrait){
  ][f.pattern]
  const extra=[
   '',
-  '<path d="M25 43Q36 64 49 43" stroke="#ffcb34" stroke-width="2" fill="none"/><circle cx="37" cy="55" r="3" fill="#ffe176" stroke="#cf8424"/>',
-  '<path d="M25 43l12 15 12-15" fill="none" stroke="#ee424f" stroke-width="3"/><circle cx="37" cy="58" r="4.6" fill="#ffcf44" stroke="#d28220"/><path d="M35 57l2-1v4" stroke="#883818" fill="none"/>',
+  '<path d="M27.5 42Q37 60 46.5 42" stroke="#fbd27c" stroke-width=".8" fill="none"/><circle cx="37" cy="51.6" r="1.7" fill="#ffe176" stroke="#cf8424"/>',
+  '<path d="M27 42l10 15 10-15" fill="none" stroke="#ee424f" stroke-width="3"/><circle cx="37" cy="58" r="4.6" fill="#ffcf44" stroke="#d28220"/><path d="M35 57l2-1v4" stroke="#883818" fill="none"/>',
   '<path d="M30 44l7 3 7-3v8l-7-3-7 3Z" fill="#f83959" stroke="#962038"/><circle cx="37" cy="48" r="2.3" fill="#bf1639"/>'
  ][f.neck]
  const shirt=`<path fill="${base}" d="M2 66L6 52Q7 48 11 47L29 40H45L63 47Q67 48 68 52L72 66Z"/>
  ${style?`<path fill="${contrast}" d="${style}" opacity=".52"/>`:''}`
  return {shirt,extra}
+}
+// Accessori nel sistema di coordinate del volto (50 × 50).
+function fittedHead(f){
+ const wide=f.shape===1?1.06:f.shape===2?1.035:1
+ const cap=[
+ '',
+ '<path fill="#992936" d="M37 13L44 8 47 11 40 14 46 20 43 22Z"/><path fill="#db3743" d="M10 12Q25 9 40 12L39 17Q25 14 11 17Z"/><path fill="none" stroke="#ffafa3" stroke-width=".55" d="M11 13Q25 10 39 13"/>',
+ '<path fill="#fff" d="M10 12Q25 9 40 12L39 16Q25 13 11 16Z"/><path fill="#009667" d="M10 12Q15 11 20 11V14.6L11 16Z"/><path fill="#ec3c35" d="M30 11Q35 11 40 12L39 16L30 14.6Z"/>',
+ `<path fill="#1b1018" opacity=".23" d="M12 9Q25 6 38 9L37 13Q25 11 13 13Z"/>
+ <path fill="#b47426" d="M12 10L10 2 17 7 19 2 25 8 31 2 33 7 40 2 38 10Z"/>
+ <path fill="#ffcf53" d="M11 3L19 7 25 .6 31 7 39 3 37 11Q25 9 13 11Z"/>
+ <path fill="#eb9731" d="M11 3L16 9 13 10ZM39 3L34 9 37 10ZM25 1L30 8H25Z"/>
+ <path d="M12.4 9Q25 6.7 37.6 9L37.2 11Q25 9 12.8 11Z" fill="#ffd663" stroke="#ffedac" stroke-width=".45"/>
+ <path fill="#9d2637" d="M25 3.2L26.8 5.5 25 7.5 23.2 5.5Z"/>`,
+ `<path d="M10 14Q10 1 25 1Q39 1 40 15Z" fill="var(--dark,#173f37)"/><path d="M26 2Q32 6 32 14" stroke="#fff4" fill="none" stroke-width=".5"/><path d="M10 13Q26 10 39 12L45 16Q43 18 37 16Q23 13 10 16Z" fill="var(--trim,#88e6be)"/><path fill="white" d="M22 6v3q3 4 6 0V6l-1.6.7V9q-1.4 1.5-2.8 0V6.7Z"/>`,
+ hats[5],hats[6],
+ '<path fill="#253242" d="M10 13Q10 1 24 1Q39 1 40 13Z"/><path fill="#455566" d="M9.5 11Q25 8 40.5 11V16Q25 13 9.5 16Z"/><path fill="#e1dfd5" d="M22 10H28V14H22Z"/>',
+ `<path d="M9 22V17C9 -3 41 -3 41 17V22" stroke="#131d29" stroke-width="2.6" fill="none"/>
+ <path d="M8 18Q9 -1 25 2Q41 2 42 18" fill="none" stroke="#637584" stroke-width=".6"/>
+ ${[0,1].map(i=>`<g transform="translate(${i*50} 0) scale(${i?-1:1} 1)"><rect x="7" y="18" width="6" height="12" rx="2.7" fill="#101620"/><rect x="5.8" y="19.3" width="4.3" height="9.4" rx="2" fill="#405368"/><path stroke="#baf37e" stroke-width=".85" d="M7.5 22v4"/></g>`).join('')}`,
+ hats[9],hats[10]
+ ][f.hat]
+ return cap?`<g transform="translate(25 0) scale(${wide} 1) translate(-25 0)">${cap}</g>`:''
+}
+function fittedGlasses(f){
+ if(![1,2,6].includes(f.glasses))return eyewear(f.glasses)
+ const sun=f.glasses===6,frame=sun?'#dfbc79':'#18212b'
+ const x=f.shape===1?10:11.5
+ return `<g stroke="${frame}" stroke-width=".82" fill="none" stroke-linecap="round">
+ <path d="M${x} 21L14 21.5M23.6 22Q25 21 26.4 22M36 21.5L${50-x} 21"/>
+ ${[19,31].map(cx=>`<rect x="${cx-4.7}" y="18.9" width="9.4" height="7.5" rx="${f.glasses===2?1.6:3.7}" fill="${sun?'#1a2e3a':'#d6f6ff18'}"/><path d="M${cx-2.4} 20.6l1.5 .8" stroke="#ffffff9c" stroke-width=".65"/>`).join('')}</g>`
 }
 export function avatar(p,portrait=false){
  if(!p)return icon('people')
@@ -263,15 +294,19 @@ export function avatar(p,portrait=false){
   '<path d="M12 20Q12 6 25 7Q38 6 38 20L35 31L25 39L15 31Z"/>'][face.shape]
  const back=backHair[face.cut]
  const detail=hairDetail[face.cut]
+ const covered=[1,2,3,4,7,9].includes(face.hat)
+ const crop=face.hat===3?9:13
  const head=`${back?`<path fill="${hair}" d="${back}"/>`:''}<g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/>${shape}<rect x="9" y="21" width="32" height="7" rx="3"/></g>
  <path fill="#502116" opacity=".13" d="M12 21Q15 36 29 36Q35 35 38 26Q36 39 25 38Q10 37 12 21"/>
+ ${covered?`<svg x="0" y="${crop}" width="50" height="${50-crop}" viewBox="0 ${crop} 50 ${50-crop}" overflow="hidden">`:''}
  ${cuts[face.cut]?`<path fill="${hair}" d="${cuts[face.cut]}"/>`:''}
  ${detail?`<path d="${detail}" stroke="#fff" opacity=".23" stroke-width="1.25" fill="none" stroke-linecap="round"/>`:''}
+ ${covered?'</svg>':''}
  ${beards[face.beard]?`<path fill="${hair}" d="${beards[face.beard]}"/>`:''}
  ${features(face,hair)}
  ${markKeys.filter(key=>face[key]).map(key=>marks[key](face.skin>=5)).join('')}
- ${eyewear(face.glasses)}
- ${hats[face.hat]}
+ ${fittedGlasses(face)}
+ ${fittedHead(face)}
  ${mouths[face.mood]}`
  if(!portrait)return opening+head+`<g transform="translate(1 19) scale(.65 .48)">${shirt}${extra}</g>`+(face.captain?captainBand(false):'')+'</svg>'
  return `<svg class="portrait" width="74" height="66" viewBox="0 0 74 66" aria-hidden="true">
@@ -294,3 +329,10 @@ export const jersey=(n,white)=>`<svg viewBox="0 0 46 41" width="42" aria-hidden=
  <path fill="none" stroke="${white?'#586368':'#fff'}" stroke-width="2"  d="M16 3Q23 14 30 3M3 12l7 5M43 12l-7 5"/>
  <path opacity=".13" d="M12 17L15 13V34H31V13L34 17V38H12"/>
  <text x="23" y="28" fill="${white?'#141c22':'#fff'}" font-size="16"  font-family="Arial" font-weight="bold" text-anchor="middle">${n}</text></svg>`
+
+// Disegna ogni alternativa sul giocatore corrente, mantenendo le altre scelte.
+export function fitting(p,face,key){
+ return faceOptions[key][1].map((label,index)=>
+  `<button type="button" data-field="${key}" data-index="${index}" aria-pressed="${index===face[key]}">${avatar({...p,face:{...face,[key]:index}},true)}<span>${label}</span></button>`
+ ).join('')
+}

@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Bozza locale · accessori sul giocatore
+
+Provare Accessori con un ciuffo alto, corona e occhiali, poi cambiare forma del viso e ripristinare. Controllare anche la fascia sulla manica. Nessuna migrazione. Prima del rilascio aggiornare i riferimenti di art.js. La dimostrazione privata resta fuori dalla repository.
+
 ## Bozza locale · evoluzione e preferenze
 
 Con `SOLO_COCCARDE=1 node tools/check-gruppi-ui.mjs` controllare l’evoluzione, il calo, il ritorno alla scheda, l’ordinamento condiviso tra le viste e la persistenza dopo ricarica. Nessuna migrazione. Prima della futura pubblicazione aggiornare le versioni delle risorse e verificare la PWA.
