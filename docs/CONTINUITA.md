@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36.5 · registro delle azioni e audio
+
+Ripetere i test della 36.4 e `SOLO_SYNC=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. Usare profili fittizi e simulare un pacchetto vecchio, un altro tag, annullamento, riapertura, scelta della voce e del volume. Su dispositivi fisici provare due gol opposti e un assist, riattivare il polso, controllare il registro e confrontarlo con il QR. Nessuna migrazione remota. Per ripristinare ripubblicare la 36.4 incrementando le versioni. Il vecchio formato dei conteggi è conservato. Salvare i totali prima di cambiare versione e chiudere le sessioni sul campo.
+
 ## Versione 36.4 · un cambio per entrambe le squadre
 
 Eseguire `node --test --test-isolation=none *.test.mjs`, `CHROMIUM=/usr/bin/chromium python tools/check-polso.py`, `node tools/check-stadio-link.mjs` e `SOLO_STADIO=1 node tools/check-gruppi-ui.mjs`. Ripetere gli ultimi due con WEBKIT=1. Usare solo dati di prova. Verificare su cassa reale le due intensità, le voci e il primo cambio dopo sei minuti effettivi. Nessuna migrazione o modifica alle funzioni remote. Per ripristinare ripubblicare le risorse della 36.3 con versioni superiori, inclusi i moduli del segnapunti.

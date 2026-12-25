@@ -1018,3 +1018,8 @@ dialog[open] .growth-total strong{font-size:min(10cqw,42px);letter-spacing:-.03e
 .rating-history :is(th,td){text-align:right;padding:8px 0;border-bottom:1px solid #ffffff20}
 .rating-history :is(th,td):first-child{text-align:left}
 .rating-history td:last-child{font-weight:700}
+.stadium .mixer label{display:block;margin:14px 0}
+.stadium .mixer output{float:right;color:var(--green);font-variant-numeric:tabular-nums}
+.stadium input[type=range]{appearance:auto;display:block;width:100%;padding:0;accent-color:var(--green);background:transparent}
+.stadium input[type=checkbox]{appearance:auto;width:20px;height:20px;min-height:0;vertical-align:middle;accent-color:var(--green)}
+.stadium [data-s=log]{font-size:14px;color:var(--green);overflow-wrap:anywhere}

@@ -1,20 +1,22 @@
 # Registrare le azioni da Apple Watch
 
+## Versione 36.5 · registro delle azioni e audio
+
+Con squadre confermate apri **Modalità Stadio** sul telefono e usa il nuovo link privato di sessione sul Watch. Chi lo possiede può inviare comandi e azioni alla bozza. Tienilo per te. Il link fisso rimane indipendente. Attiva l’audio e avvia il cronometro. Su iPhone controlla **Bozza salvata** dopo il primo gol. Se sul polso leggi **Da sincronizzare**, riapri la pagina del Watch con il telefono in primo piano e attendi prima di terminare. Il registro indica il minuto del tocco. In pausa o senza timer recente compare un trattino.
+
+Alla fine scegli **Controlla referto Watch** oppure **Referto** sullo stesso telefono. Verifica le azioni prima di confermare. Il registro è locale e si perde cancellando i dati del sito. Conserva il QR di riserva per i conteggi. Un cambio di formazione crea un altro registro.
+
+In **Fischietto e volumi** scegli il suono prima di attivare l’audio. Prova il pareggio dopo l’attivazione. I commenti speciali usano una voce italiana locale se disponibile, senza nuove richieste al servizio di telecronaca. Una registrazione personale del gol ha precedenza. Per i nomi dei portieri usa il comando dedicato.
+
 ## Versione 36.4 · un cambio per entrambe le squadre
 
 Prima di iniziare prepara i cambi con i nomi se vuoi sentirli. Attiva l’audio e usa Prova cambio. Il fischio di cambio è più grave e più tenue di quello iniziale. Per sentire solo la frase con i due nomi seleziona **Solo voce ai cambi con nomi pronti**. Se manca la voce del turno resta il fischio. Le prove sono disponibili prima della gara o in pausa. A 55 minuti e a fine gara senti la telecronaca solo se preparata. Non serve cambiare impostazioni Bluetooth.
 
 ## Cronometro della sessione privata
 
-Dal telefono apri la modalità Stadio e attiva l’audio. Invia solo a te il link privato appena copiato e tieni il pannello aperto. Il link fisso serve al segnapunti indipendente. Sul Watch attendi Pronto e prova Stadio · Timer, Inizia, Pausa e Riprendi. Verifica il tempo anche sul telefono. Ricevuto indica che il telefono ha risposto. In caso di attesa controlla la rete e che la sessione sia ancora quella del link. A 5:45 il preavviso è visivo, a 6:00 ascolta un solo cambio. Prova al risveglio del polso e alla fine usa Termina e Ferma lo stadio. Trasferisci ancora i conteggi tramite QR.
+Dal telefono apri la modalità Stadio e attiva l’audio. Invia solo a te il link privato appena copiato e tieni il pannello aperto. Il link fisso serve al segnapunti indipendente. Sul Watch attendi Pronto e prova Stadio · Timer, Inizia, Pausa e Riprendi. Verifica il tempo anche sul telefono. Ricevuto indica che il telefono ha risposto. In caso di attesa controlla la rete e che la sessione sia ancora quella del link. A 5:45 il preavviso è visivo, a 6:00 ascolta un solo cambio. Prova al risveglio del polso e alla fine usa Termina e Ferma lo stadio. Controlla la bozza prima di confermare. Se manca un’azione recupera i totali con il QR.
 
 Per provare senza Mac inizia da [Segnapunti di prova](https://andreanave.github.io/Undicesimo/polso.html). Ha dieci nomi di esempio e non comunica con il gruppo. Sia il gol sia l’assist incrementano di uno il rispettivo conteggio. Per i nuovi referti conta l’esito della squadra (+1, 0, −1). Il master salva il risultato da iPhone.
-
-## Minuto di gioco · proposta da provare
-
-Registrare l’ora di ogni tocco su Gol o Assist insieme a gara, giocatore e tipo di azione. Usare l’orario della partita come riferimento iniziale, con un comando facoltativo **Inizia partita** per i ritardi. Un gol alle 21:12:34 con inizio alle 21:00 equivale a 12 minuti e 34 secondi trascorsi, quindi 13′. Il momento è quello del tocco. Per un assist segnato dopo il gol si potrebbe proporre l’abbinamento all’azione precedente.
-
-Per realizzarlo occorre conservare gli eventi sul Watch, gestire annullamenti e trasferire la sequenza all’iPhone insieme ai totali. Le vecchie gare restano senza minuti se manca l’orario. Nessuna modifica al segnapunti in v30.
 
 ## Link fisso
 

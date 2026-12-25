@@ -51,3 +51,31 @@ export function matchTime(ms){
  return {elapsed:fmt(seconds),round:Math.floor(ms/turn),last:ms>=duration-turn,
   remaining:fmt(ms>=duration?0:turn/1000-seconds%(turn/1000))}
 }
+
+// Il registro contiene solo indici della rosa e secondi di gioco, senza nomi.
+export function checkLog(log,tag,size){
+ if(!log||log.tag!==tag||!Number.isSafeInteger(log.rev)||log.rev<1||
+    !Array.isArray(log.events)||log.events.length>size*198||
+    !Array.isArray(log.times)||log.times.length!==log.events.length||
+    log.times.some(t=>t!==null&&(!Number.isInteger(t)||t<0||t>3600)))throw Error('Registro non valido.')
+ return counts(size,log.events)
+}
+export const minuteLabel=t=>t==null?'—':Math.min(60,1+Math.floor(t/60))+'′'
+
+export function goalContext(events,names){
+ const n=events.at(-1)
+ if(n==null||n%2)return ''
+ const i=n/2,half=names.length/2,white=i<half
+ const team=white?'Bianchi':'Neri',player=names[i]
+ let margin=0,behind=false,personal=0
+ for(const event of events){
+  if(event%2)continue
+  if(event===n)personal++
+  margin+=(event/2<half)===white?1:-1
+  if(margin<0)behind=true
+ }
+ const feat=personal===2?'Doppietta di '+player+'!':personal===3?'Tripletta di '+player+'!':''
+ const score=margin===0?'Pareggio dei '+team+'!':margin===1&&behind?'Rimonta completata! '+team+' in vantaggio!':
+  margin===1&&events.filter(e=>e%2===0).length>1?'Sorpasso dei '+team+'!':''
+ return [score,feat|| (score?'Gol di '+player+'!':'')].filter(Boolean).join(' ')
+}

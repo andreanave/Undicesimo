@@ -1,4 +1,5 @@
 // Eseguire anche con WEBKIT=1. Il percorso simulato non contatta il progetto remoto.
+import {teamCode} from '../polso-core.mjs'
 import {chromium,webkit} from 'playwright-core'
 import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
@@ -17,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.4','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.5','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -129,6 +130,7 @@ try{
   const url=route.request().url()
   if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
+    channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
     rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
@@ -361,6 +363,61 @@ try{
   assert.equal(await page.locator('.master-self').count(),0)
   assert.equal(writes.length,2)
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
+ }else if(process.env.SOLO_SYNC){
+  await page.addInitScript(()=>{
+   Object.defineProperty(window,'speechSynthesis',{value:{
+    getVoices:()=>[{lang:'it-IT',localService:true}],cancel(){},
+    speak(line){window.comment=[line.text,line.volume];line.onend()}
+   }})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+  })
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('account')
+  await act('stadio')
+  const send=async(rev,events,action='sync',tag=teamCode('game',game))=>page.evaluate(p=>{
+   window.command({...p,at:Date.now()})
+   return window.ack?.saved
+  },{seq:rev,action,index:Math.floor(events.at(-1)/2),log:{tag,rev,events,times:events.map((_,i)=>i*100)}})
+  assert.equal(await send(1,[0],'goal'),1)
+  assert.equal(await send(2,[0,3],'assist'),2)
+  assert.equal(await send(3,[0,3,10],'goal'),3)
+  assert.match(await page.locator('[data-s=line]').textContent(),/Pareggio/)
+  assert.equal(await send(4,[0,3]),4)
+  assert.equal(await send(3,[0,3,10]),4)
+  await send(5,[0,3,12],'sync','errata')
+  await page.locator('.mixer summary').click()
+  await page.selectOption('[data-s=style]','palestra')
+  await page.locator('[data-s=voice]').fill('35')
+  await page.locator('[data-s=unlock]').click()
+  await page.locator('[data-s=equalizer]').click()
+  await page.waitForFunction(()=>window.comment)
+  const [phrase,volume]=await page.evaluate(()=>window.comment)
+  assert.match(phrase,/Pareggio dei Bianchi/)
+  assert.equal(volume,.35)
+  await page.locator('[data-s=end]').click()
+  await page.locator('[data-s=stop]').click()
+  await act('detailed')
+  const check=async()=>{
+   await page.getByText('Registro Watch · 2 azioni').click()
+   assert.match(await page.locator('dialog ol').first().innerText(),/2′ · Assist · Ala 1/)
+   assert.equal(await page.locator('[name=x0-0]').inputValue(),'1')
+   assert.equal(await page.locator('[name=x1-1]').inputValue(),'1')
+   assert.equal(await page.locator('[name=x5-0]').inputValue(),'0')
+  }
+  await check()
+  await page.reload()
+  await act('result')
+  await check()
+  await act('close')
+  await act('account')
+  await act('stadio')
+  assert.equal(await page.locator('[data-s=style]').inputValue(),'palestra')
+  assert.equal(await page.locator('[data-s=voice]').inputValue(),'35')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK registro privato, annullamento, pacchetto vecchio, altra gara, ricarica e volumi')
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -422,7 +479,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.4',reloads=0,checks=0
+  let remote='36.5',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -438,7 +495,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.4']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.5']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

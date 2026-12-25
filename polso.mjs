@@ -1,4 +1,4 @@
-import {readRoster,counts,returnCode,rosterLink,matchTime,duration} from './polso-core.mjs?v=36.4'
+import {readRoster,counts,returnCode,rosterLink,matchTime,duration,checkLog,minuteLabel} from './polso-core.mjs?v=36.5'
 import qrcode from './vendor/qrcode.mjs'
 
 const board=document.querySelector('#board')
@@ -8,6 +8,7 @@ const button=(key,text,style='row')=>`<button data-key="${key}" class="${style}"
 let roster,events=[],storageKey,canStore=true,timer
 const session=/^#stadio\/([a-f0-9]{48})\/(.+)$/.exec(location.hash)
 const demo=!location.hash||session?.[2]==='prova'
+let times=[],rev=0,ackRev=0
 let sequence=0,queue=Promise.resolve()
 let socket,joined=false,retry,remote,waiting,note='',noticeUntil=0,ref=0
 const topic=session?'stadio-'+session[1]:''
@@ -16,6 +17,9 @@ function notice(text){
  noticeUntil=Date.now()+3200
  paint()
 }
+function played(now){
+ return Math.min(duration,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
+}
 function paint(){
  const el=board.querySelector('.timer')
  if(!el)return
@@ -23,17 +27,19 @@ function paint(){
  const fresh=remote&&(remote.ended||now-remote.at<18000)
  let text='In attesa di iPhone'
  if(fresh){
-  const ms=Math.min(duration,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
+  const ms=played(now)
   const {elapsed,remaining,last}=matchTime(ms)
   text=remote.ended?'Fine · '+elapsed:remote.running?elapsed+' · '+(last?'Fine ':'Cambio ')+remaining:remote.ms?'Pausa · '+elapsed:'Pronto · 00:00'
  }
  if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
+ if(rev&&ackRev!==rev)text+=' · Da sincronizzare'
  el.textContent=text+(waiting?' · Invio…':noticeUntil>now?' · '+note:'')
 }
 function onTimer(t){
  if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>duration||
     typeof t.running!=='boolean'||typeof t.ended!=='boolean'||Math.abs(Date.now()-t.at)>15000)return
  if(!remote||t.at>=remote.at)remote=t
+ if(t.saved===rev)ackRev=rev
  if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}
  paint()
 }
@@ -83,6 +89,7 @@ async function connect(){
 function send(action,index){
  if(!session)return
  const payload={action,index,score:currentScore(),at:Date.now(),seq:++sequence}
+ if(rev)payload.log={tag:roster.tag,events,times,rev}
  const id=payload.at+'-'+payload.seq
  if(action!=='sync'){
   if(waiting?.action===action&&index===undefined&&Date.now()-waiting.at<2000)return
@@ -126,6 +133,7 @@ if(session){
  window.addEventListener('pageshow',wake)
  window.addEventListener('online',wake)
  setInterval(paint,500)
+ setInterval(()=>{if(rev!==ackRev&&!document.hidden&&!remote?.ended)send('sync')},5000)
  setInterval(()=>{
   if(document.hidden||remote?.ended)return
   if(!joined||!remote||Date.now()-remote.at>18000)wake()
@@ -153,8 +161,16 @@ function show(html){
 }
 function persist(next){
  counts(roster.names.length,next)
+ const now=Date.now()
+ const stamp=session&&remote?.running&&Math.abs(now-remote.at)<18000?Math.floor(played(now)/1000):null
+ times=next.length>events.length?[...times,stamp]:times.slice(0,next.length)
  events=next
- try{localStorage.setItem(storageKey,JSON.stringify(events));canStore=true}
+ rev=Math.max(now,rev+1)
+ try{
+  localStorage.setItem(storageKey,JSON.stringify(events))
+  localStorage.setItem(storageKey+'-tempi',JSON.stringify({tag:roster.tag,events,times,rev}))
+  canStore=true
+ }
  catch{canStore=false}
 }
 function currentScore(){
@@ -189,6 +205,7 @@ function summary(){
  show(score()+back()+(demo?'':button('qr','Mostra QR'))+
  ['Bianchi','Neri'].map(team=>`<h2>${team}</h2><div class="stats"><span>Nome</span><b>G</b><b>A</b>`+
  totals().map(([g,a],i)=>side(i)===team?`<span>${name(i)}</span><b>${g}</b><b>${a}</b>`:'').join('')+'</div>').join('')+
+ (events.length?'<h2>Azioni</h2>'+events.map((e,i)=>'<p class="note">'+minuteLabel(times[i])+' '+describe(e)+'</p>').reverse().join(''):'')+
  button('back','← Indietro','back')+
  (location.hash.startsWith('#gara/')&&canStore?button('reload','Aggiorna squadre'):'')+(events.length?button('reset','Azzera dati','cancel'):''))
 }
@@ -255,6 +272,14 @@ function start(current){
   if(!Array.isArray(saved))throw Error()
   counts(roster.names.length,saved)
   events=saved
+  times=saved.map(()=>null)
+  rev=saved.length?1:0
+  const log=JSON.parse(localStorage.getItem(storageKey+'-tempi')||'null')
+  if(log&&JSON.stringify(log.events)===JSON.stringify(saved)){
+   checkLog(log,roster.tag,roster.names.length)
+   times=log.times
+   rev=log.rev
+  }
  }catch{canStore=false}
  list()
 }
