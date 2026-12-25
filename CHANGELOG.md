@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.3 · altezza della pagina installata
+
+In modalità installata una pagina alta 793 px su una finestra di 852 px poteva lasciare una fascia vuota sotto la navigazione. Ora la griglia usa direttamente l’altezza misurata in pixel anche quando solo navigator.standalone segnala la modalità installata. Prova di regressione con dati fittizi, rotazione e due diverse altezze della barra di stato. Da confermare sul dispositivo fisico.
+
 ## Versione 36.2 · rating, presenze e ritratto
 
 La barra mobile include lo spazio dei gesti. I bordi delle finestre restano fermi durante lo scorrimento. L’editor separa il ritratto dai controlli e aggiunge quattro tagli, tre sguardi, due barbe e sei decorazioni laterali. La disponibilità salvata resta esplicita e si cambia con Modifica.

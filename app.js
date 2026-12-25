@@ -28,18 +28,19 @@ const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 const appVersion=new URL(import.meta.url).searchParams.get('v')
-// Alcune PWA iOS escludono la barra di stato da innerHeight pur applicando
-// anche l'inset superiore. Compensa solo questa differenza a schermo intero.
+// In modalità installata iOS può sottrarre la barra di stato dalle unità
+// CSS anche quando innerHeight copre già lo schermo. Usa sempre una misura in px.
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){
  const sizeShell=()=>{
-  const root=document.documentElement
   const top=parseFloat(getComputedStyle(document.body).paddingTop)
   const gap=screen.height-innerHeight
-  const full=Math.abs(screen.width-innerWidth)<2&&gap>0&&Math.abs(gap-top)<3
-  root.style.setProperty('--app-height',full?screen.height+'px':'100dvh')
+  const portrait=innerWidth<innerHeight&&Math.abs(screen.width-innerWidth)<2
+  const full=portrait&&top>0&&gap>0&&gap<=top+3
+  document.documentElement.style.setProperty('--app-height',(full?screen.height:innerHeight)+'px')
  }
  window.addEventListener('resize',sizeShell)
  window.addEventListener('pageshow',sizeShell)
+ window.visualViewport?.addEventListener('resize',sizeShell)
  sizeShell()
 }
 const updateButton=()=>btn('update-app',icon('refresh')+'Aggiorna app <small>v'+esc(appVersion)+'</small>','wide update-app')

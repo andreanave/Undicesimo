@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 36.3 · altezza della pagina installata
+
+Nell’app mobile installata ricalcolare l’altezza in pixel all’apertura, al ripristino e al ridimensionamento. In verticale a schermo intero, se manca una porzione compatibile con lo spazio superiore, usare l’altezza dello schermo. Altrimenti usare quella della finestra. La barra include lo spazio inferiore per i gesti. Nel browser mantenere le unità dinamiche CSS.
+
 ## Versione 36.2 · rating, presenze e ritratto
 
 L’arrotondamento all’intero più vicino, con metà verso l’alto, è solo visivo. Per esempio 52,50 appare come 53. Ordinamento e bilanciamento usano ancora 52,50. Arrotondare la media solo dopo averla calcolata sui valori precisi. Punti e bonus mantengono le frazioni. Nel profilo ricostruire OVR e variazione per ogni gara conclusa con gli stessi dati e la stessa funzione del riepilogo personale, in ordine dalla più recente.

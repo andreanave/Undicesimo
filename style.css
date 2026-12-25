@@ -912,7 +912,7 @@ textarea[name=rules]{width:100%;display:block;border-radius:12px;padding:12px;ma
 dialog[open]>.line:first-child h2{font-size:20px}
 @media(max-width:900px){
  body:not(.access){
-  position:relative;height:100dvh;
+  position:relative;height:var(--app-height,100dvh);
   grid-template-rows:58px minmax(0,1fr) auto;
   grid-template-columns:minmax(0,1fr) auto;
   padding-bottom:0
@@ -972,9 +972,6 @@ dialog[open]>.line:first-child h2{font-size:20px}
 .my-answer.yes svg,.my-answer.bench svg{color:#aff6be}
 .my-answer.no svg{color:#ffb5a7}
 .my-answer:only-child{min-height:44px}
-@media(display-mode:standalone) and (max-width:900px){
- body:not(.access){height:var(--app-height,100lvh)}
-}
 
 /* Il bordo arrotondato appartiene alla finestra, non all'area scorrevole. */
 dialog[open]:has(.studio-scroll,.progression,.master-self,[data-act=logout]){

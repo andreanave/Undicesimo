@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.2','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.3','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -191,7 +191,49 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_PRESENZE){
+ if(process.env.SOLO_PWA){
+  // La viewport CSS può essere più corta della finestra anche con innerHeight pieno.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
+  const css=await readFile('style.css','utf8')
+  await page.route(/style\.css/,route=>route.fulfill({contentType:'text/css',
+   body:css.replaceAll(/100[dsl]vh/g,'calc(100vh - var(--top))')+
+    ':root{--top:59px}@media (min-width:400px){:root{--top:62px}}@media(orientation:landscape){:root{--top:0px}} body{padding-top:var(--top)}body:not(.access){--inset-fondo:34px}'}))
+  for(const admin of [true,false]){
+   Object.assign(state,{admin,me:admin?null:'x0'})
+   await page.setViewportSize({width:393,height:852})
+   await page.goto(admin?path:base+'?gruppo=2')
+   await page.locator('.hero').waitFor()
+   for(const [width,height] of [[393,852],[402,874],[852,393],[393,852]]){
+    await page.setViewportSize({width,height})
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    const [bottom,gap,padding,hit]=await page.evaluate(()=>{
+     const bar=document.querySelector('nav').getBoundingClientRect()
+     const last=document.querySelector('nav button:last-child')
+     const rect=last.getBoundingClientRect()
+     return [bar.bottom,bar.top-document.querySelector('main').getBoundingClientRect().bottom,
+      bar.bottom-rect.bottom,last.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))]
+    })
+    assert.deepEqual([bottom,gap,padding,hit],[height,0,34,true])
+    if(width===402){
+     await capture(admin?'pwa-master':'pwa-giocatore',width)
+     // Variante in cui anche innerHeight esclude la barra di stato.
+     const edge=await page.evaluate(()=>{
+      const previous=Object.getOwnPropertyDescriptor(window,'innerHeight')
+      Object.defineProperty(window,'innerHeight',{value:812,configurable:true})
+      dispatchEvent(new Event('resize'))
+      const bottom=document.querySelector('nav').getBoundingClientRect().bottom
+      if(previous)Object.defineProperty(window,'innerHeight',previous)
+      else delete window.innerHeight
+      dispatchEvent(new Event('resize'))
+      return bottom
+     })
+     assert.equal(edge,height)
+    }
+   }
+  }
+  assert.deepEqual(errors,[])
+  console.log('OK barra PWA con viewport CSS ridotta e rotazione',browser.version())
+ }else if(process.env.SOLO_PRESENZE){
   await page.setViewportSize({width:393,height:852})
   await page.goto(path)
   await page.locator('.my-answer.yes').waitFor()
@@ -380,7 +422,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.2',reloads=0,checks=0
+  let remote='36.3',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -396,7 +438,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.2']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.3']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
