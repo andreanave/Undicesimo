@@ -56,7 +56,11 @@ const cuts=[
  'M11 23Q7 7 20 6Q17 0 25 1Q33 0 30 6Q42 7 39 23L35 15Q22 17 17 11L14 16Z',
  'M11 24Q7 13 13 8Q26 1 36 8L40 14L38 23L34 15Q24 15 20 10L15 15Z',
  'M11 22Q3 13 11 9Q10 3 19 5Q24 0 32 5Q42 5 40 17L38 27L35 13L31 18L29 12L25 20L23 10L18 17L15 13L13 28Z',
- 'M8 32Q4 6 21 5Q40 0 41 18L42 36L36 31L36 15Q31 14 29 9Q26 16 15 18L14 32Z'
+ 'M8 32Q4 6 21 5Q40 0 41 18L42 36L36 31L36 15Q31 14 29 9Q26 16 15 18L14 32Z',
+ 'M11 22Q6 5 24 5Q42 5 39 22L35 15H15Z',
+ 'M11 21L12 12L19 9L18 4L24 6L29 1L30 6L36 4L33 10L39 13V22L34 16L25 13L16 16Z',
+ 'M11 23Q5 11 15 7Q23 3 43 4Q42 12 33 14L36 11Q28 17 16 15Z M33 13L38 10L39 22Z',
+ 'M11 22Q7 7 19 6Q16 0 25 1Q34 0 31 6Q43 7 39 22L35 14Q25 10 15 14Z'
 ]
 // Le ciocche posteriori stanno dietro al collo, senza coprire i tratti del viso.
 const backHair={
@@ -74,12 +78,15 @@ const hairDetail={
  26:'M14 10L19 8L23 10L31 6',27:'M10 17Q8 10 18 9M30 9Q38 8 38 16',
  28:'M12 14L20 8M15 15L23 8M36 13L30 8',29:'M14 12Q21 5 32 9',
  30:'M12 10L10 16M19 8L17 13M28 7L27 12M35 9L35 14',
- 31:'M10 26Q8 10 22 8M35 10Q40 12 39 28'
+ 31:'M10 26Q8 10 22 8M35 10Q40 12 39 28',
+ 32:'M15 12H35M17 9H22',33:'M20 11L24 9L26 11L31 8',
+ 34:'M14 12Q18 7 37 7M22 12Q31 12 36 9',
+ 35:'M12 16Q12 10 21 6M16 12L22 7M21 11L24 6M29 11L26 6M34 12L28 7M38 16Q38 10 29 6'
 }
 export const cutGroups={
- Corti:[7,16,3,6,17,18,19,20,21,22,23,4],
- Medi:[0,1,2,8,9,12,15,24,25,26],
- Lunghi:[5,10,11,13,14,27,28,29,30,31]
+ Corti:[7,16,3,6,17,18,19,20,21,22,23,4,32,33],
+ Medi:[0,1,2,8,9,12,15,24,25,26,34],
+ Lunghi:[5,10,11,13,14,27,28,29,30,31,35]
 }
 const beards=[
  '',
@@ -90,7 +97,8 @@ const beards=[
  'M25 28Q21 27 18 29Q14 31 13 27Q11 35 21 32L25 30L29 32Q39 35 37 27Q36 31 32 29Q29 27 25 28Z',
  'M12 22L17 30L25 29L33 30L38 22Q37 39 25 44Q13 39 12 22',
  'M12 21L16 20L17 30L13 28ZM38 21L34 20L33 30L37 28Z',
- 'M17 29Q23 27 25 29Q29 27 33 29L34 35L31 34L30 31H20L19 34L16 35Z'
+ 'M17 29Q23 27 25 29Q29 27 33 29L34 35L31 34L30 31H20L19 34L16 35Z',
+ 'M22 28H28V30H22Z','M22 34H28L25 37Z'
 ]
 // Accessori e dettagli sono disegnati una volta sola per entrambe le taglie.
 const hats=[
@@ -158,21 +166,22 @@ function captainBand(portrait){
  '<path d="M36 43L41 42L44 46L37 48Z" fill="#ffdc40"/>'
 }
 export const faceOptions={
- cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour','Buzz cut','French crop','Ivy League','Flat top','Sfumatura alta','Stempiato','Riga laterale','Ricci sfumati','Tendina','All’indietro','Mullet','Mossi lunghi','Chignon alto','Coda bassa','Dreadlocks','Alle spalle']],
+ cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour','Buzz cut','French crop','Ivy League','Flat top','Sfumatura alta','Stempiato','Riga laterale','Ricci sfumati','Tendina','All’indietro','Mullet','Mossi lunghi','Chignon alto','Coda bassa','Dreadlocks','Alle spalle','Caesar','Cresta a onde','Ciuffo laterale','Treccine alte']],
  hair:['Capelli',['Bruno','Castano','Nero','Caffè','Ramato','Biondo','Argento','Platino','Rame','Rosa','Blu','Viola','Menta','Rosso'],['#38241b','#74432b','#211d25','#4c3021','#b75a27','#e7b852','#bfc1c6','#ffefc2','#f3722f','#ff6dac','#2074d4','#9841d1','#30cea0','#d82941']],
  skin:['Carnagione',['Miele','Chiara','Bronzo','Pesca','Ambra','Scura','Ebano'],['#efaa70','#ffdbb4','#b67244','#f7be96','#d88d58','#895038','#5e3529']],
- beard:['Barba',['Senza barba','Piena','Corta','Baffi','Pizzetto','Manubrio','Vichinga','Basette','Ferro di cavallo']],
+ beard:['Barba',['Senza barba','Piena','Corta','Baffi','Pizzetto','Manubrio','Vichinga','Basette','Ferro di cavallo','Baffo corto','Mosca']],
  glasses:['Occhiali',['Nessuno','Tondi','Rettangolari','Pixel','Pirata','A cuore','Aviatore','Visiera']],
  hat:['In testa',['Niente','Bandana','Fascia Italia','Corona','Cappellino','Aureola','Cornetti','Berretto','Cuffie','Cowboy','Festa']],
  mood:['Espressione',['Sorriso','Occhiolino','Linguaccia','Bolla rosa','Denti stretti','Stupore','Risata','Impassibile','Lacrimuccia']],
  shape:['Viso',['Ovale','Tondo','Squadrato','Affusolato']],
- eyes:['Sguardo',['Classico','Spalancato','Sorridente','Assonnato','Arrabbiato','A stella']],
+ eyes:['Sguardo',['Classico','Spalancato','Sorridente','Assonnato','Arrabbiato','A stella','Concentrato','A spirale','Robot']],
  iris:['Occhi',['Moro','Nocciola','Verde','Cielo','Grigio','Miele','Viola'],['#291b18','#8a4828','#107358','#167bc4','#687687','#e49526','#8644dc']],
  brow:['Sopracciglia',['Classiche','Folte','Ad arco','Decise','Alzata','Monociglio']],
  nose:['Naso',['Piccolo','Largo','A punta','Tondo']],
  shirt:['Maglia',['Di ruolo','Bianca','Nera','Azzurra','Rossa','Viola','Lime'],['#98a9af','#fff','#242639','#3590ff','#ed374c','#8549ed','#b7ed34']],
  pattern:['Motivo',['Verticale','Tinta unita','Orizzontale','Diagonale','A metà','Scacchi']],
  neck:['Al collo',['Niente','Catena','Medaglia','Papillon']],
+ scene:['Intorno a te',['Niente','Stadio','Fulmini','Spighe','Codice','Palestra','Chef']],
  captain:['Sul braccio',['Niente','Capitano']],
  ...Object.fromEntries(Object.entries({freckles:'Lentiggini',mole:'Neo',tape:'Cerotto',bolt:'Fulmine',earring:'Orecchino',stripes:'Strisce',scar:'Cicatrice',blush:'Rossore',diamond:'Diamante',sweat:'Sudore',star:'Stella',flag:'Tricolore'}).map(([field,label])=>[field,[label,['No','Sì']]]))
 }
@@ -219,7 +228,10 @@ function features(f,hair){
   '<path d="M-2.3 23Q0 18 2.3 23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   '<path d="M-2.5 22h5q-2.5 5-5 0" fill="#fff"/><path d="M-1.5 22h3q-1.5 4-3 0"/><path d="M-3 22h6" stroke="currentColor" stroke-width="1.2"/>',
   '<path d="M-3 20L3 22Q-2 27-3 20" fill="#fff"/><circle cx=".5" cy="22" r="1.5"/>',
-  '<path d="M0 19L1 21L3 21.3L1.5 23L2 25L0 24L-2 25L-1.5 23L-3 21.3L-1 21Z" stroke="#ffca37" stroke-width=".9"/>'
+  '<path d="M0 19L1 21L3 21.3L1.5 23L2 25L0 24L-2 25L-1.5 23L-3 21.3L-1 21Z" stroke="#ffca37" stroke-width=".9"/>',
+  '<path fill="white" d="M-3 21L3 22Q0 26-3 21"/><circle cy="22.4" r="1.45"/><path stroke="currentColor" d="M-3 21L3 22"/>',
+  '<circle cy="22" r="3" fill="white"/><path d="M0 22q1-1 1 0t-2 1t0-3q3-1 3 2t-4 2" fill="none" stroke="currentColor" stroke-width=".8"/>',
+  '<rect x="-3.6" y="20" width="7.2" height="4.3" rx="1" fill="#192533"/><path stroke="#73fffd" stroke-width="1.5" d="M-2.5 22h5"/>'
  ][f.eyes]
  const brow=['M16 19l5 -1m8 0 5 1','M15 18h7m6 0h7','M16 19q3-4 6-1m6 0q3-3 6 1','M15 17l7 2m6 0 7-2','M16 19h6m6-2q3-3 6 0','M15 18q10 2 20 0'][f.brow]
  const nose=['M25 23l-1 3h2','M22 25q3 3 6 0','M25 23l-2 4h4','M23 25a2 2 0 1 0 4 0'][f.nose]
@@ -278,6 +290,21 @@ function fittedGlasses(f){
  <path d="M${x} 21L14 21.5M23.6 22Q25 21 26.4 22M36 21.5L${50-x} 21"/>
  ${[19,31].map(cx=>`<rect x="${cx-4.7}" y="18.9" width="9.4" height="7.5" rx="${f.glasses===2?1.6:3.7}" fill="${sun?'#1a2e3a':'#d6f6ff18'}"/><path d="M${cx-2.4} 20.6l1.5 .8" stroke="#ffffff9c" stroke-width=".65"/>`).join('')}</g>`
 }
+// Il decoro resta dietro le spalle e si omette nelle miniature circolari.
+function scenery(index){
+ if(!index)return ''
+ const motif=[
+  '',
+  '<path stroke="#9ca9bb" stroke-width="2" d="M9 49V23"/><rect x="2" y="15" width="14" height="10" rx="1" fill="#314052" stroke="#bac8cd"/>'+[5,9,13].map(x=>`<path stroke="#fffbd0" stroke-width="3" d="M${x} 17v2m0 2v2"/>`).join(''),
+  '<path fill="#ffe38b" d="M14 12L2 31H9L5 44L19 25H12Z"/><path fill="#fff" d="M14 12L2 31H5Z"/>',
+  '<path stroke="#ffd274" stroke-width="1.2" d="M13 46L8 20"/><path fill="#ffda86" d="M8 24Q4 19 7 14Q11 19 8 24M9 30Q3 29 2 22Q8 24 9 30M10 36Q4 35 3 29Q9 30 10 36M10 29Q8 23 14 20Q15 26 10 29M11 36Q10 30 16 27Q16 33 11 36"/>',
+  '<path fill="none" stroke="#98ffda" stroke-linejoin="round" stroke-width="2" d="M10 19L4 25L10 31M16 18L12 32"/>',
+  '<g transform="rotate(-20 10 30)"><path stroke="#bac8ce" stroke-width="3" d="M10 15V45"/><path stroke="#182233" stroke-width="6" d="M3 20H17M3 39H17"/><path stroke="#a6ecca" stroke-width="3" d="M5 16H15M5 43H15"/></g>',
+  '<g transform="rotate(-13 10 33)"><path stroke="#cb894f" stroke-width="3" d="M10 26V50"/><ellipse cx="10" cy="22" rx="5" ry="8" fill="#edb77b"/><ellipse cx="10" cy="21" rx="3" ry="5" fill="#ce9157"/></g>'
+ ][index]
+ const right=index===6?'<path fill="#d7e6eb" d="M7 15H14V29L12 32V48H9V32L7 29Z"/><path stroke="#63788d" d="M9 18V27M12 18V27"/>':motif
+ return `<g class="scenery">${motif}<g transform="translate(74 0) scale(-1 1)">${right}</g></g>`
+}
 export function avatar(p,portrait=false){
  if(!p)return icon('people')
  if(!hasAvatar(p))return incognito(portrait)
@@ -285,7 +312,7 @@ export function avatar(p,portrait=false){
  const face=faceFor(p),skin=faceOptions.skin[2][face.skin],hair=faceOptions.hair[2][face.hair]
  const {shirt,extra}=outfit(face,portrait)
  const opening=`<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
- <rect width="50" height="50" fill="${bg}"/>
+ <rect width="50" height="50" fill="${[bg,"#7da1bd","#ffbf50","#dbbc75","#69caba","#8caa91","#e9ac90"][face.scene]}"/>
 
 `
  const shape=['<rect x="12" y="8" width="26" height="30" rx="12"/>',
@@ -310,6 +337,7 @@ export function avatar(p,portrait=false){
  ${mouths[face.mood]}`
  if(!portrait)return opening+head+`<g transform="translate(1 19) scale(.65 .48)">${shirt}${extra}</g>`+(face.captain?captainBand(false):'')+'</svg>'
  return `<svg class="portrait" width="74" height="66" viewBox="0 0 74 66" aria-hidden="true">
+ ${scenery(face.scene)}
  ${shirt}
  <path d="M19 66L14 52L13 66M55 66L60 52L61 66" opacity=".16"/>
  <path d="M10 49L28 42M64 49L46 42M9 52L27 45M65 52L47 45" stroke="var(--trim)" stroke-width="1.25"/>

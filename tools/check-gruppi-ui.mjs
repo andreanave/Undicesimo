@@ -17,7 +17,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -53,6 +53,15 @@ try{
  await page.exposeFunction('lineup',({gid,mid,richiesta:r})=>{
   assert.equal(gid,2)
   assert.equal(mid,'game')
+  if(r.action==='reply'&&process.env.SOLO_PRESENZE){
+   assert.equal(r.pid,state.me)
+   writes.push(r)
+   const bench=r.value==='yes'&&Object.values(state.responses.game).filter(v=>v==='yes').length>=game.size
+   if(bench)game.bench=[r.pid]
+   else state.responses.game[r.pid]=r.value
+   state.revision++
+   return {data:bench?'bench':r.value}
+  }
   assert.equal(r.action,'lineup')
   assert.equal(r.revision,state.revision)
   confirmations.push(r)
@@ -141,6 +150,11 @@ try{
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
   assert.equal(gid,2)
+  if(payload?.profile&&gara!=='game'){
+   assert.equal(gara,state.data.active)
+   assert.equal(operazione,'stato')
+   return {data:{player:'x0'}}
+  }
   assert.equal(gara,'game')
   if(operazione==='stato'){
    if(payload?.profile&&process.env.SOLO_MASTER&&state.unlinked)return {data:{player:null}}
@@ -177,7 +191,66 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_BOZZA){
+ if(process.env.SOLO_PRESENZE){
+  await page.setViewportSize({width:393,height:852})
+  await page.goto(path)
+  await page.locator('.my-answer.yes').waitFor()
+  await page.addStyleTag({content:'body:not(.access){padding-top:59px} nav[aria-label]{padding-bottom:34px}'})
+  assert.equal(await page.locator('.hero [data-act=yes],.hero [data-act=no]').count(),0)
+  assert.ok(await page.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect()
+   return Math.abs(rect('nav').bottom-innerHeight)<1&&rect('.field').bottom<=rect('main').bottom
+  }))
+  await capture('presente',393)
+  await act('change-answer')
+  await act('close')
+  assert.equal(writes.length,0)
+  await act('change-answer')
+  await page.getByText('Conferma assenza',{exact:true}).click()
+  await page.locator('.my-answer.no').waitFor()
+  await page.reload()
+  await page.locator('.my-answer.no').waitFor()
+  await act('change-answer')
+  await page.getByText('Conferma presenza',{exact:true}).click()
+  await page.locator('.my-answer.yes').waitFor()
+  assert.equal(writes.length,2)
+  await act('account')
+  await page.locator('.master-self').click()
+  await act('customize x0')
+  for(const width of [320,393,430]){
+   await page.setViewportSize({width,height:width===320?640:852})
+   for(const i of [0,3,1,2,4]){
+    await page.locator('[data-panel="'+i+'"]').click()
+    await page.locator('.studio-scroll').evaluate(el=>el.scrollTop=el.scrollHeight)
+    const bounds=await page.evaluate(()=>{
+     const rect=s=>document.querySelector(s).getBoundingClientRect()
+     return rect('.studio').bottom<=rect('.studio-nav').top+1&&rect('.studio-nav').bottom<=rect('.studio-scroll').top+1&&rect('.studio-scroll').bottom<=rect('.studio-scroll+button').top+1&&rect('.studio-scroll').height>75
+    })
+    assert.ok(bounds,'editor '+width+' pannello '+i)
+    if(i===1){
+     await page.locator('[data-field=scene][data-index="3"]').click()
+     await page.locator('.mirror .scenery').waitFor()
+    }
+    if(i===1)await capture('accessori',width)
+   }
+  }
+  await act('close')
+  delete state.responses.game.x0
+  await page.reload()
+  await act('yes')
+  await page.locator('.my-answer.yes').waitFor()
+  await page.reload()
+  await page.locator('.my-answer.yes').waitFor()
+  delete state.responses.game.x0
+  state.data.matches.game.size=9
+  await page.reload()
+  await act('yes')
+  await page.locator('.my-answer.bench').waitFor()
+  assert.equal(writes.length,4)
+  assert.deepEqual(errors,[])
+  console.log('OK conferma e modifica, ricarica, riserva, barra ed editor')
+ }else if(process.env.SOLO_BOZZA){
+
   state.data.matches.game={...game,a:[],b:[],official:false}
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
@@ -307,7 +380,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.1',reloads=0,checks=0
+  let remote='36.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -323,7 +396,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.2']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -371,8 +444,8 @@ try{
   await page.goto(path)
   await page.locator('.progression').waitFor()
   await page.waitForTimeout(1050)
-  assert.equal(await page.locator('.growth-art strong').textContent(),'53,50')
-  assert.equal(await page.locator('.growth-axes>div').count(),6)
+  assert.equal(await page.locator('.growth-art strong').textContent(),'54')
+  assert.equal(await page.locator('.growth-axes>div').count(),4)
   assert.ok(await page.locator('.growth-axes i').first().evaluate(el=>el.clientWidth>90))
   assert.equal(await page.locator('.growth-card .overall b').textContent(),'54')
   assert.match(await page.locator('.growth-axes').innerText(),/→/)
@@ -384,6 +457,8 @@ try{
   assert.equal(await page.locator('.roster .seal.monthly').count(),1)
   await capture('coccarde',width)
   assert.equal(await page.locator('[name=order]').inputValue(),'rating')
+  await act('page 3')
+  assert.doesNotMatch(await page.locator('.standings').innerText(),/\d,\d/)
   await page.selectOption('[name=order]','name')
   await act('page 3')
   assert.equal(await page.locator('[name=order]').inputValue(),'name')
@@ -391,6 +466,10 @@ try{
   await act('page 1')
   await act('profile x0')
   await page.locator('.distinctions').waitFor()
+  assert.equal(await page.locator('.axis').count(),4)
+  await page.locator('.rating-history summary').click()
+  await page.locator('.rating-history td').first().waitFor()
+  assert.equal(await page.locator('.rating-history tbody tr').first().locator('td').last().innerText(),'53,50')
   assert.match(await page.locator('.ovr-detail').innerText(),/53,50/)
   assert.equal(await page.locator('.distinctions>div').count(),3)
   await capture('riconoscimenti',width)

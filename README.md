@@ -169,9 +169,9 @@ Apri **Giocatori** o visita [l’album su GitHub Pages](https://andreanave.githu
 
 ### Caratteristiche e profilo
 
-Apri una figurina e tocca Attacco, Velocità, Resistenza, Porta, Difesa o Regia. Il grafico indica quante gare sono state considerate e mostra il dettaglio della voce selezionata. Le sei caratteristiche partono da 50 e si aggiornano alla chiusura del voto per squadra. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
+Il rating è arrotondato nelle liste. In **La mia scheda → Andamento del rating** trovi il valore preciso e le variazioni per gara. Tocca Attacco, Regia, Difesa o Porta per leggere come hai migliorato quella caratteristica. Nella demo anche Velocità e Resistenza ricevono voti. [Qui trovi i criteri e i riferimenti consultati](docs/VALUTAZIONI.md).
 
-Da **Account → Maglia, ruolo e bio** oppure **La mia scheda → Maglia e ruolo** scegli il nome sulla maglia e il ruolo preferito. Il nome evidenziato è lo stesso che si legge in campo. Se lasci il nome vuoto, viene usato quello della rosa. La riga sotto il nome mostra sempre il ruolo preferito o «Ruolo da definire». Il nome utente resta nelle impostazioni di accesso.
+Da **Account → La mia scheda → Maglia e ruolo** scegli il nome sulla maglia e il ruolo preferito. Il nome evidenziato è lo stesso che si legge in campo. Se lasci il nome vuoto, viene usato quello della rosa. La riga sotto il nome mostra sempre il ruolo preferito o «Ruolo da definire». Il nome utente resta nelle impostazioni di accesso.
 
 Aprendo la figurina trovi anche il **ruolo effettivo**. Dopo tre gare valutate indica il reparto in cui ti sei distinto di più. Per esempio, un centrocampista che riceve diversi premi in difesa può vedere «Difensore» accanto alla propria preferenza. Il [criterio di calcolo](docs/VALUTAZIONI.md#ruolo-effettivo) lascia invariati i punti e i turni in porta.
 
@@ -184,8 +184,8 @@ Ogni figurina parte con una sagoma e un punto interrogativo. Nella demo al primo
 Apri la tua figurina in **Giocatori**. Se serve, tocca **Usa questo profilo** per cambiare il giocatore attivo nella demo, anche per presenze e voti. Tocca **Crea avatar** e poi **Salva avatar**. Chiudendo l’anteprima senza salvare rimani in incognito. Per rimuovere soltanto il tuo ritratto scegli **Modifica avatar → Torna in incognito → Rimuovi avatar**.
 
 - **Viso** per forma, carnagione, naso, sopracciglia, sguardo, colore degli occhi ed espressione.
-- **Capelli** con 32 tagli, 14 colori e 9 opzioni di barba. Usa le frecce o apri **Sfoglia i 32 tagli**. Scegli Corti, Medi o Lunghi e tocca una miniatura. I copricapi sono nascosti nelle miniature per mostrare bene ogni taglio.
-- **Accessori** per copricapo, occhiali, collane, papillon e fascia da capitano.
+- **Capelli** con 36 tagli, 14 colori e 11 opzioni di barba. Usa le frecce o apri **Sfoglia i 36 tagli**. Scegli Corti, Medi o Lunghi e tocca una miniatura. I copricapi sono nascosti nelle miniature per mostrare bene ogni taglio.
+- **Accessori** per copricapo, occhiali, collane, papillon e fascia da capitano. In **Intorno a te** puoi aggiungere fari dello stadio, fulmini, spighe, codice, pesi o utensili da chef dietro le spalle.
 - **Segni** con 12 dettagli combinabili, fra cui lentiggini, cicatrice, stella e tricolore.
 - **Maglia** per cambiare colore e motivo della figurina. Le squadre di gara restano Bianchi e Neri.
 

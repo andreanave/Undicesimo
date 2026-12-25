@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36.2 · rating, presenze e ritratto
+
+Eseguire `node --test --test-isolation=none *.test.mjs`, `node tools/check-identita.mjs` e `node tools/check-primo-accesso.mjs`. Per `node tools/check-gruppi-ui.mjs` provare separatamente SOLO_PRESENZE=1, SOLO_COCCARDE=1, SOLO_MASTER=1, SOLO_VERSIONE=1, SOLO_BOZZA=1 e SOLO_BARRA=1. Ripetere con WEBKIT=1. Su iPhone dalla schermata Home verificare spazio dei gesti, rotazione, angoli di Account, anteprima e salvataggio in Accessori, presenza dopo la riapertura e storico OVR. Nessuna migrazione. Per tornare indietro ripubblicare le risorse precedenti con una versione superiore. Prima del ritorno alla versione aggiornata evitare di risalvare i nuovi dettagli da un vecchio editor.
+
 ## Versione 36.1 · scheda personale del master
 
 Provare SOLO_MASTER=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Verificare su telefono la barra in modalità installata, il campo prima della gara e la scheda personale dal menu Master. Nessuna migrazione. Per tornare alla 36 ripubblicare le risorse precedenti con versioni incrementate.
