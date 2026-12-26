@@ -62,9 +62,10 @@ export function checkLog(log,tag,size){
 }
 export const minuteLabel=t=>t==null?'—':Math.min(60,1+Math.floor(t/60))+'′'
 
-export function goalContext(events,names){
+export function goalContext(events,names){return goalCue(events,names).line}
+export function goalCue(events,names){
  const n=events.at(-1)
- if(n==null||n%2)return ''
+ if(n==null||n%2)return {key:'',line:''}
  const i=n/2,half=names.length/2,white=i<half
  const team=white?'Bianchi':'Neri',player=names[i]
  let margin=0,behind=false,personal=0
@@ -77,5 +78,7 @@ export function goalContext(events,names){
  const feat=personal===2?'Doppietta di '+player+'!':personal===3?'Tripletta di '+player+'!':''
  const score=margin===0?'Pareggio dei '+team+'!':margin===1&&behind?'Rimonta completata! '+team+' in vantaggio!':
   margin===1&&events.filter(e=>e%2===0).length>1?'Sorpasso dei '+team+'!':''
- return [score,feat|| (score?'Gol di '+player+'!':'')].filter(Boolean).join(' ')
+ const key=score?(margin===0?'equalizer':behind?'comeback':'lead'):personal===3?'hat':personal===2?'brace':''
+ const line=[score,feat|| (score?'Gol di '+player+'!':'')].filter(Boolean).join(' ')
+ return {key,line}
 }

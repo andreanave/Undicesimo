@@ -6,7 +6,7 @@ In **Fischietto e volumi** scegli Campo o Palestra. Prova a volume moderato. Le 
 
 Registrazioni di fischietti da Freesound, tutte [CC0](https://creativecommons.org/publicdomain/zero/1.0/), ritagliate, filtrate e adattate di livello. La coppia Campo usa [metal whistle.wav di strongbot](https://freesound.org/people/strongbot/sounds/568995/). Per Palestra l’avvio usa [SpliceSound](https://freesound.org/people/SpliceSound/sounds/218318/) e il cambio [Rosa-Orenes256](https://freesound.org/people/Rosa-Orenes256/sounds/538422/).
 
-In Modalità Stadio scegli **Prepara gol e assist** per la prova breve o **Prepara telecronaca completa** per tutte le varianti e il finale. Avvia la preparazione con anticipo, poi attiva l’audio. Le frasi disponibili durano fino alla chiusura del pannello.
+In Modalità Stadio scegli **Prepara gol e assist** per la prova breve o **Prepara telecronaca completa** per tutte le 27 frasi. La stessa voce segue i gol e il finale, la seconda commenta gli assist e annuncia i cambi preparati separatamente. Avvia la preparazione con anticipo, poi attiva l’audio. Le frasi disponibili durano fino alla chiusura del pannello.
 
 Nella versione 33 il master può preparare da Stadio due frasi generiche e, separatamente, gli annunci con i nomi dei portieri. Richiede la funzione voci-stadio e una chiave Fish Audio configurata sul server. [Procedura di prova e ripristino](docs/CONTINUITA.md).
 

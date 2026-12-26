@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 36.6 · voci della telecronaca
+
+Il modello della cronaca legge gol, ultimi cinque minuti e finale. Il secondo modello legge assist e turni in porta. Per ogni gol scegliere una sola clip. Una registrazione personale prevale, poi viene la battuta specifica per esito del gol, poi quella personale per doppietta o tripletta se il gol non modifica la testa della gara. In assenza della clip prevista usare la rotazione gol disponibile o il solo effetto. Mostrare entrambi i traguardi sul telefono. Nessuna sintesi di sistema.
+
 ## Versione 36.5 · registro delle azioni e audio
 
 Il Watch conserva i codici azione (doppio dell’indice in rosa, più uno per assist) e in parallelo i secondi di gioco al tocco. Con stato in esecuzione ricevuto da meno di 18 secondi, proiettare il tempo del telefono fino al tocco. Mostrare 1′ per 0–59 s, 2′ per 60–119 s e al massimo 60′. Usare null quando il tempo non è disponibile. Inviare sul canale privato di sessione il registro completo, senza nomi, con tag della formazione e revisione crescente. Ripetere ogni cinque secondi se manca la conferma, a pagina visibile e sessione attiva. Eliminare l’ultimo evento elimina anche il tempo corrispondente.
@@ -50,7 +54,7 @@ Alla forza individuale si somma tanh del coefficiente appreso sulle ultime otto 
 
 ## Versione 33 · telecronaca opzionale
 
-Il pacchetto completo richiede fino a 22 richieste sequenziali per sessione, interrompibili fra le frasi. Per gol e assist estrarre senza ripetizione fra le varianti pronte, evitando di ripetere l’ultima al nuovo giro. In coda fino a tre annunci oltre a quello in corso. Il cambio in porta e il fischio interrompono la coda. Al minuto 55 avvisare una volta. Alla fine fermare il timer, suonare il fischio e riprodurre il saluto. Mostrare l’ultimo punteggio ricevuto dal Watch, anche dopo annullamento, senza usarlo per il referto.
+Il pacchetto completo richiede fino a 27 richieste sequenziali per sessione, interrompibili fra le frasi. Per gol e assist estrarre senza ripetizione fra le varianti pronte, evitando di ripetere l’ultima al nuovo giro. In coda fino a tre annunci oltre a quello in corso. Il cambio in porta e il fischio interrompono la coda. Al minuto 55 avvisare una volta. Alla fine fermare il timer, suonare il fischio e riprodurre il saluto. Mostrare l’ultimo punteggio ricevuto dal Watch, anche dopo annullamento, senza usarlo per il referto.
 
 Solo il master del gruppo abilitato può preparare gli annunci. La funzione voci-stadio rilegge la RPC calcetto con il token del richiedente. Per gol e assist genera una frase fissa senza dati di giocatori. Per ogni turno confronta i due nomi con la formazione ufficiale della gara attiva ancora aperta, in ordine Bianchi e Neri. In caso di discordanza non invia la richiesta a Fish Audio. Usa solo il testo costruito sul server, nessun ID del gruppo o della partita. L’operatore deve essere autorizzato a usare le voci e trasmettere i nomi.
 

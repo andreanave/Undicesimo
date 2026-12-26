@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.5','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.6','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -364,13 +364,6 @@ try{
   assert.equal(writes.length,2)
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
  }else if(process.env.SOLO_SYNC){
-  await page.addInitScript(()=>{
-   Object.defineProperty(window,'speechSynthesis',{value:{
-    getVoices:()=>[{lang:'it-IT',localService:true}],cancel(){},
-    speak(line){window.comment=[line.text,line.volume];line.onend()}
-   }})
-   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
-  })
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
@@ -392,10 +385,7 @@ try{
   await page.locator('[data-s=voice]').fill('35')
   await page.locator('[data-s=unlock]').click()
   await page.locator('[data-s=equalizer]').click()
-  await page.waitForFunction(()=>window.comment)
-  const [phrase,volume]=await page.evaluate(()=>window.comment)
-  assert.match(phrase,/Pareggio dei Bianchi/)
-  assert.equal(volume,.35)
+  assert.match(await page.locator('[data-s=audio]').innerText(),/Prepara telecronaca completa/)
   await page.locator('[data-s=end]').click()
   await page.locator('[data-s=stop]').click()
   await act('detailed')
@@ -461,9 +451,12 @@ try{
   assert.equal(await page.evaluate(()=>window.prepared.length),8)
   await hit('full')
   await page.locator('[data-s=full]:enabled').waitFor()
-  assert.equal(await page.evaluate(()=>window.prepared.length),28)
+  assert.equal(await page.evaluate(()=>window.prepared.length),33)
   await capture('telecronaca',320)
   await hit('unlock')
+  await page.locator('.mixer summary').click()
+  await hit('equalizer')
+  assert.match(await page.locator('[data-s=line]').innerText(),/Pareggio/)
   await hit('goal')
   assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
   await hit('change')
@@ -479,7 +472,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.5',reloads=0,checks=0
+  let remote='36.6',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -495,7 +488,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.5']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.6']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

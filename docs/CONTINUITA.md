@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36.6 · voci della telecronaca
+
+Distribuire prima voci-stadio con verifica JWT invariata e poi il sito. Nessuna migrazione. Ripetere le verifiche delle due versioni precedenti con servizio simulato. Su telefono preparare il pacchetto completo, provare pareggio, gol e assist, quindi i cambi con i nomi. Per ripristinare, pubblicare prima il sito precedente con versioni incrementate e poi la funzione precedente.
+
 ## Versione 36.5 · registro delle azioni e audio
 
 Ripetere i test della 36.4 e `SOLO_SYNC=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. Usare profili fittizi e simulare un pacchetto vecchio, un altro tag, annullamento, riapertura, scelta della voce e del volume. Su dispositivi fisici provare due gol opposti e un assist, riattivare il polso, controllare il registro e confrontarlo con il QR. Nessuna migrazione remota. Per ripristinare ripubblicare la 36.4 incrementando le versioni. Il vecchio formato dei conteggi è conservato. Salvare i totali prima di cambiare versione e chiudere le sessioni sul campo.
