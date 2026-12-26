@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 37.2 · scelta delle squadre
+
+Sostituita la sequenza di dieci proposte con due bozze al massimo. Il calcolo locale tiene conto anche della distribuzione degli esordienti e della disponibilità dei referti, per ridurre squilibri a parità di OVR. Allineati confronti, righe e pannelli. Verifiche Node, Chromium e WebKit con dati fittizi. Resta da valutare la qualità delle previsioni con più gare.
+
 ## Versione 37.1 · menu e azioni rapide
 
 Ridotti i passaggi per arrivare al confronto e al proprio avatar. Account e Azioni rapide si aprono dal basso su mobile. Transizioni brevi nelle finestre comuni, disattivate con movimento ridotto. Il gesto di chiusura resta fuori dai moduli per evitare perdite di dati. Verifiche con dati fittizi su Node, Chromium e WebKit. Resta la prova su iPhone fisico.

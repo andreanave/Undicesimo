@@ -116,6 +116,9 @@ export function lineupModel(data,players,{rating,roles=[]}){
   const list=team.map(id=>profile.get(id)).sort((a,b)=>b.rating-a.rating||a.id.localeCompare(b.id))
   const chemistry=sum(team,id=>sum(team,other=>other===id?0:pairs.get(id).get(other)))/(team.length-1)
   return {list,rating:sum(list,p=>p.rating),form:sum(list,p=>p.form),chemistry,
+   rookies:sum(list,p=>+(p.games===0)),known:sum(list,p=>+(p.records>0)),
+   // La profondità dello storico si satura a tre referti per giocatore.
+   depth:sum(list,p=>Math.min(p.records,3)),
    roles:roles.map(role=>sum(team,id=>+(data.players[id].role===role))),
    axes:[0,1,2,3].map(i=>sum(list,p=>p.axes[i]))}
  }
@@ -124,9 +127,11 @@ export function lineupModel(data,players,{rating,roles=[]}){
   const gap=k=>Math.abs(left[k]-right[k])
   const distance=(x,y)=>x.reduce((n,v,i)=>n+Math.abs(v-y[i]),0)
   const duels=distance(left.list.map(p=>p.rating),right.list.map(p=>p.rating))/a.length
-  const cost=gap('rating')+.6*duels+.9*gap('form')+.7*gap('chemistry')+
+  // A parità di rosa lo scarto minimo per un conteggio dispari è uno.
+  const evidence=.65*gap('rookies')+.55*gap('known')+.15*gap('depth')
+  const cost=evidence+gap('rating')+.6*duels+.9*gap('form')+.7*gap('chemistry')+
    .45*distance(left.roles,right.roles)+1.5*distance(left.axes,right.axes)
-  return {left,right,cost,duels,games:past.length,reports:reports.size,
+  return {left,right,cost,evidence,duels,games:past.length,reports:reports.size,
    coverage:players.filter(id=>profile.get(id).games>=3).length}
  }
 }
@@ -150,7 +155,14 @@ export function balancedOptions(data,players,settings){
  split([players[0]],[],1)
  options.sort((a,b)=>a.cost-b.cost)
  if(!options.length)throw Error('Nessuna formazione rispetta tutte le incompatibilità con questi presenti.')
- return options.filter(o=>o.cost<=options[0].cost+3).slice(0,10).map(({a,b})=>({a,b}))
+ const best=options[0]
+ // Preferire una seconda idea che cambi almeno due coppie, se altrettanto valida.
+ const close=options.slice(1).filter(o=>o.cost<=best.cost+1)
+ const alternative=close.find(o=>{
+  const n=o.a.filter(id=>best.a.includes(id)).length
+  return Math.min(n,hi-n)>=2&&o.cost<=best.cost+.5
+ })??close[0]
+ return [best,alternative].filter(Boolean).map(({a,b})=>({a,b}))
 }
 
 // Anteprima privata del campo. Mantiene i colori già assegnati quando possibile.

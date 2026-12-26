@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 37.2 · scelta delle squadre
+
+Eseguire i test Node e SOLO_BOZZA, SOLO_MASTER, SOLO_VERSIONE della guida sotto, anche con WebKit. Controllare scambi, cambio di scheda e annullamento senza pubblicare. Nessuna modifica allo schema. Ripristino con i file della 37.1 e versione incrementata.
+
 ## Versione 37.1 · menu e azioni rapide
 
 Aggiungere alle verifiche della 37 il comando `SOLO_MENU=1 node tools/check-gruppi-ui.mjs`, anche con WEBKIT=1. Provare su iPhone il trascinamento del titolo e la pressione prolungata mentre si scorre la rosa. Pubblicare anche menu.mjs. Per il ripristino ripubblicare la 37 con versione incrementata. Nessun cambio a dati o dominio.

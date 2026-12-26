@@ -1096,3 +1096,36 @@ dialog[data-sheet] button:active{filter:brightness(1.25);background:#ffffff16}
  body>dialog[open][data-sheet]:not(.summary-dialog)>.line{position:relative;touch-action:none;padding:17px 18px 9px;user-select:none;-webkit-user-select:none}
  dialog[data-sheet]>.line:before{content:'';position:absolute;top:7px;left:calc(50% - 19px);width:38px;height:4px;border-radius:5px;background:#ffffff59}
 }
+
+/* Le due colonne condividono le altezze anche con soprannomi lunghi. */
+.draft-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:#12171a;border-radius:15px}
+.draft-tabs button{font-size:14px;padding:6px;min-height:44px;background:transparent;color:var(--muted);border:0;border-radius:11px}
+.draft-tabs button[aria-pressed=true]{background:var(--mint);color:var(--on-green)}
+.draft-tabs:has(:only-child){display:none}
+dialog .swap-note{gap:8px;margin:2px 0;padding:4px 0}
+.swap-note .undo-swap{flex:none;font-size:14px}
+.draft-teams{row-gap:0}
+.draft-teams>div{display:contents}
+.draft-teams>div:first-child>*{grid-column:1}
+.draft-teams>div:last-child>*{grid-column:2}
+.draft-teams{grid-auto-flow:row dense}
+.draft-teams button span{min-width:0}
+.draft-teams button b{flex:none;font-variant-numeric:tabular-nums}
+dialog details.quick,.scouting{margin:12px 0;border-radius:14px;border:1px solid var(--line);padding:4px 12px}
+dialog details.quick>summary,.scouting>summary{min-height:48px;list-style:none;padding-block:6px;font-size:15px;gap:3px 8px}
+dialog summary::-webkit-details-marker,.scouting summary::-webkit-details-marker{display:none}
+.scouting .hint{font-size:13px;margin:10px 0;line-height:1.45}
+.scouting .compare{border-radius:11px;background:#0002;padding:4px 0}
+.scouting .compare>div{grid-template-columns:27% 46% 27%;gap:0;align-items:center;font-size:13px;padding:7px 0;font-variant-numeric:tabular-nums}
+.scouting .compare>div+div{border-top:1px solid #ffffff0f}
+.scouting .duels{gap:0 16px;margin-block:16px}
+.scouting .duels>b{color:var(--mint)}
+.scouting .duels>div{margin:0;padding:10px 0}
+.scouting .duels>div>b{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.scouting .duels em{font-size:13px;color:var(--mint);font-style:normal}
+.scouting .duels small{font-size:13px}
+@media(max-width:365px){
+ .scouting .duels{column-gap:10px}
+ .scouting .duels small{font-size:12px}
+ .scouting .compare>div{font-size:12px}
+}

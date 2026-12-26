@@ -119,3 +119,20 @@ test('Limite temporale, ordine cronologico, assenti neutri e nessuna mutazione',
  assert.equal(check(matches).coverage,4)
  assert.equal(check([{...g,a:['q','r'],b:['z','y']}]).games,0)
 })
+test('Due sole scelte con storico parziale, esordienti e referti distribuiti',()=>{
+ const ids=Array.from('abcdefghij')
+ const team={players:Object.fromEntries(ids.map(id=>[id,{}])),matches:{
+  last:{done:true,date:'2025-01-01',a:[...'abcd'],b:[...'efgx'],score:[6,6],
+   stats:Object.fromEntries([...'abcdefgx'].map((id,i)=>[id,[i%4,0]]))}
+ }}
+ const settings={rating:()=>50}
+ const choices=balancedOptions(team,ids,settings)
+ assert.equal(choices.length,2)
+ const evaluate=lineupModel(team,ids,settings)
+ const best=evaluate(choices[0])
+ assert.equal(Math.abs(best.left.known-best.right.known),1)
+ assert.equal(Math.abs(best.left.rookies-best.right.rookies),1)
+ assert.ok(evaluate(choices[1]).cost<=best.cost+1)
+ assert.notDeepEqual(choices[0].a,choices[1].a)
+ assert.equal(balancedOptions(team,ids,{...settings,rules:ids.slice(5).map(id=>['a',id])}).length,1)
+})
