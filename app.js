@@ -6,7 +6,7 @@ import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
-import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37'
+import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37.2'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
@@ -553,25 +553,25 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   choices.unshift({a:m.a,b:m.b})
  }
  const ratings=Object.fromEntries(group.map(id=>[id,score(id)]))
- let option=0,draft=choices[0],picked=null
- const history=[]
- open('Prepara le squadre',`<div class="line picker">
-  <button type="button" class="prev" aria-label="Proposta precedente">‹</button>
-  <strong class="proposal" aria-live="polite"></strong>
-  <button type="button" class="next" aria-label="Proposta successiva">›</button>
+ const assess=lineupModel(s.data,group,{rating:score,roles:roles.slice(0,3)})
+ const variants=choices.slice(0,2).map(draft=>({draft,history:[]}))
+ const titles=ready?['In campo',choices[1]&&assess(choices[1]).cost<assess(choices[0]).cost?'Consigliata':'Alternativa']:['Consigliata','Alternativa']
+ let option=0,draft=variants[0].draft,picked=null,history=variants[0].history
+ open('Prepara le squadre',`<div class="draft-tabs" role="group" aria-label="Formazioni">
+  ${variants.map((_,i)=>`<button type="button" data-variant="${i}">${titles[i]}</button>`).join('')}
  </div>
+ <div class="line swap-note"><p class="hint" role="status"></p><button type="button" class="undo-swap">Annulla</button></div>
  <div class="draft-teams"></div><div class="draft-analysis"></div>
  <details class="quick"><summary>Ordine portieri · ogni 6 minuti</summary>
  <p class="hint">Scegli un nome per scambiare due turni. Dopo l’ultimo riparte il primo.</p><div class="keeper-order"></div></details>
  ${bench.length?'<p class="hint">Riserve · '+bench.map(name).join(', ')+'</p>':''}
- <div class="line swap-note"><p class="hint" role="status"></p><button type="button" class="undo-swap">Annulla</button></div>
- <p class="hint">Il numero accanto al colore è il rating medio. Solo tu vedi questa anteprima.</p>
+ <p class="hint">Bozza privata. Solo la formazione selezionata verrà pubblicata.</p>
  ${m.a?.length?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}`,async()=>{
    if(picked)throw Error('Completa lo scambio o deseleziona il giocatore.')
    if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision)throw Error('Dati cambiati. Riapri la proposta.')
    checkTeams(draft,importedGroup??present(),m.size)
    checkPairRules(draft,rules)
-   const origin=history.length?'changed':ready&&option===0?m.origin??'unknown':'suggested'
+   const origin=draft.a.some(id=>!choices[option].a.includes(id))?'changed':ready&&option===0?m.origin??'unknown':'suggested'
    if(lineupReady())await saveConfirmedLineup(key,{a:draft.a,b:draft.b,bench,origin},revision,!!importedGroup)
    else throw Error('Ricarica le regole del gruppo.')
    view='squadre'
@@ -579,11 +579,13 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
    toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
  },'Conferma e pubblica squadre')
  const form=dialog.querySelector('form'),panel=form.querySelector('.draft-teams')
- const hint=form.querySelector('[role=status]'),undo=form.querySelector('.undo-swap')
+ const hint=form.querySelector('.swap-note [role=status]'),undo=form.querySelector('.undo-swap')
  const save=form.querySelector('.primary')
  function paint(){
-  const current=ready&&option===0
-  form.querySelector('.proposal').textContent=(current?'In campo':'Proposta '+(option+1-(ready?1:0))+' di '+(choices.length-(ready?1:0)))+(history.length?' · Modificata':'')
+  form.querySelectorAll('[data-variant]').forEach((button,i)=>{
+   button.setAttribute('aria-pressed',String(i===option))
+   button.textContent=titles[i]+(variants[i].history.length?' •':'')
+  })
   panel.innerHTML=['a','b'].map((side,i)=>{
    const team=draft[side]
    const avg=Math.round(team.reduce((total,id)=>total+ratings[id],0)/team.length)
@@ -592,13 +594,15 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   }).join('')
   const analysis=form.querySelector('.draft-analysis')
   const expanded=analysis.querySelector('details')?.open
-  analysis.innerHTML=draftSummary(draft)
+  analysis.innerHTML=draftSummary(draft,assess,history.length?choices[option]:null)
   if(expanded)analysis.querySelector('details').open=true
   const order=form.querySelector('.keeper-order')
   order.innerHTML=['a','b'].map(side=>`<div><b>${teamLabels[side]}</b>${draft[side].map((id,i)=>`<label>${i*6}′<select data-team="${side}" data-turn="${i}" ${picked?'disabled':''}>${draft[side].map((x,j)=>`<option value="${j}" ${x===id?'selected':''}>${name(x)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')
   order.onchange=({target})=>{
    const {team,turn}=target.dataset,arr=draft[team].slice()
    ;[arr[turn],arr[target.value]]=[arr[target.value],arr[turn]]
+   if(+turn===+target.value)return
+   history.push(draft)
    draft={...draft,[team]:arr}
    paint()
   }
@@ -622,15 +626,16 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   paint()
  }
  undo.onclick=()=>{draft=history.pop();picked=null;paint()}
- function move(step){
-  if(history.length&&!confirm('Lasciare gli scambi e vedere una nuova proposta?'))return
-  option=(option+step+choices.length)%choices.length
-  history.length=0
-  draft=choices[option];picked=null;paint()
+ form.querySelector('.draft-tabs').onclick=e=>{
+  const button=e.target.closest('[data-variant]')
+  if(!button||+button.dataset.variant===option)return
+  variants[option].draft=draft
+  option=+button.dataset.variant
+  draft=variants[option].draft
+  history=variants[option].history
+  picked=null
+  paint()
  }
- form.querySelector('.prev').onclick=()=>move(-1)
- form.querySelector('.next').onclick=()=>move(1)
- if(choices.length===1)form.querySelectorAll('.picker button').forEach(b=>b.disabled=true)
  paint()
 }
 function replacement(){
@@ -649,20 +654,25 @@ function replacement(){
 function changedAttendance(){
  return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
 }
-function draftSummary({a,b}){
- const {left,right,coverage,games,reports}=lineupModel(s.data,[...a,...b],{rating:score,roles:roles.slice(0,3)})({a,b})
+function draftSummary({a,b},assess=lineupModel(s.data,[...a,...b],{rating:score,roles:roles.slice(0,3)}),baseline=null){
+ const {left,right,coverage,games,reports,cost}=assess({a,b})
+ const change=baseline?cost-assess(baseline).cost:0
+ const feedback=baseline?`<p class="hint" role="status">Equilibrio stimato ${Math.abs(change)<.01?'invariato':change>0?'peggiore':'migliore'} rispetto alla bozza iniziale.</p>`:''
  const diff=Math.abs(left.rating-right.rating)/a.length
  const gap=diff>0&&diff<1?'meno di 1':Math.round(diff)
  const total=(t,key)=>t.list.reduce((sum,p)=>sum+p[key],0)
  const row=(title,l,r)=>`<div><b>${l}</b><span>${title}</span><b>${r}</b></div>`
- const player=p=>`<div><b>${esc(shirtName(P[p.id]))} · ${Math.round(p.rating)}</b><small>${p.games?p.won+' vitt. su '+p.games:'Esordio'}</small><small>${p.records?p.goals+' gol · '+p.assists+' assist':'Senza referti'}</small></div>`
- return `<details class="scouting"><summary>Scarto OVR medio · ${gap}<small>Confronta le squadre</small></summary>
- <p class="hint">${games===1?'1 gara considerata':games+' gare considerate'} · ${reports} con referto completo. ${coverage} su ${a.length+b.length} hanno almeno 3 presenze.${coverage<a.length+b.length?' Storico parziale.':''}</p>
+ const player=p=>`<div><b><span>${esc(shirtName(P[p.id]))}</span><em>${Math.round(p.rating)}</em></b><small>${p.games?p.won+' vitt. su '+p.games:'Esordio'}</small><small>${p.records?p.goals+' gol · '+p.assists+' assist':'Senza referti'}</small></div>`
+ return `${feedback}<details class="scouting"><summary>Confronta le squadre<small>Scarto OVR medio · ${gap}</small></summary>
+ <p class="hint">${left.rookies+right.rookies?'Esordienti per squadra: '+left.rookies+' e '+right.rookies+'. ':''}Il calcolo pesa OVR esatti, ruoli, forma, intese e disponibilità di referti.</p>
+ <p class="hint">${coverage<a.length+b.length?'Storico parziale · ':''}${games===1?'1 gara':games+' gare'} · ${reports} con referto completo</p>
  <div class="compare">${row('Squadre','Bianchi','Neri')}${row('Media OVR',Math.round(left.rating/a.length),Math.round(right.rating/a.length))}
- ${row('Referti individuali',total(left,'records'),total(right,'records'))}
+ ${row('Esordienti',left.rookies,right.rookies)}
+ ${row('Con referto',left.known,right.known)}
+ ${row('Referti totali',total(left,'records'),total(right,'records'))}
  ${['goals','assists'].map((k,i)=>row(i?'Assist':'Gol',total(left,'records')?total(left,k):'—',total(right,'records')?total(right,k):'—')).join('')}</div>
- <div class="duels"><b>⚪ Bianchi</b><b>⚫ Neri</b>${left.list.map((p,i)=>player(p)+player(right.list[i])).join('')}</div>
- <p class="hint">Giocatori affiancati per rating. Gol e assist sono totali dei soli referti completi. Il calcolo considera anche forma, intese, ruoli e premi confermati, con meno peso ai campioni piccoli.</p></details>`
+ <div class="duels"><b>Bianchi</b><b>Neri</b>${left.list.map((p,i)=>player(p)+player(right.list[i])).join('')}</div>
+ <p class="hint">Giocatori in ordine di OVR. Gol e assist provengono dai referti completi. Chi è al debutto viene distribuito tra le squadre quando possibile.</p></details>`
 }
 function pitch(){
  const stale=!m.done&&(!m.official||changedAttendance()||!m.a?.length)

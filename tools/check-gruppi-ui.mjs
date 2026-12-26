@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -384,7 +384,28 @@ try{
   await capture('bozza',390)
   await act('prepare')
   await page.getByText('Conferma e pubblica squadre').waitFor()
+  const tabs=page.locator('[data-variant]')
+  assert.equal(await tabs.count(),2)
+  const first=page.locator('.draft-teams [data-side=a]').first()
+  const other=page.locator('.draft-teams [data-side=b]').first()
+  const before=await first.getAttribute('data-id'),after=await other.getAttribute('data-id')
+  await first.click()
+  await other.click()
+  await tabs.nth(1).click()
+  await tabs.first().click()
+  assert.equal(await first.getAttribute('data-id'),after)
+  await page.locator('.undo-swap').click()
+  assert.equal(await first.getAttribute('data-id'),before)
+  await capture('scelta',390)
   await page.locator('dialog .scouting summary').click()
+  for(const width of [320,390,430]){
+   await page.setViewportSize({width,height:844})
+   const grid=page.locator('dialog .scouting .compare')
+   await grid.evaluate(el=>el.scrollIntoView({block:'center'}))
+   const col=await grid.locator('b:first-child').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x))
+   assert.equal(new Set(col).size,1)
+   await capture('analisi',width)
+  }
   assert.equal(await page.locator('dialog .duels div').count(),10)
   await capture('confronto',390)
   await act('close')
@@ -563,7 +584,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.1',reloads=0,checks=0
+  let remote='37.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -579,7 +600,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.2']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

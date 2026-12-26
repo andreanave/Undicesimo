@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## Versione 37.2 · scelta delle squadre
+
+Per ciascuna divisione aggiungere al costo precedente 0,65 volte lo scarto assoluto fra i conteggi di esordienti nelle gare considerate, 0,55 volte lo scarto fra i conteggi di giocatori con referto completo e 0,15 volte lo scarto tra le somme dei referti completi limitati a tre per giocatore. La regola è una preferenza e lascia validi i vincoli del master.
+
+Tenere la migliore e al massimo una seconda entro un punto di costo. Preferire la prima entro mezzo punto con almeno due scambi anche invertendo i colori. Se esiste una formazione ufficiale valida tenerla e aggiungere al massimo la prima scelta distinta. Conservare scambi e turni con cronologie separate fino alla chiusura. Confrontare il costo con la versione iniziale della scheda, considerando invariati gli scarti inferiori a 0,01. Salvare solo la scelta confermata.
+
 ## Versione 37.1 · menu e azioni rapide
 
 Il tocco sulla scheda apre il profilo. La pressione di 520 ms apre le azioni rapide. Uno spostamento oltre 10 px o uno scorrimento annulla l’attesa. Il confronto richiede almeno due giocatori e la modifica avatar segue gli stessi permessi del profilo. Fino a 600 px di larghezza, solo Account e Azioni rapide si chiudono con un trascinamento verso il basso oltre 72 px sul titolo. I comandi ordinari restano disponibili senza gesti.
@@ -10,7 +16,7 @@ Sostituisce la selezione delle proposte complete delle versioni precedenti. Ordi
 
 Usare gol e assist solo se tutti i valori sono interi non negativi, i gol coincidono col risultato per lato e gli assist non superano i gol. Per ciascuna azione limitare a tre il dato individuale, sottrarre la media dei compagni incluso il giocatore, dimezzare e pesare per recenza. Sommare rispettivamente ai premi attacco e regia. Difesa e porta usano solo premi. Contare esclusivamente premi applicati e dividere il peso per il numero dei vincitori. Dividere per 3 più peso delle gare giudicate e, per attacco e regia, anche delle gare con referto valido.
 
-Minimizzare la somma di scarto assoluto dei totali OVR esatti, 0,6 volte lo scarto assoluto medio tra rating affiancati in ordine decrescente, 0,9 volte lo scarto delle somme di forma, 0,7 volte quello di intesa, 0,45 volte la somma degli scarti dei conteggi per ruolo dichiarato e 1,5 volte la somma degli scarti dei totali sui quattro profili. Mostrare al massimo dieci alternative entro tre unità dal minimo. Coefficienti euristici, nessuna probabilità dichiarata. La conferma è sempre del master.
+Minimizzare la somma di scarto assoluto dei totali OVR esatti, 0,6 volte lo scarto assoluto medio tra rating affiancati in ordine decrescente, 0,9 volte lo scarto delle somme di forma, 0,7 volte quello di intesa, 0,45 volte la somma degli scarti dei conteggi per ruolo dichiarato e 1,5 volte la somma degli scarti dei totali sui quattro profili. Per la selezione applicare il criterio della 37.2. Coefficienti euristici, nessuna probabilità dichiarata. La conferma è sempre del master.
 
 Al primo accesso conservare il passaggio 1, 2 o 3 per account, gruppo e scheda nel browser. La ripresa automatica non scavalca voto obbligatorio o link diretto. Cancellare la preferenza al salvataggio dell’avatar o al rinvio esplicito. Non conservare bozze dei campi. Il registro Stadio ricostruisce le azioni dalla revisione ricevuta senza dedurre collegamenti tra gol e assist.
 

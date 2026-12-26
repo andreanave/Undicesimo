@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## Versione 37.2 · scelta delle squadre
+
+In Prepara le squadre trovi la divisione consigliata e al massimo una seconda scelta. Se la formazione è ufficiale parti da quella. Tocca due avversari per scambiarli e controlla la variazione di equilibrio stimata. Ogni scheda conserva le proprie modifiche finché la finestra resta aperta. Solo il master conferma e pubblica.
+
 ## Versione 37.1 · menu e azioni rapide
 
 Tocca una scheda per aprirla. Tieni premuto per accedere al confronto tra giocatori o per modificare il tuo avatar. Su computer puoi usare anche il clic destro o Maiusc + F10. Sul telefono puoi chiudere Account e Azioni rapide trascinando il titolo verso il basso o toccando la X.
