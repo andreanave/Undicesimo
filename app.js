@@ -1,11 +1,11 @@
-import {stadium} from './stadio.mjs?v=36.7'
+import {stadium} from './stadio.mjs?v=37'
 import {listenStadium,stadiumClip} from './store.js?v=36.1'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
-import {automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=35'
+import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37'
 import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
@@ -461,7 +461,7 @@ function dashboard(){
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
- ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
+ ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size&&(local||s.me||m.a?.length&&!changedAttendance())?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin&&(local||s.me)?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
@@ -587,7 +587,10 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
    return `<div><div class="line lineup-title"><span><i class="c${i}"></i> ${teamLabels[side]}</span><b>${avg}</b></div>
     ${team.map(id=>`<button type="button" data-side="${side}" data-id="${esc(id)}" aria-pressed="${picked?.id===id}"><span>${name(id)}</span><b>${Math.round(ratings[id])}</b></button>`).join('')}</div>`
   }).join('')
-  form.querySelector('.draft-analysis').innerHTML=draftSummary(draft)
+  const analysis=form.querySelector('.draft-analysis')
+  const expanded=analysis.querySelector('details')?.open
+  analysis.innerHTML=draftSummary(draft)
+  if(expanded)analysis.querySelector('details').open=true
   const order=form.querySelector('.keeper-order')
   order.innerHTML=['a','b'].map(side=>`<div><b>${teamLabels[side]}</b>${draft[side].map((id,i)=>`<label>${i*6}′<select data-team="${side}" data-turn="${i}" ${picked?'disabled':''}>${draft[side].map((x,j)=>`<option value="${j}" ${x===id?'selected':''}>${name(x)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')
   order.onchange=({target})=>{
@@ -644,11 +647,19 @@ function changedAttendance(){
  return present().length!==ids(m).length||ids(m).some(id=>answer(id)!=='yes')
 }
 function draftSummary({a,b}){
- const mean=t=>t.reduce((n,id)=>n+score(id),0)/t.length
- const diff=Math.abs(mean(a)-mean(b))
+ const {left,right,coverage,games,reports}=lineupModel(s.data,[...a,...b],{rating:score,roles:roles.slice(0,3)})({a,b})
+ const diff=Math.abs(left.rating-right.rating)/a.length
  const gap=diff>0&&diff<1?'meno di 1':Math.round(diff)
- const games=Math.min(8,Object.values(M).filter(g=>g.done).length)
- return `<div class="hint"><strong>Scarto OVR medio · ${gap}</strong><br>${games?'Storico · '+games+(games===1?' gara. ':' gare. '):''}La proposta considera rating, ruoli, intese e azioni dei referti completi.${games<5?' Pochi risultati disponibili.':''}</div>`
+ const total=(t,key)=>t.list.reduce((sum,p)=>sum+p[key],0)
+ const row=(title,l,r)=>`<div><b>${l}</b><span>${title}</span><b>${r}</b></div>`
+ const player=p=>`<div><b>${esc(shirtName(P[p.id]))} · ${Math.round(p.rating)}</b><small>${p.games?p.won+' vitt. su '+p.games:'Esordio'}</small><small>${p.records?p.goals+' gol · '+p.assists+' assist':'Senza referti'}</small></div>`
+ return `<details class="scouting"><summary>Scarto OVR medio · ${gap}<small>Confronta le squadre</small></summary>
+ <p class="hint">${games===1?'1 gara considerata':games+' gare considerate'} · ${reports} con referto completo. ${coverage} su ${a.length+b.length} hanno almeno 3 presenze.${coverage<a.length+b.length?' Storico parziale.':''}</p>
+ <div class="compare">${row('Squadre','Bianchi','Neri')}${row('Media OVR',Math.round(left.rating/a.length),Math.round(right.rating/a.length))}
+ ${row('Referti individuali',total(left,'records'),total(right,'records'))}
+ ${['goals','assists'].map((k,i)=>row(i?'Assist':'Gol',total(left,'records')?total(left,k):'—',total(right,'records')?total(right,k):'—')).join('')}</div>
+ <div class="duels"><b>⚪ Bianchi</b><b>⚫ Neri</b>${left.list.map((p,i)=>player(p)+player(right.list[i])).join('')}</div>
+ <p class="hint">Giocatori affiancati per rating. Gol e assist sono totali dei soli referti completi. Il calcolo considera anche forma, intese, ruoli e premi confermati, con meno peso ai campioni piccoli.</p></details>`
 }
 function pitch(){
  const stale=!m.done&&(!m.official||changedAttendance()||!m.a?.length)
@@ -668,7 +679,7 @@ function pitch(){
    return `<p class="hint">${reason}</p><div class="pending-roster">${group.map(id=>person(id,chip(id),'Presente')).join('')}</div>`
   }
   teams=[draft.a,draft.b]
-  note=full?`<strong>Bozza automatica · Solo master</strong>${draftSummary(draft)}${btn('prepare','Rivedi bozza','wide')}`:`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
+  note=full?`<strong>Bozza automatica · Solo master</strong>${draftSummary(draft)}`:`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
  }
  const avg=t=>Math.round(t.reduce((n,id)=>n+score(id),0)/t.length)
  return note+`<div class="legend">${teams.map((t,i)=>`<span><i class="c${i}"></i>${i?'Neri':'Bianchi'} <b>${avg(t)}</b></span>`).join('')}</div>
@@ -932,9 +943,19 @@ const myProfile=id=>!!id&&Object.hasOwn(P,id)&&(s.me===id||(!local&&s.admin&&s.r
 function roleChoice(player){
  return select('Ruolo preferito','role',Object.fromEntries(roles.map(v=>[v,v])),preferredRole(player))
 }
+function setupStep(value){
+ if(local||s.gate||s.admin||!s.uid||!s.me)return
+ const key=JSON.stringify(['undicesimo:figurina',s.uid,s.club,s.me])
+ try{
+  if(value===0)localStorage.removeItem(key)
+  else if(value)localStorage.setItem(key,String(value))
+  return Number(localStorage.getItem(key))
+ }catch{}
+}
 function personal(id,first=false){
  if(!myProfile(id))return
  const p=P[id]
+ if(first)setupStep(2)
  open(first?'La tua figurina':'Maglia, ruolo e bio',`
  ${first?step(2)+back('setup') :back('profile '+id,'Scheda')}
  <div class="shirt-preview" aria-hidden="true">
@@ -965,10 +986,12 @@ function personal(id,first=false){
   if(!first&&f.bio.trim()!==(p.bio||''))patch.bio=f.bio.trim()
   if(Object.keys(patch).length)await saveProfile(id,patch)
   if(!first)return setTimeout(()=>profile(id),0)
-  if(!button?.hasAttribute('data-finish'))setTimeout(()=>customize(id,true),0)
+  if(button?.hasAttribute('data-finish')){setupStep(0);return}
+  setupStep(3)
+  setTimeout(()=>customize(id,true),0)
  },first?'Salva e personalizza avatar':'Salva scheda')
  const form=dialog.querySelector('form')
- if(first)form.insertAdjacentHTML('beforeend','<button type="submit" class="wide" data-finish>Salva e termina</button>')
+ if(first)form.insertAdjacentHTML('beforeend','<button type="submit" class="wide" data-finish>Personalizza più tardi</button>')
  availableShirts(form,id)
  const print=form.querySelector('[data-print]')
  const update=()=>{
@@ -1080,10 +1103,21 @@ function profile(id){
 function pairs(id){
  const peers=Object.keys(P).filter(pid=>pid!==id).sort((a,b)=>shirtName(P[a]).localeCompare(shirtName(P[b]),'it'))
  const options=Object.fromEntries(peers.map(pid=>[pid,shirtName(P[pid])]))
- open('Insieme e contro',back('profile '+id,'Scheda')+select('Confronta '+esc(shirtName(P[id]))+' con','peer',options,peers.includes(s.me)?s.me:peers[0])+'<div class="duo" aria-live="polite"></div><p class="hint">Risultati dal punto di vista di '+esc(shirtName(P[id]))+'. Sono incluse anche le gare con solo esito.</p>')
+ open('Insieme e contro',back('profile '+id,'Scheda')+select('Confronta '+esc(shirtName(P[id]))+' con','peer',options,peers.includes(s.me)?s.me:peers[0])+'<div class="peer-stats" aria-live="polite"></div><div class="duo" aria-live="polite"></div><p class="hint">Risultati dal punto di vista di '+esc(shirtName(P[id]))+'. Sono incluse anche le gare con solo esito.</p>')
  const field=dialog.querySelector('[name=peer]')
  const paint=()=>{
-  const {together,against}=pairStats(M,id,field.value)
+  const peer=field.value
+  if(!Object.hasOwn(P,peer))return
+  const {together,against}=pairStats(M,id,peer)
+  const both=[id,peer].map(x=>stats(s.data,x))
+  const line=(label,fn)=>`<div><b>${fn(both[0])}</b><span>${label}</span><b>${fn(both[1])}</b></div>`
+  const perMatch=k=>r=>r.reports[k]?(r.totals[k]/r.reports[k]).toLocaleString('it-IT',{maximumFractionDigits:2}):'—'
+  dialog.querySelector('.peer-stats').innerHTML=`
+   <div class="peer-head">${[id,peer].map(pid=>`<b>${avatar(P[pid])}${esc(shirtName(P[pid]))}</b>`).join('')}</div>
+   <div class="compare">${line('Rating',r=>Math.round(r.rating))}${line('Partite',r=>r.games)}
+   ${line('Vittorie',r=>r.games?Math.round(100*r.wins/r.games)+'%':'—')}
+   ${line('Gol per gara',perMatch(0))}${line('Assist per gara',perMatch(1))}
+   ${line('MVP',r=>r.mvp)}</div><p class="hint">Medie sulle gare con il dato registrato. Il trattino indica un dato assente.</p>`
   dialog.querySelector('.duo').innerHTML=[together,against].map((r,i)=>`<div><strong>${i?'Da avversari':'Da compagni'}</strong>
    <span>${r.games===1?'1 gara':r.games+' gare'}</span>
    ${r.games?`<div class="split-data"><span>Vinte<b>${r.wins}</b></span><span>Pari<b>${r.draws}</b></span><span>Perse<b>${r.losses}</b></span></div>`:'<p>Ancora nessuna gara.</p>'}</div>`).join('')
@@ -1133,6 +1167,7 @@ function customize(id,first=false){
  <button type="button" data-undo>Ripristina</button></div>
  ${hasAvatar(p)?btn('hideAvatar '+id,'Torna in incognito','wide'):''}</div>`,async()=>{
   await saveProfile(id,{face:{...face}})
+  setupStep(0)
   toast('Avatar aggiornato')
   if(first)setTimeout(()=>profile(id),0)
  },'Salva avatar')
@@ -2099,6 +2134,7 @@ function mvp(){
 async function usernameDialog(first=false){
  if(local||s.gate||s.admin||!s.me)return
  const id=s.me
+ if(first)setupStep(1)
  const current=await username()
  if(id!==s.me||s.gate)return
  open(first?'Benvenuto in squadra':'Cambia nome utente',`
@@ -2124,6 +2160,12 @@ function start(){
    pending=sessionStorage.getItem('undicesimo-benvenuto')
    sessionStorage.removeItem('undicesimo-benvenuto')
   }catch{}
+  if(!pending&&!location.hash&&!s.admin&&s.me){
+   const stage=setupStep()
+   if(stage===3)return customize(s.me,true)
+   if(stage===2)return personal(s.me,true)
+   if(stage===1)return usernameDialog(true).catch(fail)
+  }
   if(pending==='profilo:'+s.uid&&s.me&&!s.admin)return personal(s.me,true)
   if(pending&&pending===s.uid&&s.me&&!s.admin){
    if(location.hash){
@@ -2402,13 +2444,19 @@ function account(){
  const self=s.resultPlayer
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p>${s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):''}
- ${s.admin&&myProfile(self)?btn('profile '+self,avatar(P[self])+'La mia scheda · '+esc(shirtName(P[self]))+icon('right',16),'wide master-self'):''}
- ${s.admin&&s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):''}
- ${s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','primary wide'):''}
- ${s.me&&s.club?btn('devices','Notifiche della partita','wide'):''}
- ${s.me?btn('profile '+s.me,'La mia scheda','wide master-self'):''}
- ${s.admin?btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide'):''}${s.me?btn('username','Cambia nome utente','wide'):''}${btn('password','Cambia password','wide')}${releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):''}${updateButton()}${btn('logout','Esci','wide')}`)
+ const block=(title,body)=>body?`<div class="account-block"><h3>${title}</h3>${body}</div>`:''
+ const mine=s.admin?self:s.me
+ const profileActions=myProfile(mine)?btn('profile '+mine,'<span aria-hidden="true">'+avatar(P[mine])+'</span>La mia scheda'+(s.admin?' · '+esc(shirtName(P[mine])):'')+icon('right',16),'wide master-self')+
+  btn('customize '+mine,icon('edit')+(hasAvatar(P[mine])?'Modifica avatar':'Crea il tuo avatar'),'wide'):''
+ open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p>
+ ${block('Il mio profilo',profileActions+(s.me&&s.club?btn('devices','Notifiche della partita','wide'):''))}
+ ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
+  (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
+ ${s.admin?block('Partita',btn('stadio','Modalità Stadio','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
+  (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
+ ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
+  (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
+ ${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
  return location.href.split('#')[0]+(m.done&&usesBallot(m)?'#vota/':'#')+mid

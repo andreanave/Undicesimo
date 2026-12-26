@@ -64,3 +64,58 @@ test('La bozza è privata, stabile anche cambiando ordine e non scrive nel calen
  assert.doesNotThrow(()=>checkPairRules(draft,opts.rules))
  assert.deepEqual(data,original)
 })
+
+import {lineupModel} from './formazioni.mjs'
+test('La prima opzione minimizza il costo tra tutte le 126 divisioni e ignora l’ordine di arrivo',()=>{
+ const ids=Array.from('abcdefghij')
+ const team={players:Object.fromEntries(ids.map((id,i)=>[id,{role:i%3?'A':'B'}]))}
+ const rules={rating:id=>50+ids.indexOf(id)*.25,roles:['A','B']}
+ const evaluate=lineupModel(team,ids,rules)
+ const costs=[]
+ for(let mask=1;mask<1024;mask+=2){
+  const a=ids.filter((_,i)=>mask&(1<<i))
+  if(a.length!==5)continue
+  const b=ids.filter(id=>!a.includes(id))
+  costs.push(evaluate({a,b}).cost)
+ }
+ assert.equal(costs.length,126)
+ const best=automaticDraft(team,ids,rules)
+ assert.equal(evaluate(best).cost,Math.min(...costs))
+ assert.deepEqual(balancedOptions(team,ids.slice().reverse(),rules)[0],best)
+})
+test('Il solo esito alimenta la forma, un referto errato non produce gol o assist',()=>{
+ const g={done:true,scoring:6,score:null,outcome:1,a:['a','b'],b:['c','d'],stats:{a:[3,2],b:[0,0],c:[0,0],d:[0,0]}}
+ const check=game=>lineupModel({players,matches:{game}},Object.keys(players),{rating:()=>50})(g)
+ const result=check(g)
+ assert.equal(result.games,1)
+ assert.equal(result.reports,0)
+ assert.ok(result.left.form>0)
+ for(const score of [[4,0],[3,0]]){
+  const report=check({...g,score,stats:{...g.stats,a:[3,score[0]===4?0:4]}})
+  assert.equal(report.reports,0)
+ }
+ assert.equal(check({...g,score:[3,0]}).reports,1)
+ assert.equal(check({...g,done:false}).games,0)
+})
+test('A rating identici si separano i portieri premiati, premi in sospeso esclusi',()=>{
+ const g={a:['a','b'],b:['c','d'],done:true,score:[0,0],scoring:6}
+ const team=phase=>({players,matches:{g:{...g,poll:{phase,awards:{'keeper-a':'a'}}}}})
+ // I due premi appartengono a due gare diverse.
+ const data=team('applied')
+ data.matches.h={...g,poll:{phase:'applied',awards:{'keeper-a':'b'}}}
+ const ids=Object.keys(players),opts={rating:()=>50}
+ const best=automaticDraft(data,ids,opts)
+ assert.ok(!best.a.includes('b'))
+ assert.equal(lineupModel(team('closed'),ids,opts)(g).left.axes[3],0)
+ assert.equal(lineupModel(data,ids,opts)(g).left.axes[0],0)
+})
+test('Limite temporale, ordine cronologico, assenti neutri e nessuna mutazione',()=>{
+ const g={a:['a','b'],b:['c','d'],done:true,score:[2,1]}
+ const matches=Array.from({length:25},(_,i)=>({...g,date:'2030-01-'+String(i+1).padStart(2,'0')}))
+ const settings={rating:()=>50}
+ const check=list=>lineupModel({players,matches:list},Object.keys(players),settings)(g)
+ assert.deepEqual(check(matches),check(matches.slice(1).reverse()))
+ assert.equal(check(matches).games,24)
+ assert.equal(check(matches).coverage,4)
+ assert.equal(check([{...g,a:['q','r'],b:['z','y']}]).games,0)
+})

@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 37 · profili e confronto squadre
+
+Controllare con Node 24 e `node --test --test-isolation=none *.test.mjs`, poi `node tools/check-primo-accesso.mjs`. Eseguire `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_PROFILO, SOLO_BOZZA, SOLO_MASTER, SOLO_PRESENZE, SOLO_COCCARDE, SOLO_SYNC, SOLO_STADIO, SOLO_VERSIONE. Ripetere con WEBKIT=1. Verificare accesso e avatar a 320 px, scambio manuale, regole, voto e storico. Solo interfaccia e moduli locali. Per ripristinare pubblicare i file della 36.7 incrementando i parametri di versione. La chiave locale del primo accesso non contiene credenziali. Il [piano del dominio](DOMINIO.md) è una fase futura.
+
+Per valutare il modello annotare per ogni gara la proposta effettivamente scelta, eventuali scambi e differenza reti assoluta in rapporto ai gol totali. Separare i soli esiti e gli 0–0. Confrontare periodi omogenei senza usare i risultati futuri per creare le proposte. Non attribuire al modello la prestazione delle alternative mai giocate.
+
 ## Versione 36.7 · audio automatico
 
 Pubblicare prima voci-stadio con JWT invariato e poi la PWA. Nessuna modifica al database remoto. Per il ripristino ripubblicare la 36.6 con versioni incrementate e poi la funzione precedente. Le clip locali rimangono inutilizzate. Ripetere i test della 36.5 con servizio simulato. Verificare che alla seconda apertura non si richiedano nuove clip. Su iPhone ascoltare gol e assist, attivare il fischio anche a timer avviato e verificare un solo cambio dopo sei minuti.
