@@ -1,5 +1,15 @@
 # Specifiche della prima versione
 
+## Versione 37 · profili e confronto squadre
+
+Sostituisce la selezione delle proposte complete delle versioni precedenti. Ordinare gli identificativi e fissare il primo a sinistra per eliminare i duplicati a colori invertiti. Rispettare tutte le incompatibilità e la dimensione dei lati. Considerare fino a 24 gare concluse con risultato valido e almeno un presente in comune, in ordine decrescente di data e ora. Il peso di recenza è 0,92 elevato alla posizione da zero. La forma segue la regressione descritta nella versione 35 con questa nuova finestra e con il nuovo peso di recenza. Per ogni coppia sommare gli esiti pesati da compagni e dividere per 4 più la somma dei pesi. L’intesa di squadra somma le coppie ordinate distinte e divide per la dimensione meno uno.
+
+Usare gol e assist solo se tutti i valori sono interi non negativi, i gol coincidono col risultato per lato e gli assist non superano i gol. Per ciascuna azione limitare a tre il dato individuale, sottrarre la media dei compagni incluso il giocatore, dimezzare e pesare per recenza. Sommare rispettivamente ai premi attacco e regia. Difesa e porta usano solo premi. Contare esclusivamente premi applicati e dividere il peso per il numero dei vincitori. Dividere per 3 più peso delle gare giudicate e, per attacco e regia, anche delle gare con referto valido.
+
+Minimizzare la somma di scarto assoluto dei totali OVR esatti, 0,6 volte lo scarto assoluto medio tra rating affiancati in ordine decrescente, 0,9 volte lo scarto delle somme di forma, 0,7 volte quello di intesa, 0,45 volte la somma degli scarti dei conteggi per ruolo dichiarato e 1,5 volte la somma degli scarti dei totali sui quattro profili. Mostrare al massimo dieci alternative entro tre unità dal minimo. Coefficienti euristici, nessuna probabilità dichiarata. La conferma è sempre del master.
+
+Al primo accesso conservare il passaggio 1, 2 o 3 per account, gruppo e scheda nel browser. La ripresa automatica non scavalca voto obbligatorio o link diretto. Cancellare la preferenza al salvataggio dell’avatar o al rinvio esplicito. Non conservare bozze dei campi. Il registro Stadio ricostruisce le azioni dalla revisione ricevuta senza dedurre collegamenti tra gol e assist.
+
 ## Versione 36.7 · audio automatico
 
 Questa versione sostituisce le procedure manuali precedenti. Memorizzare in IndexedDB per gruppo e versione i file MP3 anonimi come ArrayBuffer. Leggere prima tutti i file disponibili, poi generare in sequenza le sole frasi mancanti, iniziando da gol, assist e cambio. Alla prima indisponibilità fermare le richieste e offrire la ripresa. Nessun caricamento di registrazioni personali. Nomi a video, nessun invio di nomi per la generazione. Un solo contesto Web Audio attivato dal gesto sul telefono. La prova manuale del fischio funziona anche durante la partita senza toccare il cronometro. Al cambio accodare una sola frase dopo il fischio, se pronta.

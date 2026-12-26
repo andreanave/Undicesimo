@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## Versione 37 · profili e confronto squadre
+
+In **Account** trovi la tua scheda e il collegamento diretto all’avatar. Se interrompi il primo accesso, riaprendo la pagina principale sullo stesso browser riprendi dal passaggio raggiunto. Puoi scegliere di personalizzare l’avatar più tardi.
+
+Il master può aprire **Squadre → Confronta le squadre** nella bozza completa. Il confronto si aggiorna durante gli scambi. Il rating rimane invariato. Per confrontare due giocatori apri una scheda e scegli **Insieme e contro**. Il [piano per il dominio](docs/DOMINIO.md) è separato dal rilascio.
+
 ## Prova facoltativa · Telecronaca
 
 In **Fischietto e volumi** scegli Campo o Palestra. Prova a volume moderato. Le tre regolazioni agiscono su fischi, esultanza e voci. Il volume generale dipende dalla cassa e dal sistema. Le preferenze restano sul dispositivo.
@@ -214,7 +220,7 @@ Il login con password è disponibile sulla pagina principale e su `gruppo.html`.
 ## Come gestire una partita
 
 - Modifica campo, data e capienza con la matita. I presenti possono rispondere fino alla registrazione. L’organizzatore può aggiornare anche chi risponde a voce toccandone il nome. Se ci sono troppi presenti occorre concordare le riserve. La capienza è un massimo per la generazione.
-- Genera con 4–16 presenti pari. La prima proposta minimizza un costo che somma distacco dei rating, squilibrio dei ruoli e frequenza delle coppie nelle ultime otto partite, con penalità maggiore per le coppie vincenti. Rigenera scorre fino a dieci varianti vicine alla migliore. Può esserci un’unica soluzione. Le posizioni sul campo sono indicative.
+- Con 4–16 presenti pari, il generatore confronta rating individuali e di squadra, ruoli, forma, intese e specialità sulle ultime 24 gare rilevanti. Puoi scorrere fino a dieci soluzioni vicine alla migliore, modificare gli abbinamenti e confermare la tua scelta. Le posizioni sul campo sono indicative.
 - Quando si registrano i marcatori, il punteggio è la somma dei gol. Per le nuove gare locali si può correggere una dichiarazione discordante prima della chiusura. Condividi prepara il link senza inviare messaggi o leggere WhatsApp.
 - Nel gruppo si assegnano punti solo per la vittoria. Nella demo sperimentale il risultato vale ±1. La demo non garantisce anonimato o verifica dell’identità.
 - Da Partite crea la prossima gara. I referti precedenti restano raggiungibili dallo storico. Le nuove vittorie si sommano alla base. Solo la componente storica precedente usa le ultime otto gare con peso decrescente. La formula completa è consultabile in Classifica. Altezza e peso sono facoltativi, visibili al gruppo e non usati nella valutazione. Chiedi il consenso prima di inserirli.

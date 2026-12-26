@@ -67,13 +67,17 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
  root.innerHTML=`<p>${roster?'Squadre confermate':'Prova · Nomi di esempio'} · 60 minuti</p>
- <div class="stadium-board"><strong data-s="time">00:00</strong><b data-s="shift"></b><span data-s="line" role="status"></span></div>
+ <div class="stadium-board">
+ <div class="stadium-score"><div><b data-s="white">0</b>Bianchi</div><strong data-s="time">00:00</strong><div><b data-s="black">0</b>Neri</div></div>
+ <b data-s="shift"></b><div class="next-keepers" data-s="next"><b data-s="nextNames"></b><strong data-s="countdown"></strong></div>
+ <span data-s="line" role="status"></span></div>
  <div class="stadium-controls">${actions([['start','Inizia'],['pause','Pausa'],['resume','Riprendi'],['end','Termina…'],['stop','Conferma fine'],['cancel','Indietro']])}</div>
  <button type="button" class="primary wide" data-s="unlock">Attiva audio e prova il fischio</button>
  <p data-s="audio" role="status">Per partire dal Watch attiva prima l’audio sull’iPhone.</p>
  <p data-s="progress" role="status">Recupero telecronaca…</p>
  <button type="button" data-s="retry" hidden>Riprova voci mancanti</button>
  <p data-s="log" role="status">${book?'In attesa delle azioni dal Watch.':'Prova · Nessun salvataggio'}</p>
+ <details class="quick" data-s="history" hidden><summary>Cronaca dal Watch</summary><ol data-s="events"></ol></details>
  <div class="stadium-controls" data-s="tests">${actions([['goal','Prova gol'],['assist','Prova assist'],['change','Prova cambio'],['equalizer','Prova pareggio']])}</div>
  <details class="quick mixer"><summary>Fischietto e volumi</summary>
  <label>Fischietto<select data-s="style"><option value="calcio">Metallico · Campo</option><option value="palestra">Arbitro · Palestra</option></select></label>
@@ -335,7 +339,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   }
   const {elapsed,remaining,last}=matchTime(t.ms)
   get('time').textContent=elapsed
-  get('shift').textContent=(t.running?(last?'Fine tra ':'Cambio tra ')+remaining:t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
+  get('shift').textContent=(t.running?'In porta':t.ms?'Pausa':'Primo turno')+' · '+keepers(names,t.round)
+  get('next').hidden=!t.ms&&!t.running
+  get('countdown').textContent=remaining
+  get('nextNames').textContent=last?'Fine tra':'Cambio tra · '+keepers(names,t.round+1)
+  get('next').classList.toggle('soon',t.running&&turn-t.ms%turn<=15000)
   for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
    get(k).hidden=confirm||!visible
   }
@@ -392,6 +400,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   update(k)
  }
  const seen=new Set()
+ function scoreboard(totals){
+  get('white').textContent=totals[0]
+  get('black').textContent=totals[1]
+  score='Bianchi '+totals.join(' – ')+' Neri'
+ }
  let lastControl=0
  disconnect=listen('stadio-'+key,p=>{
   if(disposed||!valid()||!root.isConnected||!dialog.open||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
@@ -419,7 +432,15 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
     const last=log.events.at(-1)
     const totals=[0,0]
     rows.forEach(([g],i)=>totals[Number(i>=names.length/2)]+=g)
-    score='Bianchi '+totals.join(' – ')+' Neri'
+    scoreboard(totals)
+    if(fresh){
+     get('history').hidden=!events.length
+     get('events').replaceChildren(...events.map((event,i)=>{
+      const item=document.createElement('li'),player=Math.floor(event/2)
+      item.textContent=minuteLabel(times[i])+' · '+(event%2?'Assist':'Gol')+' · '+names[player]+(player<names.length/2?' · Bianchi':' · Neri')
+      return item
+     }).reverse())
+    }
     const label=last==null?'Registro vuoto':minuteLabel(log.times.at(-1))+' '+(last%2?'Assist':'Gol')+' · '+names[Math.floor(last/2)]
     get('log').textContent=(book?'Bozza salvata':'Prova')+' · '+totals.join(' – ')+' · '+label
     if(['goal','assist'].includes(p.action)){
@@ -432,7 +453,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   }
   if(!p.log&&!latest&&p.at>=lastAt&&Array.isArray(p.score)&&p.score.length===2&&p.score.every(n=>Number.isInteger(n)&&n>=0&&n<=792)){
    lastAt=p.at
-   score='Bianchi '+p.score.join(' – ')+' Neri'
+   scoreboard(p.score)
   }
   seen.add(id)
   get('network').textContent='Watch · Comando ricevuto'

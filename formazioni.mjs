@@ -1,4 +1,4 @@
-import {outcome} from './match.mjs?v=19'
+import {outcome,modernScoring,recipients} from './match.mjs?v=31'
 const normalize=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
 export function parseAttendance(text,players,count){
  const rows=text.split(/[\r\n;,]+/).map(s=>s.trim()).filter(Boolean)
@@ -25,7 +25,7 @@ export function pairEvidence(past,id,other){
  past.forEach((g,i)=>{
   const side=[g.a,g.b].findIndex(t=>t.includes(id)&&t.includes(other))
   if(side<0)return
-  const w=.85**i
+  const w=.92**i
   weight+=w
   net+=w*outcome(g)*(side? -1:1)
  })
@@ -45,8 +45,8 @@ export function playerSignals(past,id){
 // Regressione logistica regolarizzata. Una riga per gara, un coefficiente per giocatore.
 // Il contributo alla proposta è limitato per non sovrastimare pochi risultati.
 export function learnedForm(past){
- const rows=past.slice(0,8).map((g,i)=>({
-  ids:[...g.a,...g.b],split:g.a.length,target:(outcome(g)+1)/2,weight:.85**i
+ const rows=past.slice(0,24).map((g,i)=>({
+  ids:[...g.a,...g.b],split:g.a.length,target:(outcome(g)+1)/2,weight:.92**i
  }))
  const weights=new Map()
  for(let step=0;step<40;step++){
@@ -65,13 +65,77 @@ export function automaticDraft(data,players,settings){
  const options=balancedOptions(data,[...players].sort(),settings)
  return options[0]
 }
-export function balancedOptions(data,players,{rules=[],rating,roles=[]}){
+// I totali di carriera restano nel rating. Qui si confrontano i profili, senza
+// aggiungere una seconda volta i punti per gol, assist o premi.
+const sum=(team,fn)=>team.reduce((n,id)=>n+fn(id),0)
+function complete(g){
+ return Array.isArray(g.score)&&[g.a,g.b].every((side,i)=>
+  side.every(id=>[0,1].every(k=>Number.isSafeInteger(g.stats?.[id]?.[k])&&g.stats[id][k]>=0))&&
+  sum(side,id=>g.stats[id][0])===g.score[i]&&sum(side,id=>g.stats[id][1])<=g.score[i])
+}
+export function lineupModel(data,players,{rating,roles=[]}){
+ const past=Object.values(data.matches??{}).filter(g=>g.done&&g.a?.length&&g.a.length===g.b?.length&&
+  new Set([...g.a,...g.b]).size===g.a.length*2&&
+  (Array.isArray(g.score)?g.score.length===2&&g.score.every(v=>Number.isSafeInteger(v)&&v>=0):
+   g.score===null&&modernScoring(g.scoring)&&[-1,0,1].includes(g.outcome))&&
+  players.some(id=>g.a.includes(id)||g.b.includes(id)))
+  .sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,24)
+ const form=learnedForm(past),reports=new Set(past.filter(complete))
+ const profile=new Map(players.map(id=>{
+  let games=0,records=0,goals=0,assists=0,won=0
+  const axes=[0,0,0,0],keys=['attack','playmaker','defence','keeper']
+  let observed=0,judged=0
+  past.forEach((g,i)=>{
+   const side=g.a.includes(id)?'a':g.b.includes(id)?'b':null
+   if(!side)return
+   games++
+   if(outcome(g)*(side==='a'?1:-1)>0)won++
+   const weight=.92**i
+   if(reports.has(g)){
+    const [gf,as]=g.stats[id]
+    records++;goals+=gf;assists+=as;observed+=weight
+    // Scarto dalla media dei compagni, neutro con schede mancanti.
+    for(const k of [0,1]){
+     const value=p=>Math.min(3,g.stats[p][k])
+     axes[k]+=weight*(value(id)-sum(g[side],value)/g[side].length)/2
+    }
+   }
+   if(g.scoring===6&&g.poll?.phase==='applied'){
+    judged+=weight
+    keys.forEach((key,k)=>{
+     const winners=recipients(g.poll.awards?.[key+'-'+side])
+     if(winners.includes(id))axes[k]+=weight/winners.length
+    })
+   }
+  })
+  return [id,{id,games,records,won,goals,assists,rating:rating(id),form:form(id),
+   axes:axes.map((v,k)=>v/(3+judged+(k<2?observed:0)))}]
+ }))
+ const pairs=new Map(players.map(id=>[id,new Map(players.map(other=>[other,pairEvidence(past,id,other)]))]))
+ function metrics(team){
+  const list=team.map(id=>profile.get(id)).sort((a,b)=>b.rating-a.rating||a.id.localeCompare(b.id))
+  const chemistry=sum(team,id=>sum(team,other=>other===id?0:pairs.get(id).get(other)))/(team.length-1)
+  return {list,rating:sum(list,p=>p.rating),form:sum(list,p=>p.form),chemistry,
+   roles:roles.map(role=>sum(team,id=>+(data.players[id].role===role))),
+   axes:[0,1,2,3].map(i=>sum(list,p=>p.axes[i]))}
+ }
+ return ({a,b})=>{
+  const left=metrics(a),right=metrics(b)
+  const gap=k=>Math.abs(left[k]-right[k])
+  const distance=(x,y)=>x.reduce((n,v,i)=>n+Math.abs(v-y[i]),0)
+  const duels=distance(left.list.map(p=>p.rating),right.list.map(p=>p.rating))/a.length
+  const cost=gap('rating')+.6*duels+.9*gap('form')+.7*gap('chemistry')+
+   .45*distance(left.roles,right.roles)+1.5*distance(left.axes,right.axes)
+  return {left,right,cost,duels,games:past.length,reports:reports.size,
+   coverage:players.filter(id=>profile.get(id).games>=3).length}
+ }
+}
+export function balancedOptions(data,players,settings){
+ const {rules=[]}=settings
  if(players.length<4||players.length>16||players.length%2)throw Error('Servono da 4 a 16 presenti, in numero pari.')
  if(new Set(players).size!==players.length||players.some(id=>!Object.hasOwn(data.players,id)))throw Error('Controlla i presenti.')
- const past=Object.values(data.matches??{}).filter(g=>g.done).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
- const learned=learnedForm(past)
- const strengths=new Map(players.map(id=>[id,rating(id)+playerSignals(past,id)+learned(id)]))
- const pairs=new Map(players.map(id=>[id,new Map(players.map(other=>[other,pairEvidence(past,id,other)]))]))
+ players=[...players].sort()
+ const evaluate=lineupModel(data,players,settings)
  const options=[]
  const hi=players.length/2
  function split(a,b,index){
@@ -81,16 +145,12 @@ export function balancedOptions(data,players,{rules=[],rating,roles=[]}){
    split(a,[...b,players[index]],index+1)
    return
   }
-  const total=(arr,fn)=>arr.reduce((n,id)=>n+fn(id),0)
-  const diff=fn=>Math.abs(total(a,fn)-total(b,fn))
-  const chemistry=t=>t.reduce((n,id,i)=>n+t.slice(i+1).reduce((s,other)=>s+pairs.get(id).get(other),0),0)
-  const cost=diff(id=>strengths.get(id))+roles.reduce((n,role)=>n+2*diff(id=>+(data.players[id].role===role)),0)+1.2*Math.abs(chemistry(a)-chemistry(b))
-  options.push({a,b,cost})
+  options.push({a,b,cost:evaluate({a,b}).cost})
  }
  split([players[0]],[],1)
  options.sort((a,b)=>a.cost-b.cost)
  if(!options.length)throw Error('Nessuna formazione rispetta tutte le incompatibilità con questi presenti.')
- return options.filter(o=>o.cost<=options[0].cost+6).slice(0,10).map(({a,b})=>({a,b}))
+ return options.filter(o=>o.cost<=options[0].cost+3).slice(0,10).map(({a,b})=>({a,b}))
 }
 
 // Anteprima privata del campo. Mantiene i colori già assegnati quando possibile.

@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 37 · profili e confronto squadre
+
+Unificati intestazione e scorrimento delle finestre, riordinate le impostazioni e rimossi i comandi duplicati della bozza. Aggiunte ripresa del primo accesso e comparazione tra giocatori. Il modello locale confronta rating, distribuzione individuale, forma, intese, ruoli e profili recenti. Nel pannello riservato il tabellone mostra risultato, prossimo cambio e registro delle azioni. Verifiche con dati fittizi su Node, Chromium e WebKit. Da misurare sul campo il bilanciamento reale e da riprovare l’audio sui dispositivi fisici. Nessuna migrazione automatica.
+
 ## Versione 36.7 · audio automatico
 
 Il tasto di attivazione richiamava una prova vietata a timer avviato. Ora emette il fischio direttamente e utilizza un unico contesto audio. La preparazione manuale e le registrazioni caricate lasciano il posto a 28 frasi automatiche persistenti. Prove simulate con riapertura, timer attivo e cambio con voce. Restano da verificare cassa fisica e servizio vocale reale.

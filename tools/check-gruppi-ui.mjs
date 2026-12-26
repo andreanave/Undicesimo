@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.7','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -293,6 +293,33 @@ try{
   assert.equal(writes.length,4)
   assert.deepEqual(errors,[])
   console.log('OK conferma e modifica, ricarica, riserva, barra ed editor')
+ }else if(process.env.SOLO_PROFILO){
+  delete players.x0.face
+  await page.setViewportSize({width:320,height:660})
+  await page.addInitScript(()=>{
+   if(!sessionStorage.started){
+    sessionStorage.started='1'
+    sessionStorage.setItem('undicesimo-benvenuto','profilo:user')
+   }
+  })
+  await page.goto(path)
+  await page.getByText('La tua figurina',{exact:true}).waitFor()
+  await page.getByText('Salva e personalizza avatar').click()
+  await page.locator('.studio-scroll').waitFor()
+  await page.reload()
+  await page.locator('.studio-scroll').waitFor()
+  await capture('benvenuto',320)
+  await page.getByText('Salva avatar',{exact:true}).click()
+  await page.locator('.identity').waitFor()
+  await act('pairs x0')
+  await page.selectOption('[name=peer]','x2')
+  assert.match(await page.locator('.peer-head').innerText(),/Ala 2/)
+  await capture('duello',320)
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await page.locator('dialog[open]').count(),0)
+  assert.deepEqual(errors,[])
+  console.log('OK invito, maglia, ripresa avatar e salvataggio')
  }else if(process.env.SOLO_BOZZA){
 
   state.data.matches.game={...game,a:[],b:[],official:false}
@@ -308,6 +335,9 @@ try{
   await capture('bozza',390)
   await act('prepare')
   await page.getByText('Conferma e pubblica squadre').waitFor()
+  await page.locator('dialog .scouting summary').click()
+  assert.equal(await page.locator('dialog .duels div').count(),10)
+  await capture('confronto',390)
   await act('close')
   assert.deepEqual(confirmations,[])
   assert.deepEqual(writes,[])
@@ -378,7 +408,10 @@ try{
   assert.equal(await send(2,[0,3],'assist'),2)
   assert.equal(await send(3,[0,3,10],'goal'),3)
   assert.match(await page.locator('[data-s=line]').textContent(),/Pareggio/)
+  assert.equal(await page.locator('[data-s=black]').innerText(),'1')
   assert.equal(await send(4,[0,3]),4)
+  assert.equal(await page.locator('[data-s=black]').innerText(),'0')
+  assert.equal(await page.locator('[data-s=events] li').count(),2)
   assert.equal(await send(3,[0,3,10]),4)
   await send(5,[0,3,12],'sync','errata')
   await page.locator('.mixer summary').click()
@@ -481,7 +514,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.7',reloads=0,checks=0
+  let remote='37',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -497,7 +530,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.7']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -513,7 +546,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='37'
+  remote='38'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -521,7 +554,7 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v37').waitFor()
+  await page.getByText('App ricaricata · v38').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
