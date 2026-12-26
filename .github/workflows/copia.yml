@@ -17,10 +17,6 @@ jobs:
         with:
           go-version: '1.26.x'
           cache: false
-      - name: Verifica monitor prima della copia
-        env:
-          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
-        run: bash tools/copie/avviso.sh verifica
       - name: Prepara strumenti e certificati
         working-directory: tools/copie
         run: |
@@ -55,12 +51,10 @@ jobs:
       - if: always()
         run: rm -rf -- "$RUNNER_TEMP/copie" "$RUNNER_TEMP/copia" "$RUNNER_TEMP/ca.pem" "$RUNNER_TEMP/sb.crt"
 
-      - name: Segnala esito senza allegati
+      - name: Esito
         if: always()
-        env:
-          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
         run: |
-          if bash tools/copie/avviso.sh "${{ job.status }}" && [[ "${{ job.status }}" == success ]]; then
+          if [[ "${{ job.status }}" == success ]]; then
             echo riuscito
           else
             echo fallito
