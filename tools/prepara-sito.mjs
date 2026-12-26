@@ -1,11 +1,11 @@
-import {copyFile,mkdir,readFile,rm,lstat} from 'node:fs/promises'
+import {copyFile,writeFile,mkdir,readFile,rm,lstat} from 'node:fs/promises'
 import {dirname,join,normalize} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const output=join(root,'dist')
 const files=new Set(`
 index.html gruppo.html polso.html guida-polso.html 404.html manifest.webmanifest _headers
-app.js art.js store.js config.js avvisi-sw.js access.mjs engine.mjs fine-gara.mjs
+passaggio.mjs app.js art.js store.js config.js avvisi-sw.js access.mjs engine.mjs fine-gara.mjs
 formazioni.mjs gruppi.mjs match.mjs menu.mjs polso-core.mjs polso.mjs prepartita.mjs
 ricevute.mjs riconoscimenti.mjs riepilogo.mjs rosa.mjs stadio.mjs stagione.mjs versione.mjs
 style.css polso.css dm.ttf OFL.txt campo-linee.svg campo.svg logo.svg coppa.png
@@ -27,6 +27,9 @@ await rm(output,{recursive:true,force:true})
 for(const file of files){
  const dest=join(output,file)
  await mkdir(dirname(dest),{recursive:true})
- await copyFile(join(root,file),dest)
+ if(file==="index.html"||file==="gruppo.html"){
+  const html=await readFile(join(root,file),"utf8")
+  await writeFile(dest,html.replace("https://andreanave.github.io/Undicesimo/icons/","https://undicesimo.navelab.it/icons/"))
+ }else await copyFile(join(root,file),dest)
 }
 console.log(files.size+' risorse web in dist')

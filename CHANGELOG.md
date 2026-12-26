@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Predisposti calendario R2 inattivo e transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Nessuna prova sul bucket reale o ripristino della copia del gruppo.
+
 Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.
 
 ## Versione 37.2 · scelta delle squadre

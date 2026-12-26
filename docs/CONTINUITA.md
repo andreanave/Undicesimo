@@ -2,7 +2,9 @@
 
 ## 37.3 in preparazione · sito statico
 
-Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire la bozza prima del ripristino di prova e del consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
+Il titolare ha rinviato la prova di ripristino reale. Mantenere la PR in bozza e attendere conferma per unione e attivazione R2. Vedere docs/DOMINIO.md.
+
+Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire senza il consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
 
 ## Versione 37.2 · scelta delle squadre
 

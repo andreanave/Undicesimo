@@ -1,0 +1,53 @@
+# Modello inattivo. Solo dopo autorizzazione, installare come workflow su main.
+name: Copia giornaliera Undicesimo
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: copia-undicesimo
+jobs:
+  copia:
+    if: github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' && vars.COPIE_R2 == 'attive'
+    environment: undicesimo-copie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Prepara strumenti e certificati
+        working-directory: tools/copie
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! test -x /usr/lib/postgresql/17/bin/pg_dump; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-17
+          fi
+          aws --version
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/sb.crt"
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  $RUNNER_TEMP/sb.crt" | sha256sum --check
+          cat /etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/sb.crt" > "$RUNNER_TEMP/ca.pem"
+          go mod verify
+          go build -mod=readonly -o "$RUNNER_TEMP/copia" .
+      - name: Leggi e verifica in memoria
+        env:
+          UNDICESIMO_DB_PASSWORD: ${{ secrets.UNDICESIMO_DB_PASSWORD }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          COPY_DIR: ${{ runner.temp }}/copie
+          PGSSLROOTCERT: ${{ runner.temp }}/ca.pem
+        run: '"$RUNNER_TEMP/copia"'
+      - name: Trasferisci e rileggi solo il cifrato
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash tools/copie/invia.sh
+      - if: always()
+        run: rm -rf -- "$RUNNER_TEMP/copie" "$RUNNER_TEMP/copia" "$RUNNER_TEMP/ca.pem" "$RUNNER_TEMP/sb.crt"

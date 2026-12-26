@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Passaggio limitato ai percorsi noti del vecchio sito, destinazione fissa con parametri e frammento conservati. Nessun inoltro automatico sul polso. Il controllo della copia R2 rifiuta discrepanze tra i byte inviati e riletti.
+
 La build usa un elenco esplicito di risorse. Se manca un file richiesto o un modulo locale importato direttamente, interrompere la preparazione. Il codice demo usa identificativi stabili e nomi fittizi.
 
 ## Versione 37.2 · scelta delle squadre

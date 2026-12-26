@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Il modello giornaliero R2 è inattivo. Per la protezione del ramo e il passaggio graduale consultare [il piano del dominio](docs/DOMINIO.md).
+
 Eseguire con Node 24 `node tools/prepara-sito.mjs` per ricreare dist con le sole risorse web. Nessuna pubblicazione automatica da questo comando.
 
 ## Versione 37.2 · scelta delle squadre
