@@ -236,3 +236,7 @@ Il login con password è disponibile sulla pagina principale e su `gruppo.html`.
 ## Verifiche
 
 `node --test engine.test.mjs access.test.mjs` controlla squadre, rating, avatar e credenziali iniziali. Il font DM Sans è distribuito con la licenza OFL inclusa. In modalità condivisa il browser scarica supabase-js da esm.sh.
+
+## Procedura di copia separata
+
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](docs/COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.

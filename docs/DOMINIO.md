@@ -19,3 +19,7 @@ Piano proposto. Il sito attuale resta attivo. Nessuna modifica DNS, di accesso o
 ## Ripristino
 
 In caso di errore sospendere il reindirizzamento e usare il precedente indirizzo ancora autorizzato. Ripristinare la distribuzione verificata, senza sovrascrivere il database condiviso. Mantenere i dati dei due dispositivi finché tutti i referti risultano confermati.
+
+## Procedura di copia separata
+
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.
