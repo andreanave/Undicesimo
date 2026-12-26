@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 36.7 · audio automatico
+
+Questa versione sostituisce le procedure manuali precedenti. Memorizzare in IndexedDB per gruppo e versione i file MP3 anonimi come ArrayBuffer. Leggere prima tutti i file disponibili, poi generare in sequenza le sole frasi mancanti, iniziando da gol, assist e cambio. Alla prima indisponibilità fermare le richieste e offrire la ripresa. Nessun caricamento di registrazioni personali. Nomi a video, nessun invio di nomi per la generazione. Un solo contesto Web Audio attivato dal gesto sul telefono. La prova manuale del fischio funziona anche durante la partita senza toccare il cronometro. Al cambio accodare una sola frase dopo il fischio, se pronta.
+
 ## Versione 36.6 · voci della telecronaca
 
 Il modello della cronaca legge gol, ultimi cinque minuti e finale. Il secondo modello legge assist e turni in porta. Per ogni gol scegliere una sola clip. Una registrazione personale prevale, poi viene la battuta specifica per esito del gol, poi quella personale per doppietta o tripletta se il gol non modifica la testa della gara. In assenza della clip prevista usare la rotazione gol disponibile o il solo effetto. Mostrare entrambi i traguardi sul telefono. Nessuna sintesi di sistema.

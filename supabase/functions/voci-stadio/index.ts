@@ -32,6 +32,7 @@ const scripts:Record<string,string[]>={
  comeback:['Goooool! L’hanno ribaltata! Da sotto a sopra, che rimonta!'],
  brace:['E sono due! Doppietta! Stasera gli entra tutto!'],
  hat:['Tre! Tripletta! A fine partita il pallone se lo porta a casa!'],
+ keepers:['Cambio portieri!'],
  last:['Ultimi cinque minuti! Adesso ogni pallone pesa il doppio!'],
  end:['È finita! Tutti a riprendere fiato. E adesso, chi si è portato via il pallone?']
 }
@@ -70,7 +71,7 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
   if(!key)return fail(503)
   const audio=await send('https://api.fish.audio/v1/tts',{method:'POST',redirect:'error',
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',model:'s3-pro-free'},
-   body:JSON.stringify({text,format:'mp3',reference_id:event==='assist'||event.startsWith('turn')?voices.commento:voices.cronaca}),
+   body:JSON.stringify({text,format:'mp3',reference_id:event==='assist'||event==='keepers'||event.startsWith('turn')?voices.commento:voices.cronaca}),
    signal:AbortSignal.timeout(30000)})
   if(!audio.ok)return fail([402,429].includes(audio.status)?audio.status:502)
   if(!/^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(audio.headers.get('content-type')||''))return fail(502)

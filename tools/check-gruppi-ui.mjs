@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.6','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:36.7','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -365,6 +365,7 @@ try{
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
  }else if(process.env.SOLO_SYNC){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
   await act('account')
@@ -385,7 +386,7 @@ try{
   await page.locator('[data-s=voice]').fill('35')
   await page.locator('[data-s=unlock]').click()
   await page.locator('[data-s=equalizer]').click()
-  assert.match(await page.locator('[data-s=audio]').innerText(),/Prepara telecronaca completa/)
+  assert.match(await page.locator('[data-s=audio]').innerText(),/Pareggio in preparazione/)
   await page.locator('[data-s=end]').click()
   await page.locator('[data-s=stop]').click()
   await act('detailed')
@@ -411,6 +412,12 @@ try{
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
+   window.started=[]
+   const start=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(...args){
+    window.started.push(this.buffer.duration)
+    return start.apply(this,args)
+   }
    window.mockVoice=async body=>{
     window.prepared.push(body)
     if(window.prepared.length===1)return {error:{context:{status:503}}}
@@ -437,31 +444,33 @@ try{
   await act('stadio')
   const hit=key=>page.locator('[data-s="'+key+'"]').click()
   assert.match(await page.locator('[data-s=shift]').innerText(),/Bianchi/)
-  await page.locator('[data-s=studio] summary').click()
-  await hit('comment')
   await page.getByText(/Fish Audio non configurato/).waitFor()
-  await hit('comment')
-  await page.getByText(/Annunci pronti/).waitFor()
-  await hit('turns')
-  await page.locator('[data-s=turns]:enabled').waitFor()
+  await hit('retry')
+  await page.getByText(/Telecronaca pronta · 28/).waitFor()
   const sent=await page.evaluate(()=>window.prepared)
-  assert.deepEqual(sent.map(x=>x.event),['goal','goal','assist','turn0','turn1','turn2','turn3','turn4'])
-  assert.deepEqual(sent[3].pair,[players.x0.name,players.x5.name])
-  await hit('comment')
-  assert.equal(await page.evaluate(()=>window.prepared.length),8)
-  await hit('full')
-  await page.locator('[data-s=full]:enabled').waitFor()
-  assert.equal(await page.evaluate(()=>window.prepared.length),33)
+  assert.equal(sent.length,29)
+  assert.deepEqual(sent.slice(1,4).map(x=>x.event),['goal','assist','keepers'])
+  assert.ok(sent.every(x=>!x.pair))
   await capture('telecronaca',320)
+  await page.reload()
+  await act('account')
+  await act('stadio')
+  await page.getByText(/Telecronaca pronta · 28/).waitFor()
+  assert.equal(await page.evaluate(()=>window.prepared.length),0)
   await hit('unlock')
-  await page.locator('.mixer summary').click()
+  await page.waitForFunction(()=>window.started.length===1)
   await hit('equalizer')
   assert.match(await page.locator('[data-s=line]').innerText(),/Pareggio/)
   await hit('goal')
   assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
+  await page.evaluate(()=>window.started=[])
   await hit('change')
+  await page.waitForFunction(()=>window.started.length===2)
   await hit('start')
-  await page.waitForTimeout(600)
+  await page.waitForFunction(()=>window.started.length===3)
+  await hit('unlock')
+  await page.waitForFunction(()=>window.started.length===4)
+  assert.ok(await page.locator('[data-s=pause]').isVisible())
   await hit('pause')
   await hit('resume')
   await capture('stadio',320)
@@ -472,7 +481,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='36.6',reloads=0,checks=0
+  let remote='36.7',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -488,7 +497,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.6']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['36.7']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

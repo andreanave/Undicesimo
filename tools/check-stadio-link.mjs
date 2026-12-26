@@ -15,6 +15,7 @@ try{
  })
  await page.addInitScript(()=>{
   window.sounds=[]
+  window.AudioContext=undefined
   window.Audio=class{
    constructor(file){this.file=file;this.src=file}
    play(){
@@ -60,19 +61,11 @@ try{
  const cmd=async k=>{await tap('stadium');await tap('audio-'+k)}
  const text=async t=>page.locator('.timer').filter({hasText:t}).waitFor()
  await text('Pronto')
- const testTurn=async voiceOnly=>page.evaluate(only=>{
+ await page.evaluate(()=>{
   window.sounds=[]
-  document.querySelector('[data-s=voiceOnly]').checked=only
   document.querySelector('[data-s=change]').click()
- },voiceOnly)
- const fields=page.locator('[data-s=clips] input')
- await fields.nth(3).setInputFiles({name:'prova.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('simulazione')})
- await testTurn(false)
- await page.waitForFunction(()=>sounds.includes('voce'))
- assert.deepEqual(await page.evaluate(()=>sounds),['calcio-cambio.mp3','voce'])
- await testTurn(true)
- assert.deepEqual(await page.evaluate(()=>sounds),['voce'])
- await fields.nth(3).setInputFiles([])
+ })
+ assert.deepEqual(await page.evaluate(()=>sounds),['calcio-cambio.mp3'])
  await page.evaluate(()=>window.sounds=[])
  await cmd('start')
  await text('Cambio')

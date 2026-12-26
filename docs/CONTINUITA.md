@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 36.7 · audio automatico
+
+Pubblicare prima voci-stadio con JWT invariato e poi la PWA. Nessuna modifica al database remoto. Per il ripristino ripubblicare la 36.6 con versioni incrementate e poi la funzione precedente. Le clip locali rimangono inutilizzate. Ripetere i test della 36.5 con servizio simulato. Verificare che alla seconda apertura non si richiedano nuove clip. Su iPhone ascoltare gol e assist, attivare il fischio anche a timer avviato e verificare un solo cambio dopo sei minuti.
+
 ## Versione 36.6 · voci della telecronaca
 
 Distribuire prima voci-stadio con verifica JWT invariata e poi il sito. Nessuna migrazione. Ripetere le verifiche delle due versioni precedenti con servizio simulato. Su telefono preparare il pacchetto completo, provare pareggio, gol e assist, quindi i cambi con i nomi. Per ripristinare, pubblicare prima il sito precedente con versioni incrementate e poi la funzione precedente.
