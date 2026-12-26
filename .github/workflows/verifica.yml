@@ -1,0 +1,20 @@
+name: Controlli Undicesimo
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verifica:
+    name: Test e sito statico
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test --test-isolation=none *.test.mjs
+      - run: test ! -f tools/prepara-sito.mjs || node tools/prepara-sito.mjs
+      - run: bash tools/copie/prova-r2.sh

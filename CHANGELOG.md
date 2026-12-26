@@ -367,3 +367,7 @@ Ramo iniziale `feat/prima-versione`. La descrizione si riferisce ai file del ram
 - Ancora da provare. Distribuzione Pages, accesso Google su un progetto Supabase configurato e ciclo completo con due telefoni. Vedere la [guida di continuità](docs/CONTINUITA.md).
 
 Per le prossime modifiche aggiungere una voce sopra questa. Indicare ramo o PR, motivazione, cambiamenti, impatto sui dati, verifiche svolte, rischi residui e prossimo passo. Alla pubblicazione aggiungere data e riferimento alla versione distribuita.
+
+## Preparazione della prova R2 separata
+
+Solo avvio manuale da main con variabile dedicata. Verificati conteggi sintetici, rifiuto di archivi troncati e password errate, simulazione dei due prefissi R2 e degli avvisi. Il calendario è assente. Prova e ripristino reali restano da eseguire. Vedere docs/COPIE.md.

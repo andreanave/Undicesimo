@@ -1,0 +1,62 @@
+name: Copia protetta
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: copia-undicesimo
+jobs:
+  copia:
+    if: github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.COPIE_R2 == 'manuale'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Verifica monitor prima della copia
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
+        run: bash tools/copie/avviso.sh verifica
+      - name: Prepara strumenti e certificati
+        working-directory: tools/copie
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! test -x /usr/lib/postgresql/17/bin/pg_dump; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-17
+          fi
+          aws --version
+          test -x /usr/lib/postgresql/17/bin/pg_dump
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/sb.crt"
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  $RUNNER_TEMP/sb.crt" | sha256sum --check
+          cat /etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/sb.crt" > "$RUNNER_TEMP/ca.pem"
+          go mod verify
+          go build -mod=readonly -o "$RUNNER_TEMP/copia" .
+      - name: Leggi e verifica in memoria
+        env:
+          UNDICESIMO_DB_URL: ${{ secrets.UNDICESIMO_DB_URL }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          COPY_DIR: ${{ runner.temp }}/copie
+          PGSSLROOTCERT: ${{ runner.temp }}/ca.pem
+        run: |
+          ulimit -c 0
+          "$RUNNER_TEMP/copia" >/dev/null 2>&1
+      - name: Trasferisci e rileggi solo il cifrato
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash tools/copie/invia.sh
+      - if: always()
+        run: rm -rf -- "$RUNNER_TEMP/copie" "$RUNNER_TEMP/copia" "$RUNNER_TEMP/ca.pem" "$RUNNER_TEMP/sb.crt"
+
+      - name: Segnala esito senza allegati
+        if: always()
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
+        run: bash tools/copie/avviso.sh "${{ job.status }}"
