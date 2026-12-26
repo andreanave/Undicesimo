@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.3 in preparazione · sito statico
+
+Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Nessuna prova sul bucket reale o ripristino della copia del gruppo.
+
+Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.
+
 ## Versione 37.2 · scelta delle squadre
 
 Sostituita la sequenza di dieci proposte con due bozze al massimo. Il calcolo locale tiene conto anche della distribuzione degli esordienti e della disponibilità dei referti, per ridurre squilibri a parità di OVR. Allineati confronti, righe e pannelli. Verifiche Node, Chromium e WebKit con dati fittizi. Resta da valutare la qualità delle previsioni con più gare.

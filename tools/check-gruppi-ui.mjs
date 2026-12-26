@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.2','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -128,7 +128,7 @@ try{
  })
  await page.route(/^https?:/,async route=>{
   const url=route.request().url()
-  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+  if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
@@ -584,7 +584,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.2',reloads=0,checks=0
+  let remote='37.3',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -600,7 +600,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.2']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

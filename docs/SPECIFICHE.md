@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.3 in preparazione · sito statico
+
+Passaggio limitato ai percorsi noti del vecchio sito, destinazione fissa con parametri e frammento conservati. Nessun inoltro automatico sul polso. Il controllo della copia R2 rifiuta discrepanze tra i byte inviati e riletti.
+
+La build usa un elenco esplicito di risorse. Se manca un file richiesto o un modulo locale importato direttamente, interrompere la preparazione. Il codice demo usa identificativi stabili e nomi fittizi.
+
 ## Versione 37.2 · scelta delle squadre
 
 Per ciascuna divisione aggiungere al costo precedente 0,65 volte lo scarto assoluto fra i conteggi di esordienti nelle gare considerate, 0,55 volte lo scarto fra i conteggi di giocatori con referto completo e 0,15 volte lo scarto tra le somme dei referti completi limitati a tre per giocatore. La regola è una preferenza e lascia validi i vincoli del master.

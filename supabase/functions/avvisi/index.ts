@@ -50,7 +50,7 @@ export async function notify(req:Request,env:(name:string)=>string|undefined,sen
    await Promise.allSettled(devices.slice(i,i+8).map(async (d:any)=>{
     if(!validDevice(d))return
     const details=webpush.generateRequestDetails(d,JSON.stringify({op,gid,mid}),{
-     TTL:3600,vapidDetails:{subject:'https://andreanave.github.io/Undicesimo/',...result.keys}})
+     TTL:3600,vapidDetails:{subject:'https://undicesimo.navelab.it/',...result.keys}})
     const res=await send(d.endpoint,{method:'POST',headers:details.headers,body:details.body,redirect:'error',signal:AbortSignal.timeout(6000)})
     await res.body?.cancel()
     if(res.ok)accepted++

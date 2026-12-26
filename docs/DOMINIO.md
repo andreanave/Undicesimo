@@ -1,12 +1,28 @@
 # Passaggio a undicesimo.navelab.it
 
+## 37.3 in preparazione · sito statico
+
+La copia manuale resta sul PC. Verifica offline dell’archivio riuscita, ripristino reale rinviato per scelta del titolare. L’integrità del file non dimostra che si possa ricostruire il servizio. Nessun dato di backup in Git.
+
+## Preparazione senza attivazione
+
+1. Proteggere main da Settings → Rules → Rulesets con una regola attiva sul ramo predefinito. Richiedere PR, conversazioni risolte e controllo “Test e sito statico” aggiornato sulla base. Bloccare cancellazione e force push. Con un unico manutentore lasciare zero approvazioni obbligatorie e nessuna eccezione. Non rendere privata la repository fino al ritiro del vecchio ingresso.
+2. Predisporre in Cloudflare R2 un bucket privato dedicato undicesimo-copie con giurisdizione UE. Tenere disabilitati accesso pubblico e dominio personalizzato. Creare un token Object Read & Write limitato al solo bucket. Valutare blocco oggetti e conservazione prima dell’attivazione. Nessun riuso di credenziali di altri servizi.
+3. La copia R2 è predisposta separatamente nella PR 50. Segreti di repository. Prima prova manuale, poi ripristino dal file R2, poi eventuale consenso separato per il calendario.
+
+## Sito in bozza
+
+Usare Node 24, `node --test --test-isolation=none *.test.mjs && node tools/prepara-sito.mjs` e pubblicare solo dist. Il client è la distribuzione UMD ufficiale npm @supabase/supabase-js 2.49.4, cartella dist/umd e LICENSE. Controllare CSP e 404 sul dominio di prova. Il parametro --navelab negli inviti è facoltativo e va usato solo dopo il passaggio. La build riscrive og:image solo in dist. Confrontare avvisi col codice pubblicato prima di autorizzarne il deploy. Nessuna modifica alle chiavi.
+
+La costante fase in passaggio.mjs è spenta. Solo con conferma impostare avviso, poi passaggio dopo le prove. Ad ogni cambio incrementare le versioni delle risorse e dell’app. Il Watch resta sul vecchio ingresso per controllare i QR e richiede un aggiornamento manuale del collegamento. Per annullare tornare a spento e ripubblicare con versione superiore.
+
 Piano proposto. Il sito attuale resta attivo. Nessuna modifica DNS, di accesso o ai dati è inclusa nella versione 37.
 
 ## Prima della prova
 
 1. Mantenere GitHub come origine del codice. Configurare una distribuzione Cloudflare Pages da un ramo di prova, con una cartella di uscita dedicata alle sole risorse web. Escludere SQL, strumenti, dati di prova non necessari e documentazione interna. Verificare che profili, immagini, pagine Watch, MP3 e moduli funzionino dalla radice. Non includere segreti nel client.
 2. Associare il sottodominio nel progetto Pages e verificare la zona DNS prima di creare il record. Evitare modifiche al dominio principale, alla posta e agli altri progetti. Verificare certificato HTTPS, assenza di contenuti misti, aggiornamento senza cache aggressiva di HTML e service worker. Impostare una politica per la provenienza delle richieste che non divulghi i link privati. Provare la Content Security Policy in modalità di sola segnalazione prima di applicarla.
-3. Conservare il progetto Supabase corrente, verificare backup e ripristino. Provare in un gruppo di test le autorizzazioni per anonimo, giocatore e master sulle RPC, sulle funzioni e sulle tabelle. Controllare le policy RLS e limitare i tentativi sui flussi di accesso. Il DNS non protegge le API. Aggiornare le origini e gli URL di ritorno effettivamente usati da Auth, consentendo entrambi i siti durante la prova. Non affidarsi al solo CORS. Verificare che eventuali regole Cloudflare non ostacolino il browser del Watch.
+3. Conservare il progetto Supabase corrente, verificare la copia e registrare il rischio del ripristino non provato. Provare in un gruppo di test le autorizzazioni per anonimo, giocatore e master sulle RPC, sulle funzioni e sulle tabelle. Controllare le policy RLS e limitare i tentativi sui flussi di accesso. Il DNS non protegge le API. Aggiornare le origini e gli URL di ritorno effettivamente usati da Auth, consentendo entrambi i siti durante la prova. Non affidarsi al solo CORS. Verificare che eventuali regole Cloudflare non ostacolino il browser del Watch.
 4. Aggiornare og:image in index.html e gruppo.html e il contatto VAPID in supabase/functions/avvisi/index.ts. Conservare le chiavi VAPID. Il manifest e avvisi-sw.js usano percorsi relativi. Brevo è facoltativo e serve solo se si introduce un flusso email con indirizzi reali verificati. Non inviare email agli identificativi tecnici di login.
 
 ## Prova e passaggio

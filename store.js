@@ -95,7 +95,7 @@ export async function connect(render,fail){
   if(/^#(attiva|invito|recupero)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
+ const {createClient}=await import('./vendor/supabase-2.49.4/client.mjs')
  db=createClient(supabaseConfig.url,supabaseConfig.key,{auth:{detectSessionInUrl:false}})
  const {data,error}=await db.auth.getSession()
  if(error)throw error
