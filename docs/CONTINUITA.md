@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.3 in preparazione · sito statico
+
+Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire la bozza prima del ripristino di prova e del consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
+
 ## Versione 37.2 · scelta delle squadre
 
 Eseguire i test Node e SOLO_BOZZA, SOLO_MASTER, SOLO_VERSIONE della guida sotto, anche con WebKit. Controllare scambi, cambio di scheda e annullamento senza pubblicare. Nessuna modifica allo schema. Ripristino con i file della 37.1 e versione incrementata.

@@ -1,6 +1,6 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {stadium} from './stadio.mjs?v=37'
-import {listenStadium,stadiumClip} from './store.js?v=36.1'
+import {listenStadium,stadiumClip} from './store.js?v=37.3'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -14,7 +14,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {fixture} from './rosa.mjs'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=36.1'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.3'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -365,7 +365,7 @@ function matchRow(key,g){
 }
 function venue(g){
  const place=esc(g.place)
- return g.place===fixture.place
+ return fixture.map&&g.place===fixture.place
   ? `<a target="_blank" rel="noopener noreferrer" href="${esc(fixture.map)}" title="Apri il campo in Google Maps">${place}</a>`
   : place
 }
@@ -1316,7 +1316,7 @@ async function watchManager(){
  <details class="quick"><summary>Come configurarlo</summary>
  <p>Su iPhone apri Comandi Rapidi, modifica Undicesimo e sostituisci l’URL della prova con il link copiato. Lascia invariata l’azione che apre la pagina web.</p>
  <p>Prima della partita apri il comando dal quadrante e controlla i nomi. Al termine trasferisci il QR al master.</p>
- <a href="https://github.com/andreanave/Undicesimo/blob/main/docs/APPLE-WATCH.md#link-fisso" target="_blank" rel="noopener noreferrer">Guida e configurazione Supabase</a></details>`)
+ <a href="./guida-polso.html#link-fisso" target="_blank" rel="noopener noreferrer">Guida e configurazione Supabase</a></details>`)
  const panel=dialog.querySelector('.watch-link')
  const active=()=>dialog.open&&panel.isConnected&&s.admin
  function controls(enabled){
@@ -1373,7 +1373,7 @@ function watchSetup(){
  <a class="button wide" href="polso.html" target="_blank" rel="noopener">Apri la prova</a></details>
  <details class="quick"><summary>Alternativa con Comandi Rapidi</summary>
  <p>Copia i nomi per la lista del comando e segui la guida.</p><button class="wide names-watch" type="button">Copia i nomi</button>
- <a class="button wide" href="https://github.com/andreanave/Undicesimo/blob/main/docs/APPLE-WATCH.md" target="_blank" rel="noopener">Apri guida</a></details>
+ <a class="button wide" href="./guida-polso.html" target="_blank" rel="noopener">Apri guida</a></details>
  <p role="status"></p>`)
  const status=dialog.querySelector('[role=status]')
  const copy=async text=>{
@@ -2488,7 +2488,7 @@ function matchLink(){
 function share(reminder=false){
  const url=matchLink()
  const lines=[`⚽ Undicesimo · ${date(m)} alle ${m.time}`,m.place]
- if(m.place===fixture.place)lines.push(fixture.map)
+ if(fixture.map&&m.place===fixture.place)lines.push(fixture.map)
  const count=present().length
  const official=!reminder&&m.official&&!m.done&&!changedAttendance()
  if(official){

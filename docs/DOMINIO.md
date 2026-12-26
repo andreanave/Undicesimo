@@ -1,5 +1,9 @@
 # Passaggio a undicesimo.navelab.it
 
+## 37.3 in preparazione · sito statico
+
+Fase 0 in attesa di copia cifrata sul PC del titolare e ripristino isolato con conteggi. Nessun dato di backup in Git. Fase 1 in bozza separata. In Pages usare Node 24, `node --test --test-isolation=none *.test.mjs && node tools/prepara-sito.mjs` e pubblicare solo dist. Il client è la distribuzione UMD ufficiale npm @supabase/supabase-js 2.49.4, cartella dist/umd e LICENSE. Controllare CSP e 404 sul dominio di prova. Rimangono da predisporre avviso e passaggio disattivati, indirizzi di condivisione, contatto VAPID e inviti. Nessuna modifica alle chiavi. Tenere GitHub Pages attivo e il repository pubblico fino al ritiro del vecchio ingresso. R2 separato con token dedicato solo dopo la prova locale e attivazione solo su conferma.
+
 Piano proposto. Il sito attuale resta attivo. Nessuna modifica DNS, di accesso o ai dati è inclusa nella versione 37.
 
 ## Prima della prova
