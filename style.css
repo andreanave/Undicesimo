@@ -1023,3 +1023,7 @@ dialog[open] .growth-total strong{font-size:min(10cqw,42px);letter-spacing:-.03e
 .stadium input[type=range]{appearance:auto;display:block;width:100%;padding:0;accent-color:var(--green);background:transparent}
 .stadium input[type=checkbox]{appearance:auto;width:20px;height:20px;min-height:0;vertical-align:middle;accent-color:var(--green)}
 .stadium [data-s=log]{font-size:14px;color:var(--green);overflow-wrap:anywhere}
+.stadium [hidden]{display:none!important}
+.stadium [data-s=unlock]{margin:12px 0 0}
+.stadium [data-s=audio],.stadium [data-s=progress]{font-size:14px;line-height:1.4;margin:6px 0}
+.stadium [data-s=tests]{margin:12px 0}

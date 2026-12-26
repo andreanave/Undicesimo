@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.7 · audio automatico
+
+Il tasto di attivazione richiamava una prova vietata a timer avviato. Ora emette il fischio direttamente e utilizza un unico contesto audio. La preparazione manuale e le registrazioni caricate lasciano il posto a 28 frasi automatiche persistenti. Prove simulate con riapertura, timer attivo e cambio con voce. Restano da verificare cassa fisica e servizio vocale reale.
+
 ## Versione 36.6 · voci della telecronaca
 
 La voce del telefono interrompeva la continuità della telecronaca. Cinque battute preparate con il modello dei gol coprono le azioni speciali. Test automatici sulle voci con servizio simulato, sul registro e sul collegamento. Ascolto dal vivo ancora da verificare.

@@ -1,8 +1,10 @@
 # Registrare le azioni da Apple Watch
 
-## Versione 36.6 · voci della telecronaca
+## Versione 36.7 · telecronaca automatica
 
-In Modalità Stadio scegli **Prepara telecronaca completa** prima di attivare l’audio. Le 27 frasi comprendono anche pareggio, sorpasso, rimonta, doppietta e tripletta. Dopo l’attivazione usa **Prova pareggio**. Per i nomi dei portieri scegli anche **Prepara i cambi con i nomi**. Le registrazioni personali hanno la precedenza.
+Aprendo Modalità Stadio il telefono recupera le 28 frasi senza nomi e genera automaticamente solo quelle mancanti. La prima preparazione richiede rete e disponibilità del servizio gratuito. Se il servizio si interrompe puoi riprovare le frasi mancanti. Se cancelli i dati del sito o cambi dispositivo occorre rigenerarle.
+
+Premi **Inizia** sull’iPhone per avviare anche l’audio. Per partire dal Watch premi prima **Attiva audio e prova il fischio** sul telefono. Il pulsante funziona anche a cronometro avviato. I nomi dei portieri rimangono a video. Ogni sei minuti un solo fischio per entrambe le squadre è seguito da «Cambio portieri» se la frase è pronta.
 
 ## Versione 36.5 · registro delle azioni e audio
 
@@ -10,10 +12,6 @@ Con squadre confermate apri **Modalità Stadio** sul telefono e usa il nuovo lin
 
 Alla fine scegli **Controlla referto Watch** oppure **Referto** sullo stesso telefono. Verifica le azioni prima di confermare. Il registro è locale e si perde cancellando i dati del sito. Conserva il QR di riserva per i conteggi. Un cambio di formazione crea un altro registro.
 
-
-## Versione 36.4 · un cambio per entrambe le squadre
-
-Prima di iniziare prepara i cambi con i nomi se vuoi sentirli. Attiva l’audio e usa Prova cambio. Il fischio di cambio è più grave e più tenue di quello iniziale. Per sentire solo la frase con i due nomi seleziona **Solo voce ai cambi con nomi pronti**. Se manca la voce del turno resta il fischio. Le prove sono disponibili prima della gara o in pausa. A 55 minuti e a fine gara senti la telecronaca solo se preparata. Non serve cambiare impostazioni Bluetooth.
 
 ## Cronometro della sessione privata
 

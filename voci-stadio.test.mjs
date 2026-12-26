@@ -79,3 +79,8 @@ test('Gol speciali e finale usano la voce del gol con testi fissi',async()=>{
  for(const event of ['equalizer','lead','comeback','brace','hat','last','end'])assert.equal(await model(event),goal)
  for(const event of ['constructor','__proto__','hat2'])assert.equal((await call({event})).result.status,400)
 })
+test('Cambio breve con voce degli assist, senza nomi o formazione',async()=>{
+ const {calls}=await call({event:'keepers',pair:['A','B']},{state:{admin:true,club:1}})
+ assert.equal(calls[1].body.text,'Cambio portieri!')
+ assert.equal(calls[1].body.reference_id,(await call({event:'assist'})).calls[1].body.reference_id)
+})
