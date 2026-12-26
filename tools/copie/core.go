@@ -36,7 +36,9 @@ const query = `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL search_path=pg_catalog;
 SET LOCAL row_security=off;
 SELECT current_setting('transaction_read_only'),current_database(),current_user,pg_export_snapshot();
-SELECT format('SELECT json_build_array(%L,count(*)) FROM %I.%I;',schemaname||'.'||tablename,schemaname,tablename)
+` + countsSQL
+
+const countsSQL = `SELECT format('SELECT json_build_array(%L,count(*)) FROM %I.%I;',schemaname||'.'||tablename,schemaname,tablename)
 FROM pg_tables WHERE schemaname IN ('auth','spogliatoio','public') ORDER BY schemaname,tablename
 \gexec
 \echo FINE
@@ -143,6 +145,9 @@ func pack(path, pass string, m manifest, dump, roles []byte) error {
 	return f.Close()
 }
 func verify(ctx context.Context, run command, path, pass string) (manifest, error) {
+	return readArchive(path, pass, run(ctx, "pg_restore", "--file=-", "--no-owner", "--no-privileges"))
+}
+func readArchive(path, pass string, p *exec.Cmd) (manifest, error) {
 	var m manifest
 	f, e := os.Open(path)
 	if e != nil {
@@ -170,7 +175,7 @@ func verify(ctx context.Context, run command, path, pass string) (manifest, erro
 				return m, fail("Dati mancanti")
 			}
 		case "undicesimo.dump":
-			p := run(ctx, "pg_restore", "--file=-", "--no-owner", "--no-privileges")
+
 			p.Stdin = t
 			p.Stdout = io.Discard
 			if p.Run() != nil {

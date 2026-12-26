@@ -30,6 +30,8 @@ MOCK
 chmod +x aws curl
 src=$OLDPWD
 bash "$src/invia.sh"
+if bash "$src/invia.sh";then exit 1;fi
+cmp "giornaliere/$(date -u +%F)-123-1.tar.age" copie/rilettura.age
 GITHUB_RUN_ATTEMPT=2 bash "$src/invia.sh"
 [[ $(find giornaliere -type f | wc -l) == 2 && $(find mensili -type f | wc -l) == 1 ]]
 if BROKEN=1 GITHUB_RUN_ATTEMPT=3 bash "$src/invia.sh";then exit 1;fi

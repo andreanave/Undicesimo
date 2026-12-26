@@ -25,6 +25,12 @@ func password(raw string) string {
 	return v
 }
 func main() {
+	if len(os.Args) > 1 {
+		if len(os.Args) != 3 || os.Args[1] != "restore" || restore(os.Args[2], filepath.Join(os.Getenv("RUNNER_TEMP"), "copie", "rilettura.age"), os.Getenv("BACKUP_PASSWORD")) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	db, pass := password(os.Getenv("UNDICESIMO_DB_URL")), os.Getenv("BACKUP_PASSWORD")
 	dir, ca := os.Getenv("COPY_DIR"), os.Getenv("PGSSLROOTCERT")
 	if len([]rune(strings.TrimSpace(pass))) < 24 || db == "" || pass == db || !filepath.IsAbs(dir) || !filepath.IsAbs(ca) {

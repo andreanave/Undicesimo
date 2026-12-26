@@ -371,3 +371,7 @@ Per le prossime modifiche aggiungere una voce sopra questa. Indicare ramo o PR, 
 ## Preparazione della prova R2 separata
 
 Solo avvio manuale da main con variabile dedicata. Verificati conteggi sintetici, rifiuto di archivi troncati e password errate, simulazione dei due prefissi R2 e degli avvisi. Il calendario è assente. Prova e ripristino reali restano da eseguire. Vedere docs/COPIE.md.
+
+## PR #50 · ripristino automatico della copia scaricata
+
+A ogni avvio manuale la prova confronta le righe per tabella in PostgreSQL isolato. Verificati recupero sintetico su PostgreSQL 16, discrepanze e collisioni simulate delle chiavi R2. Nessun dato reale utilizzato. Restano da configurare monitor e segreti e provare il recupero su PostgreSQL 17 prima della migrazione. Calendario sospeso in attesa di consenso.

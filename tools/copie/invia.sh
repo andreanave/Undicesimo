@@ -19,16 +19,16 @@ r2() {
 }
 invia() {
  r2 put-object --key "$1" --body "$file" --if-none-match '*'
- r2 get-object --key "$1" "$dir/rilettura.age"
- cmp -s "$file" "$dir/rilettura.age"
+ r2 get-object --key "$1" "$dir/$2.age"
+ cmp -s "$file" "$dir/$2.age"
 }
 day=$(date -u +%F)
-invia "giornaliere/$day/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.age"
+invia "giornaliere/$day-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.age" rilettura
 # Primo successo del mese UTC, anche in caso di mancata esecuzione il giorno 1.
 month=mensili/${day:0:7}.tar.age
 found=$(r2 list-objects-v2 --prefix "$month" --no-paginate --query 'KeyCount' --output text)
 case "$found" in
- 0) invia "$month";;
+ 0) invia "$month" mese;;
  1) [[ $(r2 head-object --key "$month" --query ContentLength --output text) -gt 0 ]];;
  *) exit 1;;
 esac

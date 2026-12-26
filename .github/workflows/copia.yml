@@ -25,6 +25,7 @@ jobs:
         working-directory: tools/copie
         run: |
           set -euo pipefail
+          exec >/dev/null 2>&1
           umask 077
           if ! test -x /usr/lib/postgresql/17/bin/pg_dump; then
             sudo apt-get update
@@ -52,6 +53,10 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: bash tools/copie/invia.sh
+      - name: Prova di recupero isolata
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: bash tools/copie/ripristina.sh
       - if: always()
         run: rm -rf -- "$RUNNER_TEMP/copie" "$RUNNER_TEMP/copia" "$RUNNER_TEMP/ca.pem" "$RUNNER_TEMP/sb.crt"
 
@@ -59,4 +64,10 @@ jobs:
         if: always()
         env:
           HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
-        run: bash tools/copie/avviso.sh "${{ job.status }}"
+        run: |
+          if bash tools/copie/avviso.sh "${{ job.status }}" && [[ "${{ job.status }}" == success ]]; then
+            echo riuscito
+          else
+            echo fallito
+            exit 1
+          fi
