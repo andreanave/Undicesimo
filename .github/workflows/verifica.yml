@@ -7,7 +7,7 @@ permissions:
 jobs:
   verifica:
     name: Test e sito statico
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,3 +18,14 @@ jobs:
       - run: node --test --test-isolation=none *.test.mjs
       - run: test ! -f tools/prepara-sito.mjs || node tools/prepara-sito.mjs
       - run: bash tools/copie/prova-r2.sh
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Installa e verifica il client PostgreSQL 17
+        run: bash tools/copie/client17.sh
+      - name: Copia e ripristino sintetici su PostgreSQL 17
+        working-directory: tools/copie
+        env:
+          TEST_IMAGE: postgres:17-alpine
+        run: bash prova.sh

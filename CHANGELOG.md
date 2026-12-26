@@ -375,3 +375,7 @@ Solo avvio manuale da main con variabile dedicata. Verificati conteggi sintetici
 ## PR #50 · ripristino automatico della copia scaricata
 
 A ogni avvio manuale la prova confronta le righe per tabella in PostgreSQL isolato. Verificati recupero sintetico su PostgreSQL 16, discrepanze e collisioni simulate delle chiavi R2. Nessun dato reale utilizzato. Restano da configurare monitor e segreti e provare il recupero su PostgreSQL 17 prima della migrazione. Calendario sospeso in attesa di consenso.
+
+## PR #50 · compatibilità con Ubuntu 24.04
+
+Preparazione condivisa del client 17 con PGDG, diagnostica visibile prima dei dati e prova sintetica PostgreSQL 17 nel controllo obbligatorio della PR. Nessun accesso ai segreti in questa prova. Il monitor autorizzato resta da configurare. Unione e primo avvio richiedono conferme separate.

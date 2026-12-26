@@ -25,14 +25,9 @@ jobs:
         working-directory: tools/copie
         run: |
           set -euo pipefail
-          exec >/dev/null 2>&1
           umask 077
-          if ! test -x /usr/lib/postgresql/17/bin/pg_dump; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-17
-          fi
+          bash client17.sh
           aws --version
-          test -x /usr/lib/postgresql/17/bin/pg_dump
           curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/sb.crt"
           echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  $RUNNER_TEMP/sb.crt" | sha256sum --check
           cat /etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/sb.crt" > "$RUNNER_TEMP/ca.pem"
