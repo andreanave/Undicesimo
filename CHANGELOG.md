@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 37.1 · menu e azioni rapide
+
+Ridotti i passaggi per arrivare al confronto e al proprio avatar. Account e Azioni rapide si aprono dal basso su mobile. Transizioni brevi nelle finestre comuni, disattivate con movimento ridotto. Il gesto di chiusura resta fuori dai moduli per evitare perdite di dati. Verifiche con dati fittizi su Node, Chromium e WebKit. Resta la prova su iPhone fisico.
+
 ## Versione 37 · profili e confronto squadre
 
 Unificati intestazione e scorrimento delle finestre, riordinate le impostazioni e rimossi i comandi duplicati della bozza. Aggiunte ripresa del primo accesso e comparazione tra giocatori. Il modello locale confronta rating, distribuzione individuale, forma, intese, ruoli e profili recenti. Nel pannello riservato il tabellone mostra risultato, prossimo cambio e registro delle azioni. Verifiche con dati fittizi su Node, Chromium e WebKit. Da misurare sul campo il bilanciamento reale e da riprovare l’audio sui dispositivi fisici. Nessuna migrazione automatica.

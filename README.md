@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## Versione 37.1 · menu e azioni rapide
+
+Tocca una scheda per aprirla. Tieni premuto per accedere al confronto tra giocatori o per modificare il tuo avatar. Su computer puoi usare anche il clic destro o Maiusc + F10. Sul telefono puoi chiudere Account e Azioni rapide trascinando il titolo verso il basso o toccando la X.
+
 ## Versione 37 · profili e confronto squadre
 
 In **Account** trovi la tua scheda e il collegamento diretto all’avatar. Se interrompi il primo accesso, riaprendo la pagina principale sullo stesso browser riprendi dal passaggio raggiunto. Puoi scegliere di personalizzare l’avatar più tardi.
