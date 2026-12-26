@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Versione 37.1 · menu e azioni rapide
+
+Il tocco sulla scheda apre il profilo. La pressione di 520 ms apre le azioni rapide. Uno spostamento oltre 10 px o uno scorrimento annulla l’attesa. Il confronto richiede almeno due giocatori e la modifica avatar segue gli stessi permessi del profilo. Fino a 600 px di larghezza, solo Account e Azioni rapide si chiudono con un trascinamento verso il basso oltre 72 px sul titolo. I comandi ordinari restano disponibili senza gesti.
+
 ## Versione 37 · profili e confronto squadre
 
 Sostituisce la selezione delle proposte complete delle versioni precedenti. Ordinare gli identificativi e fissare il primo a sinistra per eliminare i duplicati a colori invertiti. Rispettare tutte le incompatibilità e la dimensione dei lati. Considerare fino a 24 gare concluse con risultato valido e almeno un presente in comune, in ordine decrescente di data e ora. Il peso di recenza è 0,92 elevato alla posizione da zero. La forma segue la regressione descritta nella versione 35 con questa nuova finestra e con il nuovo peso di recenza. Per ogni coppia sommare gli esiti pesati da compagni e dividere per 4 più la somma dei pesi. L’intesa di squadra somma le coppie ordinate distinte e divide per la dimensione meno uno.

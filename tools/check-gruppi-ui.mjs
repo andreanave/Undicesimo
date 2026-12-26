@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.1','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -293,6 +293,55 @@ try{
   assert.equal(writes.length,4)
   assert.deepEqual(errors,[])
   console.log('OK conferma e modifica, ricarica, riserva, barra ed editor')
+ }else if(process.env.SOLO_MENU){
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('page 1')
+  const card=page.locator('.roster [data-act="profile x0"]')
+  await card.scrollIntoViewIfNeeded()
+  const box=await card.boundingBox()
+  await page.mouse.move(box.x+24,box.y+24)
+  await page.mouse.down()
+  await page.mouse.move(box.x+24,box.y+46)
+  await page.waitForTimeout(600)
+  assert.equal(await page.locator('dialog[open]').count(),0)
+  await page.mouse.up()
+  if(await page.locator('dialog[open]').count())await act('close')
+  await card.hover()
+  await page.mouse.down()
+  await page.waitForSelector('dialog[open][data-sheet] .quick-actions',{timeout:3000})
+  await page.mouse.up()
+  await page.evaluate(()=>Promise.all(document.querySelector('dialog').getAnimations().map(a=>a.finished)))
+  await capture('scorciatoie',390)
+  await page.locator('.quick-actions [data-act="pairs x0"]').click()
+  await page.locator('.peer-head').waitFor()
+  assert.equal(await page.locator('dialog[data-sheet]').count(),0)
+  await act('close')
+  await card.click()
+  await page.locator('.identity').waitFor()
+  await act('close')
+  await act('account')
+  await page.evaluate(()=>Promise.all(document.querySelector('dialog').getAnimations().map(a=>a.finished)))
+  await capture('menu',390)
+  const h=await page.locator('dialog[open]>.line').boundingBox()
+  for(const delta of [26,108]){
+   await page.mouse.move(h.x+140,h.y+8)
+   await page.mouse.down()
+   await page.mouse.move(h.x+140,h.y+8+delta,{steps:5})
+   await page.mouse.up()
+   if(delta>72)await page.locator("dialog[open]").waitFor({state:"hidden",timeout:3000})
+   else await page.evaluate(()=>Promise.all(document.querySelector("dialog").getAnimations().map(a=>a.finished)))
+   assert.equal(await page.locator('dialog[open]').count(),delta<72?1:0)
+  }
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:320,height:640})
+  await page.locator('.roster [data-act="profile x1"]').press('Shift+F10')
+  await page.locator('dialog[open] .quick-actions').waitFor()
+  assert.equal(await page.locator('.quick-actions [data-act^="customize"]').count(),0)
+  await capture('scorciatoie',320)
+  await act('close')
+  assert.deepEqual(errors,[])
+  console.log('OK menu, gesti, tastiera e profili')
  }else if(process.env.SOLO_PROFILO){
   delete players.x0.face
   await page.setViewportSize({width:320,height:660})
@@ -514,7 +563,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37',reloads=0,checks=0
+  let remote='37.1',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -530,7 +579,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.1']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

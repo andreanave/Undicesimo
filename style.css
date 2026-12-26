@@ -1081,3 +1081,18 @@ button.club-leading{background:linear-gradient(115deg,#295748,#253348);border-ra
 .peer-head b{display:grid;justify-items:center;gap:6px;overflow-wrap:anywhere;min-width:0;text-align:center}
 .peer-head svg.avatar{width:50px;height:50px}
 .peer-stats .compare>div{border-top:1px solid #ffffff15}
+
+main button[data-act^="profile "]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.quick-actions>div{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+.quick-actions strong{font-size:21px;overflow-wrap:anywhere;min-width:0}
+.quick-actions b{margin-left:auto;color:var(--mint);white-space:nowrap}
+.quick-actions svg.avatar{width:56px;height:56px;flex:none}
+.quick-actions button.wide{display:flex;justify-content:flex-start;align-items:center;gap:14px;margin:0;padding:16px 10px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+.quick-actions button svg{color:var(--mint)}
+dialog[data-sheet] .account-block button:not(.master-self):not([data-act=update-app])::after{content:'';flex:none;width:7px;height:7px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-left:auto}
+dialog[data-sheet] button:active{filter:brightness(1.25);background:#ffffff16}
+@media(max-width:600px){
+ body>dialog[open][data-sheet]:not(.summary-dialog){width:100%;max-width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ body>dialog[open][data-sheet]:not(.summary-dialog)>.line{position:relative;touch-action:none;padding:17px 18px 9px;user-select:none;-webkit-user-select:none}
+ dialog[data-sheet]>.line:before{content:'';position:absolute;top:7px;left:calc(50% - 19px);width:38px;height:4px;border-radius:5px;background:#ffffff59}
+}

@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Versione 37.1 · menu e azioni rapide
+
+Aggiungere alle verifiche della 37 il comando `SOLO_MENU=1 node tools/check-gruppi-ui.mjs`, anche con WEBKIT=1. Provare su iPhone il trascinamento del titolo e la pressione prolungata mentre si scorre la rosa. Pubblicare anche menu.mjs. Per il ripristino ripubblicare la 37 con versione incrementata. Nessun cambio a dati o dominio.
+
 ## Versione 37 · profili e confronto squadre
 
 Controllare con Node 24 e `node --test --test-isolation=none *.test.mjs`, poi `node tools/check-primo-accesso.mjs`. Eseguire `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_PROFILO, SOLO_BOZZA, SOLO_MASTER, SOLO_PRESENZE, SOLO_COCCARDE, SOLO_SYNC, SOLO_STADIO, SOLO_VERSIONE. Ripetere con WEBKIT=1. Verificare accesso e avatar a 320 px, scambio manuale, regole, voto e storico. Solo interfaccia e moduli locali. Per ripristinare pubblicare i file della 36.7 incrementando i parametri di versione. La chiave locale del primo accesso non contiene credenziali. Il [piano del dominio](DOMINIO.md) è una fase futura.

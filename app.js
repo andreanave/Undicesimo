@@ -1,3 +1,4 @@
+import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {stadium} from './stadio.mjs?v=37'
 import {listenStadium,stadiumClip} from './store.js?v=36.1'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
@@ -147,6 +148,8 @@ function fail(e){
  error.className="error";error.textContent=message;dialog.append(error);error.scrollIntoView()
 }
 function open(t,html,save,label='Salva'){
+ const returning=document.activeElement?.matches('.go-back')
+ dialog.style.transform=''
  dialog.oncancel=null
  delete dialog.dataset.ballot
  delete dialog.dataset.receipt
@@ -160,7 +163,7 @@ function open(t,html,save,label='Salva'){
   buttons.forEach(b=>b.disabled=true)
   try{await save(Object.fromEntries(new FormData(e.target)),e.submitter);if(e.target.isConnected)dialog.close()}catch(err){fail(err)}finally{buttons.forEach(b=>b.disabled=false)}
  }
- if(!dialog.open)dialog.showModal()
+ presentMenu(dialog,dialog.open,returning)
  dialog.querySelector('h2').tabIndex=-1
  dialog.querySelector('h2').focus({preventScroll:true})
  dialog.scrollTop=0
@@ -857,6 +860,16 @@ function starters(){
  return `<div class="line club-heading"><h2>In campo</h2><span>${lineup.length} convocati</span></div>
  <div class="club-row">${lineup.map(id=>btn('profile '+id,portraitCard(id,stats(s.data,id)),'club-tile')).join('')}</div>`
 }
+shortcuts(main,dialog,id=>{
+ if(!Object.hasOwn(P,id))return
+ const player=P[id]
+ open('Azioni rapide',`<section class="quick-actions">
+ <div>${avatar(player)}<strong>${esc(shirtName(player))}</strong><b>OVR ${Math.round(score(id))}</b></div>
+ ${btn('profile '+id,icon('right')+'Apri scheda','wide')}
+ ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
+ ${myProfile(id)?btn('customize '+id,icon('edit')+(hasAvatar(player)?'Modifica avatar':'Crea avatar'),'wide'):''}
+ </section>`)
+})
 function album(list){
  const order=preferredOrder()
  const entries=ordered(list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter),order)
@@ -866,6 +879,7 @@ function album(list){
  ${orderControl()}
  </div>
  <div class="club-tabs">${btn('album rosa','Rosa',cards?'':'primary')}${btn('album carte','Figurine',cards?'primary':'')}</div>
+ ${entries.length?'<p class="hint">Tieni premuta una scheda per le azioni rapide.</p>':''}
  <div class="roster">${entries.map(({id,r})=>btn('profile '+id,cards?sticker(id,r,order):portraitCard(id,r),cards?'sticker':'club-tile')).join('')}</div>
  ${!entries.length?`<p>${list.length?'Nessun giocatore in questo ruolo.':'Aggiungi il primo giocatore per iniziare la raccolta.'}</p>`:''}`
 }
@@ -2499,7 +2513,7 @@ function scrollStart(){
 }
 async function run(action,id){
  switch(action){
- case 'close':return dialog.close()
+ case 'close':return dismiss(dialog)
  case 'release-notes':return releasePopup(true)
  case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();return run('match',id)
