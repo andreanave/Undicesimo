@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Versione 36.6 · voci della telecronaca
+
+La voce del telefono interrompeva la continuità della telecronaca. Cinque battute preparate con il modello dei gol coprono le azioni speciali. Test automatici sulle voci con servizio simulato, sul registro e sul collegamento. Ascolto dal vivo ancora da verificare.
+
 ## Versione 36.5 · registro delle azioni e audio
 
 Il registro del Watch ora aggiorna una bozza del master sul dispositivo della sessione, inclusi minuti disponibili e annullamenti. QR ancora disponibile per i conteggi. Due coppie di fischietti CC0 in sostituzione dei suoni attenuati, tre volumi separati e commenti contestuali tramite voce italiana locale. Verifiche con dati fittizi, collegamento simulato e prove di regressione. Restano da verificare la resa della cassa e la sospensione del Watch su dispositivi fisici.

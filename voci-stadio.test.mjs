@@ -72,3 +72,10 @@ test('Dieci frasi diverse per evento e due annunci di chiusura',async()=>{
   assert.equal((await call({event,variant:n})).result.status,400)
  }
 })
+test('Gol speciali e finale usano la voce del gol con testi fissi',async()=>{
+ const model=async event=>(await call({event})).calls[1].body.reference_id
+ const goal=await model('goal')
+ assert.notEqual(goal,await model('assist'))
+ for(const event of ['equalizer','lead','comeback','brace','hat','last','end'])assert.equal(await model(event),goal)
+ for(const event of ['constructor','__proto__','hat2'])assert.equal((await call({event})).result.status,400)
+})

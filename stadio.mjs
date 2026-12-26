@@ -1,4 +1,4 @@
-import {readRoster,turn,duration,matchTime,checkLog,goalContext,minuteLabel} from './polso-core.mjs?v=36.5'
+import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.6'
 export {turn,duration}
 export function clock(){
  let start=null,played=0,ended=false
@@ -38,13 +38,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const tag=roster?readRoster(roster).tag:'prova'
- let saved=0,latest=0,context=''
+ let saved=0,latest=0,context=null
  const prefs='undicesimo:audio:1'
  let settings={}
  try{settings=JSON.parse(localStorage.getItem(prefs))||{}}catch{}
  const levels={whistle:'Fischi',crowd:'Esultanza',voice:'Voci'}
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=36.5',location.href)
+ const url=new URL('polso.html?v=36.6',location.href)
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -58,7 +58,6 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  <details class="quick mixer"><summary>Fischietto e volumi</summary>
  <label>Fischietto<select data-s="style"><option value="calcio">Metallico · Campo</option><option value="palestra">Arbitro · Palestra</option></select></label>
  ${Object.entries(levels).map(([k,label])=>`<label>${label} <output data-s="${k}Value"></output><input type="range" min="0" max="100" step="5" data-s="${k}"></label>`).join('')}
- <label><input type="checkbox" data-s="context"> Commento speciale · Voce italiana del dispositivo</label>
  <button type="button" data-s="equalizer">Prova pareggio</button>
  <p class="hint">Pareggio, sorpasso, rimonta, doppietta e tripletta. Senza voce disponibile resta la telecronaca standard.</p>
  </details>
@@ -72,7 +71,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  </div>
  <p class="hint">Prepara due frasi senza nomi per gol e assist, poi ascoltale con i pulsanti di prova.</p>
  <button type="button" class="wide" data-s="comment">Prepara gol e assist</button>
- <p class="hint">Per la partita puoi preparare 10 esultanze, 10 commenti agli assist e 2 annunci finali. Fino a 22 richieste. Se interrompi, riparti dalle frasi mancanti.</p>
+ <p class="hint">Per la partita puoi preparare 10 esultanze, 5 gol speciali, 10 commenti agli assist e 2 annunci finali. Fino a 27 richieste. Se interrompi, riparti dalle frasi mancanti.</p>
  <button type="button" class="wide" data-s="full">Prepara telecronaca completa</button>
  <button type="button" class="wide" data-s="interrupt" hidden>Interrompi preparazione</button>
  ${roster?`<p class="hint">Per i cambi invierai a Fish Audio solo le frasi con i due nomi di maglia di ciascun turno. Controlla l’ordine prima di procedere.</p>
@@ -88,7 +87,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  const tick=clock(),deadline=Date.now()+5400000
  let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
  const sounds={goal:new Audio('gol.mp3')}
- let mixer,speech
+ let mixer
  const gains={},wired=new WeakSet()
  const remember=()=>{try{localStorage.setItem(prefs,JSON.stringify(settings))}catch{}}
  function setWhistles(){
@@ -102,8 +101,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  get('style').value=settings.style==='palestra'?'palestra':'calcio'
  setWhistles()
  get('style').onchange=()=>{silence();setWhistles();remember();get('audio').textContent='Riattiva l’audio per provare il nuovo fischietto.'}
- for(const k of ['context','voiceOnly']){
-  get(k).checked=settings[k]??(k==='context')
+ for(const k of ['voiceOnly']){
+  get(k).checked=!!settings[k]
   get(k).onchange=()=>{settings[k]=get(k).checked;remember()}
  }
  for(const channel of Object.keys(levels)){
@@ -155,7 +154,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  })
  let preparing=false,interrupted=false,score='',lastAt=0,finalMinutes=false
  const picks={goal:rotation(),assist:rotation()}
- const pack=[['last'],['end'],...Array.from({length:10},(_,i)=>[['goal',null,i],['assist',null,i]]).flat()]
+ const pack=[['goal'],['assist'],['equalizer'],['lead'],['comeback'],['brace'],['hat'],['last'],['end'],
+  ...Array.from({length:9},(_,i)=>[['goal',null,i+1],['assist',null,i+1]]).flat()]
  const clipKey=([id,,n=0])=>n?id+n:id
  function removeGenerated(){
   silence()
@@ -210,7 +210,6 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  }
  let active=null,pending=[],nextTimer,watchdog
  function silence(){
-  if(speech){speech.onend=speech.onerror=null;speech=null;window.speechSynthesis?.cancel()}
   clearTimeout(nextTimer)
   clearTimeout(watchdog)
   if(active){active.onended=active.onerror=null;active.pause();active=null}
@@ -225,28 +224,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    sounds.goal.play().catch(()=>{})
  }
  function pump(){
-  if(disposed||active||speech||!pending.length)return
-  const {kind,clip,line}=pending.shift()
-  const italian=line&&window.speechSynthesis?.getVoices().find(v=>v.localService&&/^it([-_]|$)/i.test(v.lang))
-  if(line&&!italian)get('audio').textContent='Voce italiana locale non disponibile. Resta l’audio standard.'
-  if(italian&&settings.voice&&window.SpeechSynthesisUtterance){
-   if(settings.crowd)cheer()
-   const utterance=new SpeechSynthesisUtterance(line)
-   speech=utterance
-   utterance.voice=italian
-   utterance.lang='it-IT'
-   utterance.volume=settings.voice/100
-   const done=()=>{
-    if(speech!==utterance)return
-    clearTimeout(watchdog)
-    speech=null
-    pump()
-   }
-   utterance.onend=done
-   utterance.onerror=()=>{if(speech===utterance){pending.unshift({kind,clip});done()}}
-   watchdog=setTimeout(done,9000)
-   try{window.speechSynthesis.speak(utterance);return}catch{clearTimeout(watchdog);speech=null}
-  }
+  if(disposed||active||!pending.length)return
+  const {kind,clip}=pending.shift()
   route(clip)
   active=clip
   const done=()=>{
@@ -273,13 +252,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  }
  function play(kind){
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
-  const choice=picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
-  const clip=voices.get(kind)||generated.get(choice||kind)||sounds[kind]
+  const special=kind==='goal'&&context?.key&&generated.get(context.key)
+  const choice=!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
+  const clip=voices.get(kind)||special||generated.get(choice||kind)||sounds[kind]
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()
-  const line=kind==='goal'&&get('context').checked&&!voices.has('goal')?context:''
-  pending.push({kind,clip,line})
+  pending.push({kind,clip})
   pump()
  }
  function signal(index,start=false){
@@ -379,8 +358,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    finalMinutes=true
    if(t.ms<duration-290000)announce('Ultimi cinque minuti!','last')
   }
-  if(action==='goal')announce(context||'Gol di '+names[index]+'! Che spettacolo!','goal')
-  context=''
+  if(action==='goal')announce(context?.line||'Gol di '+names[index]+'! Che spettacolo!','goal')
+  context=null
   if(action==='assist')announce('Assist di '+names[index]+'. Un passaggio al bacio!','assist')
   if(action==='change'&&!t.running)signal(t.round+1)
   if(action==='test'&&!t.running)announce('Prova audio','test')
@@ -389,9 +368,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   const k=e.target.closest('button')?.dataset.s
   if(!k)return
   if(k==='equalizer'){
-   context=goalContext([names.length,0],names)
-   announce(context,'goal')
-   context=''
+   if(!generated.has('equalizer')||voices.has('goal')){
+    get('audio').textContent=voices.has('goal')?'La registrazione personale del gol ha la precedenza.':'Prima scegli “Prepara telecronaca completa”.'
+    return
+   }
+   context=goalCue([names.length,0],names)
+   announce(context.line,'goal')
+   context=null
    return
   }
   if(k==='full')return prepare(pack)
@@ -458,7 +441,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
     get('log').textContent=(book?'Bozza salvata':'Prova')+' · '+totals.join(' – ')+' · '+label
     if(['goal','assist'].includes(p.action)){
      if(!fresh||last!==2*p.index+Number(p.action==='assist')){publish(tick(''),id);return}
-     if(p.action==='goal')context=goalContext(log.events,names)
+     if(p.action==='goal')context=goalCue(log.events,names)
     }
    }catch{
     get('log').textContent='Bozza non aggiornata. Conserva il QR del Watch.'

@@ -1,12 +1,15 @@
 # Registrare le azioni da Apple Watch
 
+## Versione 36.6 · voci della telecronaca
+
+In Modalità Stadio scegli **Prepara telecronaca completa** prima di attivare l’audio. Le 27 frasi comprendono anche pareggio, sorpasso, rimonta, doppietta e tripletta. Dopo l’attivazione usa **Prova pareggio**. Per i nomi dei portieri scegli anche **Prepara i cambi con i nomi**. Le registrazioni personali hanno la precedenza.
+
 ## Versione 36.5 · registro delle azioni e audio
 
 Con squadre confermate apri **Modalità Stadio** sul telefono e usa il nuovo link privato di sessione sul Watch. Chi lo possiede può inviare comandi e azioni alla bozza. Tienilo per te. Il link fisso rimane indipendente. Attiva l’audio e avvia il cronometro. Su iPhone controlla **Bozza salvata** dopo il primo gol. Se sul polso leggi **Da sincronizzare**, riapri la pagina del Watch con il telefono in primo piano e attendi prima di terminare. Il registro indica il minuto del tocco. In pausa o senza timer recente compare un trattino.
 
 Alla fine scegli **Controlla referto Watch** oppure **Referto** sullo stesso telefono. Verifica le azioni prima di confermare. Il registro è locale e si perde cancellando i dati del sito. Conserva il QR di riserva per i conteggi. Un cambio di formazione crea un altro registro.
 
-In **Fischietto e volumi** scegli il suono prima di attivare l’audio. Prova il pareggio dopo l’attivazione. I commenti speciali usano una voce italiana locale se disponibile, senza nuove richieste al servizio di telecronaca. Una registrazione personale del gol ha precedenza. Per i nomi dei portieri usa il comando dedicato.
 
 ## Versione 36.4 · un cambio per entrambe le squadre
 

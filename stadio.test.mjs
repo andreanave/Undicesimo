@@ -51,7 +51,7 @@ test('Stesso minuto di gioco e conto alla rovescia sul telefono e sul polso',()=
  assert.equal(matchTime(duration).remaining,'00:00')
 })
 
-import {goalContext,checkLog,minuteLabel} from './polso-core.mjs'
+import {goalCue,goalContext,checkLog,minuteLabel} from './polso-core.mjs'
 test('Registro del Watch e telecronaca su dati fittizi',()=>{
  const names=['A','B','C','D']
  const log={tag:'x',events:[0,3,4],times:[0,null,65],rev:1}
@@ -64,4 +64,9 @@ test('Registro del Watch e telecronaca su dati fittizi',()=>{
  assert.match(goalContext([0,4,6],names),/Rimonta/)
  assert.match(goalContext([0,2,0,0],names),/Tripletta/)
  assert.equal(goalContext([0,3],names),'')
+})
+test('Una sola battuta per gol, prima il punteggio poi le reti personali',()=>{
+ const names=['A','B','C','D']
+ for(const [events,key] of [[[0],''],[[4,1,0],'equalizer'],[[0,4,0],'lead'],[[4,0,0],'comeback'],
+  [[0,0],'brace'],[[0,0,0],'hat'],[[0,1],'']])assert.equal(goalCue(events,names).key,key)
 })
