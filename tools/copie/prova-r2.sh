@@ -13,6 +13,10 @@ cat >aws <<'MOCK'
 #!/usr/bin/env bash
 set -eu
 [[ "$5" == "https://$R2_ACCOUNT_ID.eu.r2.cloudflarestorage.com" && "$9" == undicesimo-copie ]]
+if [[ "$7" == list-objects-v2 && "${10}" == --no-paginate ]]; then
+ echo "${INVENTARIO}"
+ exit 0
+fi
 file=${11}
 mkdir -p "$(dirname "$file")"
 case "$7" in
@@ -25,6 +29,11 @@ esac
 MOCK
 chmod +x aws
 src=$OLDPWD
+for INVENTARIO in '{"KeyCount":1,"Contents":[{"Size":999999999}],"IsTruncated":false}' '{"KeyCount":0,"IsTruncated":true}' '{}'; do
+ if INVENTARIO="$INVENTARIO" bash "$src/invia.sh";then exit 1;fi
+ [[ ! -d giornaliere && ! -d mensili ]]
+done
+export INVENTARIO='{"KeyCount":0,"IsTruncated":false}'
 bash "$src/invia.sh"
 if bash "$src/invia.sh";then exit 1;fi
 cmp "giornaliere/$(date -u +%F)-123-1.tar.age" copie/rilettura.age

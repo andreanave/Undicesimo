@@ -1,12 +1,17 @@
 name: Copia protetta
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 permissions:
   contents: read
 concurrency: copia-undicesimo
 jobs:
   copia:
-    if: github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.COPIE_R2 == 'manuale'
+    if: >-
+      github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && vars.COPIE_R2 == 'manuale') ||
+       (vars.COPIE_R2 == 'giornaliere' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
