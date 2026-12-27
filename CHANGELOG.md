@@ -387,3 +387,4 @@ Per scelta del titolare, eliminati i passaggi di notifica esterna e il relativo 
 ## feat/copie-giornaliere · calendario condizionato e limiti di spazio
 
 Dopo la prova reale riuscita, predisposto avvio giornaliero solo con COPIE_R2 impostata a giornaliere. Limite di 25 MB per file e 1 GB per bucket. Provati inventario incompleto e spazio insufficiente con dati fittizi. Il limite locale non garantisce il costo complessivo. Verificare le quote condivise prima di attivare.
+Variabile assente o non valida e calendario senza autorizzazione producono un errore esplicito prima dei segreti. Le esecuzioni manuali mantengono sempre il ripristino.

@@ -24,7 +24,7 @@ La prova manuale reale con recupero isolato è riuscita. Lasciare COPIE_R2 su ma
 
 Per prudenza il trasferimento fallisce prima di scrivere se la copia supera 25 MB o il bucket supererebbe 1 GB riservando due copie. Anche un inventario incompleto interrompe il trasferimento. Nessuna cancellazione automatica da parte del workflow. Questi limiti non coprono gli altri bucket, le operazioni complessive o il traffico Supabase già consumato per leggere i dati. Nessuna garanzia contro addebiti a livello di account.
 
-Il controllo di ripristino è predisposto per la domenica UTC, con recupero manuale in caso di mancata partenza. Un repository pubblico inattivo per 60 giorni può perdere il calendario. Controllare Actions, riabilitare il workflow e recuperare la copia mancante a mano. Per fermare togliere la variabile, annullare eventuali esecuzioni e disabilitare il workflow. Non cancellare i backup.
+Il controllo di ripristino è predisposto per la domenica UTC, con recupero manuale in caso di mancata partenza. Un repository pubblico inattivo per 60 giorni può perdere il calendario. Controllare Actions, riabilitare il workflow e recuperare la copia mancante a mano. Con manuale funziona solo il lancio a mano e ogni tentativo a orario fallisce esplicitamente. Una variabile vuota o non valida fa fallire entrambi prima di leggere i segreti. Per fermare anche gli avvisi disabilitare il workflow e annullare eventuali esecuzioni. Non cancellare i backup.
 
 ## Prove senza accesso reale
 
