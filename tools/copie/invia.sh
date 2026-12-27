@@ -22,6 +22,22 @@ invia() {
  r2 get-object --key "$1" "$dir/$2.age"
  cmp -s "$file" "$dir/$2.age"
 }
+# Limiti locali prudenziali, senza accesso agli altri bucket.
+size=$(stat -c %s "$file")
+(( size <= 25000000 ))
+r2 list-objects-v2 --no-paginate --output json | python3 -c '
+import json, sys
+page = json.load(sys.stdin)
+items = page.get("Contents", [])
+if page.get("IsTruncated") is not False or page["KeyCount"] != len(items):
+    sys.exit(1)
+sizes = [item["Size"] for item in items]
+if any(type(n) is not int or n < 0 for n in sizes):
+    sys.exit(1)
+# Riserva entrambe le scritture anche quando il mensile esiste già.
+if sum(sizes) + 2 * int(sys.argv[1]) > 1000000000:
+    sys.exit(1)
+' "$size"
 day=$(date -u +%F)
 invia "giornaliere/$day-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.age" rilettura
 # Primo successo del mese UTC, anche in caso di mancata esecuzione il giorno 1.

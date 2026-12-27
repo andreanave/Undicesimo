@@ -383,3 +383,8 @@ Preparazione condivisa del client 17 con PGDG, diagnostica visibile prima dei da
 ## PR #50 · notifiche native GitHub Actions
 
 Per scelta del titolare, eliminati i passaggi di notifica esterna e il relativo segreto. Restano cinque segreti di repository. La simulazione R2 verifica anche gli errori di rilettura. Abilitare le email GitHub per i fallimenti. Un avvio mancato non genera una notifica di errore.
+
+## feat/copie-giornaliere · calendario condizionato e limiti di spazio
+
+Dopo la prova reale riuscita, predisposto avvio giornaliero solo con COPIE_R2 impostata a giornaliere. Limite di 25 MB per file e 1 GB per bucket. Provati inventario incompleto e spazio insufficiente con dati fittizi. Il limite locale non garantisce il costo complessivo. Verificare le quote condivise prima di attivare.
+Variabile assente o non valida e calendario senza autorizzazione producono un errore esplicito prima dei segreti. Le esecuzioni manuali mantengono sempre il ripristino.
