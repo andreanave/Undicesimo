@@ -12,7 +12,7 @@ import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
-import {fixture} from './rosa.mjs'
+import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.3'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
@@ -364,9 +364,9 @@ function matchRow(key,g){
  <span class="game-place"><time>${esc(g.time)}</time>${esc(g.place)}</span>${icon('right')}`,'game-row')
 }
 function venue(g){
- const place=esc(g.place)
- return fixture.map&&g.place===fixture.place
-  ? `<a target="_blank" rel="noopener noreferrer" href="${esc(fixture.map)}" title="Apri il campo in Google Maps">${place}</a>`
+ const place=esc(g.place),link=campoMaps(g.place)
+ return link
+  ? `<a target="_blank" rel="noopener noreferrer" href="${esc(link)}" title="Apri il campo in Google Maps">${place}</a>`
   : place
 }
 function afterMatch(){
@@ -2488,7 +2488,8 @@ function matchLink(){
 function share(reminder=false){
  const url=matchLink()
  const lines=[`⚽ Undicesimo · ${date(m)} alle ${m.time}`,m.place]
- if(fixture.map&&m.place===fixture.place)lines.push(fixture.map)
+ const campo=campoMaps(m.place)
+ if(campo)lines.push(campo)
  const count=present().length
  const official=!reminder&&m.official&&!m.done&&!changedAttendance()
  if(official){

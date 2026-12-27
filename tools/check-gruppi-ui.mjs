@@ -193,6 +193,19 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_CAMPO){
+  await page.goto(base+'?gruppo=2')
+  const link=page.locator('.meta a[href*="google.com/maps"]').first()
+  await link.waitFor()
+  const href=await link.getAttribute('href')
+  assert.equal(new URL(href).searchParams.get('query'),game.place)
+  await act('share')
+  assert.ok((await page.locator('.share-text').innerText()).includes(href))
+  assert.deepEqual(errors,[])
+  console.log('OK campo e condivisione')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_PWA){
   // La viewport CSS può essere più corta della finestra anche con innerHeight pieno.
   await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))

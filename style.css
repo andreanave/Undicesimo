@@ -1129,3 +1129,10 @@ dialog summary::-webkit-details-marker,.scouting summary::-webkit-details-marker
  .scouting .duels small{font-size:12px}
  .scouting .compare>div{font-size:12px}
 }
+
+body>dialog.passaggio[open]:not(.summary-dialog){
+ display:block;overflow:auto;overflow-wrap:anywhere;padding:20px;line-height:1.45
+}
+dialog.passaggio ol{padding-left:1.4em}
+dialog.passaggio li+li,dialog.passaggio button{margin-top:10px}
+dialog.passaggio button{width:100%}

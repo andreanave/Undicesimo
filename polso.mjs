@@ -282,6 +282,10 @@ function start(current){
   }
  }catch{canStore=false}
  list()
+ // La chiave della partita è disponibile solo dopo il caricamento delle squadre.
+ if(canStore&&!events.length)import('./passaggio.mjs?v=37.3')
+  .then(({avvia})=>avvia({partita:storageKey,inCorso:()=>!canStore||events.length>0}))
+  .catch(()=>{}) // L’avviso è facoltativo, il segnapunti deve restare disponibile.
 }
 function unavailable(message){
  show('<h2>'+message+'</h2>'+button('reload','Riprova'))

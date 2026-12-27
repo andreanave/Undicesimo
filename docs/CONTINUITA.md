@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Provare anche `SOLO_CAMPO=1 node tools/check-gruppi-ui.mjs` e `node tools/check-passaggio.mjs`, poi ripetere con WEBKIT=1. Il secondo test abilita il passaggio solo nella risposta simulata. Per la fase 2 seguire docs/DOMINIO.md dopo verifica della copia notturna.
+
 Prova manuale R2 e recupero isolato riusciti. Calendario separato nella PR 51. Tenere la fase 1 in bozza senza pubblicare. Vedere docs/DOMINIO.md.
 
 Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire senza il consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.

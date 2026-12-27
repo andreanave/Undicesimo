@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+PR 49 in bozza. Collegamento Maps dal luogo in partita e nella condivisione. Avviso spento, con protezione di Home, bozze e azioni del segnapunti. Verificati 119 test Node e simulazioni Chromium e WebKit. Nessun cambio ai dati. Restano anteprima protetta e prove su dispositivi fisici.
+
 Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Prova manuale R2 con recupero isolato riuscita. Dopo l’allineamento a main verificati 114 test e 57 risorse in dist.
 
 Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.

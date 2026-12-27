@@ -8,7 +8,7 @@ La copia manuale resta sul PC. Verifica offline riuscita. Il file scaricato da R
 
 1. Proteggere main da Settings → Rules → Rulesets con una regola attiva sul ramo predefinito. Richiedere PR, conversazioni risolte e controllo “Test e sito statico” aggiornato sulla base. Bloccare cancellazione e force push. Con un unico manutentore lasciare zero approvazioni obbligatorie e nessuna eccezione. Non rendere privata la repository fino al ritiro del vecchio ingresso.
 2. Predisporre in Cloudflare R2 un bucket privato dedicato undicesimo-copie con giurisdizione UE. Tenere disabilitati accesso pubblico e dominio personalizzato. Creare un token Object Read & Write limitato al solo bucket. Valutare blocco oggetti e conservazione prima dell’attivazione. Nessun riuso di credenziali di altri servizi.
-3. La PR 50 è stata unita e la prova manuale è riuscita. Il calendario è separato nella PR 51.
+3. La PR 50 è stata unita e la prova manuale è riuscita. Il calendario è stato unito con la PR 51. Verificare la prima esecuzione automatica prima della fase 2.
 
 ## Sito in bozza
 
@@ -32,10 +32,22 @@ Piano proposto. Il sito attuale resta attivo. Nessuna modifica DNS, di accesso o
 - Far riaprire il nuovo indirizzo e accedere di nuovo. Reinstallare la PWA, riattivare le notifiche e aggiornare i collegamenti del Watch. Provare un avviso ed evitare iscrizioni duplicate. I dati già salvati su Supabase restano condivisi.
 - Tenere inizialmente attivo il vecchio ingresso. Per reindirizzare in seguito, mappare solo i percorsi previsti dalla precedente sottocartella alla nuova radice, conservando query e frammento sul client. Usare una destinazione fissa. Verificare su Safari, PWA e Watch prima di ritirare il vecchio sito.
 
+## Fase 2 · solo anteprima protetta
+
+Procedere soltanto dopo la prima copia automatica riuscita, compresa la rilettura R2. Nessun cambio DNS o dominio. Non unire la PR 49.
+
+1. In Workers & Pages scegliere Pages e collegare GitHub. Limitare la GitHub App a andreanave/Undicesimo. Se l’installazione serve già altri progetti, fermarsi prima di revocare loro l’accesso.
+2. Creare navelab-undicesimo con main come ramo di produzione. Le anteprime sono pubbliche per impostazione iniziale. Se la procedura impone una build prima di poter configurare Access, impostare temporaneamente il comando `exit 1` e la cartella `dist` così da impedire la pubblicazione. Non distribuire mai la radice della repository.
+3. Disattivare le pubblicazioni automatiche di produzione. In Branch control scegliere per le anteprime Custom e includere unicamente `feat/navelab-fase1`. In Settings → General attivare Enable access policy. In Zero Trust → Access limitare la policy Allow alla sola email del titolare, eliminando eventuali regole più ampie. Controllare che sia coperto il wildcard delle anteprime. La policy di anteprima non protegge l’indirizzo principale pages.dev.
+4. Per verificare la protezione prima di inviare l’app usare soltanto un’anteprima innocua del ramo, con comando temporaneo `mkdir -p dist && printf 'Prova' > dist/index.html` su checkout pulito. Verificare da finestra privata che URL del commit e alias del ramo richiedano Access. Se la protezione manca, fermarsi.
+5. Impostare NODE_VERSION=24, root del repository, nessun framework, build `node tools/prepara-sito.mjs`, output `dist`. Nessun segreto di backup o amministrazione. Avviare una nuova build del solo ramo della PR. Verificare sui due URL login Access e, dopo autenticazione, 404, intestazioni, client locale e interfaccia. Il backend è quello reale, evitare scritture di prova.
+
+Riferimenti Cloudflare per [Access sulle anteprime](https://developers.cloudflare.com/pages/configuration/preview-deployments/) e [controllo dei rami](https://developers.cloudflare.com/pages/configuration/branch-build-controls/).
+
 ## Ripristino
 
 In caso di errore sospendere il reindirizzamento e usare il precedente indirizzo ancora autorizzato. Ripristinare la distribuzione verificata, senza sovrascrivere il database condiviso. Mantenere i dati dei due dispositivi finché tutti i referti risultano confermati.
 
 ## Procedura di copia separata
 
-Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Il recupero domenicale è separato dalla rilettura giornaliera.
