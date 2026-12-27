@@ -519,3 +519,7 @@ La Admin API crea un nuovo utente confermato nel dominio tecnico con quel riferi
 Al caricamento e al rientro in primo piano il client verifica la versione numerica dello script nel documento HTML di origine, senza inviare frammenti, credenziali di gioco o parametri del gruppo. Richiesta senza cache con timeout di sei secondi. La navigazione automatica scatta solo per una versione superiore e preserva percorso, gruppo, frammento e sezione. L'avvio subito dopo la sostituzione del documento non innesca un altro controllo. Rete assente o risposta incompatibile lasciano la pagina aperta. Il controllo manuale rimane disponibile.
 
 Accesso, moduli e voto obbligatorio hanno la precedenza. La finestra dei risultati personali precede le note. Il popup delle novità viene segnato come mostrato per account e versione su quel dispositivo. Se l'archiviazione è indisponibile vale per la pagina aperta. Si può rileggere da Account. Le letture da Supabase sono indipendenti dalla verifica della versione e continuano al rientro e ogni quindici secondi in primo piano.
+
+## Procedura di copia separata
+
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.
