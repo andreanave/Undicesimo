@@ -2,7 +2,7 @@
 
 ## 37.3 in preparazione · sito statico
 
-Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Nessuna prova sul bucket reale o ripristino della copia del gruppo.
+Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Prova manuale R2 con recupero isolato riuscita. Dopo l’allineamento a main verificati 114 test e 57 risorse in dist.
 
 Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.
 
@@ -373,3 +373,19 @@ Ramo iniziale `feat/prima-versione`. La descrizione si riferisce ai file del ram
 - Ancora da provare. Distribuzione Pages, accesso Google su un progetto Supabase configurato e ciclo completo con due telefoni. Vedere la [guida di continuità](docs/CONTINUITA.md).
 
 Per le prossime modifiche aggiungere una voce sopra questa. Indicare ramo o PR, motivazione, cambiamenti, impatto sui dati, verifiche svolte, rischi residui e prossimo passo. Alla pubblicazione aggiungere data e riferimento alla versione distribuita.
+
+## Preparazione della prova R2 separata
+
+Solo avvio manuale da main con variabile dedicata. Verificati conteggi sintetici, rifiuto di archivi troncati e password errate, simulazione dei due prefissi R2. Il calendario è assente. Prova e ripristino reali restano da eseguire. Vedere docs/COPIE.md.
+
+## PR #50 · ripristino automatico della copia scaricata
+
+A ogni avvio manuale la prova confronta le righe per tabella in PostgreSQL isolato. Verificati recupero sintetico su PostgreSQL 16, discrepanze e collisioni simulate delle chiavi R2. Nessun dato reale utilizzato. Restano da configurare i segreti e provare il recupero su PostgreSQL 17 prima della migrazione. Calendario sospeso in attesa di consenso.
+
+## PR #50 · compatibilità con Ubuntu 24.04
+
+Preparazione condivisa del client 17 con PGDG, diagnostica visibile prima dei dati e prova sintetica PostgreSQL 17 nel controllo obbligatorio della PR. Nessun accesso ai segreti in questa prova. Unione e primo avvio richiedono conferme separate.
+
+## PR #50 · notifiche native GitHub Actions
+
+Per scelta del titolare, eliminati i passaggi di notifica esterna e il relativo segreto. Restano cinque segreti di repository. La simulazione R2 verifica anche gli errori di rilettura. Abilitare le email GitHub per i fallimenti. Un avvio mancato non genera una notifica di errore.

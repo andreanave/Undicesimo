@@ -2,13 +2,13 @@
 
 ## 37.3 in preparazione · sito statico
 
-La copia manuale resta sul PC. Verifica offline dell’archivio riuscita, ripristino reale rinviato per scelta del titolare. L’integrità del file non dimostra che si possa ricostruire il servizio. Nessun dato di backup in Git.
+La copia manuale resta sul PC. Verifica offline riuscita. Il file scaricato da R2 è stato ripristinato su PostgreSQL temporaneo con conteggi coincidenti. L’integrità del file non dimostra che si possa ricostruire il servizio. Nessun dato di backup in Git.
 
 ## Preparazione senza attivazione
 
 1. Proteggere main da Settings → Rules → Rulesets con una regola attiva sul ramo predefinito. Richiedere PR, conversazioni risolte e controllo “Test e sito statico” aggiornato sulla base. Bloccare cancellazione e force push. Con un unico manutentore lasciare zero approvazioni obbligatorie e nessuna eccezione. Non rendere privata la repository fino al ritiro del vecchio ingresso.
 2. Predisporre in Cloudflare R2 un bucket privato dedicato undicesimo-copie con giurisdizione UE. Tenere disabilitati accesso pubblico e dominio personalizzato. Creare un token Object Read & Write limitato al solo bucket. Valutare blocco oggetti e conservazione prima dell’attivazione. Nessun riuso di credenziali di altri servizi.
-3. La copia R2 è predisposta separatamente nella PR 50. Segreti di repository. Prima prova manuale, poi ripristino dal file R2, poi eventuale consenso separato per il calendario.
+3. La PR 50 è stata unita e la prova manuale è riuscita. Il calendario è separato nella PR 51.
 
 ## Sito in bozza
 
@@ -35,3 +35,7 @@ Piano proposto. Il sito attuale resta attivo. Nessuna modifica DNS, di accesso o
 ## Ripristino
 
 In caso di errore sospendere il reindirizzamento e usare il precedente indirizzo ancora autorizzato. Ripristinare la distribuzione verificata, senza sovrascrivere il database condiviso. Mantenere i dati dei due dispositivi finché tutti i referti risultano confermati.
+
+## Procedura di copia separata
+
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.

@@ -2,7 +2,7 @@
 
 ## 37.3 in preparazione · sito statico
 
-Il titolare ha rinviato la prova di ripristino reale. Mantenere la PR in bozza e attendere conferma per unione e attivazione R2. Vedere docs/DOMINIO.md.
+Prova manuale R2 e recupero isolato riusciti. Calendario separato nella PR 51. Tenere la fase 1 in bozza senza pubblicare. Vedere docs/DOMINIO.md.
 
 Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire senza il consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
 
@@ -535,3 +535,7 @@ Per replicare il rilascio in un altro ambiente partire dalla versione 25.2. Non 
 4. Dopo le verifiche unire il ramo e verificare su Pages le due pagine di ingresso e i moduli aggiornati. Su due dispositivi di prova autorizzati controllare copia, condivisione, apertura in Safari, scelta del nome, accesso alla sola scheda prevista e configurazione del profilo. Tenere separata questa verifica dai browser simulati.
 5. Se l'account è stato creato ma la risposta si è persa, riprovare con il medesimo link e le stesse credenziali. Se risulta già usato, provare il login normale. Non eliminare account o forzare collegamenti in caso di incertezza. Se il collegamento è sospeso e il link è irrecuperabile, richiedere verifica amministrativa della singola operazione.
 6. Per tornare alla v25 ripubblicare il client precedente e disabilitare la funzione Edge. Con tabella vuota usare [ritorno-inviti.sql](../tools/ritorno-inviti.sql). Lo script si ferma se trova inviti. Conservare il modulo e correggere in avanti se ci sono attivazioni pendenti. Gli account completati usano il normale login della v25.
+
+## Procedura di copia separata
+
+Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.
