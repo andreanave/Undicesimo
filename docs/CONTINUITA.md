@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Provare node tools/check-stadio-link.mjs anche con WEBKIT=1. Il test esclude servizi reali e simula perdita degli aggiornamenti del timer, riconnessione e verifica del singolo fischio. Sul dispositivo usare il link privato della sessione e verificare che Stima scompaia e che la pausa comandata dal telefono sia visibile sul polso.
+
 Provare anche `SOLO_CAMPO=1 node tools/check-gruppi-ui.mjs` e `node tools/check-passaggio.mjs`, poi ripetere con WEBKIT=1. Il secondo test abilita il passaggio solo nella risposta simulata. Per la fase 2 seguire docs/DOMINIO.md dopo verifica della copia notturna.
 
 Prova manuale R2 e recupero isolato riusciti. Calendario separato nella PR 51. Tenere la fase 1 in bozza senza pubblicare. Vedere docs/DOMINIO.md.

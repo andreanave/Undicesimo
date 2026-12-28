@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Sul link privato Stadio il timer resta in alto nelle viste di gioco, escluso il QR. Stadio → Ricollega timer rinnova il collegamento senza inviare Inizia. Se manca il tempo di ritorno, il Watch può indicare una stima dal comando di avvio o dall’ultimo aggiornamento, marcata come tale fino al nuovo messaggio iPhone. Senza una base temporale resta in attesa. La stima non produce minuti ufficiali o fischi.
+
 Il luogo della gara genera un URL Google Maps codificato, condiviso anche nel messaggio. Senza luogo non compare alcun link. La modalità Home e le bozze locali bloccano il salto. Un solo avviso per giorno locale e archivio del browser, condiviso fra le pagine. Archivi separati o cancellati hanno contatori indipendenti. Il segnapunti attende la gara e tace se ci sono azioni. Se la memoria è illeggibile nessun salto.
 
 Passaggio limitato ai percorsi noti del vecchio sito, destinazione fissa con parametri e frammento conservati. Nessun inoltro automatico sul polso. Il controllo della copia R2 rifiuta discrepanze tra i byte inviati e riletti.

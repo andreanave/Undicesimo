@@ -17,28 +17,45 @@ function notice(text){
  noticeUntil=Date.now()+3200
  paint()
 }
-function played(now){
- return Math.min(duration,remote.ms+(remote.running?Math.max(0,now-remote.at):0))
+// La stima è solo visiva. Referto e minuti usano esclusivamente il timer ricevuto.
+let estimate
+function played(now,t=remote){
+ return Math.min(duration,t.ms+(t.running?Math.max(0,now-t.at):0))
+}
+function estimateCommand({action,at}){
+ const prev=estimate??remote
+ if(prev?.ended||prev&&prev.at>=at)return
+ if(action==='start'&&!prev?.running&&!prev?.ms)estimate={at,ms:0,running:true}
+ if(!prev)return
+ if(action==='pause'||action==='stop')estimate={at,ms:played(at,prev),running:false,ended:action==='stop'}
+ if(action==='resume'&&!prev.running&&prev.ms)estimate={at,ms:prev.ms,running:true}
 }
 function paint(){
  const el=board.querySelector('.timer')
  if(!el)return
  const now=Date.now()
- const fresh=remote&&(remote.ended||now-remote.at<18000)
- let text='In attesa di iPhone'
- if(fresh){
-  const ms=played(now)
-  const {elapsed,remaining,last}=matchTime(ms)
-  text=remote.ended?'Fine · '+elapsed:remote.running?elapsed+' · '+(last?'Fine ':'Cambio ')+remaining:remote.ms?'Pausa · '+elapsed:'Pronto · 00:00'
+ const source=estimate??remote
+ const fresh=remote&&!estimate&&(remote.ended||now-remote.at<18000)
+ const clock=source?matchTime(played(now,source)):null
+ const set=(selector,text)=>{
+  const field=el.querySelector(selector)
+  if(field.textContent!==text)field.textContent=text
  }
+ set('.elapsed',clock?.elapsed??'--:--')
+ set('.phase',!source?'Attesa':source.ended?'Fine':source.running?'Tempo':source.ms?'Pausa':'Pronto')
+ set('.turn-label',!source?'iPhone':source.ended?'':clock.last?'Fine tra':'Cambio tra')
+ set('.remaining',!source||source.ended?'':clock.remaining)
  if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
- if(rev&&ackRev!==rev)text+=' · Da sincronizzare'
- el.textContent=text+(waiting?' · Invio…':noticeUntil>now?' · '+note:'')
+ const status=[!source?'In attesa di iPhone':!fresh?'Stima · verifica iPhone':'',rev&&ackRev!==rev?'Da sincronizzare':'',waiting?'Invio…':noticeUntil>now?note:'']
+ set('.connection',status.filter(Boolean).join(' · '))
+ el.classList.toggle('offline',!source)
 }
 function onTimer(t){
  if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>duration||
     typeof t.running!=='boolean'||typeof t.ended!=='boolean'||Math.abs(Date.now()-t.at)>15000)return
- if(!remote||t.at>=remote.at)remote=t
+ if(remote&&t.at<remote.at)return
+ remote=t
+ if(estimate&&t.at>=estimate.at)estimate=null
  if(t.saved===rev)ackRev=rev
  if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}
  paint()
@@ -71,12 +88,12 @@ async function connect(){
    let msg
    try{msg=JSON.parse(e.data)}catch{return}
    if(msg.topic!=='realtime:'+topic)return
-   if(msg.event==='phx_reply'&&msg.ref===join){
+   if(msg.event==='phx_reply'&&String(msg.ref)===join){
     if(msg.payload?.status!=='ok')return ws.close()
     joined=true
     send('sync')
    }
-   if(msg.event==='broadcast'&&msg.payload?.event==='timer')onTimer(msg.payload.payload)
+   if(msg.event==='broadcast'&&msg.payload?.event==='timer')onTimer(msg.payload.payload??msg.payload)
    if(['phx_error','phx_close'].includes(msg.event))ws.close()
   }
   ws.onclose=()=>{
@@ -94,6 +111,7 @@ function send(action,index){
  if(action!=='sync'){
   if(waiting?.action===action&&index===undefined&&Date.now()-waiting.at<2000)return
   waiting={id,action,at:payload.at}
+  estimateCommand(payload)
  }
  const message={topic,event:'campo',payload}
  if(joined&&socket?.readyState===1){
@@ -123,14 +141,16 @@ function post(message,id){
   }finally{clearTimeout(timeout)}
  }).catch(()=>{
   if(waiting?.id===id)waiting=null
+  if(estimate?.at===message.payload.at)estimate=null
   notice('Audio offline')
  })
 }
 if(session){
- const wake=()=>{closeSocket();connect()}
+ const wake=()=>{paint();closeSocket();connect()}
+ window.addEventListener('focus',()=>{if(!document.hidden&&!joined)connect()})
  document.addEventListener('visibilitychange',wake)
  window.addEventListener('pagehide',closeSocket)
- window.addEventListener('pageshow',wake)
+ window.addEventListener('pageshow',()=>{paint();connect()})
  window.addEventListener('online',wake)
  setInterval(paint,500)
  setInterval(()=>{if(rev!==ackRev&&!document.hidden&&!remote?.ended)send('sync')},5000)
@@ -150,12 +170,14 @@ const back=(key='back')=>button(key,'← Indietro<span class="return-note">La X 
 function show(html){
  clearTimeout(timer)
  board.innerHTML=html
- if(session){
+ if(session&&!board.querySelector('#qr')){
   const header=board.querySelector('.header')
-  if(header||board.querySelector('[data-key="audio-test"]')){
-   (header||board).insertAdjacentHTML(header?'beforeend':'afterbegin','<div class="timer"></div>')
-   paint()
-  }
+  const clock=document.createElement('div')
+  clock.className='timer'
+  clock.innerHTML='<div><span class="phase"></span><b class="elapsed"></b></div><div><span class="turn-label"></span><b class="remaining"></b></div><small class="connection"></small>'
+  if(header)header.append(clock)
+  else board.prepend(clock)
+  paint()
  }
  window.scrollTo(0,0)
 }
@@ -247,7 +269,13 @@ board.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const k=b.dataset.key
- if(session&&k==='stadium')return show(['test','start','pause','resume','end'].map((a,i)=>button('audio-'+a,['Prova audio','Inizia','Pausa','Riprendi','Termina…'][i])).join('')+back())
+ if(session&&k==='reconnect'){
+  closeSocket()
+  notice('Riconnessione…')
+  connect()
+  return
+ }
+ if(session&&k==='stadium')return show(button('reconnect','Ricollega timer')+['test','start','pause','resume','end'].map((a,i)=>button('audio-'+a,['Prova audio','Inizia','Pausa','Riprendi','Termina…'][i])).join('')+back())
  if(session&&k==='audio-end')return show(button('audio-stop','Ferma lo stadio','cancel')+back())
  if(session&&k.startsWith('audio-')){send(k.slice(6));return list()}
  if(k==='reload')return location.reload()
@@ -282,6 +310,7 @@ function start(current){
   }
  }catch{canStore=false}
  list()
+ if(session)connect()
  // La chiave della partita è disponibile solo dopo il caricamento delle squadre.
  if(canStore&&!events.length)import('./passaggio.mjs?v=37.3')
   .then(({avvia})=>avvia({partita:storageKey,inCorso:()=>!canStore||events.length>0}))
