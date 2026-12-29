@@ -206,7 +206,30 @@ try{
   await browser.close()
   process.exit(0)
  }
- if(process.env.SOLO_PWA){
+ if(process.env.SOLO_CRONACA){
+  Object.assign(state,{admin:true,me:null})
+  const tag=teamCode('game',game)
+  const key='undicesimo:cronaca:'+JSON.stringify([state.uid,2,'game',tag])
+  const marker='undicesimo:confermato:'+key
+  const log=JSON.stringify({tag,events:[0,3],times:[30,30],rev:1})
+  await page.addInitScript(({key,log})=>localStorage.setItem(key,log),{key,log})
+  const leggi=()=>page.evaluate(key=>localStorage.getItem(key),marker)
+  await page.goto(path)
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),null)
+  const stats=Object.fromEntries(ids.map((id,i)=>[id,[Number(i===0),0,0,0]]))
+  Object.assign(game,{done:true,scoring:6,outcome:1,stats,score:[1,0]})
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),null)
+  stats.x1[1]=1
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),log)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK conferma della cronaca solo a gara chiusa con gol e assist coincidenti')
+ }else if(process.env.SOLO_PWA){
   // La viewport CSS può essere più corta della finestra anche con innerHeight pieno.
   await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
   const css=await readFile('style.css','utf8')
@@ -294,6 +317,8 @@ try{
   await act('close')
   delete state.responses.game.x0
   await page.reload()
+  await page.locator('.hero .actions [data-act=yes]').waitFor()
+  assert.deepEqual(await page.locator('.hero .actions button').evaluateAll(bs=>bs.map(b=>b.dataset.act)),['yes','no','share'])
   await act('yes')
   await page.locator('.my-answer.yes').waitFor()
   await page.reload()
@@ -579,7 +604,8 @@ try{
   assert.match(await page.locator('[data-s=line]').innerText(),/Pareggio/)
   await hit('goal')
   assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
-  await page.evaluate(()=>window.started=[])
+  // Azzera il contatore nello stesso gesto che interrompe l'esultanza.
+  await page.locator('[data-s=change]').evaluate(b=>b.addEventListener('click',()=>window.started=[],{once:true}))
   await hit('change')
   await page.waitForFunction(()=>window.started.length===2)
   await hit('start')
@@ -593,6 +619,12 @@ try{
   await hit('end')
   await hit('stop')
   await page.getByText('Sessione terminata.',{exact:false}).waitFor()
+  await act('close')
+  await act('account')
+  await act('stadio-demo')
+  await page.getByText('Prova · Nessun salvataggio').waitFor()
+  assert.match(await page.locator('.stadium').innerText(),/Nomi di esempio/)
+  await act('close')
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
@@ -1222,7 +1254,14 @@ try{
    await capture(admin?'master':'giocatore',width)
    assert.equal(await page.locator('.player[data-act="profile x9"] text').textContent(),'–')
    const sizes=await page.locator('.actions button').evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]))
-   assert.equal(sizes.length,admin?2:3)
+   const actions=page.locator('.hero .actions button')
+   const keys=await actions.evaluateAll(bs=>bs.map(b=>b.dataset.act))
+   if(admin)assert.deepEqual(keys,['result','share'])
+   else{
+    assert.deepEqual(keys,['change-answer','share'])
+    assert.ok(await page.locator('.hero .actions .my-answer.yes').isVisible())
+   }
+   assert.equal(sizes.length,2)
    assert.ok(sizes.every(a=>a.every((n,i)=>Math.abs(n-sizes[0][i])<=1)),JSON.stringify(sizes))
    if(admin){
     await act('modify')
@@ -1262,6 +1301,9 @@ try{
    })
    const after=await portrait.screenshot()
    assert.ok(after.equals(before),'Avatar cambiato durante lo scorrimento')
+   await act('close')
+   await act('album carte')
+   await act('profile x0')
    await page.locator('.slides button:last-child').click()
    await page.locator('.slides .prev').click()
    await act('personal x0')

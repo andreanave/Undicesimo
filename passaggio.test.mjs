@@ -69,3 +69,13 @@ test('Segnapunti attende la gara e tace con azioni anche solo in memoria o nel r
  assert.deepEqual(prova(polso,storage,{partita,inCorso:()=>true}),[])
  assert.equal(prova(polso,storage,{partita})[0].polso,true)
 })
+test('Il referto confermato libera solo la cronaca corrispondente e solo finché resta invariata',()=>{
+ const key='undicesimo:cronaca:esempio',log='{"events":[0,3],"rev":12}'
+ const storage=memoria({[key]:log,['undicesimo:confermato:'+key]:log})
+ assert.deepEqual(prova(pagina(),storage),[pagina().href])
+ storage[key]='{"events":[0,3,4],"rev":13}'
+ assert.equal(prova(pagina(),storage)[0].bozza,true)
+ storage[key]=log
+ storage['undicesimo-referto:altra']='{}'
+ assert.deepEqual(prova(pagina(),storage),[])
+})

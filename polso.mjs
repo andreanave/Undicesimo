@@ -294,7 +294,7 @@ board.onclick=e=>{
 window.onhashchange=()=>location.reload()
 function start(current){
  roster=current
- storageKey='undicesimo-polso-'+(group>1?'g'+group+':':'')+roster.tag
+ storageKey=demo&&session?'undicesimo:prova:'+session[1].slice(0,12):'undicesimo-polso-'+(group>1?'g'+group+':':'')+roster.tag
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
   if(!Array.isArray(saved))throw Error()

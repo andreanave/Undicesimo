@@ -24,8 +24,13 @@ function azioni(storage,key){
  return !Array.isArray(events)||events.length>0
 }
 function bozze(storage){
- return Object.keys(storage).some(key=>key.startsWith('undicesimo-referto:')||
-   ((key.startsWith('undicesimo:cronaca:')||key.startsWith('undicesimo-polso-'))&&azioni(storage,key)))
+ return Object.keys(storage).some(key=>{
+  if(key.startsWith('undicesimo-referto:'))return true
+  if(key.startsWith('undicesimo:cronaca:')){
+   return azioni(storage,key)&&storage.getItem(key)!==storage.getItem('undicesimo:confermato:'+key)
+  }
+  return key.startsWith('undicesimo-polso-')&&azioni(storage,key)
+ })
 }
 // Se la memoria è illeggibile, mantieni aperta l'app precedente.
 export function ingresso(target,{storage,home=false,partita,inCorso,oggi=new Date()},mostra,salta){
@@ -45,7 +50,7 @@ function mostra({href,home,bozza,polso}){
  title.textContent='Undicesimo cambia indirizzo'
  box.append(title)
  const text=document.createElement('p')
- if(bozza)text.textContent='Hai referti o azioni su questo dispositivo. Prima di cambiare, completa il referto e trasferisci le azioni dal segnapunti.'
+ if(bozza)text.textContent='Ci sono referti o azioni salvati su questo dispositivo. Verifica il referto e trasferisci le azioni mancanti prima di cambiare sito.'
  else if(polso)text.textContent='Prima di cambiare link, controlla Riepilogo e QR e trasferisci le azioni al telefono.'
  else if(!home)text.textContent='Accedi al nuovo sito con le stesse credenziali.'
  if(text.textContent)box.append(text)
@@ -57,13 +62,25 @@ function mostra({href,home,bozza,polso}){
    lista.append(li)
   }
   box.append(lista)
- }else if(!polso&&!bozza){
+ }else if(!polso){
   const link=document.createElement('a')
   link.className='button wide'
   link.href=href
   link.rel='noreferrer'
   link.textContent='Apri il nuovo sito'
-  box.append(link)
+  if(bozza){
+   // Le vecchie versioni non registravano la conferma. Nessuna scadenza
+   // arbitraria e nessun cambio automatico sulla base della data.
+   const label=document.createElement('label')
+   const check=document.createElement('input')
+   check.type='checkbox'
+   label.append(check,' Ho verificato che i referti sono confermati e le azioni sono già trasferite.')
+   box.append(label)
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   link.textContent='Apri il nuovo sito in un’altra scheda'
+   check.onchange=()=>check.checked?label.after(link):link.remove()
+  }else box.append(link)
  }
  const close=document.createElement('button')
  close.textContent=polso?'Controlla il segnapunti':'Continua qui'

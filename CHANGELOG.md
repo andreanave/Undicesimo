@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Prova Watch separata con nomi fittizi anche a squadre confermate. Una cronaca già verificata sul telefono non blocca il passaggio se corrisponde al referto chiuso. Per le azioni storiche non verificabili, apertura manuale in altra scheda dopo conferma. Nessun dato eliminato. Avviso spento. Aggiornati i test delle presenze e della navigazione tra figurine. Verificati 120 test Node, build, database temporaneo e simulazioni Watch e passaggio in Chromium e WebKit. Restano le prove su iPhone, Watch e cassa. Nessuna modifica a schema o permessi.
+
 Timer Stadio sul polso. Riquadro fisso nelle viste di gioco, riconnessione su richiesta e stima esplicita se manca il ritorno. Simulati interruzione, ripresa, cambio singolo e fine con Chromium e WebKit. Da provare su Watch fisico. Nessuna modifica ad audio o database.
 
 PR 49 in bozza. Collegamento Maps dal luogo in partita e nella condivisione. Avviso spento, con protezione di Home, bozze e azioni del segnapunti. Verificati 119 test Node e simulazioni Chromium e WebKit. Nessun cambio ai dati. Restano anteprima protetta e prove su dispositivi fisici.

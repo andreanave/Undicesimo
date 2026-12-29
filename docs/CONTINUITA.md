@@ -2,6 +2,8 @@
 
 ## 37.3 in preparazione · sito statico
 
+Per la prova isolata usare Account → Prova Watch con nomi fittizi. Ripetere in Chromium e WebKit i comandi indicati sotto e `node tools/check-gruppi-ui.mjs` con SOLO_CRONACA=1, SOLO_PRESENZE=1 e SOLO_STADIO=1 separatamente. Controllare che la modalità demo non carichi le squadre vere. Il test del QR esamina il contenuto generato con una formazione fittizia. Scansione fisica, audio Bluetooth e notifiche reali richiedono i dispositivi. Per il rilascio temporaneo seguire docs/DOMINIO.md.
+
 Provare node tools/check-stadio-link.mjs anche con WEBKIT=1. Il test esclude servizi reali e simula perdita degli aggiornamenti del timer, riconnessione e verifica del singolo fischio. Sul dispositivo usare il link privato della sessione e verificare che Stima scompaia e che la pausa comandata dal telefono sia visibile sul polso.
 
 Provare anche `SOLO_CAMPO=1 node tools/check-gruppi-ui.mjs` e `node tools/check-passaggio.mjs`, poi ripetere con WEBKIT=1. Il secondo test abilita il passaggio solo nella risposta simulata. Per la fase 2 seguire docs/DOMINIO.md dopo verifica della copia notturna.

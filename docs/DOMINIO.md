@@ -51,3 +51,13 @@ In caso di errore sospendere il reindirizzamento e usare il precedente indirizzo
 ## Procedura di copia separata
 
 Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Il recupero domenicale è separato dalla rilettura giornaliera.
+
+## Prova temporanea sul dominio
+
+Prima di cambiare l'ambiente di produzione annotare ramo, comando e ultima distribuzione riuscita, se presente. Conservare la regola Access sulle anteprime. Controllare anonimamente sia l'alias del ramo sia l'URL della build. Devono richiedere il login anche su /polso e /gruppo. Il dominio di produzione e l'indirizzo principale pages.dev sono pubblici.
+
+Dopo i test della PR in bozza verificare lo SHA e tenere disattivate le distribuzioni automatiche. Selezionare temporaneamente il ramo verificato come ramo di produzione. Pubblicare solo il commit approvato con le impostazioni sopra e ricontrollare lo SHA della distribuzione. Fermarsi se Pages propone un commit diverso. Usare Domini personalizzati del progetto Pages per aggiungere il sottodominio, senza creare manualmente record DNS. Attendere certificato attivo. Controllare HTTPS, contenuti, intestazioni e 404, poi verificare di nuovo Access sulle anteprime. Il cambio di ramo non aggiorna GitHub Pages.
+
+Il passaggio rimane spento. Per rientrare usare il sito precedente. Se occorre sospendere il nuovo ingresso, scollegare il dominio tramite Pages con autorizzazione del titolare. Riportare il ramo di produzione a main solo dopo il via libera e l'unione. Non abilitare distribuzioni automatiche dal ramo di prova.
+
+La cronaca sul telefono è riconosciuta alla visualizzazione di una partita conclusa solo se formazione, gol e assist coincidono col referto. Il riconoscimento vale per quella versione del registro. Una modifica successiva blocca di nuovo il salto. Per dati storici senza conferma l'avviso permette, dopo verifica esplicita, di aprire il nuovo sito in una scheda separata. Nessuna cancellazione o scadenza delle bozze. Il Watch con azioni in corso resta escluso.

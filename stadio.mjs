@@ -62,7 +62,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  try{settings=JSON.parse(localStorage.getItem(prefs))||{}}catch{}
  const levels={whistle:'Fischi',crowd:'Esultanza',voice:'Voci'}
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=36.7',location.href)
+ const url=new URL('polso.html?v=37.3.2',location.href)
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -87,7 +87,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  <p data-s="screen"></p><p class="hint">Collega la cassa Bluetooth e tieni questa finestra in primo piano. Chiudendo fermi la sessione.</p>
  <p data-s="network">Collegamento…</p>
  <button type="button" data-s="copy" disabled class="wide">Copia link Watch privato</button>
- <p class="hint">Invialo solo a te in Messaggi. Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal Watch prova Stadio → Prova audio prima di iniziare. Con il link di questa sessione il Watch invia la bozza. Conserva il QR di riserva.</p>`
+ <p class="hint">Invialo solo a te in Messaggi. Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal Watch prova Stadio → Prova audio prima di iniziare. ${roster?'Con il link di questa sessione il Watch invia la bozza. Conserva il QR di riserva.':'Prova con nomi fittizi. Nessun referto o QR.'}</p>`
  const tick=clock(),deadline=Date.now()+5400000
  let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
  const sounds={goal:audioClip('gol.mp3','crowd')}

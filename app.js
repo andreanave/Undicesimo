@@ -1,5 +1,5 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37'
+import {stadium} from './stadio.mjs?v=37.3.2'
 import {listenStadium,stadiumClip} from './store.js?v=37.3'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
@@ -1451,7 +1451,7 @@ function watchBook(){
   if(log)checkLog(log,tag,size)
   return log
  }
- return {read,save(log){
+ return {key,read,save(log){
   checkLog(log,tag,size)
   const previous=read()
   if(previous?.rev>log.rev||previous?.rev===log.rev&&JSON.stringify(log)!==JSON.stringify(previous))throw Error('Registro precedente')
@@ -1460,11 +1460,15 @@ function watchBook(){
 }
 function watchDraft(){
  try{
-  const log=watchBook()?.read()
+  const book=watchBook(),log=book?.read()
   if(!log?.events.length)return null
   const players=[...m.a,...m.b]
   const totals=checkLog(log,log.tag,players.length)
   const rows=Object.fromEntries(players.map((pid,i)=>[pid,[...totals[i],0,0]]))
+  // Solo il registro esatto della formazione e del referto già confermato.
+  if(!local&&m.done&&players.every((id,i)=>totals[i].every((n,j)=>m.stats?.[id]?.[j]===n))){
+   try{localStorage.setItem('undicesimo:confermato:'+book.key,JSON.stringify(log))}catch{}
+  }
   const list=log.events.map((n,i)=>{
    const j=Math.floor(n/2)
    return `<li>${minuteLabel(log.times[i])} · ${n%2?'Assist':'Gol'} · ${name(players[j])} · ${j<m.a.length?'Bianchi':'Neri'}</li>`
@@ -2476,7 +2480,7 @@ function account(){
  ${block('Il mio profilo',profileActions+(s.me&&s.club?btn('devices','Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
- ${s.admin?block('Partita',btn('stadio','Modalità Stadio','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
+ ${s.admin?block('Partita',btn('stadio','Modalità Stadio','wide')+btn('stadio-demo','Prova Watch con nomi fittizi','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
  ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
   (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
@@ -2637,12 +2641,13 @@ async function run(action,id){
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
+ case 'stadio-demo':
  case 'stadio':{
   if(!s.admin)return
-  const club=s.club,owner=s.uid
-  const live=()=>s.admin&&s.club===club&&m?.a?.length&&m.official&&!m.done&&mid===s.data.active&&!changedAttendance()?rosterLink(mid,m,P):null
+  const club=s.club,owner=s.uid,prova=action==='stadio-demo'
+  const live=()=>!prova&&s.admin&&s.club===club&&m?.a?.length&&m.official&&!m.done&&mid===s.data.active&&!changedAttendance()?rosterLink(mid,m,P):null
   const roster=live()
-  open('Modalità Stadio','<section class="stadium"></section>')
+  open(prova?'Prova Watch':'Modalità Stadio','<section class="stadium"></section>')
   return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&live()===roster,stadiumClip,roster?watchBook():null)
  }
  case 'watch-link':return watchManager()
