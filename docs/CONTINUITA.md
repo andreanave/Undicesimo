@@ -30,6 +30,10 @@ Prova manuale R2 e recupero isolato riusciti. Calendario separato nella PR 51. T
 
 Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire senza il consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
 
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
+
+Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.
+
 ## Versione 37.2 · scelta delle squadre
 
 Eseguire i test Node e SOLO_BOZZA, SOLO_MASTER, SOLO_VERSIONE della guida sotto, anche con WebKit. Controllare scambi, cambio di scheda e annullamento senza pubblicare. Nessuna modifica allo schema. Ripristino con i file della 37.1 e versione incrementata.

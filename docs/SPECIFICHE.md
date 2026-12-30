@@ -28,6 +28,10 @@ Passaggio limitato ai percorsi noti del vecchio sito, destinazione fissa con par
 
 La build usa un elenco esplicito di risorse. Se manca un file richiesto o un modulo locale importato direttamente, interrompere la preparazione. Il codice demo usa identificativi stabili e nomi fittizi.
 
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
+
+Formato JSON undicesimo-voci-1 con 28 elementi clips ordinati. Ogni elemento contiene id di frase generica, hash SHA-256 esadecimale dei byte e audio in base64. Nessun identificativo di gruppo o giocatore. Massimo 32 MiB complessivi, 5 milioni di byte per frase. È una copia in chiaro da conservare privatamente.
+
 ## Versione 37.2 · scelta delle squadre
 
 Per ciascuna divisione aggiungere al costo precedente 0,65 volte lo scarto assoluto fra i conteggi di esordienti nelle gare considerate, 0,55 volte lo scarto fra i conteggi di giocatori con referto completo e 0,15 volte lo scarto tra le somme dei referti completi limitati a tre per giocatore. La regola è una preferenza e lascia validi i vincoli del master.

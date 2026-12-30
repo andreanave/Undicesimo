@@ -1,15 +1,27 @@
 name: Copia protetta
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 permissions:
   contents: read
 concurrency: copia-undicesimo
 jobs:
   copia:
-    if: github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.COPIE_R2 == 'manuale'
+    if: >-
+      github.repository == 'andreanave/Undicesimo' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
+      - name: Controlla attivazione prima di usare i segreti
+        env:
+          COPIE_R2: ${{ vars.COPIE_R2 }}
+        run: |
+          case "$GITHUB_EVENT_NAME/$COPIE_R2" in
+            workflow_dispatch/manuale|workflow_dispatch/giornaliere|schedule/giornaliere) ;;
+            *) echo "::error::Controlla COPIE_R2 nelle variabili della repository. Per il calendario serve giornaliere."; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

@@ -26,6 +26,10 @@ Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti d
 
 Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.
 
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
+
+L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.
+
 ## Versione 37.2 · scelta delle squadre
 
 Sostituita la sequenza di dieci proposte con due bozze al massimo. Il calcolo locale tiene conto anche della distribuzione degli esordienti e della disponibilità dei referti, per ridurre squilibri a parità di OVR. Allineati confronti, righe e pannelli. Verifiche Node, Chromium e WebKit con dati fittizi. Resta da valutare la qualità delle previsioni con più gare.
