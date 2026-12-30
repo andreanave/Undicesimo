@@ -19,6 +19,32 @@ function notice(text){
 }
 // La stima è solo visiva. Referto e minuti usano esclusivamente il timer ricevuto.
 let estimate
+const httpOnly=typeof WebSocket!=='function'
+let listening,poll,failed=false
+const listenUntil=Date.now()+92*60000
+// Una sola lettura in corso. Il corpo contiene la chiave temporanea, mai la rosa.
+async function listenTimer(interactive=false){
+ if(!session||!httpOnly||remote?.ended||listening||poll||document.hidden&&!interactive||Date.now()>listenUntil)return
+ const ctrl=listening=new AbortController()
+ const timeout=setTimeout(()=>ctrl.abort(),14500)
+ try{
+  const response=await fetch('/tempo',{method:'POST',body:session[1],signal:ctrl.signal,
+   cache:'no-store',credentials:'omit',referrerPolicy:'origin',redirect:'error'})
+  if(response.status!==200)throw Error()
+  const t=await response.json()
+  if(ctrl!==listening)return
+  onTimer(t)
+  failed=remote!==t
+ }catch{if(ctrl===listening)failed=true}
+ finally{
+  clearTimeout(timeout)
+  if(ctrl===listening){
+   listening=null
+   paint()
+   if(!remote?.ended&&!document.hidden)poll=setTimeout(()=>{poll=null;listenTimer()},failed?3500:350)
+  }
+ }
+}
 function played(now,t=remote){
  return Math.min(duration,t.ms+(t.running?Math.max(0,now-t.at):0))
 }
@@ -47,7 +73,7 @@ function paint(){
  set('.remaining',!source||source.ended?'':clock.remaining)
  if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
  const state=!source?'In attesa di iPhone':!fresh?'Stima · verifica iPhone':''
- const status=[!fresh&&typeof WebSocket!=='function'?'Timer solo su iPhone':state,rev&&ackRev!==rev?'Da sincronizzare':'',waiting?'Invio…':noticeUntil>now?note:'']
+ const status=[httpOnly&&failed&&!source?'Verifica timer su iPhone':state,rev&&ackRev!==rev?'Da sincronizzare':'',waiting?'Invio…':noticeUntil>now?note:'']
  set('.connection',status.filter(Boolean).join(' · '))
  el.classList.toggle('offline',!source)
 }
@@ -63,7 +89,7 @@ function onTimer(t){
   if(!board.querySelector('#qr,.stats'))list('Partita terminata')
  }
  if(t.saved===rev)ackRev=rev
- if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}
+ if(waiting&&(t.ack===waiting.id||rev&&t.saved===rev&&['goal','assist'].includes(waiting.action))){waiting=null;notice('Ricevuto')}
  paint()
 }
 // Protocollo Phoenix v1 di Realtime. Solo messaggi della sessione corrente.
@@ -72,13 +98,18 @@ function frame(event,payload,channel='realtime:'+topic){
 }
 function closeSocket(){
  clearTimeout(retry)
+ clearTimeout(poll)
+ poll=null
+ listening?.abort()
+ listening=null
  const old=socket
  socket=null
  joined=false
  old?.close()
 }
 async function connect(interactive=false){
- if(typeof WebSocket!=='function'||!session||(!interactive&&document.hidden)||socket||remote?.ended)return
+ if(httpOnly)return listenTimer(interactive)
+ if(!session||(!interactive&&document.hidden)||socket||remote?.ended)return
  try{
   const {supabaseConfig:c}=await import('./config.js?v=10')
   if(socket||(!interactive&&document.hidden)||remote?.ended)return
@@ -178,6 +209,7 @@ if(session){
  setInterval(()=>{if(rev!==ackRev&&!document.hidden&&!remote?.ended)send('sync')},5000)
  setInterval(()=>{
   if(document.hidden||remote?.ended)return
+  if(httpOnly)return listenTimer()
   if(!joined||!remote||Date.now()-remote.at>18000)wake()
   else frame('heartbeat',{},'phoenix')
  },12000)

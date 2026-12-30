@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const output=join(root,'dist')
 const files=new Set(`
-index.html gruppo.html polso.html guida-polso.html 404.html manifest.webmanifest _headers
+index.html gruppo.html polso.html guida-polso.html 404.html manifest.webmanifest _headers _routes.json
 passaggio.mjs app.js art.js store.js config.js avvisi-sw.js access.mjs engine.mjs fine-gara.mjs
 formazioni.mjs gruppi.mjs match.mjs menu.mjs polso-core.mjs polso.mjs prepartita.mjs
 ricevute.mjs riconoscimenti.mjs riepilogo.mjs rosa.mjs stadio.mjs telecronaca.mjs stagione.mjs versione.mjs

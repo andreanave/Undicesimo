@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.4.1 · ritorno del tempo via HTTPS
+
+Sui browser senza WebSocket i comandi partivano ma mancava la conferma. Aggiunta una lettura HTTPS a /tempo limitata a una sessione. Nessuna modifica di schema. Superati i test Node e la simulazione Chromium e WebKit senza WebSocket, inclusi errore iniziale, conferma, pausa e fine. Verificare su Cloudflare e Watch reali.
+
 ## 37.4 in preparazione · arbitro a bordo campo
 
 Il menu del giocatore si apre sopra il campo per mantenere la posizione dei nomi. Segnapunti e Cronaca condividono la stessa sessione. In Account le prove sono separate dai comandi della partita. La correzione del risveglio del Watch è inclusa. Verifiche con dati sintetici come indicato nella guida. Restano da verificare la pubblicazione e la ricezione del tempo su watchOS.

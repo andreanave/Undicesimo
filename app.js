@@ -1,5 +1,5 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37.4'
+import {stadium} from './stadio.mjs?v=37.4.1'
 import {listenStadium,stadiumClip} from './store.js?v=37.3.4'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'

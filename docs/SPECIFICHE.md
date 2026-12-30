@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## 37.4.1 · ritorno del tempo via HTTPS
+
+Quando manca WebSocket il Watch invia in POST a /tempo la sola chiave di sessione nel corpo. Il server ascolta il relativo canale Realtime, inoltra un solo messaggio timer filtrato e chiude entro 11 secondi. Nessun comando di gioco generato dal server, nessun archivio. Il Watch mantiene una richiesta alla volta e interrompe alla fine o quando la pagina viene nascosta. La conferma richiede la stessa revisione della cronaca ricevuta su iPhone. Un invio HTTP riuscito da solo non conferma il salvataggio.
+
 ## 37.4 in preparazione · arbitro a bordo campo
 
 Nella modalità arbitro locale Segnapunti e Cronaca sono due viste dello stesso registro. La selezione di un giocatore apre un menu con nome e squadra. Gol e Assist confermano una singola azione. Indietro, Escape e il tocco fuori dal menu chiudono la scelta senza alterare la sessione. Annulla richiede conferma anche dalla cronaca. Nessuna variazione al formato del referto o ai permessi.

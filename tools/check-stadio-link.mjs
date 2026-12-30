@@ -219,13 +219,42 @@ try{
  assert.deepEqual(readCounts('gara',match,qr.hash.slice('#polso/'.length)),{
   a:[1,0,0,0],b:[0,1,0,0],c:[1,0,0,0],d:[0,0,0,0]})
  console.log('OK recupero al risveglio, senza audio o doppioni, punteggio, assist e contenuto QR')
- await page.route('**/realtime/v1/api/broadcast',r=>r.fulfill({status:202,body:'{}'}))
+ const actions=[]
+ let sample=null,reads=0
+ await page.route('**/realtime/v1/api/broadcast',r=>{
+  const cmd=r.request().postDataJSON().messages[0].payload
+  actions.push(cmd.action)
+  if(cmd.action==='goal')sample={ms:410000,running:true,ended:false,saved:cmd.log.rev}
+  return r.fulfill({status:202,body:'{}'})
+ })
+ await page.route('**/tempo',async r=>{
+  assert.equal(r.request().postData(),'b'.repeat(48))
+  assert.equal((await r.request().allHeaders()).origin,'https://esempio.test')
+  if(++reads===1)return r.fulfill({status:503})
+  return sample?r.fulfill({json:{...sample,at:Date.now()}}):r.fulfill({status:204})
+ })
  await page.goto('https://esempio.test/polso.html?soloInvio#stadio/'+'b'.repeat(48)+'/prova')
- await text('Timer solo su iPhone')
+ await text('Verifica timer su iPhone')
  const sent=page.waitForRequest('**/realtime/v1/api/broadcast')
  await cmd('start')
  assert.equal((await sent).postDataJSON().messages[0].payload.action,'start')
  assert.equal(await clock.locator('.elapsed').textContent(),'--:--')
  await visible()
+ sample={ms:410000,running:true,ended:false,saved:0}
+ await tap('stadium');await tap('reconnect')
+ await text('06:50')
+ await tap('back')
+ await tap('p0');await tap('e0')
+ await page.waitForFunction(()=>!document.querySelector('.connection').textContent.includes('Da sincronizzare'))
+ assert.deepEqual(actions,['start','goal'])
+ sample={ms:411000,running:false,ended:false}
+ await text('Pausa')
+ sample={ms:411000,running:true,ended:false}
+ await text('Tempo')
+ sample={ms:412000,running:false,ended:true}
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')))
+ await text('Fine')
+ assert.deepEqual(actions,['start','goal'])
+ console.log('OK senza WebSocket, recupero HTTPS, conferma gol, pausa, ripresa e fine')
  console.log('OK collegamento simulato, pausa, ripresa, cambio singolo, riconnessione e fine')
 }finally{await browser.close()}

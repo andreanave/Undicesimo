@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.4.1 · ritorno del tempo via HTTPS
+
+Sul nuovo dominio il segnapunti può ricevere tempo e conferme anche quando il browser non offre WebSocket. Tenere aperta la schermata Stadio del telefono. Finché appare Da sincronizzare controllare la cronaca del telefono e conservare il QR. Non reinserire un gol già presente.
+
 ## 37.3 in preparazione · sito statico
 
 Per una prova isolata apri Account → Prova Watch con nomi fittizi. Attiva l'audio sul telefono, invia il link privato solo a te stesso e cerca «Prova · Nessun referto» sul polso. Tieni la finestra aperta. La prova non crea una bozza ufficiale e non mostra il QR. Per la gara apri invece Modalità Stadio, usa il nuovo link della sessione e verifica «Bozza salvata» prima di chiudere. Conserva il QR fino alla conferma.

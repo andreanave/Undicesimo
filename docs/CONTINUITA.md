@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.4.1 · ritorno del tempo via HTTPS
+
+Cloudflare Pages ora pubblica functions/tempo.js insieme a dist. _routes.json limita la funzione a /tempo. Richiede solo la configurazione pubblica del sito. Consuma richieste Workers e connessioni Realtime quando usato. Non registrare corpo o chiave temporanea. Eseguire i test Node, tools/prepara-sito.mjs e tools/check-stadio-link.mjs anche con WEBKIT=1. Aprire una nuova prova fittizia, verificare timer, conferma gol, pausa e fine. In caso di problemi usare arbitro sul telefono. Ripristino tramite il rilascio 37.4 di Pages, senza migrazioni.
+
 ## 37.4 in preparazione · arbitro a bordo campo
 
 Eseguire node --test --test-isolation=none *.test.mjs e node tools/prepara-sito.mjs. Su Chromium e WebKit eseguire node tools/check-stadio-link.mjs e node tools/check-gruppi-ui.mjs con un selettore alla volta tra SOLO_MENU_GARA=1, SOLO_ARBITRO=1, SOLO_STADIO=1 e SOLO_VERSIONE=1. Provare la versione su un dispositivo fisico prima di abilitare i rilasci automatici. Ramo proposto per Cloudflare Pages release/cloudflare. Aggiornare solo con commit verificati. Lasciare separate le bozze e GitHub Pages. Verificare sempre dominio, versione e accesso alle anteprime dopo il cambio del ramo di produzione. Se necessario sospendere gli automatismi e ripristinare il rilascio precedente da Pages. Nessuna migrazione.
