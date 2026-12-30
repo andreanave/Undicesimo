@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## 37.4 in preparazione · arbitro a bordo campo
+
+Nella modalità arbitro locale Segnapunti e Cronaca sono due viste dello stesso registro. La selezione di un giocatore apre un menu con nome e squadra. Gol e Assist confermano una singola azione. Indietro, Escape e il tocco fuori dal menu chiudono la scelta senza alterare la sessione. Annulla richiede conferma anche dalla cronaca. Nessuna variazione al formato del referto o ai permessi.
+
 ## 37.3.6 in preparazione · risveglio del segnapunti
 
 Al focus o al ripristino dalla cache di navigazione, a pagina visibile e prima della fine, richiedere lo stato tramite sync. Riaprire il canale se manca il collegamento o il timer ricevuto, oppure se il campione supera otto secondi. Nessun nuovo evento di gioco. In assenza della funzione WebSocket mantenere l’invio HTTP e indicare Timer solo su iPhone senza avviare la stima locale. Rimane il limite di due minuti per il recupero della fine a pagina del telefono aperta.

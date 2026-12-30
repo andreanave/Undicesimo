@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.4 in preparazione · arbitro a bordo campo
+
+Eseguire node --test --test-isolation=none *.test.mjs e node tools/prepara-sito.mjs. Su Chromium e WebKit eseguire node tools/check-stadio-link.mjs e node tools/check-gruppi-ui.mjs con un selettore alla volta tra SOLO_MENU_GARA=1, SOLO_ARBITRO=1, SOLO_STADIO=1 e SOLO_VERSIONE=1. Provare la versione su un dispositivo fisico prima di abilitare i rilasci automatici. Ramo proposto per Cloudflare Pages release/cloudflare. Aggiornare solo con commit verificati. Lasciare separate le bozze e GitHub Pages. Verificare sempre dominio, versione e accesso alle anteprime dopo il cambio del ramo di produzione. Se necessario sospendere gli automatismi e ripristinare il rilascio precedente da Pages. Nessuna migrazione.
+
 ## 37.3.6 in preparazione · risveglio del segnapunti
 
 Eseguire node tools/check-stadio-link.mjs anche con WEBKIT=1. In Prova Watch con nomi fittizi aprire un nuovo link privato. Avviare solo sul telefono, controllare il tempo al polso, spegnere lo schermo del Watch, terminare su iPhone e risvegliare il Watch entro due minuti tenendo aperta la pagina del telefono. Verificare Fine. Se appare Timer solo su iPhone usare il telefono come riferimento. Per tornare indietro ripubblicare la 37.3.5 e aprire una nuova prova. Nessuna migrazione.

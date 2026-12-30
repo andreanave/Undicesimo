@@ -76,8 +76,9 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  <span data-s="line" role="status"></span></div>
  <div class="stadium-controls">${actions([['start','Inizia'],['pause','Pausa'],['resume','Riprendi'],['end','Termina…'],['stop','Conferma fine'],['cancel','Indietro']])}</div>
  ${local?`<section data-s="field" hidden>
+ <div class="field-tabs"><button type="button" data-s="scoreTab">Segnapunti</button><button type="button" data-s="eventsTab">Cronaca</button></div>
  <div data-s="players" class="stadium-controls"><strong>Bianchi</strong><strong>Neri</strong></div>
- <div data-s="choice" hidden><h3 data-s="who"></h3><div class="stadium-controls">${actions([['mark','Gol'],['pass','Assist'],['remove','Conferma annullamento'],['back','Indietro']])}</div></div>
+ <dialog data-s="choice" aria-labelledby="field-title"><h3 id="field-title" data-s="who"></h3><div class="stadium-controls">${actions([['mark','Gol'],['pass','Assist'],['remove','Conferma annullamento'],['back','Indietro']])}</div></dialog>
  <button type="button" data-s="undo" class="wide" hidden></button></section>`:''}
  ${local?'<label><input type="checkbox" data-s="mute"> Solo segnapunti, senza audio</label>':''}
  <button type="button" class="primary wide" data-s="unlock">Attiva audio e prova il fischio</button>
@@ -375,6 +376,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  function finish(keepMixer=false){
   if(disposed)return
   disposed=true
+  if(local)get('choice')?.close()
   clearInterval(interval)
   document.removeEventListener('visibilitychange',visibility)
   window.removeEventListener('pagehide',finish)
@@ -539,7 +541,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
     rows.forEach(([g],i)=>totals[Number(i>=names.length/2)]+=g)
     scoreboard(totals)
     if(fresh){
-     get('history').hidden=!events.length
+     get('history').hidden=local||!events.length
      get('events').replaceChildren(...events.map((event,i)=>{
       const item=document.createElement('li'),player=Math.floor(event/2)
       item.textContent=minuteLabel(times[i])+' · '+(event%2?'Assist':'Gol')+' · '+names[player]+(player<names.length/2?' · Bianchi':' · Neri')
@@ -566,23 +568,28 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   update(p.action,p.index,id)
  }
  let record={tag,events:[],times:[],rev:0},selected=-1,seq=0
+ function fieldTab(history){
+  get('players').hidden=history
+  get('journal').hidden=!history
+  get('scoreTab').setAttribute('aria-pressed',String(!history))
+  get('eventsTab').setAttribute('aria-pressed',String(history))
+ }
  function fieldMenu(){
   selected=-1
-  get('choice').hidden=true
-  get('players').hidden=false
+  get('choice').close()
   const n=record.events.at(-1)
   get('undo').hidden=n==null
   if(n!=null)get('undo').textContent='Annulla · '+(n%2?'Assist':'Gol')+' · '+names[Math.floor(n/2)]
  }
  function handleField(k){
+  if(k==='scoreTab'||k==='eventsTab'){fieldTab(k==='eventsTab');return true}
   if(k==='back'){fieldMenu();return true}
   if(k.startsWith('player')||k==='undo'){
    selected=k==='undo'?-1:Number(k.slice(6))
    get('who').textContent=selected<0?get('undo').textContent+'?':names[selected]+' · '+(selected<names.length/2?'Bianchi':'Neri')
    get('mark').hidden=get('pass').hidden=selected<0
    get('remove').hidden=selected>=0
-   get('players').hidden=get('undo').hidden=true
-   get('choice').hidden=false
+   get('choice').showModal()
    return true
   }
   if(!['mark','pass','remove'].includes(k))return false
@@ -600,6 +607,20 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   return true
  }
  if(local){
+  const journal=document.createElement('div')
+  journal.dataset.s='journal'
+  const empty=document.createElement('p')
+  empty.textContent='Nessuna azione registrata'
+  journal.append(get('events'),empty)
+  get('undo').before(journal)
+  fieldTab(false)
+  const choice=get('choice')
+  choice.oncancel=e=>{e.preventDefault();fieldMenu()}
+  choice.onclick=e=>{
+   if(e.target!==choice)return
+   const r=choice.getBoundingClientRect()
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fieldMenu()
+  }
   get('mute').onchange=()=>{
    const mute=get('mute').checked
    get('device').hidden=get('deviceInfo').hidden=get('unlock').hidden=mute
