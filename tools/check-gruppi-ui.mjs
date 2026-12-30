@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.6','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.7','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -842,6 +842,34 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK servizio 502, voce locale facoltativa, gol, assist, pareggio, cambio e silenzioso')
+ }else if(process.env.SOLO_LIBRERIA){
+  await page.addInitScript(()=>{
+   window.mockVoice=async body=>body.event==='check-jammable'?{data:{connected:true}}:{error:{context:{status:503}}}
+  })
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:320,height:780})
+  await page.goto(path)
+  await act('account');await act('library')
+  const field=page.locator('[data-library] input')
+  await page.locator('[data-line] option').first().waitFor({state:'attached'})
+  assert.equal(await page.locator('[data-line] option').count(),32)
+  await capture('libreria',320)
+  await field.setInputFiles({name:'x.mp3',mimeType:'audio/mpeg',buffer:Buffer.from('x')})
+  await page.getByText(/Audio illeggibile/).waitFor()
+  await field.setInputFiles('fischio.mp3')
+  await page.getByText(/1 audio salvati/).waitFor()
+  await page.locator('[data-library] summary').click()
+  await page.locator('[data-check]').click()
+  await page.getByText(/Chiave accettata/).waitFor()
+  await act('close');await act('account');await act('stadio-demo')
+  await page.getByText(/Libreria · 1 audio/).waitFor()
+  await act('close');await act('account');await act('library')
+  page.once('dialog',d=>d.accept())
+  await page.locator('[data-remove]').click()
+  await page.getByText(/0 audio salvati/).waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK file locale, rifiuto audio corrotto, prova, rimozione e verifica simulata')
  }else if(process.env.SOLO_NUOVE_VOCI){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -995,7 +1023,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.6',reloads=0,checks=0
+  let remote='37.7',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1011,7 +1039,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.6']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.7']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

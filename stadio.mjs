@@ -1,3 +1,4 @@
+import {savedClips} from './repertorio.mjs?v=37.7'
 import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs?v=37.6'
 import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.7'
 export {turn,duration}
@@ -37,8 +38,30 @@ export function rotation(){
   return previous
  }
 }
+// Una sola rotazione per evento, con preferenza per una voce diversa.
+export function commentary(){
+ const bags=new Map(),last=new Map()
+ let speaker
+ return (kind,items)=>{
+  if(!items.length)return
+  const state=bags.get(kind)||{left:[],known:[]}
+  const keys=items.map(x=>x.id)
+  state.left=state.left.filter(id=>keys.includes(id)).concat(keys.filter(id=>!state.known.includes(id)))
+  if(!state.left.length)state.left=keys.slice()
+  state.known=keys
+  bags.set(kind,state)
+  const options=items.filter(x=>state.left.includes(x.id)&&(state.left.length===1||last.get(kind)!==x.id))
+  const different=options.filter(x=>x.speaker!==speaker)
+  const pool=different.length?different:options
+  const item=pool[Math.floor(Math.random()*pool.length)]
+  last.set(kind,item.id)
+  state.left.splice(state.left.indexOf(item.id),1)
+  if(kind!=='crowd')speaker=item.speaker
+  return item.clip
+ }
+}
 // ArrayBuffer anche su WebKit, dove i Blob possono non sopravvivere alla riapertura.
-function voiceStore(){
+export function voiceStore(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('undicesimo-stadio',1)
   req.onupgradeneeded=()=>req.result.createObjectStore('mp3')
@@ -86,6 +109,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  ${local?'<label><input type="checkbox" data-s="mute"> Solo segnapunti, senza audio</label>':''}
  <button type="button" class="primary wide" data-s="unlock">Attiva audio e prova il fischio</button>
  <p data-s="audio" role="status">${local?'Premi Inizia per aprire il segnapunti. Puoi usare il telefono anche senza cassa.':'Attiva l’audio sull’iPhone prima di partire a distanza.'}</p>
+ <p class="hint" data-s="custom" hidden></p>
  <p data-s="progress" role="status">Recupero telecronaca…</p>
  <button type="button" data-s="retry" hidden>Riprova voci mancanti</button>
  <details class="quick" data-s="extras">
@@ -261,7 +285,17 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  }
  const generated=new Map()
  let preparing=false,score='',lastAt=0,finalMinutes=false
- const picks={goal:rotation(),assist:rotation()}
+ const personal=[],pick=commentary()
+ function choose(kind){
+  const pool=personal.filter(x=>x.kind===kind)
+  for(const [id,clip] of generated){
+   if(id===kind||(['goal','assist'].includes(kind)&&id.startsWith(kind)))
+    pool.push({id,clip,speaker:kind==='assist'||kind==='keepers'?'commento':'cronaca'})
+  }
+  if(kind==='crowd')pool.push({id:'crowd',clip:sounds.goal})
+  return pick(kind,pool)
+ }
+ let loaded=false
  const previews={goal:rotation(),assist:rotation()}
  const extrasFor=kind=>extraVoices.filter(([event])=>!kind||event===kind).map(voiceId).filter(id=>generated.has(id))
  const totalBase=()=>baseVoices.filter(entry=>generated.has(voiceId(entry))).length
@@ -288,6 +322,19 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   extraStatus()
   try{
    try{cache=await voiceStore()}catch{}
+   if(cache&&!loaded){
+    try{
+     const clips=await savedClips(cache,club)
+     if(disposed||!valid())return
+     for(const {kind,id,speaker,bytes,type} of clips)
+      personal.push({kind,id,speaker,clip:audioClip(new Blob([bytes],{type}),kind==='crowd'?'crowd':'voice')})
+     if(personal.length){
+      get('custom').hidden=false
+      get('custom').textContent='Libreria · '+personal.length+' audio personali attivi'
+     }
+     loaded=true
+    }catch{}
+   }
    const missing=[]
    // Leggi entrambe le raccolte anche se il servizio è offline.
    for(const entry of extra?[...extraVoices]:[...baseVoices,...extraVoices]){
@@ -329,15 +376,19 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    }
   }
  }
- let active=null,pending=[],nextTimer,watchdog
+ let crowd,active=null,pending=[],nextTimer,watchdog
  function silence(){
   clearTimeout(nextTimer)
   clearTimeout(watchdog)
   if(active){active.onended=active.onerror=null;active.pause();active=null}
   pending=[]
-  sounds.goal.pause()
+  crowd?.pause()
  }
- function cheer(){sounds.goal.play(.16).catch(()=>{})}
+ function cheer(){
+  crowd?.pause()
+  crowd=choose('crowd')
+  crowd.play(.16).catch(()=>{})
+ }
  function pump(){
   if(disposed||active||!pending.length)return
   const {kind,clip}=pending.shift()
@@ -356,7 +407,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    done()
   }
   watchdog=setTimeout(()=>clip.onerror?.(),15000)
-  if(kind==='goal'&&clip!==sounds.goal)cheer()
+  if(kind==='goal'&&clip!==sounds.goal&&!personal.some(x=>x.kind==='crowd'&&x.clip===clip))cheer()
   clip.play().catch(e=>{
    if(disposed||active!==clip)return
    if(e.name!=='AbortError'){ready=false;get('audio').textContent='Audio bloccato. Riattivalo dal telefono.'}
@@ -366,10 +417,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  function play(kind,preview=false){
   if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
-  const special=kind==='goal'&&context?.key&&generated.get(context.key)
-  const choice=preview?previews[kind](extrasFor(kind)):!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
   const phrase=kind==='goal'&&context?.key||kind
-  const clip=deviceVoice&&lines[phrase]?spoken(phrase):special||generated.get(choice||kind)||sounds[kind]
+  let clip
+  if(deviceVoice&&lines[phrase])clip=spoken(phrase)
+  else if(preview)clip=generated.get(previews[kind](extrasFor(kind)))
+  else clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()
@@ -380,7 +432,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   get('line').textContent=(start?'Si parte! ':'Cambio portieri! ')+keepers(names,index)
   silence()
   play(start?'test':'change')
-  if(!start&&(deviceVoice||generated.has('keepers')))play('keepers')
+  if(!start)play('keepers')
  }
  function announce(line,kind){
   get('line').textContent=line
@@ -422,6 +474,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(keepMixer!==true)mixer?.close().catch(()=>{})
   for(const clip of Object.values(sounds))clip.pause()
   silence()
+  for(const item of personal)item.clip.release()
   for(const clip of generated.values())clip.release()
   generated.clear()
   const report=book&&(saved||local&&finalTime)&&saved===latest&&valid()
@@ -445,8 +498,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(t.ended)finalTime=t
   if(action||t.ended||Date.now()-lastUpdate>=8000)publish(t,ack)
   if(t.ended){
-   const outro=ready&&(deviceVoice?spoken('end'):generated.get('end'))
-   if(outro&&!deviceVoice)generated.delete('end')
+   const outro=ready&&(deviceVoice?spoken('end'):choose('end'))
+   if(outro&&!deviceVoice){
+    if(outro===generated.get('end'))generated.delete('end')
+    else personal.splice(personal.findIndex(x=>x.clip===outro),1)
+   }
    finish(!!outro)
    if(outro){
     const release=()=>{

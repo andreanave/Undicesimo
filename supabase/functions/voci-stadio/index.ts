@@ -66,7 +66,7 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
  try{
   const body=await req.json().catch(()=>null)
   const {gid,event,pair,variant=0}=body||{}
-  if(!Number.isSafeInteger(gid)||gid<1||typeof event!=='string'||!(Object.hasOwn(scripts,event)||/^turn[0-7]$/.test(event)))return fail(400)
+  if(!Number.isSafeInteger(gid)||gid<1||typeof event!=='string'||!(event==='check-jammable'||Object.hasOwn(scripts,event)||/^turn[0-7]$/.test(event)))return fail(400)
   if(!Number.isInteger(variant)||variant<0||variant>=(scripts[event]?.length??1))return fail(400)
   if(gid!==Number(env('FISH_CLUB_ID')||1))return fail(403)
   const url=env('SUPABASE_URL'),apikey=env('SUPABASE_ANON_KEY')||JSON.parse(env('SUPABASE_PUBLISHABLE_KEYS')||'{}').default
@@ -78,6 +78,15 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
   if(!read.ok)return fail(403)
   const state=await read.json()
   if(state?.admin!==true||state.gate||state.club!==gid)return fail(403)
+  if(event==='check-jammable'){
+   const apiKey=env('JAMMABLE_API_KEY')
+   if(!apiKey)return fail(503)
+   const check=await send('https://www.jammable.com/api/v1/credits',{method:'GET',redirect:'error',
+    headers:{Authorization:'Bearer '+apiKey},signal:AbortSignal.timeout(8000)})
+   if(!check.ok)return fail(check.status===429?429:502,[401,403].includes(check.status)?'auth':'provider')
+   if(!Number.isFinite((await check.json())?.data?.balance))return fail(502)
+   return Response.json({connected:true},{headers})
+  }
   let text:string
   if(scripts[event])text=scripts[event][variant]
   else{

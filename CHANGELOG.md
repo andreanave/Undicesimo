@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.7 · Repertorio e rotazione
+
+Aggiunte 96 battute originali, otto idee per esultanze e una libreria locale riservata al master. Le clip importate partecipano alla rotazione nelle sessioni successive, anche per gli eventi speciali. Il controllo facoltativo di Jammable usa solo la lettura del saldo. Non avvia generazioni.
+
+Prove sintetiche su Chromium e WebKit con caricamento, rifiuto di audio illeggibile e rimozione. Verificata la rotazione su 22 gol, 15 assist e nove cambi con archivio fittizio completo. Da verificare collegamento reale e audio su iPhone.
+
 ## 37.6 · Dieci nuovi gol e dieci assist
 
 Il master può preparare fino a 20 frasi in più e provarle a gioco fermo. Restano le 28 di base. La rotazione integra i nuovi arrivi senza ricominciare il giro. La funzione distingue alcune cause degli errori 502 senza esporre la risposta di Fish Audio. Il trasferimento accetta gli archivi precedenti e include le nuove clip già salvate.

@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.7 · Libreria
+
+Pubblicare prima voci-stadio con JWT attivo poi il sito. Il controllo Jammable usa solo il segreto JAMMABLE_API_KEY nelle Edge Functions. Il suo mancato inserimento lascia utilizzabili Fish e la libreria. Testare con SOLO_LIBRERIA, SOLO_NUOVE_VOCI, SOLO_STADIO e SOLO_VOCE uno per volta in tools/check-gruppi-ui.mjs su entrambi i browser. Per il ritorno ripristinare il sito 37.6 e la funzione precedente. Le registrazioni personali restano nel browser. Nessuna migrazione.
+
 ## 37.6 · Estensione della telecronaca
 
 Verificare con Node 24, `deno check supabase/functions/voci-stadio/index.ts` e `node tools/check-gruppi-ui.mjs` nelle modalità SOLO_NUOVE_VOCI, SOLO_TRASFERIMENTO, SOLO_VOCE e SOLO_STADIO impostate a 1 una alla volta, anche con WEBKIT=1. I test simulano la sintesi. Pubblicare prima voci-stadio con JWT attivo poi il client. Usare sul telefono la prova con nomi di esempio, verificare 20/20 e ascoltare gol e assist. Verificare che alla riapertura le 48 clip siano disponibili anche se il servizio non risponde. Gli errori del fornitore non autorizzano cambi di piano.

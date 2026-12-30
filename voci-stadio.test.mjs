@@ -110,3 +110,17 @@ test('Errori del fornitore distinti senza inviare dettagli privati o riprovare',
   assert.deepEqual(await result.json(),{status:502,reason})
  }
 })
+test('Jammable verifica soltanto il collegamento per il master',async()=>{
+ const event='check-jammable'
+ assert.equal((await call({event},{state:{...team,admin:false}})).result.status,403)
+ assert.equal((await call({event})).result.status,503)
+ const calls=[]
+ const request=new Request('https://esempio.invalid',{method:'POST',headers:{authorization:'Bearer test'},body:JSON.stringify({event,gid:1})})
+ const res=await voice(request,k=>k==='JAMMABLE_API_KEY'?'demo':settings[k],async(url,opt)=>{
+  calls.push([url,opt.method])
+  return Response.json(url.endsWith('/calcetto')?team:{data:{balance:10}})
+ })
+ assert.deepEqual(calls[1],['https://www.jammable.com/api/v1/credits','GET'])
+ assert.equal(calls.length,2)
+ assert.deepEqual(await res.json(),{connected:true})
+})

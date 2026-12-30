@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## 37.7 · Rotazione delle voci
+
+Una posizione per battuta o effetto, con chiave stabile per gruppo in IndexedDB. I file MP3 o WAV devono essere decodificabili, di massimo 2 MB e otto secondi. Nessun caricamento in rete. Per ciascun evento si esauriscono le clip disponibili, preferendo una voce diversa da quella precedente se possibile. Le esultanze ruotano indipendentemente e non modificano la voce precedente. Senza file nuovo si usano i suoni disponibili. Le anteprime delle sole frasi Fish restano separate. La verifica Jammable è riservata al master del gruppo abilitato e restituisce soltanto l’esito di una GET su /api/v1/credits.
+
 ## 37.6 · Raccolta estesa
 
 Le 28 chiavi originali mantengono lo stesso significato. Si aggiungono goal10…goal19 e assist10…assist19. Il server accetta varianti intere da 0 a 19 solo per gol e assist. Usa i due profili Fish Audio esistenti, con testi fissi senza nomi e una sola richiesta s3-pro-free per frase. Il client carica prima le clip locali del gruppo. Richiede le nuove varianti solo su comando a gioco fermo, alternando gol e assist. Alla prima risposta di errore si ferma e conserva i risultati. La preparazione si interrompe anche se parte la gara, dopo l’eventuale richiesta in corso.

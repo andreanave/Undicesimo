@@ -88,3 +88,18 @@ test('La raccolta estesa conserva le 28 chiavi e aggiunge dieci varianti per ruo
   assert.notEqual(next(expanded),round.at(-1))
  }
 })
+
+import {commentary} from './stadio.mjs'
+import {slots} from './repertorio.mjs'
+test('Rotazione di 22 gol, 15 assist e nove cambi con archivio completo',()=>{
+ assert.equal(new Set(slots.map(x=>x.text)).size,104)
+ const choose=commentary()
+ for(const [kind,count] of [['goal',22],['assist',15],['keepers',9],['crowd',8]]){
+  const clips=slots.filter(x=>x.kind===kind).map((x,i)=>({...x,clip:x.id,speaker:i%4}))
+  const used=Array.from({length:count},()=>choose(kind,clips))
+  assert.equal(new Set(used).size,count)
+ }
+ const voices=[0,1].map(n=>({clip:n,speaker:n,id:'v'+n}))
+ const first=choose('equalizer',voices)
+ assert.notEqual(choose('brace',voices),first)
+})

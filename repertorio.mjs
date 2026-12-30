@@ -1,0 +1,264 @@
+export const catalog={
+ "goal": {
+  "title": "Gol",
+  "lines": [
+   "Gol! Sul gruppo aveva scritto «vengo solo se manca uno».",
+   "Rete! Ha trovato l’angolo prima ancora del parcheggio.",
+   "È dentro! E la rete ha ancora il singhiozzo.",
+   "Gol! C’è uno in tribuna. È in piedi.",
+   "Gol! Il portiere ha sentito il vento.",
+   "La mette! E la dedica a chi l’ha scelto per ultimo.",
+   "Dentro! Un secondo di silenzio per la lavagnetta tattica.",
+   "Gol! Dal campo accanto chiedono chi è.",
+   "Rete! La porta è larga tre metri. Lui ne ha usati due centimetri.",
+   "Gol! Stavolta può tenersi la maglia.",
+   "Eccolo lì! La palla è a casa.",
+   "Gol! Il custode ha smesso di spazzare.",
+   "Dentro! Chi lo marca adesso alzi la mano.",
+   "Rete! In chat è già partito il vocale.",
+   "Gol! La lavatrice stasera lava una maglia storica.",
+   "Ma che gol! A quest’ora di solito prende il divano.",
+   "Dentro! E pensare che era in lista come riserva.",
+   "Gol! Chiediamo il replay alla telecamera del parcheggio!",
+   "La infila! Qui ci vuole la cornice.",
+   "Gol! Ha segnato prima che finissi la frase.",
+   "Rete! Al fantacalcio del quartiere è un terremoto.",
+   "Gol! La difesa ha chiesto di rivedere il contratto.",
+   "È dentro! E chi si stava allacciando le scarpe se l’è perso.",
+   "Gol! Questo lo raccontano anche al turno delle dieci.",
+   "Rete! Ha messo la firma. Bella grande.",
+   "Gol! E adesso provate a farlo tornare in difesa.",
+   "Dentro! Il pallone conosce la strada.",
+   "Gol! Il barista ha alzato il volume.",
+   "La mette! Domani in ufficio si parla solo di questo.",
+   "Rete! È arrivato il momento di cambiargli la figurina.",
+   "Gol! Per la foto di squadra si è preso il posto al centro.",
+   "Ma che gol! Per un attimo ho dimenticato il risultato."
+  ]
+ },
+ "assist": {
+  "title": "Assist",
+  "lines": [
+   "Che assist! Il compagno ha dovuto solo dire sì.",
+   "Gli ha dato la palla e pure il libretto di istruzioni.",
+   "Quel passaggio ha il contagiri.",
+   "Assist! Il merito va diviso. La pizza pure.",
+   "Gli ha apparecchiato la tavola. Buon appetito!",
+   "Ha visto uno spazio che dal campo sembrava chiuso.",
+   "Che palla! Gli ha risparmiato almeno tre dribbling.",
+   "Questo è un assist con ricevuta di ritorno.",
+   "Il bello è quando decide di darla. Proprio lì.",
+   "Passaggio da applausi. Il gol comincia da quel piede.",
+   "Che intesa! E dire che in chat non si rispondono mai.",
+   "Assist! L’ha servito prima del cameriere.",
+   "Quella palla aveva il navigatore acceso.",
+   "Che visione! Ha letto la giocata due righe prima.",
+   "Gli ha lasciato il gol sullo zerbino.",
+   "Assist! Qui il grazie si dice guardandosi negli occhi.",
+   "Un passaggio così merita il posto davanti in macchina.",
+   "Che assist! La difesa è rimasta a leggere il menù.",
+   "Gli ha fatto trovare il pallone già scartato.",
+   "Questo è un passaggio da fare vedere ai bambini.",
+   "Che palla! Si sono capiti senza spendere una parola.",
+   "L’assist è suo. Segnatelo prima che protesti.",
+   "Che regalo! E oggi non è neanche Natale.",
+   "La gioia di far segnare un altro. Guardatelo!"
+  ]
+ },
+ "keepers": {
+  "title": "Cambio portieri",
+  "lines": [
+   "Cambio portieri! Guanti al prossimo.",
+   "Si cambia in porta! Forza, tocca a voi.",
+   "Cambio portieri! Chi esce può tornare a fare danni.",
+   "Nuovo turno in porta! Occhio al primo tiro.",
+   "Cambio portieri! Il posto è libero.",
+   "Tocca ai prossimi due. Cambio in porta!",
+   "Portieri, si cambia! Niente straordinari.",
+   "Cambio in porta! Il turno è finito.",
+   "Cambio portieri! Lasciate le chiavi al collega.",
+   "Si cambia in porta! Buon lavoro, ragazzi.",
+   "Cambio portieri! La vacanza è finita.",
+   "Portieri, cambio! E adesso mani calde."
+  ]
+ },
+ "equalizer": {
+  "title": "Pareggio",
+  "lines": [
+   "È pari! Tutta questa fatica per tornare alla pari!",
+   "Pareggio! Di nuovo gomito a gomito.",
+   "Aggancio riuscito! Stesso numero sul tabellone.",
+   "Pari! Chi stava già facendo i conti ricominci."
+  ]
+ },
+ "lead": {
+  "title": "Vantaggio",
+  "lines": [
+   "Gol! Rimettono il naso avanti.",
+   "Di nuovo in testa! Ma quanto dura?",
+   "Sorpasso! E adesso inseguono gli altri.",
+   "Gol! Una rete di vantaggio e un mondo di differenza."
+  ]
+ },
+ "comeback": {
+  "title": "Rimonta",
+  "lines": [
+   "L’hanno girata! E chi ci credeva più?",
+   "Dal rincorrere al farsi rincorrere. Che rimonta!",
+   "Adesso sono davanti! Si è capovolto il campo.",
+   "Rimonta! Il pronostico è finito nel cestino."
+  ]
+ },
+ "brace": {
+  "title": "Doppietta",
+  "lines": [
+   "Doppietta! Il primo gli era piaciuto.",
+   "Secondo gol personale! Adesso lo marcano in due.",
+   "E due! La prima volta non era un caso.",
+   "Doppietta! Ha timbrato anche il ritorno."
+  ]
+ },
+ "hat": {
+  "title": "Tripletta",
+  "lines": [
+   "Tripletta! Qualcuno nasconda gli altri palloni.",
+   "Tre gol! La prossima volta lo scegliamo prima.",
+   "E tre! Stasera paga lui. Lo abbiamo deciso adesso.",
+   "Tripletta! Non gli bastava la foto, voleva l’album."
+  ]
+ },
+ "last": {
+  "title": "Ultimi cinque minuti",
+  "lines": [
+   "Cinque minuti alla fine! Tirate fuori il fiato di riserva.",
+   "Ultimi cinque! Chi ha ancora le gambe le presti.",
+   "Mancano cinque minuti. Qui vale ogni passo.",
+   "Cinque minuti! Anche il custode guarda l’orologio."
+  ]
+ },
+ "end": {
+  "title": "Fine partita",
+  "lines": [
+   "Finita! Tutti al bar. Il primo giro è di chi ha perso il conto.",
+   "Fischio finale! Ora comincia il processo in chat.",
+   "Tempo scaduto! Prima l’acqua, poi le pagelle.",
+   "È finita! Stessi amici, stessa ora, stessa scusa per il ritardo."
+  ]
+ },
+ "crowd": {
+  "title": "Esultanze senza parole",
+  "lines": [
+   "Applauso secco da bordo campo",
+   "Boato breve di tribuna",
+   "Urlo collettivo e battimani",
+   "Risata e applauso degli amici",
+   "Crescendo di pubblico e stacco",
+   "Doppio battito di mani e urlo",
+   "Applauso lungo da palazzetto",
+   "Esplosione di gioia dalla panchina"
+  ]
+ }
+}
+export const slots=Object.entries(catalog).flatMap(([kind,{lines}])=>lines.map((text,i)=>({kind,text,id:kind+'-'+String(i+1).padStart(2,'0')})))
+const key=(club,id)=>'personal/'+club+'/'+id
+// Solo le chiavi del catalogo, separate dalle voci Fish e dal trasferimento.
+export async function savedClips(db,club){
+ const tx=db.transaction('mp3')
+ const reqs=slots.map(({id})=>tx.objectStore('mp3').get(key(club,id)))
+ await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=no})
+ return reqs.flatMap((r,i)=>r.result?.bytes?.byteLength?[{...slots[i],...r.result}]:[])
+}
+export async function library(root,club,valid,connect,check){
+ root.innerHTML=`<p>96 battute originali e 8 idee per le esultanze. Le frasi con audio entrano nella rotazione dalla prossima sessione.</p>
+ <label>Evento<select data-event>${Object.entries(catalog).map(([k,v])=>'<option value="'+k+'">'+v.title+'</option>').join('')}</select></label>
+ <label>Frase o effetto<select style="min-width:0;width:100%;max-width:100%" data-line></select></label>
+ <p data-text></p><button type="button" class="wide" data-copy-line>Copia frase</button>
+ <label data-cast>Voce<select data-speaker><option>Cronaca</option><option>Commento</option><option>Ironia</option><option>Bordocampo</option></select></label>
+ <p class="hint">Scegli sempre la stessa voce per lo stesso commentatore. Usa solo audio autorizzati. MP3 o WAV, massimo 8 secondi e 2 MB. Solo su questo dispositivo, esclusi dal trasferimento.</p>
+ <audio controls style="width:100%" hidden></audio>
+ <label data-add>Aggiungi audio<input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></label>
+ <button type="button" class="wide" data-remove hidden>Rimuovi audio</button>
+ <p role="status"></p>
+ <details class="quick"><summary>Jammable</summary>
+ <p>Controlla la chiave con una lettura del saldo. Non avvia la sintesi e non mostra il saldo.</p>
+ <button type="button" class="wide" data-check>Verifica collegamento</button><p aria-live="polite" data-response></p></details>`
+ const find=s=>root.querySelector(s),event=find('select'),line=find('[data-line]'),cast=find('[data-speaker]'),input=find('input'),status=find('[role=status]'),player=find('audio')
+ const live=()=>root.isConnected&&root.closest('dialog')?.open&&valid()
+ find('[data-check]').onclick=async e=>{
+  if(!live())return
+  const button=e.currentTarget,output=find('[data-response]')
+  button.disabled=true
+  output.textContent='Verifica in corso…'
+  try{const msg=await check();if(live())output.textContent=msg}
+  catch{output.textContent='Verifica non disponibile.'}
+  finally{button.disabled=false}
+ }
+ const db=await connect()
+ let files,url
+ try{files=await savedClips(db,club)}finally{db.close()}
+ if(!live())return
+ function stop(){
+  player.pause()
+  if(url){URL.revokeObjectURL(url);url=null;player.removeAttribute('src')}
+ }
+ root.closest('dialog').addEventListener('close',stop,{once:true})
+ const selected=()=>slots.find(s=>s.id===line.value)
+ function show(){
+  stop()
+  const item=selected(),file=files.find(f=>f.id===line.value),crowd=item.kind==='crowd'
+  find('[data-text]').textContent=item.text
+  find('[data-cast]').style.display=crowd?'none':''
+  find('[data-add]').style.display=file?'none':''
+  find('[data-remove]').hidden=player.hidden=!file
+  cast.disabled=!!file
+  if(file){
+   if(!crowd)cast.value=file.speaker
+   url=URL.createObjectURL(new Blob([file.bytes],{type:file.type}))
+   player.src=url
+  }
+  status.textContent=files.length+' audio salvati sul dispositivo.'
+ }
+ function list(id){
+  line.replaceChildren(...slots.filter(s=>s.kind===event.value).map(s=>new Option((files.some(f=>f.id===s.id)?'✓ ':'')+s.id+' · '+s.text,s.id)))
+  if(id)line.value=id
+  show()
+ }
+ event.onchange=()=>list()
+ line.onchange=show
+ find('[data-copy-line]').onclick=async()=>{
+  try{await navigator.clipboard.writeText(selected().text);status.textContent='Testo copiato.'}
+  catch{status.textContent='Tieni premuto il testo per copiarlo.'}
+ }
+ async function save(file){
+  if(!live()||input.disabled)return
+  const {id,kind}=selected(),speaker=kind==='crowd'?'Pubblico':cast.value
+  const controls=[event,line,input,cast,find('[data-remove]')]
+  controls.forEach(c=>c.disabled=true)
+  try{
+   let record
+   if(file){
+    if(!/\.(mp3|wav)$/i.test(file.name)||file.size>2000000)throw Error('Scegli un MP3 o WAV fino a 2 MB.')
+    const bytes=await file.arrayBuffer()
+    const ctx=new OfflineAudioContext(1,1,44100)
+    const decoded=await ctx.decodeAudioData(bytes.slice(0)).catch(()=>null)
+    if(!decoded?.duration||decoded.duration>8)throw Error('Audio illeggibile o superiore a 8 secondi.')
+    record={speaker,bytes,type:/\.wav$/i.test(file.name)?'audio/wav':'audio/mpeg'}
+   }
+   const db=await connect()
+   try{
+    if(!live())return
+    const tx=db.transaction('mp3','readwrite'),store=tx.objectStore('mp3')
+    if(record)store.add(record,key(club,id))
+    else store.delete(key(club,id))
+    await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(Error('Salvataggio non riuscito. Riapri la libreria.'))})
+   }finally{db.close()}
+   files=files.filter(f=>f.id!==id)
+   if(record)files.push({id,...record})
+   list(id)
+  }catch(e){status.textContent=e.message}
+  finally{input.value='';controls.forEach(c=>c.disabled=false);cast.disabled=files.some(f=>f.id===id)}
+ }
+ input.onchange=()=>{if(input.files[0])save(input.files[0])}
+ find('[data-remove]').onclick=()=>{if(confirm('Rimuovere questo audio dal dispositivo?'))save(null)}
+ list()
+}

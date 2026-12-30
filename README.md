@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.7 · Libreria telecronaca
+
+Il master apre **Account → Libreria telecronaca**, sceglie un evento e copia il testo. Per aggiungere una registrazione autorizzata sceglie una delle quattro etichette vocali e carica il file. Usa la stessa etichetta per lo stesso commentatore. Gli effetti del pubblico hanno una sezione propria. Prima di giocare, ascolta i file e avvia una nuova prova. Conserva gli originali, perché le importazioni manuali restano sul dispositivo e sono escluse dal trasferimento delle frasi Fish.
+
 ## 37.6 · Nuove frasi per gol e assist
 
 Da master apri **Account → Prova Watch con nomi fittizi → Nuove frasi · Gol e assist → Prepara le nuove frasi**. Tieni la finestra aperta. Puoi provare le voci con **Ascolta gol** e **Ascolta assist** senza avviare la gara. Le due voci Fish Audio hanno dieci nuove battute ciascuna. Le frasi disponibili entrano nella rotazione di Watch e Arbitro sul telefono. Se il servizio si ferma, riapri la prova e prepara solo le mancanti. Per conservare una copia usa **Trasferisci telecronaca** dallo stesso dispositivo.

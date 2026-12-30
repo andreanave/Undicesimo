@@ -461,3 +461,13 @@ export async function stadiumClip(event,pair,variant=0){
  if(!(data instanceof Blob)||!data.size)throw Error('File vocale mancante o non leggibile.')
  return new Blob([data],{type:'audio/mpeg'})
 }
+
+export async function checkJammable(){
+ if(!state.admin||state.gate||!state.club||!db)throw Error('Accedi come master.')
+ const {data,error}=await db.functions.invoke('voci-stadio',{body:{gid:state.club,event:'check-jammable'}})
+ if(data?.connected===true)return 'Chiave accettata da Jammable. Nessun audio generato.'
+ const info=await error?.context?.json?.().catch(()=>null)
+ if(info?.reason==='auth')return 'Jammable ha rifiutato la chiave. Controllala in Supabase.'
+ if(error?.context?.status===503)return 'Chiave assente sul server. Controlla JAMMABLE_API_KEY in Supabase.'
+ return 'Verifica non riuscita. Controlla la sessione e riprova.'
+}
