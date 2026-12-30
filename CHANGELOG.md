@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Il master può importare le sole frasi mancanti dopo la verifica di tutte le tracce. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.
+
 ## 37.3.4 in preparazione · telecronaca di riserva
 
 Il recupero delle voci può fermarsi alla prima risposta 502. La schermata mostra il tipo di errore ed elimina il riferimento a un caricamento di file assente. Una prova esplicita seleziona per la sessione una voce italiana locale. Per evitare cambi di timbro, la voce scelta copre tutti gli annunci. La funzione voci-stadio in questo ramo attende fino a 90 secondi per la sintesi gratuita e distingue il timeout. Nessuna modifica ai piani. Verificati 121 test Node, build e simulazioni vocali Chromium e WebKit. Restano da verificare il servizio reale e la riproduzione su iPhone con cassa.

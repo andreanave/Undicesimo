@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+Formato JSON undicesimo-voci-1 con 28 elementi clips ordinati. Ogni elemento contiene id di frase generica, hash SHA-256 esadecimale dei byte e audio in base64. Nessun identificativo di gruppo o giocatore. Massimo 32 MiB complessivi, 5 milioni di byte per frase. È una copia in chiaro da conservare privatamente. Verificare formato, ordine, dimensioni, integrità e decodifica prima della transazione IndexedDB. I controlli di integrità non autenticano il mittente. Accettare solo la propria esportazione. Non sostituire le tracce esistenti.
+
 ## 37.3.4 in preparazione · telecronaca di riserva
 
 Il pacchetto Fish ha 28 frasi generiche salvate per origine, dispositivo e gruppo. La lettura precede le richieste delle frasi mancanti. Il download si interrompe al primo errore. La funzione usa un singolo tentativo con s3-pro-free, 90 secondi massimi per la sintesi e risposta 504 per timeout. Una risposta non valida produce 502.

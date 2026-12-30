@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Sul nuovo dominio aprire lo stesso gruppo, Account → Trasferisci telecronaca → Importa telecronaca. Scegliere il proprio file e attendere 28/28. Verificare dalla prova con nomi fittizi dopo una riapertura. Un errore richiede di controllare il file e lo spazio disponibile. Non cancellare i dati dei siti. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.
+
 ## 37.3.4 in preparazione · telecronaca di riserva
 
 Eseguire SOLO_VOCE=1 e SOLO_STADIO=1 con node tools/check-gruppi-ui.mjs su Chromium e WebKit. La simulazione non contatta il fornitore. Il sito è compatibile con la funzione precedente. La nuova soglia richiede la pubblicazione separata di voci-stadio mantenendo invariati JWT e segreti. Nessuna migrazione di dati. Per tornare indietro ripristinare separatamente il sito e la funzione della revisione precedente. Non cancellare i dati dei siti per trasferire la cache.

@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.4','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.5','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -206,7 +206,68 @@ try{
   await browser.close()
   process.exit(0)
  }
- if(process.env.SOLO_CRONACA){
+ if(process.env.SOLO_TRASFERIMENTO){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{
+   Object.defineProperty(navigator,'standalone',{value:true})
+   Object.defineProperty(navigator,'canShare',{value:()=>true})
+   Object.defineProperty(navigator,'share',{value:async({files})=>{window.shared=await files[0].text()}})
+  })
+  await page.setViewportSize({width:375,height:812})
+  await page.goto(path)
+  await act('account')
+  await act('transfer-voices')
+  const exportBtn=page.locator('[data-export]')
+  await page.waitForFunction(()=>!!document.querySelector('[data-export]')?.onclick)
+  await exportBtn.click()
+  await page.getByText(/0.28 frasi salvate/).waitFor()
+  await page.evaluate(async()=>{
+   window.ids=['goal','assist','keepers','equalizer','lead','comeback','brace','hat','last','end',
+    ...Array.from({length:9},(_,i)=>['goal'+(i+1),'assist'+(i+1)]).flat()]
+   const bytes=await (await fetch('fischio.mp3')).arrayBuffer()
+   const req=indexedDB.open('undicesimo-stadio',1)
+   await new Promise(resolve=>req.onsuccess=resolve)
+   window.archive=req.result
+   const tx=archive.transaction('mp3','readwrite')
+   for(const id of ids)tx.objectStore('mp3').put(bytes,'v1/2/'+id+'.mp3')
+   tx.objectStore('mp3').put('estraneo','v1/2/turn0.mp3')
+   await new Promise(resolve=>tx.oncomplete=resolve)
+  })
+  await exportBtn.click()
+  await page.getByText(/28.28 pronte/).waitFor()
+  await capture('trasferimento',375)
+  await exportBtn.click()
+  await page.waitForFunction(()=>!!window.shared)
+  const json=await page.evaluate(()=>window.shared)
+  const data=JSON.parse(json)
+  assert.equal(data.clips.length,28)
+  assert.doesNotMatch(json,/estraneo|turn0|v1\/2\//)
+  await page.evaluate(async()=>{
+   const tx=archive.transaction('mp3','readwrite')
+   tx.objectStore('mp3').clear()
+   tx.objectStore('mp3').put(new Uint8Array([5,6]).buffer,'v1/2/goal.mp3')
+   await new Promise(resolve=>tx.oncomplete=resolve)
+  })
+  const load=buffer=>page.locator('[data-voices] input').setInputFiles({name:'prova.json',mimeType:'application/json',buffer:Buffer.from(buffer)})
+  data.clips[27].hash='errata'
+  await load(JSON.stringify(data))
+  await page.getByText(/Archivio non valido/).waitFor()
+  const count=()=>page.evaluate(()=>new Promise(resolve=>{
+   const req=archive.transaction('mp3').objectStore('mp3').count()
+   req.onsuccess=()=>resolve(req.result)
+  }))
+  assert.equal(await count(),1)
+  await load(json)
+  await page.getByText(/27 aggiunte/).waitFor()
+  assert.equal(await count(),28)
+  assert.equal(await page.evaluate(()=>new Promise(resolve=>{
+   const req=archive.transaction('mp3').objectStore('mp3').get('v1/2/goal.mp3')
+   req.onsuccess=()=>resolve(req.result.byteLength)
+  })),2)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK telecronaca locale · 28 file fittizi')
+ }else if(process.env.SOLO_CRONACA){
   Object.assign(state,{admin:true,me:null})
   const tag=teamCode('game',game)
   const key='undicesimo:cronaca:'+JSON.stringify([state.uid,2,'game',tag])
@@ -723,7 +784,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.3.4',reloads=0,checks=0
+  let remote='37.3.5',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -739,7 +800,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.4']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.5']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

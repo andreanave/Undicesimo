@@ -2482,6 +2482,7 @@ function account(){
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
  ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('stadio-demo','Prova Watch con nomi fittizi','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
+ ${s.admin&&s.club?btn('transfer-voices','Trasferisci telecronaca','wide'):''}
  ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
   (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
  ${btn('logout','Esci','wide')}`)
@@ -2557,6 +2558,20 @@ async function run(action,id){
  case 'hide-notice':return hideNotice()
  case 'invites':return inviteList()
  case 'account':return account()
+ case 'transfer-voices':{
+  if(!s.admin||!s.club)return
+  const club=s.club,owner=s.uid
+  const valid=()=>s.admin&&s.club===club&&s.uid===owner
+  open('Trasferisci telecronaca',`<section data-voices>
+   <p>Solo le 28 frasi generiche salvate su questo dispositivo. Il file resta privato. Non contiene squadre o referti.</p>
+   <button type="button" class="wide" data-export>Esporta telecronaca</button>
+   <p>Seleziona solo il tuo file. Le frasi presenti saranno conservate.</p><label>Importa telecronaca<input class="wide" type="file" accept=".json,application/json"></label>
+   <p role="status"></p></section>`)
+  const root=dialog.querySelector('[data-voices]')
+  const api=await import('./telecronaca.mjs?v=37.3.5')
+  if(root.isConnected&&valid())api.transfer(root,club,valid,api.importVoices)
+  return
+ }
  case 'update-app':return updateApp()
  case 'devices':return devices()
  case 'alert':return sendAlert(id)
