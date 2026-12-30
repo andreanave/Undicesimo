@@ -84,3 +84,17 @@ test('Cambio breve con voce degli assist, senza nomi o formazione',async()=>{
  assert.equal(calls[1].body.text,'Cambio portieri!')
  assert.equal(calls[1].body.reference_id,(await call({event:'assist'})).calls[1].body.reference_id)
 })
+
+test('Una sola richiesta gratuita e timeout distinguibile da un errore del fornitore',async()=>{
+ const req=new Request('https://esempio.invalid',{method:'POST',headers:{authorization:'Bearer prova'},body:JSON.stringify({gid:1,event:'goal'})})
+ let attempts=0
+ const result=await voice(req,k=>settings[k],async(url,opt)=>{
+  if(url.endsWith('/calcetto'))return Response.json(team)
+  assert.equal(opt.headers.model,'s3-pro-free')
+  attempts++
+  throw new DOMException('Scadenza','TimeoutError')
+ })
+ assert.equal(attempts,1)
+ assert.equal(result.status,504)
+ assert.equal((await call({event:'goal'},{status:500})).result.status,502)
+})

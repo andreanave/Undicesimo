@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.2.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.5','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -128,7 +128,7 @@ try{
  })
  await page.route(/^https?:/,async route=>{
   const url=route.request().url()
-  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+  if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
@@ -193,6 +193,19 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_CAMPO){
+  await page.goto(base+'?gruppo=2')
+  const link=page.locator('.meta a[href*="google.com/maps"]').first()
+  await link.waitFor()
+  const href=await link.getAttribute('href')
+  assert.equal(new URL(href).searchParams.get('query'),game.place)
+  await act('share')
+  assert.ok((await page.locator('.share-text').innerText()).includes(href))
+  assert.deepEqual(errors,[])
+  console.log('OK campo e condivisione')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_TRASFERIMENTO){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{
@@ -229,9 +242,54 @@ try{
   const data=JSON.parse(json)
   assert.equal(data.clips.length,28)
   assert.doesNotMatch(json,/estraneo|turn0|v1\/2\//)
+  await page.evaluate(async()=>{
+   const tx=archive.transaction('mp3','readwrite')
+   tx.objectStore('mp3').clear()
+   tx.objectStore('mp3').put(new Uint8Array([5,6]).buffer,'v1/2/goal.mp3')
+   await new Promise(resolve=>tx.oncomplete=resolve)
+  })
+  const load=buffer=>page.locator('[data-voices] input').setInputFiles({name:'prova.json',mimeType:'application/json',buffer:Buffer.from(buffer)})
+  data.clips[27].hash='errata'
+  await load(JSON.stringify(data))
+  await page.getByText(/Archivio non valido/).waitFor()
+  const count=()=>page.evaluate(()=>new Promise(resolve=>{
+   const req=archive.transaction('mp3').objectStore('mp3').count()
+   req.onsuccess=()=>resolve(req.result)
+  }))
+  assert.equal(await count(),1)
+  await load(json)
+  await page.getByText(/27 aggiunte/).waitFor()
+  assert.equal(await count(),28)
+  assert.equal(await page.evaluate(()=>new Promise(resolve=>{
+   const req=archive.transaction('mp3').objectStore('mp3').get('v1/2/goal.mp3')
+   req.onsuccess=()=>resolve(req.result.byteLength)
+  })),2)
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK telecronaca locale · 28 file fittizi')
+ }else if(process.env.SOLO_CRONACA){
+  Object.assign(state,{admin:true,me:null})
+  const tag=teamCode('game',game)
+  const key='undicesimo:cronaca:'+JSON.stringify([state.uid,2,'game',tag])
+  const marker='undicesimo:confermato:'+key
+  const log=JSON.stringify({tag,events:[0,3],times:[30,30],rev:1})
+  await page.addInitScript(({key,log})=>localStorage.setItem(key,log),{key,log})
+  const leggi=()=>page.evaluate(key=>localStorage.getItem(key),marker)
+  await page.goto(path)
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),null)
+  const stats=Object.fromEntries(ids.map((id,i)=>[id,[Number(i===0),0,0,0]]))
+  Object.assign(game,{done:true,scoring:6,outcome:1,stats,score:[1,0]})
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),null)
+  stats.x1[1]=1
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await leggi(),log)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK conferma della cronaca solo a gara chiusa con gol e assist coincidenti')
  }else if(process.env.SOLO_PWA){
   // La viewport CSS può essere più corta della finestra anche con innerHeight pieno.
   await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
@@ -320,6 +378,8 @@ try{
   await act('close')
   delete state.responses.game.x0
   await page.reload()
+  await page.locator('.hero .actions [data-act=yes]').waitFor()
+  assert.deepEqual(await page.locator('.hero .actions button').evaluateAll(bs=>bs.map(b=>b.dataset.act)),['yes','no','share'])
   await act('yes')
   await page.locator('.my-answer.yes').waitFor()
   await page.reload()
@@ -502,6 +562,47 @@ try{
   assert.equal(await page.locator('.master-self').count(),0)
   assert.equal(writes.length,2)
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
+ }else if(process.env.SOLO_ARBITRO){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
+  await page.setViewportSize({width:375,height:812})
+  await page.goto(path)
+  const openRef=async k=>{await act('account');await act('referee');await act(k)}
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  await openRef('ref-local')
+  assert.equal(await page.evaluate(()=>typeof window.command),'undefined')
+  await hit('mute')
+  for(const key of ['start','player0','mark','player1','pass','player5','mark'])await hit(key)
+  await page.waitForFunction(()=>document.querySelector('[data-s=time]').textContent!=='00:00')
+  await page.reload()
+  await openRef('ref-local')
+  assert.equal(await page.locator('[data-s=events] li').count(),3)
+  assert.ok(await page.locator('[data-s=pause]').isVisible())
+  assert.notEqual(await page.locator('[data-s=time]').innerText(),'00:00')
+  for(const key of ['undo','remove','end','stop'])await hit(key)
+  await act('detailed')
+  assert.equal(await page.locator('[name=x0-0]').inputValue(),'1')
+  assert.equal(await page.locator('[name=x1-1]').inputValue(),'1')
+  assert.equal(await page.locator('[name=x5-0]').inputValue(),'0')
+  game.date='2031-02-01'
+  await page.reload()
+  await openRef('ref-link')
+  await page.getByText(/solo il giorno della gara/).waitFor()
+  game.date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
+  await page.reload()
+  await openRef('ref-link')
+  await page.getByText('Copia link arbitro privato').waitFor()
+  await page.evaluate(tag=>{
+   const at=Date.now()
+   window.command({at,seq:1,action:'goal',index:0,log:{tag,rev:at,events:[0],times:[15]}})
+  },teamCode('game',game))
+  assert.equal(await page.locator('[data-s=white]').innerText(),'1')
+  await hit('end');await hit('stop')
+  await page.evaluate(()=>window.command({at:Date.now(),seq:2,action:'start'}))
+  assert.match(await page.locator('.stadium').innerText(),/Sessione terminata/)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK arbitro locale, recupero, referto, limite di giornata e chiusura')
  }else if(process.env.SOLO_SYNC){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
@@ -533,7 +634,7 @@ try{
   await page.locator('[data-s=stop]').click()
   await act('detailed')
   const check=async()=>{
-   await page.getByText('Registro Watch · 2 azioni').click()
+   await page.getByText('Registro segnapunti · 2 azioni').click()
    assert.match(await page.locator('dialog ol').first().innerText(),/2′ · Assist · Ala 1/)
    assert.equal(await page.locator('[name=x0-0]').inputValue(),'1')
    assert.equal(await page.locator('[name=x1-1]').inputValue(),'1')
@@ -551,6 +652,42 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK registro privato, annullamento, pacchetto vecchio, altra gara, ricarica e volumi')
+ }else if(process.env.SOLO_VOCE){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{
+   window.calls=0
+   window.spoken=[]
+   window.mockVoice=async()=>{calls++;return {error:{context:{status:502}}}}
+   window.available=false
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+   Object.defineProperty(window,'speechSynthesis',{value:{
+    getVoices:()=>[{lang:'it-IT',localService:false},{lang:'it-IT',localService:available}],
+    speak(msg){spoken.push([msg.text,msg.voice.localService]);setTimeout(()=>msg.onend?.(),20)},
+    cancel(){}
+   }})
+  })
+  await page.setViewportSize({width:375,height:812})
+  await page.goto(path)
+  await act('account');await act('referee');await act('ref-demo')
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  await page.getByText(/0.28.*502/).waitFor()
+  await hit('device')
+  await page.getByText(/locale non disponibile/).waitFor()
+  await page.evaluate(()=>window.available=true)
+  await hit('device')
+  for(const key of ['start','player0','mark','player1','pass','player5','mark'])await hit(key)
+  await page.waitForFunction(()=>spoken.length===4)
+  assert.deepEqual(await page.evaluate(()=>spoken),[['Prova telecronaca. Si parte!',true],['Gol! Che spettacolo!',true],['Che assist!',true],['Gol! Pareggio!',true]])
+  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+360000})
+  await page.waitForFunction(()=>spoken.some(([line])=>line==='Cambio portieri!'))
+  await hit('mute');await hit('player0');await hit('mark')
+  assert.equal(await page.locator('[data-s=white]').innerText(),'2')
+  assert.equal(await page.evaluate(()=>spoken.length),5)
+  assert.equal(await page.evaluate(()=>calls),1)
+  await hit('end');await hit('stop')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK servizio 502, voce locale facoltativa, gol, assist, pareggio, cambio e silenzioso')
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -605,7 +742,8 @@ try{
   assert.match(await page.locator('[data-s=line]').innerText(),/Pareggio/)
   await hit('goal')
   assert.match(await page.locator('[data-s=line]').innerText(),/Gol di/)
-  await page.evaluate(()=>window.started=[])
+  // Azzera il contatore nello stesso gesto che interrompe l'esultanza.
+  await page.locator('[data-s=change]').evaluate(b=>b.addEventListener('click',()=>window.started=[],{once:true}))
   await hit('change')
   await page.waitForFunction(()=>window.started.length===2)
   await hit('start')
@@ -619,11 +757,34 @@ try{
   await hit('end')
   await hit('stop')
   await page.getByText('Sessione terminata.',{exact:false}).waitFor()
+  await act('close')
+  await act('account')
+  await act('stadio-demo')
+  await page.getByText('Prova · Nessun salvataggio').waitFor()
+  assert.match(await page.locator('.stadium').innerText(),/Nomi di esempio/)
+  await act('close')
+  await act('account')
+  await act('referee')
+  await act('ref-demo')
+  assert.equal(await page.locator('[data-s=copy]').count(),0)
+  await hit('start')
+  for(const key of ['player0','mark','player1','pass','player5','mark','player6','mark','undo','remove'])await hit(key)
+  assert.equal(await page.locator('[data-s=white]').innerText(),'1')
+  assert.equal(await page.locator('[data-s=black]').innerText(),'1')
+  assert.equal(await page.locator('[data-s=events] li').count(),3)
+  assert.match(await page.locator('[data-s=events]').textContent(),/Eli.*Assist · Max.*Leo/)
+  await hit('pause')
+  await hit('resume')
+  await hit('end')
+  await hit('stop')
+  assert.match(await page.locator('.stadium').innerText(),/Bianchi 1 – 1 Neri/)
+  assert.equal(await page.locator('.stadium [data-act=detailed]').count(),0)
+  await act('close')
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.2.1',reloads=0,checks=0
+  let remote='37.3.5',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -639,7 +800,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.2.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.5']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -1248,7 +1409,14 @@ try{
    await capture(admin?'master':'giocatore',width)
    assert.equal(await page.locator('.player[data-act="profile x9"] text').textContent(),'–')
    const sizes=await page.locator('.actions button').evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]))
-   assert.equal(sizes.length,admin?2:3)
+   const actions=page.locator('.hero .actions button')
+   const keys=await actions.evaluateAll(bs=>bs.map(b=>b.dataset.act))
+   if(admin)assert.deepEqual(keys,['result','share'])
+   else{
+    assert.deepEqual(keys,['change-answer','share'])
+    assert.ok(await page.locator('.hero .actions .my-answer.yes').isVisible())
+   }
+   assert.equal(sizes.length,2)
    assert.ok(sizes.every(a=>a.every((n,i)=>Math.abs(n-sizes[0][i])<=1)),JSON.stringify(sizes))
    if(admin){
     await act('modify')
@@ -1288,6 +1456,9 @@ try{
    })
    const after=await portrait.screenshot()
    assert.ok(after.equals(before),'Avatar cambiato durante lo scorrimento')
+   await act('close')
+   await act('album carte')
+   await act('profile x0')
    await page.locator('.slides button:last-child').click()
    await page.locator('.slides .prev').click()
    await act('personal x0')

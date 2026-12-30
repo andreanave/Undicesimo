@@ -95,7 +95,7 @@ export async function connect(render,fail){
   if(/^#(attiva|invito|recupero)\//.test(location.hash))return location.replace('gruppo.html'+location.search+location.hash)
   return render()
  }
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4')
+ const {createClient}=await import('./vendor/supabase-2.49.4/client.mjs')
  db=createClient(supabaseConfig.url,supabaseConfig.key,{auth:{detectSessionInUrl:false}})
  const {data,error}=await db.auth.getSession()
  if(error)throw error
@@ -439,9 +439,14 @@ export function listenStadium(topic,receive,status){
 export async function stadiumClip(event,pair,variant=0){
  if(!state.admin||state.gate||!state.club||!db)throw Error('Accedi come master.')
  const {data,error}=await db.functions.invoke('voci-stadio',{body:{gid:state.club,event,pair,variant}})
- const messages={403:'Funzione riservata al master del gruppo abilitato.',409:'Controlla nomi e ordine dei portieri e riapri Stadio.',
+ const messages={401:'Accesso scaduto. Accedi di nuovo dopo la partita.',502:'Il servizio vocale non ha restituito audio (502).',
+  504:'Tempo scaduto per la voce (504).',403:'Funzione riservata al master del gruppo abilitato.',409:'Controlla nomi e ordine dei portieri e riapri Stadio.',
   503:'Fish Audio non configurato. Manca la chiave privata sul server.',
   429:'Limite Fish Audio raggiunto. Riprova più tardi.',402:'Modalità gratuita non disponibile. Nessun passaggio al piano a pagamento.'}
- if(error||!(data instanceof Blob)||!data.size)throw Error(messages[error?.context?.status]||'Voce non disponibile. Puoi usare gli effetti o caricare un file.')
+ if(error){
+  const status=error.context?.status
+  throw Error(messages[status]||(Number.isInteger(status)?'Servizio vocale non disponibile ('+status+').':'Collegamento al servizio vocale non riuscito.'))
+ }
+ if(!(data instanceof Blob)||!data.size)throw Error('File vocale mancante o non leggibile.')
  return new Blob([data],{type:'audio/mpeg'})
 }

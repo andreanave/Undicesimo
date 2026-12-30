@@ -28,6 +28,7 @@ const initial=JSON.stringify(sql).replaceAll('<','\\u003c')
 const code=rd('access.mjs').replaceAll('export ','')
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const players=Object.entries(data.players).map(([id,p])=>'<option value="'+id+'">'+escape(p.name)+' · '+id+'</option>').join('')
+const ingresso=process.argv.includes('--navelab')?'https://undicesimo.navelab.it/gruppo':'https://andreanave.github.io/Undicesimo/gruppo.html'
 const html=`<!doctype html><html lang="it"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';form-action 'none';base-uri 'none'"><title>Undicesimo · Inviti privati</title>
 <style>*{box-sizing:border-box}body{max-width:620px;margin:20px auto;background:#edf5ee;color:#123629;padding:14px;font:16px/1.5 system-ui}h1,h2,p{margin:0 0 12px}section{border-radius:18px;padding:20px;margin:14px 0;background:white;box-shadow:0 4px 10px #07352508}b{color:#086348}label{display:block;font-weight:650}input,select,textarea,button{padding:10px;border:1px solid #c0d5c6;border-radius:10px;width:100%;margin:5px 0 12px;background:white;font:inherit;color:inherit}textarea{font:14px/1.4 monospace;resize:vertical}button{background:#08764a;color:white;font-weight:700;cursor:pointer}summary{cursor:pointer;font-weight:700}small{display:block}#msg{color:#943300}strong{color:#09503b}</style>
 <h1>Undicesimo · Inviti</h1>
@@ -57,7 +58,7 @@ ${playersOnly?`<section><h2>Gruppo già attivo</h2>
 <p>Non inviare la password tecnica. Usala solo nella dashboard. Prima di procedere controlla la scheda selezionata.</p>
 <label>3. Esegui nel SQL Editor<textarea id="query" readonly rows="3"></textarea></label></section>
 <section><h2>4. Consegna al destinatario</h2><p>Consegna solo dopo il completamento del collegamento in SQL Editor. Condividi in privato e usa canali separati per link e password. Se sei già entrato, esci o usa un altro browser.</p>
-<label>Link di attivazione<textarea id="link" readonly rows="4"></textarea></label><label>Nome utente<input id="name" readonly></label><label>Password del primo accesso<input id="temp" readonly></label><p>Imposta subito una password personale di almeno 6 caratteri con un numero e un carattere speciale (es. ! ? #). Dopo il cambio accedi da https://andreanave.github.io/Undicesimo/gruppo.html senza il frammento di attivazione. Il link iniziale non funzionerà più.</p></section>
+<label>Link di attivazione<textarea id="link" readonly rows="4"></textarea></label><label>Nome utente<input id="name" readonly></label><label>Password del primo accesso<input id="temp" readonly></label><p>Imposta subito una password personale di almeno 6 caratteri con un numero e un carattere speciale (es. ! ? #). Dopo il cambio accedi da ${ingresso} senza il frammento di attivazione. Il link iniziale non funzionerà più.</p></section>
 </div>
 <script>
 ${code}
@@ -79,7 +80,7 @@ el('go').onclick=async()=>{
   if(user!==el('user').value.trim()||pid!==el('who').value)return
   el('email').value=email;el('key').value=password
   el('query').value="select spogliatoio.enroll('"+email.split('@')[0]+"', "+(pid?"'"+pid+"'":"null")+");"
-  el('link').value='https://andreanave.github.io/Undicesimo/gruppo.html#attiva/'+token;el('name').value=user;el('temp').value=temp
+  el('link').value='${ingresso}#attiva/'+token;el('name').value=user;el('temp').value=temp
   el('out').hidden=false
  }catch(e){el('msg').textContent=e.message}
 }

@@ -21,7 +21,7 @@ try{
  page.on('pageerror',err=>errors.push(err.message))
  await page.route('**/*',async route=>{
   const url=route.request().url()
-  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+  if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    contentType:'text/javascript',body:`export const createClient=()=>({
     auth:{getSession:async()=>({data:{session:${logged?'{}':'null'}}}),onAuthStateChange:()=>{}},
     rpc:async()=>({data:${JSON.stringify(group)}})})`

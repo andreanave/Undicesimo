@@ -1,6 +1,32 @@
 # Registro del progetto
 
-## 37.2.1 in preparazione · trasferimento telecronaca
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Il master può importare le sole frasi mancanti dopo la verifica di tutte le tracce. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.
+
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Il recupero delle voci può fermarsi alla prima risposta 502. La schermata mostra il tipo di errore ed elimina il riferimento a un caricamento di file assente. Una prova esplicita seleziona per la sessione una voce italiana locale. Per evitare cambi di timbro, la voce scelta copre tutti gli annunci. La funzione voci-stadio in questo ramo attende fino a 90 secondi per la sintesi gratuita e distingue il timeout. Nessuna modifica ai piani. Verificati 121 test Node, build e simulazioni vocali Chromium e WebKit. Restano da verificare il servizio reale e la riproduzione su iPhone con cassa.
+
+## 37.3.3 in preparazione · arbitro di giornata
+
+Per segnare da bordo campo basta il telefono del master. Aggiunti prova isolata, gol, assist, annullamento, timer recuperabile nella scheda e modalità silenziosa. La delega usa un link temporaneo per la gara attiva con controllo della data italiana. Nessun nuovo ruolo nel database. Il telefono ripete il tempo finale per due minuti per il polso che si risveglia. Il segnapunti ritenta la sincronizzazione e blocca nuove azioni dopo la fine ricevuta.
+
+Verificati 120 test Node, build statica e simulazioni Chromium e WebKit con dati inventati. Restano da collaudare iPhone, Watch, lettura fisica del QR e audio Bluetooth. Nessuna attivazione del passaggio.
+
+## 37.3 in preparazione · sito statico
+
+Prova Watch separata con nomi fittizi anche a squadre confermate. Una cronaca già verificata sul telefono non blocca il passaggio se corrisponde al referto chiuso. Per le azioni storiche non verificabili, apertura manuale in altra scheda dopo conferma. Nessun dato eliminato. Avviso spento. Aggiornati i test delle presenze e della navigazione tra figurine. Verificati 120 test Node, build, database temporaneo e simulazioni Watch e passaggio in Chromium e WebKit. Restano le prove su iPhone, Watch e cassa. Nessuna modifica a schema o permessi.
+
+Timer Stadio sul polso. Riquadro fisso nelle viste di gioco, riconnessione su richiesta e stima esplicita se manca il ritorno. Simulati interruzione, ripresa, cambio singolo e fine con Chromium e WebKit. Da provare su Watch fisico. Nessuna modifica ad audio o database.
+
+PR 49 in bozza. Collegamento Maps dal luogo in partita e nella condivisione. Avviso spento, con protezione di Home, bozze e azioni del segnapunti. Verificati 119 test Node e simulazioni Chromium e WebKit. Nessun cambio ai dati. Restano anteprima protetta e prove su dispositivi fisici.
+
+Separata la prova R2 nella PR 50. Predisposti transizione spenta, collegamenti di invito facoltativi e metadati per il nuovo dominio. Provati archivio e conteggi sintetici, rilettura simulata, controlli Node e interfaccia. Prova manuale R2 con recupero isolato riuscita. Dopo l’allineamento a main verificati 114 test e 57 risorse in dist.
+
+Prima bozza per il nuovo dominio. Distribuzione separata, client Supabase locale, guida Watch integrata e rosa demo fittizia. Test Node e primo accesso simulato. Da verificare su Pages e dispositivi reali. Nessun cambio al database.
+
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
 
 L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.
 
@@ -387,8 +413,3 @@ Preparazione condivisa del client 17 con PGDG, diagnostica visibile prima dei da
 ## PR #50 · notifiche native GitHub Actions
 
 Per scelta del titolare, eliminati i passaggi di notifica esterna e il relativo segreto. Restano cinque segreti di repository. La simulazione R2 verifica anche gli errori di rilettura. Abilitare le email GitHub per i fallimenti. Un avvio mancato non genera una notifica di errore.
-
-## feat/copie-giornaliere · calendario condizionato e limiti di spazio
-
-Dopo la prova reale riuscita, predisposto avvio giornaliero solo con COPIE_R2 impostata a giornaliere. Limite di 25 MB per file e 1 GB per bucket. Provati inventario incompleto e spazio insufficiente con dati fittizi. Il limite locale non garantisce il costo complessivo. Verificare le quote condivise prima di attivare.
-Variabile assente o non valida e calendario senza autorizzazione producono un errore esplicito prima dei segreti. Le esecuzioni manuali mantengono sempre il ripristino.

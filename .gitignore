@@ -6,3 +6,5 @@ node_modules/
 *Inviti-giocatori*.html
 
 supabase/.temp/
+
+/dist/

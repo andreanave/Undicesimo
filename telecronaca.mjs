@@ -94,3 +94,41 @@ export function transfer(root,club,valid,importVoices){
   finally{input.value='';input.disabled=button.disabled=false}
  }
 }
+
+// Verifica l'intero pacchetto prima di aggiungere in un'unica transazione
+// le sole frasi mancanti. Una copia locale diversa ha sempre precedenza.
+export async function importVoices(file,club,active){
+ const invalid=Error('Archivio non valido o audio illeggibile. Nessuna voce importata.')
+ if(!file.size||file.size>maxSize)throw invalid
+ const files=[]
+ try{
+  const data=JSON.parse(await file.text())
+  if(data?.format!==format||!Array.isArray(data.clips)||data.clips.length!==ids.length)throw invalid
+  const decoder=new OfflineAudioContext(1,1,44100)
+  for(const [i,clip] of data.clips.entries()){
+   if(!active()||clip.id!==ids[i]||typeof clip.audio!=='string')throw invalid
+   const bytes=Uint8Array.from(atob(clip.audio),c=>c.charCodeAt(0)).buffer
+   if(!bytes.byteLength||bytes.byteLength>5000000||await checksum(bytes)!==clip.hash)throw invalid
+   const sound=await decoder.decodeAudioData(bytes.slice(0))
+   if(!(sound.duration>0&&sound.duration<=60))throw invalid
+   files.push(bytes)
+  }
+ }catch{throw invalid}
+ const db=await archive()
+ try{
+  if(!active())throw invalid
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('mp3','readwrite'),store=tx.objectStore('mp3')
+   let count=0
+   tx.onabort=()=>reject(Error('Importazione annullata. Controlla lo spazio disponibile.'))
+   tx.oncomplete=()=>resolve(count)
+   ids.forEach((id,i)=>{
+    const k=key(club,id),req=store.get(k)
+    req.onsuccess=()=>{
+     if(!active()){tx.abort();return}
+     if(!req.result?.byteLength){store.put(files[i],k);count++}
+    }
+   })
+  })
+ }finally{db.close()}
+}

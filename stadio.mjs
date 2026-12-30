@@ -1,7 +1,7 @@
 import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.7'
 export {turn,duration}
-export function clock(){
- let start=null,played=0,ended=false
+export function clock(initial=0){
+ let start=null,played=initial,ended=false
  const elapsed=now=>Math.min(duration,played+(start===null?0:Math.max(0,now-start)))
  return (action,now=Date.now())=>{
   if(!ended){
@@ -52,7 +52,9 @@ function voiceFile(db,key,bytes){
   tx.onabort=()=>reject(tx.error)
  })
 }
-export function stadium(dialog,roster,club,listen,valid,generate,book){
+export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watch'){
+ const local=mode==='local',guest=mode==='guest'
+ const source=local?'Telefono':guest?'Arbitro':'Watch'
  const root=dialog.querySelector('.stadium'),get=k=>root.querySelector('[data-s="'+k+'"]')
  const names=roster?readRoster(roster).names:['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Tom']
  const tag=roster?readRoster(roster).tag:'prova'
@@ -62,7 +64,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  try{settings=JSON.parse(localStorage.getItem(prefs))||{}}catch{}
  const levels={whistle:'Fischi',crowd:'Esultanza',voice:'Voci'}
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=36.7',location.href)
+ const url=new URL('polso.html?v=37.3.3',location.href)
+ if(guest)url.searchParams.set('arbitro','1')
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
  const actions=(pairs)=>pairs.map(([key,label])=>`<button type="button" data-s="${key}">${label}</button>`).join('')
@@ -72,12 +75,19 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  <b data-s="shift"></b><div class="next-keepers" data-s="next"><b data-s="nextNames"></b><strong data-s="countdown"></strong></div>
  <span data-s="line" role="status"></span></div>
  <div class="stadium-controls">${actions([['start','Inizia'],['pause','Pausa'],['resume','Riprendi'],['end','Termina…'],['stop','Conferma fine'],['cancel','Indietro']])}</div>
+ ${local?`<section data-s="field" hidden>
+ <div data-s="players" class="stadium-controls"><strong>Bianchi</strong><strong>Neri</strong></div>
+ <div data-s="choice" hidden><h3 data-s="who"></h3><div class="stadium-controls">${actions([['mark','Gol'],['pass','Assist'],['remove','Conferma annullamento'],['back','Indietro']])}</div></div>
+ <button type="button" data-s="undo" class="wide" hidden></button></section>`:''}
+ ${local?'<label><input type="checkbox" data-s="mute"> Solo segnapunti, senza audio</label>':''}
  <button type="button" class="primary wide" data-s="unlock">Attiva audio e prova il fischio</button>
- <p data-s="audio" role="status">Per partire dal Watch attiva prima l’audio sull’iPhone.</p>
+ <p data-s="audio" role="status">${local?'Premi Inizia per aprire il segnapunti. Puoi usare il telefono anche senza cassa.':'Attiva l’audio sull’iPhone prima di partire a distanza.'}</p>
  <p data-s="progress" role="status">Recupero telecronaca…</p>
  <button type="button" data-s="retry" hidden>Riprova voci mancanti</button>
- <p data-s="log" role="status">${book?'In attesa delle azioni dal Watch.':'Prova · Nessun salvataggio'}</p>
- <details class="quick" data-s="history" hidden><summary>Cronaca dal Watch</summary><ol data-s="events"></ol></details>
+ <button type="button" class="wide" data-s="device">Prova e usa la voce del dispositivo</button>
+ <p class="hint" data-s="deviceInfo" role="status">Alternativa alle voci Fish Audio per questa sessione. Usa una voce italiana locale, senza nomi.</p>
+ <p data-s="log" role="status">${book?'Cronaca · '+source:'Prova · Nessun salvataggio'}</p>
+ <details class="quick" data-s="history" hidden><summary>Cronaca · ${source}</summary><ol data-s="events"></ol></details>
  <div class="stadium-controls" data-s="tests">${actions([['goal','Prova gol'],['assist','Prova assist'],['change','Prova cambio'],['equalizer','Prova pareggio']])}</div>
  <details class="quick mixer"><summary>Fischietto e volumi</summary>
  <label>Fischietto<select data-s="style"><option value="calcio">Metallico · Campo</option><option value="palestra">Arbitro · Palestra</option></select></label>
@@ -85,11 +95,28 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  <p class="hint">Voci sintetiche Fish Audio. Le frasi senza nomi rimangono su questo dispositivo finché conservi i dati del sito. Al cambio sentirai un fischio e “Cambio portieri”.</p>
  </details>
  <p data-s="screen"></p><p class="hint">Collega la cassa Bluetooth e tieni questa finestra in primo piano. Chiudendo fermi la sessione.</p>
- <p data-s="network">Collegamento…</p>
- <button type="button" data-s="copy" disabled class="wide">Copia link Watch privato</button>
- <p class="hint">Invialo solo a te in Messaggi. Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal Watch prova Stadio → Prova audio prima di iniziare. Con il link di questa sessione il Watch invia la bozza. Conserva il QR di riserva.</p>`
- const tick=clock(),deadline=Date.now()+5400000
+ ${local?'':`<p data-s="network">Collegamento…</p>
+ <button type="button" data-s="copy" disabled class="wide">Copia link ${guest?'arbitro':'Watch'} privato</button>
+ <p class="hint">${guest?'Invialo solo alla persona scelta. Chiudi la sessione per revocare i comandi. I nomi restano nel link.':'Invialo solo a te in Messaggi.'} Chi lo riceve può leggere i nomi e comandare l’audio durante la sessione. Dal segnapunti prova Stadio → Prova audio prima di iniziare. ${roster?'Con il link di questa sessione il segnapunti invia la bozza. Conserva il QR di riserva.':'Prova con nomi fittizi. Nessun referto o QR.'}</p>`}`
+ // Il tempo locale è legato alla scheda e alla stessa formazione.
+ const timerKey=local&&book?.key?'tempo:'+book.key:null
+ const deadline=Date.now()+5400000
+ let initial=0,wasRunning=false
+ if(timerKey)try{
+  const state=JSON.parse(sessionStorage.getItem(timerKey))
+  const age=Date.now()-state.at
+  if(age>=0&&age<5400000&&Number.isInteger(state.ms)&&state.ms>=0&&state.ms<duration){
+   wasRunning=state.running===true
+   initial=Math.min(duration,state.ms+(wasRunning?age:0))
+  }
+ }catch{}
+ const tick=clock(initial)
+ if(wasRunning&&initial<duration)tick(initial?'resume':'start')
  let lock,requesting=false,disposed=false,round=-1,warning=-1,confirm=false,ready=false,disconnect
+ if(initial){
+  round=matchTime(initial).round
+  get('audio').textContent='Tempo recuperato. Riattiva l’audio se vuoi sentire i fischi.'
+ }
  const sounds={goal:audioClip('gol.mp3','crowd')}
  let mixer
  const gains={}
@@ -173,6 +200,54 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   }
   return clip
  }
+ // Una voce locale opzionale per tutta la sessione. Mai leggere i nomi o il testo del tabellone.
+ const lines={sample:'Prova telecronaca. Si parte!',goal:'Gol! Che spettacolo!',assist:'Che assist!',
+  equalizer:'Gol! Pareggio!',lead:'Gol! Di nuovo in vantaggio!',comeback:'Gol! Rimonta completata!',
+  brace:'Doppietta!',hat:'Tripletta!',keepers:'Cambio portieri!',last:'Ultimi cinque minuti!',end:'Partita terminata!'}
+ let deviceVoice=null
+ function italian(){
+  try{return window.speechSynthesis?.getVoices().find(v=>v.localService===true&&/^it([-_]|$)/i.test(v.lang))}catch{return null}
+ }
+ italian() // Alcuni browser popolano la lista solo dopo la prima lettura.
+ function spoken(kind){
+  let current
+  return {
+   async play(){
+    const msg=current=new SpeechSynthesisUtterance(lines[kind])
+    msg.lang=deviceVoice.lang
+    msg.voice=deviceVoice
+    msg.volume=settings.voice/100
+    msg.onend=()=>{if(current===msg){current=null;this.onended?.()}}
+    msg.onerror=()=>{if(current===msg){current=null;this.onerror?.()}}
+    window.speechSynthesis.speak(msg)
+   },
+   pause(){
+    if(current){current=null;window.speechSynthesis.cancel()}
+   },
+   release(){this.pause()}
+  }
+ }
+ function toggleVoice(){
+  silence()
+  if(deviceVoice){
+   deviceVoice=null
+   get('device').textContent='Prova e usa la voce del dispositivo'
+   get('deviceInfo').textContent='Voce locale spenta. Restano le frasi già pronte e gli effetti.'
+   return
+  }
+  deviceVoice=italian()
+  if(!deviceVoice||!window.SpeechSynthesisUtterance){
+   deviceVoice=null
+   get('deviceInfo').textContent='Voce italiana locale non disponibile. Puoi usare fischi ed esultanze.'
+   return
+  }
+  activateMixer()
+  ready=true
+  get('device').textContent='Disattiva voce del dispositivo'
+  get('deviceInfo').textContent='Voce del dispositivo selezionata. Verifica di sentire «Prova telecronaca».'
+  get('audio').textContent='Audio attivo · Verifica il volume.'
+  play('sample')
+ }
  const generated=new Map()
  let preparing=false,score='',lastAt=0,finalMinutes=false
  const picks={goal:rotation(),assist:rotation()}
@@ -189,7 +264,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    const missing=[]
    // Leggi prima tutti i file salvati, anche se la generazione è offline.
    for(const [event,n=0] of pack){
-    if(disposed||!valid())return
+    if(disposed||Date.now()>=deadline||!valid())return
     const id=event+(n||'')
     if(generated.has(id))continue
     const key='v1/'+club+'/'+id+'.mp3'
@@ -202,12 +277,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
     else missing.push({id,key,event,n})
    }
    for(const {id,key,event,n} of missing){
-    if(disposed||!valid())return
+    if(deviceVoice){problem='Preparazione sospesa durante la voce locale.';break}
+    if(disposed||Date.now()>=deadline||!valid())return
     progress.textContent='Telecronaca · '+generated.size+'/'+pack.length+' pronte. Puoi già iniziare.'
     const blob=await generate(event,null,n)
     if(!blob?.size)throw Error('File vuoto.')
     try{if(cache)await voiceFile(cache,key,await blob.arrayBuffer())}catch{cache?.close();cache=null}
-    if(disposed||!valid())return
+    if(disposed||Date.now()>=deadline||!valid())return
     generated.set(id,audioClip(blob,'voice'))
    }
   }catch(e){problem=e.message||'Servizio non disponibile.'}
@@ -242,8 +318,12 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    active=null
    nextTimer=setTimeout(pump,180)
   }
-  clip.onended=clip.onerror=done
-  watchdog=setTimeout(done,15000)
+  clip.onended=done
+  clip.onerror=()=>{
+   if(deviceVoice&&!disposed)get('deviceInfo').textContent='Annuncio non riprodotto. Verifica audio e voce del dispositivo.'
+   done()
+  }
+  watchdog=setTimeout(()=>clip.onerror?.(),15000)
   if(kind==='goal'&&clip!==sounds.goal)cheer()
   clip.play().catch(e=>{
    if(disposed||active!==clip)return
@@ -252,10 +332,12 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   })
  }
  function play(kind){
+  if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const special=kind==='goal'&&context?.key&&generated.get(context.key)
   const choice=!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
-  const clip=special||generated.get(choice||kind)||sounds[kind]
+  const phrase=kind==='goal'&&context?.key||kind
+  const clip=deviceVoice&&lines[phrase]?spoken(phrase):special||generated.get(choice||kind)||sounds[kind]
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()
@@ -266,14 +348,14 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   get('line').textContent=(start?'Si parte! ':'Cambio portieri! ')+keepers(names,index)
   silence()
   play(start?'test':'change')
-  if(!start&&generated.has('keepers'))play('keepers')
+  if(!start&&(deviceVoice||generated.has('keepers')))play('keepers')
  }
  function announce(line,kind){
   get('line').textContent=line
   if(kind)play(kind)
  }
  async function screen(){
-  if(disposed||document.hidden||requesting||lock||!ready)return
+  if(disposed||document.hidden||requesting||lock||(!ready&&!local))return
   requesting=true
   try{
    const handle=await navigator.wakeLock.request('screen')
@@ -298,18 +380,23 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   window.removeEventListener('pagehide',finish)
   dialog.removeEventListener('close',finish)
   lock?.release()
-  disconnect?.()
+  // Per due minuti rispondi solo con il tempo finale, anche dopo un risveglio.
+  if(disconnect&&finalTime){
+   const closed=disconnect
+   const pulse=setInterval(()=>publish(finalTime),8000)
+   setTimeout(()=>{clearInterval(pulse);disconnect=null;closed()},120000)
+  }else disconnect?.()
   if(keepMixer!==true)mixer?.close().catch(()=>{})
   for(const clip of Object.values(sounds))clip.pause()
   silence()
   for(const clip of generated.values())clip.release()
   generated.clear()
-  const report=book&&saved&&saved===latest&&valid()
-  root.textContent='Sessione terminata. '+(score?'Ultimo punteggio dal Watch · '+score+'. ':'')+'Per ripartire riapri Modalità Stadio.'
-  if(book&&!report)root.textContent+=' Verifica il QR sul Watch prima di chiudere il referto.'
-  if(report)root.insertAdjacentHTML('beforeend','<button type="button" class="primary wide" data-act="detailed">Controlla referto Watch</button>')
+  const report=book&&(saved||local&&finalTime)&&saved===latest&&valid()
+  root.textContent='Sessione terminata.'+(score?' Punteggio · '+score+'.':'')
+  if(!local&&book&&!report)root.textContent+=' Verifica il QR del segnapunti prima di chiudere il referto.'
+  if(report)root.insertAdjacentHTML('beforeend','<button type="button" class="primary wide" data-act="detailed">Controlla referto</button>')
  }
- let lastUpdate=0
+ let interval,finalTime,lastUpdate=0
  function publish(t,ack){
   lastUpdate=Date.now()
   disconnect?.publish?.({at:lastUpdate,ms:t.ms,running:t.running,ended:t.ended,ack,saved})
@@ -318,10 +405,15 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   if(disposed)return
   if(!root.isConnected||!dialog.open||!valid()||Date.now()>=deadline)return finish()
   const t=tick(action)
+  if(timerKey&&(t.ended||['start','pause','resume'].includes(action)))try{
+   if(t.ended)sessionStorage.removeItem(timerKey)
+   else sessionStorage.setItem(timerKey,JSON.stringify({ms:t.ms,running:t.running,at:Date.now()}))
+  }catch{get('screen').textContent='Tempo non recuperabile alla ricarica. Mantieni aperta la schermata.'}
+  if(t.ended)finalTime=t
   if(action||t.ended||Date.now()-lastUpdate>=8000)publish(t,ack)
   if(t.ended){
-   const outro=ready&&generated.get('end')
-   if(outro)generated.delete('end')
+   const outro=ready&&(deviceVoice?spoken('end'):generated.get('end'))
+   if(outro&&!deviceVoice)generated.delete('end')
    finish(!!outro)
    if(outro){
     const release=()=>{
@@ -347,7 +439,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
    get(k).hidden=confirm||!visible
   }
-  get('tests').hidden=t.running
+  get('tests').hidden=t.running||local
+  if(local)get('field').hidden=confirm||(!t.running&&!t.ms)
   get('unlock').textContent=ready?'Riprova il fischio':'Attiva audio e prova il fischio'
   get('stop').hidden=get('cancel').hidden=!confirm
   if(t.running&&round<t.round){
@@ -369,9 +462,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
  }
  root.onclick=async e=>{
   const k=e.target.closest('button')?.dataset.s
-  if(!k)return
+  if(!k||disposed)return
+  if(local&&handleField(k))return
+  if(k==='device')return toggleVoice()
   if(k==='equalizer'){
-   if(!generated.has('equalizer')){
+   if(!deviceVoice&&!generated.has('equalizer')){
     get('audio').textContent='Pareggio in preparazione. Puoi provare il fischio.'
     return
    }
@@ -380,11 +475,18 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    context=null
    return
   }
-  if(k==='retry')return prepare()
+  if(k==='retry'){
+   if(deviceVoice)toggleVoice()
+   return prepare()
+  }
   if(k==='copy'){
    try{await navigator.clipboard.writeText(url.href);if(!disposed)get(k).textContent='Link copiato'}
    catch{if(disposed)return;get('network').textContent='Copia manualmente il link privato';const field=document.createElement('textarea');field.readOnly=true;field.value=url.href;root.append(field);field.select()}
    return
+  }
+  if(local&&get('mute').checked&&(k==='start'||k==='resume')){
+   screen()
+   return update(k)
   }
   if(k==='unlock'||k==='start'||k==='resume'){
    activateMixer()
@@ -406,8 +508,9 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
   score='Bianchi '+totals.join(' – ')+' Neri'
  }
  let lastControl=0
- disconnect=listen('stadio-'+key,p=>{
-  if(disposed||!valid()||!root.isConnected||!dialog.open||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
+ function receive(p){
+  if(disposed&&finalTime&&disconnect&&p?.action==='sync'&&Date.now()-lastUpdate>=500)return publish(finalTime)
+  if(disposed||Date.now()>=deadline||!valid()||!root.isConnected||!dialog.open||!p||!Number.isSafeInteger(p.at)||Math.abs(Date.now()-p.at)>15000||!Number.isSafeInteger(p.seq))return
   const id=p.at+'-'+p.seq
   if(seen.has(id)){publish(tick(''),id);return}
   if(!['test','pause','resume','start','stop','goal','assist','sync'].includes(p.action))return
@@ -424,11 +527,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
     if(log.rev>p.at+15000)return
     if(log.rev<latest&&['goal','assist','sync'].includes(p.action)){publish(tick(''),id);return}
     const fresh=log.rev>latest
-    latest=Math.max(latest,log.rev)
+    if(guest&&(book.read()?.rev||0)!==saved)throw Error('Cronaca cambiata')
     if(book&&log.rev!==saved){
      book.save(log)
      saved=log.rev
     }else if(!book)saved=log.rev
+    latest=Math.max(latest,log.rev)
+    if(local)record=log
     const last=log.events.at(-1)
     const totals=[0,0]
     rows.forEach(([g],i)=>totals[Number(i>=names.length/2)]+=g)
@@ -448,7 +553,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
      if(p.action==='goal')context=goalCue(log.events,names)
     }
    }catch{
-    get('log').textContent='Bozza non aggiornata. Conserva il QR del Watch.'
+    get('log').textContent=local?'Azione non registrata. Controlla la cronaca e lo spazio sul telefono.':'Bozza non aggiornata. Conserva il QR del segnapunti.'
+    return
    }
   }
   if(!p.log&&!latest&&p.at>=lastAt&&Array.isArray(p.score)&&p.score.length===2&&p.score.every(n=>Number.isInteger(n)&&n>=0&&n<=792)){
@@ -456,19 +562,79 @@ export function stadium(dialog,roster,club,listen,valid,generate,book){
    scoreboard(p.score)
   }
   seen.add(id)
-  get('network').textContent='Watch · Comando ricevuto'
+  if(!local)get('network').textContent=source+' · Comando ricevuto'
   update(p.action,p.index,id)
- },ok=>{
+ }
+ let record={tag,events:[],times:[],rev:0},selected=-1,seq=0
+ function fieldMenu(){
+  selected=-1
+  get('choice').hidden=true
+  get('players').hidden=false
+  const n=record.events.at(-1)
+  get('undo').hidden=n==null
+  if(n!=null)get('undo').textContent='Annulla · '+(n%2?'Assist':'Gol')+' · '+names[Math.floor(n/2)]
+ }
+ function handleField(k){
+  if(k==='back'){fieldMenu();return true}
+  if(k.startsWith('player')||k==='undo'){
+   selected=k==='undo'?-1:Number(k.slice(6))
+   get('who').textContent=selected<0?get('undo').textContent+'?':names[selected]+' · '+(selected<names.length/2?'Bianchi':'Neri')
+   get('mark').hidden=get('pass').hidden=selected<0
+   get('remove').hidden=selected>=0
+   get('players').hidden=get('undo').hidden=true
+   get('choice').hidden=false
+   return true
+  }
+  if(!['mark','pass','remove'].includes(k))return false
+  const at=Date.now(),t=tick(''),remove=k==='remove'
+  if(t.ended||(!t.running&&!t.ms)||(!remove&&selected<0)||!valid())return true
+  const events=record.events.slice(),times=record.times.slice()
+  if(remove){events.pop();times.pop()}
+  else{events.push(2*selected+Number(k==='pass'));times.push(Math.floor(t.ms/1000))}
+  try{
+   if(book&&(book.read()?.rev||0)!==record.rev)throw Error()
+   receive({action:remove?'sync':k==='mark'?'goal':'assist',index:selected,at,seq:++seq,
+    log:{tag,rev:Math.max(at,record.rev+1),events,times}})
+  }catch{get('log').textContent='Cronaca cambiata. Azione non registrata. Riapri e verifica il registro.'}
+  fieldMenu()
+  return true
+ }
+ if(local){
+  get('mute').onchange=()=>{
+   const mute=get('mute').checked
+   get('device').hidden=get('deviceInfo').hidden=get('unlock').hidden=mute
+   if(mute){silence();ready=false}
+   get('audio').textContent=mute?'Audio spento':'Premi Attiva audio per sentire i fischi.'
+  }
+  for(let i=0;i<names.length;i++){
+   const j=Math.floor(i/2)+(i%2)*names.length/2
+   const b=document.createElement('button')
+   b.type='button'
+   b.dataset.s='player'+j
+   b.textContent=names[j]
+   get('players').append(b)
+  }
+ }else disconnect=listen('stadio-'+key,receive,ok=>{
   if(disposed)return
   lastUpdate=0
   get('network').textContent=ok?'Canale pronto · Prova il collegamento':'Canale offline · Usa i comandi locali'
   get('copy').disabled=!ok
  })
- if(!disconnect)get('network').textContent='Solo prova locale'
- const interval=setInterval(()=>update(),500)
+ if(!local&&!disconnect)get('network').textContent='Solo prova locale'
+ interval=setInterval(()=>update(),500)
  dialog.addEventListener('close',finish)
  window.addEventListener('pagehide',finish)
  document.addEventListener('visibilitychange',visibility)
+ if(local){
+  let previous
+  try{previous=book?.read()}catch{
+   finish()
+   root.textContent='Registro non leggibile. Nessuna modifica. Controlla la memoria del telefono.'
+   return
+  }
+  if(previous)receive({action:'sync',at:Date.now(),seq:++seq,log:previous})
+  if(!disposed)fieldMenu()
+ }
  update()
- if(generate)prepare()
+ if(!disposed&&generate)prepare()
 }

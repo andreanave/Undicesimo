@@ -75,7 +75,7 @@ try{
  await mobile.route('**/*',route=>{
   const url=route.request().url()
   if(url.startsWith(base+'/'))return route.continue()
-  if(url.startsWith('https://esm.sh/@supabase/supabase-js@'))return route.fulfill({
+  if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
    body:`export const createClient=()=>({
     auth:{getSession:async()=>({data:{session:{user:{id:'staff'}}}}),onAuthStateChange:()=>{}},

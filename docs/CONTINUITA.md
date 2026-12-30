@@ -1,6 +1,36 @@
 # Riprendere o migrare Undicesimo
 
-## 37.2.1 in preparazione · trasferimento telecronaca
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Sul nuovo dominio aprire lo stesso gruppo, Account → Trasferisci telecronaca → Importa telecronaca. Scegliere il proprio file e attendere 28/28. Verificare dalla prova con nomi fittizi dopo una riapertura. Un errore richiede di controllare il file e lo spazio disponibile. Non cancellare i dati dei siti. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.
+
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Eseguire SOLO_VOCE=1 e SOLO_STADIO=1 con node tools/check-gruppi-ui.mjs su Chromium e WebKit. La simulazione non contatta il fornitore. Il sito è compatibile con la funzione precedente. La nuova soglia richiede la pubblicazione separata di voci-stadio mantenendo invariati JWT e segreti. Nessuna migrazione di dati. Per tornare indietro ripristinare separatamente il sito e la funzione della revisione precedente. Non cancellare i dati dei siti per trasferire la cache.
+
+Sul dispositivo aprire la prova arbitro con nomi fittizi, premere «Prova e usa la voce del dispositivo» e ascoltare la frase di prova. Verificare gol, assist, pareggio e cambio portieri con la cassa. Se manca la voce italiana locale usare solo gli effetti o il segnapunti silenzioso.
+
+## 37.3.3 in preparazione · collaudo da bordo campo
+
+Eseguire `node tools/check-gruppi-ui.mjs` separatamente con SOLO_ARBITRO=1, SOLO_SYNC=1, SOLO_STADIO=1 e SOLO_VERSIONE=1, poi `node tools/check-stadio-link.mjs`. Ripetere con WEBKIT=1. I test usano dati inventati e trasporti simulati.
+
+Sul telefono scegliere Account → Arbitro di giornata → Prova con nomi fittizi. Verificare gol, assist, pareggio, annullamento, pausa e cambio. Ripetere senza audio. La prova non salva referti. In gara usare un solo segnapunti. Tenere il telefono in primo piano e controllare la cronaca prima della conferma. Per riprendere dopo una ricarica usare lo stesso telefono e la stessa scheda, quindi riattivare l’audio. La chiusura della scheda può perdere il tempo. Conservare una traccia manuale per sicurezza.
+
+Per il polso usare una prova Watch separata con un nuovo link. Terminare sul telefono mentre lo schermo del polso è spento, poi risvegliarlo entro due minuti e verificare Fine. Se resta la stima, fare riferimento al telefono. Non pubblicare link di sessione. Nessuna modifica a schema o DNS necessaria per questo aggiornamento.
+
+## 37.3 in preparazione · sito statico
+
+Per la prova isolata usare Account → Prova Watch con nomi fittizi. Ripetere in Chromium e WebKit i comandi indicati sotto e `node tools/check-gruppi-ui.mjs` con SOLO_CRONACA=1, SOLO_PRESENZE=1 e SOLO_STADIO=1 separatamente. Controllare che la modalità demo non carichi le squadre vere. Il test del QR esamina il contenuto generato con una formazione fittizia. Scansione fisica, audio Bluetooth e notifiche reali richiedono i dispositivi. Per il rilascio temporaneo seguire docs/DOMINIO.md.
+
+Provare node tools/check-stadio-link.mjs anche con WEBKIT=1. Il test esclude servizi reali e simula perdita degli aggiornamenti del timer, riconnessione e verifica del singolo fischio. Sul dispositivo usare il link privato della sessione e verificare che Stima scompaia e che la pausa comandata dal telefono sia visibile sul polso.
+
+Provare anche `SOLO_CAMPO=1 node tools/check-gruppi-ui.mjs` e `node tools/check-passaggio.mjs`, poi ripetere con WEBKIT=1. Il secondo test abilita il passaggio solo nella risposta simulata. Per la fase 2 seguire docs/DOMINIO.md dopo verifica della copia notturna.
+
+Prova manuale R2 e recupero isolato riusciti. Calendario separato nella PR 51. Tenere la fase 1 in bozza senza pubblicare. Vedere docs/DOMINIO.md.
+
+Controllo GitHub Test e sito statico sulle PR. Eseguire anche `node tools/check-primo-accesso.mjs`. Non unire senza il consenso del titolare. Ripristino del solo sito con la versione precedente incrementata.
+
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
 
 Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.
 

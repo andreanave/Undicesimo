@@ -1,6 +1,34 @@
 # Specifiche della prima versione
 
-## 37.2.1 in preparazione · trasferimento telecronaca
+## 37.3.5 in preparazione · trasferimento telecronaca
+
+Formato JSON undicesimo-voci-1 con 28 elementi clips ordinati. Ogni elemento contiene id di frase generica, hash SHA-256 esadecimale dei byte e audio in base64. Nessun identificativo di gruppo o giocatore. Massimo 32 MiB complessivi, 5 milioni di byte per frase. È una copia in chiaro da conservare privatamente. Verificare formato, ordine, dimensioni, integrità e decodifica prima della transazione IndexedDB. I controlli di integrità non autenticano il mittente. Accettare solo la propria esportazione. Non sostituire le tracce esistenti.
+
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Il pacchetto Fish ha 28 frasi generiche salvate per origine, dispositivo e gruppo. La lettura precede le richieste delle frasi mancanti. Il download si interrompe al primo errore. La funzione usa un singolo tentativo con s3-pro-free, 90 secondi massimi per la sintesi e risposta 504 per timeout. Una risposta non valida produce 502.
+
+Il pulsante di prova del dispositivo abilita fino alla chiusura una sola voce italiana indicata dal browser come locale. Utilizza unicamente frasi fisse senza nomi per gol, assist, eventi speciali, cambio, ultimi minuti e fine. Niente lettura del tabellone. Sospende le richieste successive alla frase in corso. Il conteggio delle frasi Fish resta separato. Riprova disattiva la voce locale. Restano disponibili fischio, esultanza e modalità silenziosa.
+
+## 37.3.3 in preparazione · arbitro
+
+Account → Arbitro di giornata è riservato al master. La prova usa nomi fittizi e nessun registro della gara. Per segnare sul telefono servono gara attiva aperta, squadre confermate e presenze coerenti. Il telefono non apre il canale remoto. Il registro segue le regole del segnapunti e usa lo stesso archivio per utente, gruppo, gara e formazione. Gol e assist sono azioni distinte. Si annulla l’ultima azione previa conferma. Solo la conferma esplicita del master rende definitivo il referto.
+
+Il timer locale conserva nella scheda l’istante, lo stato e i millisecondi giocati a ogni avvio, pausa o ripresa. Alla riapertura entro 90 minuti somma il tempo trascorso solo se era in marcia. A fine gara rimuove il timer. La cronaca resta sul dispositivo. I turni durano sei minuti effettivi. Dopo una ricarica va riattivato l’audio.
+
+La delega richiede una cronaca vuota e la data della gara secondo il telefono del master in Europe/Rome. Il canale resta valido per una sessione di massimo 90 minuti finché la finestra è aperta, la gara è valida e il giorno coincide. Il link è trasferibile e contiene i nomi. I comandi vengono accettati da chiunque lo possieda. Non concede accesso al profilo del master. La chiusura revoca il controllo ma non cancella i nomi dal link. Alla fine esplicita o al sessantesimo minuto, il telefono ripete lo stato finale ogni otto secondi per due minuti e risponde alle richieste di sincronizzazione senza registrare azioni. Se il browser viene sospeso o il canale di ritorno manca, la consegna non è garantita.
+
+## 37.3 in preparazione · sito statico
+
+Sul link privato Stadio il timer resta in alto nelle viste di gioco, escluso il QR. Stadio → Ricollega timer rinnova il collegamento senza inviare Inizia. Se manca il tempo di ritorno, il Watch può indicare una stima dal comando di avvio o dall’ultimo aggiornamento, marcata come tale fino al nuovo messaggio iPhone. Senza una base temporale resta in attesa. La stima non produce minuti ufficiali o fischi.
+
+Il luogo della gara genera un URL Google Maps codificato, condiviso anche nel messaggio. Senza luogo non compare alcun link. La modalità Home e le bozze locali bloccano il salto. Un solo avviso per giorno locale e archivio del browser, condiviso fra le pagine. Archivi separati o cancellati hanno contatori indipendenti. Il segnapunti attende la gara e tace se ci sono azioni. Se la memoria è illeggibile nessun salto.
+
+Passaggio limitato ai percorsi noti del vecchio sito, destinazione fissa con parametri e frammento conservati. Nessun inoltro automatico sul polso. Il controllo della copia R2 rifiuta discrepanze tra i byte inviati e riletti.
+
+La build usa un elenco esplicito di risorse. Se manca un file richiesto o un modulo locale importato direttamente, interrompere la preparazione. Il codice demo usa identificativi stabili e nomi fittizi.
+
+## 37.2.1 su GitHub Pages · trasferimento telecronaca
 
 Formato JSON undicesimo-voci-1 con 28 elementi clips ordinati. Ogni elemento contiene id di frase generica, hash SHA-256 esadecimale dei byte e audio in base64. Nessun identificativo di gruppo o giocatore. Massimo 32 MiB complessivi, 5 milioni di byte per frase. È una copia in chiaro da conservare privatamente.
 
