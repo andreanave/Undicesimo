@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.4.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.4.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -815,7 +815,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.4.1',reloads=0,checks=0
+  let remote='37.4.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -831,7 +831,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.4.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.4.2']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -940,6 +940,7 @@ try{
  console.log('OK riepilogo personale, calo, master in campo, coccarde e TOTM a 320/390/430 px')
 
  }else{
+ if(!process.env.SOLO_POST_PARTITA){
  manage=true
  Object.assign(state,{admin:true,me:null})
  for(const width of [320,390,430]){
@@ -1100,6 +1101,7 @@ try{
  if(process.env.SOLO_RUOLI){
   await browser.close()
   process.exit(0)
+ }
  }
  await page.setViewportSize({width:390,height:844})
  await page.goto(path)
@@ -1299,6 +1301,10 @@ try{
  state.data.matches.game=game
  phase='waiting';voted=false;submitted=0
  console.log('OK voto automatico, scheda unica, simulazione isolata, PNG e chiusura del master')
+ if(process.env.SOLO_POST_PARTITA){
+  await browser.close()
+  process.exit(0)
+ }
  // Il documento successivo simula una versione appena pubblicata.
  for(const admin of [false,true]){
   Object.assign(state,{admin,me:admin?null:'x0'})

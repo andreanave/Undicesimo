@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {publishReport} from '../match.mjs'
+import {stats as playerStats} from '../engine.mjs'
+import {matchSummary} from '../riepilogo.mjs'
 export async function testFinal({run,get,actor,file,rpc}){
  const snapshot=()=>get("select jsonb_agg(to_jsonb(c) order by id) from spogliatoio.club c")
  const before=await snapshot()
@@ -185,11 +187,31 @@ export async function testFinal({run,get,actor,file,rpc}){
  assert.equal((await rpc()).data.matches.final.poll.awards['keeper-a'],'b')
  await run('rollback to singolo')
  await choose({'keeper-a':['a','c']})
+ // Gara sintetica 1–0. Confronta la proposta del master con la classifica
+ // ricalcolata dal referto che torna davvero dalla RPC, isolando lo storico.
+ const players=Object.fromEntries([...'abcdefghij'].map(name=>[name,{name,base:50}]))
+ const proposed=(await rpc()).data.matches.final
+ const picture=matchSummary(proposed,players,false,true)
+ const rating=(match,id)=>playerStats({players,matches:{final:match}},id).rating
+ assert.equal(rating(proposed,'a'),51)
+ assert.equal(rating(proposed,'g'),49)
  await rpc('poll',{operation:'assegna',mid:'final'})
- const applied=(await rpc()).data.matches.final
+ const confirmed=await rpc()
+ const applied=confirmed.data.matches.final
  assert.deepEqual(applied.poll.awards['keeper-a'],['a','c'])
  assert.deepEqual(applied.poll.awards['defence-b'],['f','g'])
  assert.equal(applied.poll.phase,'applied')
+ assert.deepEqual(matchSummary(applied,players).teams,picture.teams)
+ // Assist + premio condiviso, gol, MVP + premio condiviso e solo risultato.
+ const deltas={a:1.40,b:1.25,c:1.15,d:1,e:1,f:-.85,g:-.35,h:-1,i:-1,j:-1}
+ for(const [id,delta] of Object.entries(deltas))assert.equal(rating(applied,id),50+delta,id)
+ await run('savepoint ritenta')
+ await assert.rejects(rpc('poll',{operation:'assegna',mid:'final'}),/non disponibile/)
+ await run('rollback to ritenta')
+ const repeated=await rpc()
+ assert.equal(repeated.revision,confirmed.revision)
+ assert.deepEqual(repeated.data.matches.final,applied)
+ console.log('OK proposta, foto e classifica dei dieci concordano. Secondo accredito rifiutato')
  await run('rollback')
  await run(down)
  await run(revertShared)

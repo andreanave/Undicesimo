@@ -579,3 +579,7 @@ Per replicare il rilascio in un altro ambiente partire dalla versione 25.2. Non 
 ## Procedura di copia separata
 
 Per avvio manuale, segreti della repository, scadenze e prova di ripristino seguire [la procedura R2](COPIE.md). Calendario escluso fino a ripristino riuscito e consenso esplicito.
+
+### Controllo isolato del dopopartita
+
+Con i dati fittizi del progetto eseguire `node tools/check-gruppi.mjs` per confrontare i punti dei dieci giocatori con il referto restituito da PostgreSQL in memoria, anche dopo un secondo tentativo di assegnazione. Eseguire `SOLO_POST_PARTITA=1 node tools/check-gruppi-ui.mjs` e ripetere con `WEBKIT=1` per verificare scheda singola, conteggio dei votanti, correzione prima dell’invio, chiusura, premi in parità e riepiloghi. Il browser usa risposte simulate. Queste prove non verificano la configurazione remota né gli accessi reali.

@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.4.2 · Navigazione e verifiche del post partita
+
+Meno arrotondamenti e colori più uniformi per campo, menu, cronaca e voto. Verifiche su Chromium e WebKit con SOLO_POST_PARTITA e dati inventati. PostgreSQL in memoria verifica la classifica di tutti i dieci profili dopo i premi e il rifiuto di un secondo accredito. Nessuna modifica alle formule.
+
 ## 37.4.1 · ritorno del tempo via HTTPS
 
 Sui browser senza WebSocket i comandi partivano ma mancava la conferma. Aggiunta una lettura HTTPS a /tempo limitata a una sessione. Nessuna modifica di schema. Superati i test Node e la simulazione Chromium e WebKit senza WebSocket, inclusi errore iniziale, conferma, pausa e fine. Verificare su Cloudflare e Watch reali.

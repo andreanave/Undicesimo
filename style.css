@@ -20,7 +20,7 @@ a{text-decoration:none;color:inherit}
 .brand{font-size:24px;text-transform:uppercase;font-weight:950;letter-spacing:-.7px;gap:10px}
 
 button,.button,input,select{font:inherit;color:inherit}
-button,.button{border:none;background:var(--raised);touch-action:manipulation;border-radius:10px;font-weight:680;gap:8px;cursor:pointer;padding:12px 19px;justify-content:center;transition:background .15s,filter .15s}
+button,.button{border:none;background:var(--raised);touch-action:manipulation;border-radius:4px;font-weight:680;gap:8px;cursor:pointer;padding:12px 19px;justify-content:center;transition:background .15s,filter .15s}
 button:hover,.button:hover{filter:brightness(.95)}
 button:active{transform:scale(.98)}
 nav{height:100%;gap:30px}
@@ -56,10 +56,10 @@ h2 svg{color:var(--green)}
 .count{font-size:21px;color:var(--green)}
 .count span{font-size:16px;color:var(--muted);font-weight:550}
 .meter{gap:4px;margin:18px 0 20px}
-.meter i{height:7px;border-radius:4px;flex:1;background:var(--line)}
-.meter .filled{background:var(--green)}
+.meter i{height:5px;border-radius:1px;flex:1;background:var(--line)}
+.meter .filled{background:var(--mint)}
 .filters{gap:4px;border-bottom:1px solid var(--line);padding-bottom:14px}
-.filters button{padding:7px 13px;font-size:14px;border-radius:9px;font-weight:620;white-space:nowrap}
+.filters button{padding:7px 13px;font-size:14px;border-radius:3px;font-weight:620;white-space:nowrap}
 .filters .chosen,.filters button:hover{background:var(--tint);color:var(--green)}
 .person{justify-content:flex-start;width:100%;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:13px 0;gap:13px;overflow-wrap:anywhere}
 .person:last-child{border:0}
@@ -151,7 +151,7 @@ dialog .error{color:var(--red)}
 .account b{max-width:12ch;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:670px){.brand small{font-size:10px}.account b{max-width:8ch}}
 @media(max-width:370px){.account b{display:none}}
-.total{display:inline-block;font-size:.55em;vertical-align:middle;letter-spacing:0;border-radius:20px;background:var(--tint);color:var(--green);padding:3px 10px}
+.total{display:inline-block;font-size:.55em;vertical-align:middle;letter-spacing:0;border-radius:4px;background:var(--tint);color:var(--green);padding:3px 10px}
 .album-tools{display:flex;gap:12px;margin:6px 0 12px}
 .album-tools label{flex:1;min-width:0;max-width:215px;color:var(--muted)}
 .album-tools select{color:var(--ink);height:44px;padding:0 9px;cursor:pointer;text-overflow:ellipsis}
@@ -428,7 +428,7 @@ dialog{max-height:calc(94dvh - env(safe-area-inset-bottom) - env(safe-area-inset
 dialog>.line{padding-bottom:6px;box-shadow:0 -26px 0 var(--surface)}
 dialog>.line .plain{width:40px;height:40px;border-radius:50%;background:var(--raised);color:var(--ink);flex:none}
 button:disabled{opacity:.55}
-.meter .filled,.xp-track div{background:var(--action)}
+.xp-track div{background:var(--action)}
 .draft-teams div button[aria-pressed=true]{color:var(--green);background:var(--tint)}
 .studio strong{color:var(--ink)}
 .numbers,.career,.hint{color:var(--muted)}
@@ -636,7 +636,7 @@ dialog button.update-app small{font-weight:550;color:var(--muted)}
 }
 
 /* Votazione della partita e prova del master */
-.final-lead{display:grid;gap:6px;padding:14px 16px;border:1px solid #68dbab42;border-radius:16px;background:linear-gradient(115deg,#182c43,#124334);overflow-wrap:anywhere}
+.final-lead{display:grid;gap:6px;padding:14px 16px;border:1px solid #68dbab42;border-radius:16px;background:#1b302c;overflow-wrap:anywhere}
 .final-lead b{font-size:20px}
 .final-lead .kicker{font-size:12px;letter-spacing:.07em}
 .final-progress{margin-top:16px}
@@ -851,27 +851,29 @@ dialog:has(.award-guide,.award-review,.award-confirm)>.line,.summary-dialog>.lin
 
 /* Viste del gruppo e ritratti */
 :root{--surface:#222528;--night:#161819;--raised:#31363a;--field:#191c20;--muted:#b0b7bc;--ink:#f7faf8;--green:#a6f2ba;--mint:#9aefc5;--line:#ffffff16;--on-green:#0d231b;--tint:#253e35;--amber:#f6cb83}
-html{background:#161819}body{background:radial-gradient(ellipse 104% 370px at 92% -20px,#406859aa,transparent),#191b1e;position:relative}
+html{background:#101416}body{background:#101416;position:relative}
 body:not(.access) header{background:none;border:0;position:static;backdrop-filter:none}
 header .wrap{height:65px}main{padding-top:8px}main,.wrap{width:min(1140px,92%)}
-section,.club-card,dialog,.numbers,.group-chip,.live,.growth-points,.profile-roles,.award-decision,.ovr-detail{background:#24272a;border:none;box-shadow:none;border-radius:15px}
+section,.club-card,dialog,.numbers,.group-chip,.live,.growth-points,.profile-roles,.award-decision,.ovr-detail{background:#191f22;border:none;box-shadow:none;border-radius:5px}
 section{padding:14px}input,select,textarea{background:#191c1f;border-color:#ffffff20}
-button:not(.primary):not(.plain):not(.person):not(.player):not(.account):not(.sticker):not(.axis){border-color:#ffffff15}
-button.primary,.button.primary{background:#b1f1b8;color:#14251e;box-shadow:none}
-div.hero{background:radial-gradient(ellipse at 2% 55%,#738697,transparent 58%),radial-gradient(ellipse at 98% 38%,#364e7a,transparent 64%),#272d36;padding:15px 13px 12px;border:0;border-radius:16px;text-align:center;align-items:center}
+button:not(.primary):not(.plain):not(.person):not(.player):not(.account):not(.sticker):not(.axis):not(nav button){border-color:#ffffff15}
+button.primary,.button.primary{background:var(--mint);color:var(--on-green);box-shadow:none}
+div.hero{background:none;padding:15px 0 12px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:center;align-items:center}
 div.hero:before{display:none}
-.hero .kicker{color:#fff;font-size:10px;letter-spacing:1.55px;justify-content:center}
-.hero h1{font-size:20px;margin:6px auto 5px}
-.hero .meta{justify-content:center;gap:6px;color:white;font-size:13px}
+.hero .kicker{color:var(--mint);font-size:11px;letter-spacing:1.4px;justify-content:center;position:relative;width:100%}
+.hero .kicker i{display:none}
+.hero .kicker .edit{position:absolute;right:0;top:-10px;margin:0;width:44px;height:44px;color:var(--muted)}
+.hero h1{font-size:clamp(20px,5.6vw,24px);margin:4px auto 9px}
+.hero .meta{justify-content:center;gap:6px;color:#cad2d4;font-size:13px}
 .hero .kick+.meta span:first-child{display:none}.hero .actions{margin-top:12px;width:100%;gap:6px}.hero .actions button{min-height:39px;font-size:12px;padding:6px;border-radius:11px}
-.hero .actions button:not(.primary,.danger){background:#ffffff16}
-.kick{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;margin:0 auto 6px}
-.kick b{display:grid;justify-items:center;font-size:14px;gap:2px}.kick svg{width:37px;height:34px}.kick strong{padding:6px 21px;border:2px solid #ffffff35;border-radius:12px;font-size:23px}
-div.mobileTabs{background:none;border:0;box-shadow:none;padding:0;gap:20px;border-radius:0;margin:6px 0;border-bottom:1px solid #ffffff18}
-div.mobileTabs button,div.mobileTabs button.primary{background:none;color:#b1b8bd;flex:none;border-radius:0;border:0;padding:0;min-height:41px;font-size:15px;box-shadow:none}
-div.mobileTabs button.primary{color:white;border-bottom:2px solid #aaefbf!important}
+.hero .actions button:not(.primary,.danger){background:#232c30;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.kick{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:480px;margin:0 auto 7px}
+.kick b{display:grid;justify-items:center;font-size:14px;gap:2px}.kick svg{width:37px;height:34px}.kick strong{font-size:clamp(34px,10vw,46px);font-variant-numeric:tabular-nums;letter-spacing:-.05em;color:var(--mint)}
+div.mobileTabs{background:none;border:0;box-shadow:none;padding:0;gap:0;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
+div.mobileTabs button,div.mobileTabs button.primary{background:none;color:#b1b8bd;flex:1;border-radius:0;border:0;padding:0;min-height:44px;font-size:15px;box-shadow:none}
+div.mobileTabs button.primary{color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
 div.grid{margin-top:11px}
-.teams .field{aspect-ratio:1.35;background:repeating-linear-gradient(90deg,transparent 0 10%,#ffffff07 10% 20%),linear-gradient(125deg,#267c61,#144238);border:1px solid #ffffff25}
+.teams .field{aspect-ratio:1.35;background:repeating-linear-gradient(90deg,#195346 0 10%,#1c5d4f 10% 20%);border:1px solid #ffffff25;border-radius:3px;box-shadow:none}
 .field .player{font-size:11.5px;line-height:1.1;gap:2px;letter-spacing:-.3px}.field .player svg{width:35px;height:32px}.field .player span{border-radius:5px;background:#0b241dcc;padding:2px 4px;max-width:22cqw}
 .teams .legend{margin:8px 0 11px}.teams .match-tools{margin-top:10px}
 dialog[open]{background:var(--surface);padding:17px;border-radius:20px;width:min(94%,560px);color:white}
@@ -927,11 +929,14 @@ dialog[open]>.line:first-child h2{font-size:20px}
   padding:4px 2% max(5px,var(--inset-fondo));box-shadow:none
  }
  nav[aria-label] button{font-size:11px;height:55px;gap:4px}
- nav button.on:before{display:none}
- nav button.on svg{background:#adf1bf;color:#13271e;border-radius:13px;width:40px;height:29px;padding:4px}
+
+ nav[aria-label] button.on{color:var(--mint)}
+ nav[aria-label] button.on:before{display:block;width:52%;height:2px;background:var(--mint);border-radius:0}
+ nav[aria-label] button svg{width:22px;height:22px}
 }
 @media(min-width:901px){
  div.hero{padding:24px}
+ .hero .actions{margin-inline:auto}
  .hero h1{font-size:32px}
  .kick{max-width:470px}
  .hero .actions{justify-content:center}
@@ -939,7 +944,7 @@ dialog[open]>.line:first-child h2{font-size:20px}
 
 .master-self{justify-content:flex-start;background:var(--tint);color:var(--green)}
 .master-self>svg:last-child{margin-left:auto}
-.teams .match-tools button,.teams>button.wide,.hero .actions button{min-height:44px;font-size:14px;border-radius:12px}
+.teams .match-tools button,.teams>button.wide,.hero .actions button{min-height:44px;font-size:14px;border-radius:4px;box-shadow:none}
 .teams .match-tools,.teams>button.wide{margin-top:10px}
 .teams .preflight,main>.preflight{background:var(--raised);border:1px solid var(--line);border-radius:12px}
 .club-row{padding-bottom:5px;scrollbar-width:thin}
@@ -958,12 +963,12 @@ dialog[open]>.line:first-child h2{font-size:20px}
 @media(max-width:900px){
  html:has(body:not(.access)){background:#101416}
  body:not(.access)>main{padding-top:4px}
- div.hero{padding:10px 12px}
+ div.hero{padding:12px 0 4px}
  .hero .actions{margin-top:8px}
  .hero .actions.answered{grid-template-columns:1fr 1fr;gap:5px}
  .hero .actions.answered button{min-height:40px;font-size:13px}
  .mobileTabs+div.grid{margin-top:6px}
- .teams{padding:10px}
+ .grid>section{padding:8px 0;background:none}
  .teams .legend{margin:4px 0 7px}
  .teams .field{aspect-ratio:1.55}
 }
@@ -976,13 +981,13 @@ dialog[open]>.line:first-child h2{font-size:20px}
 /* Il bordo arrotondato appartiene alla finestra, non all'area scorrevole. */
 body>dialog[open]:not(.summary-dialog){
  display:flex;flex-direction:column;overflow:hidden;padding:0;
- border:1px solid #ffffff17;border-radius:20px
+ border:1px solid #ffffff17;border-radius:6px
 }
 body>dialog[open]:not(.summary-dialog)>.line{
  position:static;flex:none;margin:0;padding:10px 16px;
  box-shadow:none;border-bottom:1px solid var(--line)
 }
-dialog[open]>.line [data-act=close]{margin:0}
+dialog[open]>.line [data-act=close]{margin:0;min-width:44px;min-height:44px;border-radius:4px;box-shadow:none;background:transparent}
 body>dialog[open]:not(.summary-dialog)>form{
  min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px
 }
@@ -1029,7 +1034,7 @@ dialog[open] .growth-total strong{font-size:min(10cqw,42px);letter-spacing:-.03e
 .stadium [data-s=tests]{margin:12px 0}
 
 /* Interfaccia mobile comune, dal profilo al referto. */
-body>dialog[open]:not(.summary-dialog)>.line{background:linear-gradient(115deg,#273738,#22272d);padding:10px 15px;min-height:62px}
+body>dialog[open]:not(.summary-dialog)>.line{background:#151b1d;padding:10px 15px;min-height:62px}
 body>dialog[open]>.line h2{line-height:1.16;overflow-wrap:anywhere;letter-spacing:-.03em}
 body>dialog[open]:not(.summary-dialog)>form{scroll-padding-block:12px;scrollbar-width:thin}
 dialog form :is(button,input,select,textarea){min-width:0;max-width:100%}
@@ -1048,13 +1053,29 @@ dialog form:has([data-act=logout]) .account-block button.wide:last-child{border-
 dialog form:has([data-act=logout]) .account-block button.master-self{background:var(--tint)}
 dialog button[data-act=logout]{color:#ffbcb6}
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-section,.club-player,.club-leading,.hero,.club-card{box-shadow:inset 0 0 0 1px #ffffff0f}
+.club-player,.club-leading{box-shadow:inset 0 0 0 1px #ffffff0f}
+/* Tabellone e liste di gara */
+:is(.pill,.rating,.legend b,.game-status,.award-status strong,.vote-group li){border-radius:3px}
+:is(.filters,.match-tools,.actions) button,.teams .compact{box-shadow:none;border-radius:4px}
+:is(.final-lead,.vote-group,.voter,.club-strip,.club-player,button.club-leading,.club-tabs button,dialog details.quick,.preflight,.draft-tabs){border-radius:5px}
+:is(.signin,.gate,dialog) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){border-radius:4px}
+dialog form :is(button.wide,button.primary,button.compact,.go-back){border-radius:4px}
+.hero .actions.answered .my-answer{font-size:13px;color:var(--mint)}
+.hero .actions.answered .my-answer.no{color:#ffb5a7;background:none}
+.hero .actions.answered .my-answer.bench{color:var(--amber)}
+.teams .legend i{border-radius:2px}
+.teams .legend b{font-variant-numeric:tabular-nums}
+.teams .field .player span{border-radius:2px}
+.teams .match-tools button,.teams>button.wide:not(.primary){background-color:#232c30}
+.teams .match-tools button.primary{background:var(--mint)}
+.teams .line .compact{color:var(--mint);background:var(--tint)}
+
 .club-player .cap,.club-leading span{line-height:1.15}
 button.club-leading{background:linear-gradient(115deg,#295748,#253348);border-radius:14px}
 .standings .rating{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .standings .person{min-height:64px}
 .hero .actions button,.filters button,.mobileTabs button{min-height:44px}
-.scouting{margin:10px 0 14px;padding:10px 12px;background:linear-gradient(120deg,#1d3733,#192530);border-radius:14px}
+.scouting{margin:10px 0 14px;padding:10px 12px;background:#1b2929;border-radius:4px}
 .scouting summary{display:grid;grid-template-columns:1fr auto;align-items:center;cursor:pointer;font-size:15px;font-weight:750}
 .scouting summary small{grid-area:2/1;color:var(--mint)}
 .scouting summary:after{grid-area:1/2/3/3}
