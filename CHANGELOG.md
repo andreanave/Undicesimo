@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.2.2 in preparazione · avviso sul vecchio sito
+
+Aggiunto a GitHub Pages un avviso facoltativo per ritrovare il nuovo sito senza interrompere chi sta votando, compilando un referto o usando il Watch. Sono esclusi i link privati. Il vecchio ingresso resta disponibile. Test Node e prove dell’avviso in Chromium e WebKit superati con dati fittizi. Da provare su iPhone installato.
+
 ## 37.2.1 in preparazione · trasferimento telecronaca
 
 L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.

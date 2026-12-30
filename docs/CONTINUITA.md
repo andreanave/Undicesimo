@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.2.2 in preparazione · avviso sul vecchio sito
+
+Eseguire node --test --test-isolation=none *.test.mjs e SOLO_RIMANDO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Le richieste al vecchio ingresso sono intercettate dal test con dati fittizi. Verificare su iPhone che la nuova icona apra il gruppo dopo il login. Riattivare le notifiche. Controllare i referti e le copie locali prima di rimuovere l’icona precedente. Nessuno spostamento automatico e nessun cambio al database, ai DNS o al Watch. Per tornare indietro ripubblicare il codice della 37.2.1 con il numero di versione incrementato.
+
 ## 37.2.1 in preparazione · trasferimento telecronaca
 
 Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.

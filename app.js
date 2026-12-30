@@ -239,6 +239,46 @@ function inviteSignup(reset=false){
   }
  }
 }
+// Avviso facoltativo del vecchio ingresso. Il nuovo dominio non vede lo spazio locale.
+let addressDismissed=false
+function addressNotice(){
+ if(addressDismissed||location.origin!=='https://andreanave.github.io'||
+  !['/Undicesimo/','/Undicesimo/index.html','/Undicesimo/gruppo.html'].includes(location.pathname)||
+  location.hash||(location.search&&!/^\?gruppo=[1-9]\d*$/.test(location.search)))return
+ let checkLocal=true
+ try{
+  checkLocal=Object.keys(localStorage).some(key=>{
+   if(key.startsWith('undicesimo-referto:'))return true
+   if(!key.startsWith('undicesimo-polso-')&&!key.startsWith('undicesimo:cronaca:'))return false
+   const raw=localStorage.getItem(key)
+   const record=JSON.parse(raw)
+   const events=Array.isArray(record)?record:record?.events
+   if(!Array.isArray(events))return true
+   return events.length>0&&(!key.startsWith('undicesimo:cronaca:')||raw!==localStorage.getItem('undicesimo:confermato:'+key))
+  })
+ }catch{} // Se il browser nega la lettura, chiedi comunque di controllare.
+ const notice=document.createElement('aside')
+ notice.className='new-address'
+ notice.setAttribute('aria-label','Nuovo indirizzo di Undicesimo')
+ notice.innerHTML=`<strong>Undicesimo cambia indirizzo</strong>
+  <p>Accedi con il tuo account su <b>undicesimo.navelab.it</b>. Salva il nuovo link e rimuovi quello vecchio solo dopo aver verificato il tuo gruppo.</p>
+  <details><summary>Come sostituire l’icona sul telefono</summary>
+   <p>Apri il nuovo sito nel browser. Su iPhone usa Safari → Condividi → Aggiungi alla schermata Home. Apri la nuova icona, accedi e riattiva le notifiche. Conserva quella vecchia finché hai bozze, azioni Watch o audio da trasferire.</p>
+  </details>
+  ${checkLocal?'<label><input type="checkbox"> Ho controllato i referti e le azioni Watch salvati qui. Le bozze restano su questo dispositivo.</label>':''}
+  <div><button type="button">Resto qui</button></div>`
+ const link=document.createElement('a')
+ link.href='https://undicesimo.navelab.it/'
+ link.rel='noopener noreferrer'
+ link.target='_blank'
+ link.textContent='Apri il nuovo sito'
+ const actions=notice.querySelector('div')
+ const check=notice.querySelector('input')
+ if(check)check.onchange=()=>check.checked?actions.prepend(link):link.remove()
+ else actions.prepend(link)
+ notice.querySelector('button').onclick=()=>{addressDismissed=true;notice.remove()}
+ main.prepend(notice)
+}
 function accessScreen(){
  dialog.close()
  if(s.gate==='loading')return
@@ -273,6 +313,7 @@ function accessScreen(){
  <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}${icon('arrow',20)}</button>
  ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master. Se hai perso la password chiedigli un link di recupero.'}</p>`}
  </form></section>`
+ if(s.gate==='login')addressNotice()
  const form=$('.signin form')
  if(first)observePassword(form)
  else{
@@ -344,6 +385,7 @@ function render(){
    return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${btn('rules','Come funziona il rating?','plain')}</footer>`
+ if(page===0&&!mandatory())addressNotice()
  showNews()
 }
 function balanceCard(){
