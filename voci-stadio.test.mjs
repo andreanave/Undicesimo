@@ -59,14 +59,17 @@ test('Nessuna ripetizione a pagamento o con un altro modello in caso di limite',
  }
 })
 
-test('Dieci frasi diverse per evento e due annunci di chiusura',async()=>{
+test('Venti frasi diverse per evento e due annunci di chiusura',async()=>{
  for(const event of ['goal','assist','last','end']){
-  const n=event==='goal'||event==='assist'?10:1
+  const n=event==='goal'||event==='assist'?20:1
   const lines=new Set()
   for(let variant=0;variant<n;variant++){
    const {calls,result}=await call({event,variant})
    assert.equal(result.status,200)
-   lines.add(calls[1].body.text)
+   const line=calls[1].body
+   if(variant>0)assert.equal(line.reference_id,(await call({event})).calls[1].body.reference_id)
+   assert.doesNotMatch(line.text,/Milo|Dado/)
+   lines.add(line.text)
   }
   assert.equal(lines.size,n)
   assert.equal((await call({event,variant:n})).result.status,400)
@@ -97,4 +100,13 @@ test('Una sola richiesta gratuita e timeout distinguibile da un errore del forni
  assert.equal(attempts,1)
  assert.equal(result.status,504)
  assert.equal((await call({event:'goal'},{status:500})).result.status,502)
+})
+
+test('Errori del fornitore distinti senza inviare dettagli privati o riprovare',async()=>{
+ for(const [status,reason] of [[401,'auth'],[403,'auth'],[422,'request'],[404,'missing'],[503,'provider']]){
+  const {result,calls}=await call({event:'assist',variant:19},{status})
+  assert.equal(calls.length,2)
+  assert.equal(result.status,502)
+  assert.deepEqual(await result.json(),{status:502,reason})
+ }
 })

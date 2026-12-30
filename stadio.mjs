@@ -1,3 +1,4 @@
+import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs?v=37.6'
 import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.7'
 export {turn,duration}
 export function clock(initial=0){
@@ -23,10 +24,12 @@ export function keepers(names,round){
 }
 // Esaurisce il mazzo prima di riutilizzare una frase.
 export function rotation(){
- let bag=[],previous
+ let bag=[],previous,known=new Set()
  return items=>{
-  if(!items.length)return
   bag=bag.filter(item=>items.includes(item))
+  bag.push(...items.filter(item=>!known.has(item)))
+  known=new Set(items)
+  if(!items.length)return
   if(!bag.length)bag=items.slice()
   const options=bag.length>1?bag.filter(x=>x!==previous):bag
   previous=options[Math.floor(Math.random()*options.length)]
@@ -85,6 +88,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  <p data-s="audio" role="status">${local?'Premi Inizia per aprire il segnapunti. Puoi usare il telefono anche senza cassa.':'Attiva l’audio sull’iPhone prima di partire a distanza.'}</p>
  <p data-s="progress" role="status">Recupero telecronaca…</p>
  <button type="button" data-s="retry" hidden>Riprova voci mancanti</button>
+ <details class="quick" data-s="extras">
+ <summary>Nuove frasi · Gol e assist</summary>
+ <p class="hint">10 gol e 10 assist con le stesse voci Fish Audio. Le nuove frasi si alternano alle altre appena pronte.</p>
+ <p role="status" data-s="extraStatus">Controllo le frasi salvate…</p>
+ <button type="button" class="wide" data-s="prepareExtra" disabled>Prepara le nuove frasi</button>
+ <div class="stadium-controls">${actions([['extraGoal','Ascolta gol'],['extraAssist','Ascolta assist']])}</div>
+ </details>
  <button type="button" class="wide" data-s="device">Prova e usa la voce del dispositivo</button>
  <p class="hint" data-s="deviceInfo" role="status">Alternativa alle voci Fish Audio per questa sessione. Usa una voce italiana locale, senza nomi.</p>
  <p data-s="log" role="status">${book?'Cronaca · '+source:'Prova · Nessun salvataggio'}</p>
@@ -252,37 +262,55 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  const generated=new Map()
  let preparing=false,score='',lastAt=0,finalMinutes=false
  const picks={goal:rotation(),assist:rotation()}
- const pack=[['goal'],['assist'],['keepers'],['equalizer'],['lead'],['comeback'],['brace'],['hat'],['last'],['end'],
-  ...Array.from({length:9},(_,i)=>[['goal',i+1],['assist',i+1]]).flat()]
- async function prepare(){
-  if(!generate||preparing||disposed||!valid())return
-  preparing=true
-  get('retry').hidden=true
+ const previews={goal:rotation(),assist:rotation()}
+ const extrasFor=kind=>extraVoices.filter(([event])=>!kind||event===kind).map(voiceId).filter(id=>generated.has(id))
+ const totalBase=()=>baseVoices.filter(entry=>generated.has(voiceId(entry))).length
+ let expanding=false
+ function extraStatus(problem=''){
+  const n=extrasFor().length,full=n===extraVoices.length
+  const button=get('prepareExtra')
+  button.disabled=preparing||expanding||!generate
+  button.hidden=full
+  button.textContent=n?'Prepara le '+(extraVoices.length-n)+' mancanti':'Prepara le nuove frasi'
+  get('extraGoal').disabled=!extrasFor('goal').length
+  get('extraAssist').disabled=!extrasFor('assist').length
+  get('extraStatus').textContent=n+'/'+extraVoices.length+' nuove frasi pronte. '+
+   (problem||(expanding?'Preparazione in corso…':full?'Pacchetto completo.':'Le frasi già pronte restano disponibili.'))
+ }
+ async function prepare(extra=false){
+  if(!generate||preparing||expanding||disposed||!valid())return
+  if(extra)expanding=true
+  else preparing=true
+  get('retry').disabled=true
+  if(!extra)get('retry').hidden=true
   const progress=get('progress')
   let cache,problem=''
+  extraStatus()
   try{
    try{cache=await voiceStore()}catch{}
    const missing=[]
-   // Leggi prima tutti i file salvati, anche se la generazione è offline.
-   for(const [event,n=0] of pack){
+   // Leggi entrambe le raccolte anche se il servizio è offline.
+   for(const entry of extra?[...extraVoices]:[...baseVoices,...extraVoices]){
     if(disposed||Date.now()>=deadline||!valid())return
-    const id=event+(n||'')
+    const id=voiceId(entry)
     if(generated.has(id))continue
     const key='v1/'+club+'/'+id+'.mp3'
-    let blob
-    try{
-     const bytes=cache&&await voiceFile(cache,key)
-     if(bytes?.byteLength)blob=new Blob([bytes],{type:'audio/mpeg'})
-    }catch{}
-    if(blob?.size)generated.set(id,audioClip(blob,'voice'))
-    else missing.push({id,key,event,n})
+    let bytes
+    try{if(cache)bytes=await voiceFile(cache,key)}catch{}
+    if(disposed)return
+    if(bytes?.byteLength)generated.set(id,audioClip(new Blob([bytes],{type:'audio/mpeg'}),'voice'))
+    else if(extra||baseVoices.includes(entry))missing.push({id,key,entry})
    }
-   for(const {id,key,event,n} of missing){
+   for(const {id,key,entry:[event,n=0]} of missing){
     if(deviceVoice){problem='Preparazione sospesa durante la voce locale.';break}
     if(disposed||Date.now()>=deadline||!valid())return
-    progress.textContent='Telecronaca · '+generated.size+'/'+pack.length+' pronte. Puoi già iniziare.'
+    if(extra){
+     if(tick('').running){problem='Riprendi la preparazione a gioco fermo.';break}
+     extraStatus()
+    }else progress.textContent='Telecronaca · '+totalBase()+'/'+baseVoices.length+' pronte. Puoi già iniziare.'
     const blob=await generate(event,null,n)
     if(!blob?.size)throw Error('File vuoto.')
+    if(disposed||Date.now()>=deadline||!valid())return
     try{if(cache)await voiceFile(cache,key,await blob.arrayBuffer())}catch{cache?.close();cache=null}
     if(disposed||Date.now()>=deadline||!valid())return
     generated.set(id,audioClip(blob,'voice'))
@@ -290,11 +318,14 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   }catch(e){problem=e.message||'Servizio non disponibile.'}
   finally{
    cache?.close()
-   preparing=false
+   preparing=expanding=false
    if(!disposed){
-    get('retry').hidden=!problem
-    progress.textContent=problem?'Voci pronte · '+generated.size+'/'+pack.length+'. '+problem:
-     'Telecronaca pronta · '+generated.size+' frasi'+(cache?'':' · solo questa sessione')
+    get('retry').disabled=false
+    if(!extra)get('retry').hidden=!problem
+    const total=totalBase()
+    if(total===baseVoices.length)progress.textContent='Telecronaca pronta · '+generated.size+' frasi'+(cache?'':' · solo questa sessione')
+    else if(!extra)progress.textContent='Voci pronte · '+total+'/'+baseVoices.length+'. '+problem
+    extraStatus(extra?problem||(!cache?'Solo per questa sessione.':''):'')
    }
   }
  }
@@ -332,11 +363,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    done()
   })
  }
- function play(kind){
+ function play(kind,preview=false){
   if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const special=kind==='goal'&&context?.key&&generated.get(context.key)
-  const choice=!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
+  const choice=preview?previews[kind](extrasFor(kind)):!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
   const phrase=kind==='goal'&&context?.key||kind
   const clip=deviceVoice&&lines[phrase]?spoken(phrase):special||generated.get(choice||kind)||sounds[kind]
   if(kind==='test')silence()
@@ -441,6 +472,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   for(const [k,visible] of Object.entries({start:!t.running&&!t.ms,pause:t.running,resume:!t.running&&t.ms,end:true})){
    get(k).hidden=confirm||!visible
   }
+  get('extras').hidden=t.running||!generate
   get('tests').hidden=t.running||local
   if(local)get('field').hidden=confirm||(!t.running&&!t.ms)
   get('unlock').textContent=ready?'Riprova il fischio':'Attiva audio e prova il fischio'
@@ -467,6 +499,21 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(!k||disposed)return
   if(local&&handleField(k))return
   if(k==='device')return toggleVoice()
+  if(k==='prepareExtra') {
+   if(deviceVoice)toggleVoice()
+   return prepare(true)
+  }
+  if(k==='extraGoal'||k==='extraAssist'){
+   const kind=k==='extraGoal'?'goal':'assist'
+   if(!extrasFor(kind).length||tick('').running)return
+   if(local&&get('mute').checked){extraStatus('Disattiva «Solo segnapunti» per ascoltare.');return}
+   if(deviceVoice)toggleVoice()
+   activateMixer()
+   ready=true
+   get('audio').textContent='Audio attivo · Verifica il volume.'
+   play(kind,true)
+   return
+  }
   if(k==='equalizer'){
    if(!deviceVoice&&!generated.has('equalizer')){
     get('audio').textContent='Pareggio in preparazione. Puoi provare il fischio.'

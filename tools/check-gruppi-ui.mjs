@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5.2','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.6','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -326,9 +326,37 @@ try{
    const req=archive.transaction('mp3').objectStore('mp3').get('v1/2/goal.mp3')
    req.onsuccess=()=>resolve(req.result.byteLength)
   })),2)
+  // Un pacchetto completo conserva le nuove voci anche su un altro dispositivo.
+  const full=await page.evaluate(async()=>{
+   const bytes=await (await fetch('fischio.mp3')).arrayBuffer()
+   const tx=archive.transaction('mp3','readwrite')
+   for(const event of ['goal','assist'])for(let i=10;i<20;i++)tx.objectStore('mp3').put(bytes,'v1/2/'+event+i+'.mp3')
+   tx.objectStore('mp3').put(bytes,'v1/2/goal.mp3')
+   await new Promise(resolve=>tx.oncomplete=resolve)
+   const {exportVoices}=await import('./telecronaca.mjs?v=37.6')
+   const result=await exportVoices(2)
+   return result.file.text()
+  })
+  const extended=JSON.parse(full)
+  assert.equal(extended.clips.length,48)
+  await page.evaluate(()=>new Promise(resolve=>{
+   const tx=archive.transaction('mp3','readwrite')
+   tx.objectStore('mp3').clear()
+   tx.oncomplete=resolve
+  }))
+  extended.clips[47].id='turn0'
+  await load(JSON.stringify(extended))
+  await page.getByText(/Archivio non valido/).waitFor()
+  assert.equal(await count(),0)
+  await load(full)
+  await page.getByText(/48 aggiunte/).waitFor()
+  assert.equal(await count(),48)
+  await load(json)
+  await page.getByText(/0 aggiunte/).waitFor()
+  assert.equal(await count(),48)
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
-  console.log('OK telecronaca locale · 28 file fittizi')
+  console.log('OK telecronaca locale · 28 e 48 file fittizi')
  }else if(process.env.SOLO_CRONACA){
   Object.assign(state,{admin:true,me:null})
   const tag=teamCode('game',game)
@@ -814,6 +842,63 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK servizio 502, voce locale facoltativa, gol, assist, pareggio, cambio e silenzioso')
+ }else if(process.env.SOLO_NUOVE_VOCI){
+  await page.addInitScript(()=>{
+   window.prepared=[]
+   window.started=[]
+   const start=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(...args){
+    started.push(performance.now())
+    return start.apply(this,args)
+   }
+   window.mockVoice=async body=>{
+    prepared.push(body)
+    if(prepared.length===31)return {error:{context:{status:502,json:async()=>({reason:'auth'})}}}
+    window.mockFile??=await (await fetch('fischio.mp3')).blob()
+    return {data:window.mockFile}
+   }
+  })
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  const openTest=async()=>{
+   await act('account')
+   await act('stadio-demo')
+   await page.locator('[data-s=extras] summary').click()
+  }
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  await openTest()
+  await page.getByText(/Telecronaca pronta · 28/).waitFor()
+  assert.equal(await page.evaluate(()=>prepared.length),28)
+  await hit('prepareExtra')
+  await page.getByText(/2.20 nuove frasi pronte.*rifiutato/).waitFor()
+  assert.equal(await page.evaluate(()=>prepared.length),31)
+  await page.reload()
+  await openTest()
+  await page.getByText(/Telecronaca pronta · 30/).waitFor()
+  assert.equal(await page.evaluate(()=>prepared.length),0)
+  await hit('prepareExtra')
+  await page.getByText(/Telecronaca pronta · 48/).waitFor()
+  const requested=await page.evaluate(()=>prepared)
+  assert.equal(requested.length,18)
+  assert.ok(requested.every(x=>x.variant>=11&&x.variant<=19&&!x.pair))
+  await capture('nuove-voci',390)
+  await page.reload()
+  await openTest()
+  await page.getByText(/Telecronaca pronta · 48/).waitFor()
+  assert.equal(await page.evaluate(()=>prepared.length),0)
+  await hit('extraGoal')
+  await hit('extraAssist')
+  await page.waitForFunction(()=>started.length===3)
+  const starts=await page.evaluate(()=>started)
+  assert.ok(starts[2]-starts[1]>1450)
+  assert.equal(await page.locator('[data-s=white]').innerText(),'0')
+  await hit('start')
+  assert.equal(await page.locator('[data-s=extras]').isVisible(),false)
+  await act('close')
+  assert.deepEqual(writes,[])
+  assert.deepEqual(errors,[])
+  console.log('OK preparazione manuale, errore, ripresa, cache 48 e ascolto in sequenza')
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -910,7 +995,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.5.2',reloads=0,checks=0
+  let remote='37.6',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -926,7 +1011,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5.2']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.6']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

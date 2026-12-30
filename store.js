@@ -449,6 +449,13 @@ export async function stadiumClip(event,pair,variant=0){
   429:'Limite Fish Audio raggiunto. Riprova più tardi.',402:'Modalità gratuita non disponibile. Nessun passaggio al piano a pagamento.'}
  if(error){
   const status=error.context?.status
+  if(status===502){
+   const info=await error.context?.json?.().catch(()=>null)
+   const issue={auth:'Fish Audio ha rifiutato l’accesso.',missing:'Risorsa Fish Audio non trovata.',
+    request:'Fish Audio ha rifiutato la richiesta vocale.',format:'Formato audio non valido.',
+    provider:'Fish Audio temporaneamente non disponibile.'}
+   if(Object.hasOwn(issue,info?.reason))throw Error(issue[info.reason]+' (502)')
+  }
   throw Error(messages[status]||(Number.isInteger(status)?'Servizio vocale non disponibile ('+status+').':'Collegamento al servizio vocale non riuscito.'))
  }
  if(!(data instanceof Blob)||!data.size)throw Error('File vocale mancante o non leggibile.')

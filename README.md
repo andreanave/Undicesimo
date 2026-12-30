@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.6 · Nuove frasi per gol e assist
+
+Da master apri **Account → Prova Watch con nomi fittizi → Nuove frasi · Gol e assist → Prepara le nuove frasi**. Tieni la finestra aperta. Puoi provare le voci con **Ascolta gol** e **Ascolta assist** senza avviare la gara. Le due voci Fish Audio hanno dieci nuove battute ciascuna. Le frasi disponibili entrano nella rotazione di Watch e Arbitro sul telefono. Se il servizio si ferma, riapri la prova e prepara solo le mancanti. Per conservare una copia usa **Trasferisci telecronaca** dallo stesso dispositivo.
+
 ## 37.5.2 · Quale link inviare
 
 In **Account → Invita giocatori e gestisci accessi**, seleziona la figurina libera e scegli **Crea link di registrazione** per chi entra la prima volta. Per una persona già iscritta apri **Gestisci accessi**, seleziona il giocatore, poi **Recupera password → Crea link di recupero**. Condividi il messaggio solo in privato. Se il giocatore conosce già la password può cambiarla direttamente in **Account → Cambia password**.

@@ -1,6 +1,6 @@
 // Il browser seleziona un evento. Voce, testo e nomi sono verificati sul server.
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'}
-const fail=(status:number)=>Response.json({status},{status,headers})
+const fail=(status:number,reason?:string)=>Response.json({status,reason},{status,headers})
 const voices={cronaca:'37ec8b97f9e345a9a7d08898ba426f82',commento:'ed35e50ac2724603b7e8b8286dc606bb'}
 const scripts:Record<string,string[]>={
  goal:[
@@ -13,7 +13,17 @@ const scripts:Record<string,string[]>={
   'Goooool! Questo è da rivedere al rallentatore!',
   'Eccolo! Il pallone è in rete, il campo viene giù!',
   'Goooool! Segnatelo, che domani dice di averne fatti due!',
-  'Che gol! Questa sera il biglietto lo paghiamo volentieri!'
+  'Che gol! Questa sera il biglietto lo paghiamo volentieri!',
+  'Goooool! E questo chi lo spiega al portiere?',
+  'È gol! Ha fatto saltare anche la panchina!',
+  'Rete! La pizza dopo la partita se l’è guadagnata!',
+  'Goooool! Il mercoledì sera si gioca la Champions!',
+  'Ma che gol! Qualcuno stava riprendendo, vero?',
+  'Dentro! E pensare che nel gruppo aveva scritto forse!',
+  'Goooool! Chi ha detto che era solo un’amichevole?',
+  'La mette dentro! E adesso tutti a rifare il gesto!',
+  'Rete! Questo se lo segna pure sul curriculum!',
+  'Goooool! Fermi tutti, questa me la voglio riguardare!'
  ],
  assist:[
   'Qui il gol è per metà di chi ha fatto l’assist.',
@@ -25,7 +35,17 @@ const scripts:Record<string,string[]>={
   'Per me quel passaggio vale quanto il gol.',
   'Vedi? A volte la giocata migliore è far segnare un altro.',
   'Io dopo un pallone così gli offrirei la cena.',
-  'Bravo anche chi ha visto il compagno. Da lì non era facile.'
+  'Bravo anche chi ha visto il compagno. Da lì non era facile.',
+  'Che assist! Gli ha mandato un invito a nozze.',
+  'Il gol è suo, ma il caffè lo paga a chi gliel’ha passata.',
+  'Quella palla aveva già scritto sopra il nome del compagno.',
+  'L’ha visto prima di tutti. Che bella lettura!',
+  'Assist al bacio. E senza neanche chiedergli il numero!',
+  'Io qui rivedrei il passaggio. Guardate che tempi!',
+  'Consegna a domicilio. E pure puntuale!',
+  'Ecco perché lo vogliono tutti in squadra. Che assist!',
+  'Questo è un regalo. Adesso almeno digli grazie!',
+  'Il compagno ci ha creduto. E il pallone è arrivato lì.'
  ],
  equalizer:['Goooool! È pari! E adesso si ricomincia da capo!'],
  lead:['Gol! E tornano avanti! Ma che partita stiamo vedendo!'],
@@ -73,10 +93,15 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',model:'s3-pro-free'},
    body:JSON.stringify({text,format:'mp3',reference_id:event==='assist'||event==='keepers'||event.startsWith('turn')?voices.commento:voices.cronaca}),
    signal:AbortSignal.timeout(90000)})
-  if(!audio.ok)return fail([402,429].includes(audio.status)?audio.status:502)
-  if(!/^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(audio.headers.get('content-type')||''))return fail(502)
+  if(!audio.ok){
+   if([402,429].includes(audio.status))return fail(audio.status)
+   // Non inoltrare testo, credenziali o risposta del fornitore.
+   return fail(502,[401,403].includes(audio.status)?'auth':audio.status===404?'missing':
+    [400,422].includes(audio.status)?'request':'provider')
+  }
+  if(!/^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(audio.headers.get('content-type')||''))return fail(502,'format')
   const bytes=await audio.arrayBuffer()
-  if(!bytes.byteLength||bytes.byteLength>5000000)return fail(502)
+  if(!bytes.byteLength||bytes.byteLength>5000000)return fail(502,'format')
   return new Response(bytes,{headers:{...headers,'Content-Type':'application/octet-stream'}})
  }catch(error){
   return fail(error instanceof Error&&error.name==='TimeoutError'?504:502)

@@ -1,6 +1,10 @@
 // Portabilità solo delle frasi fisse. Nessuna enumerazione del database.
-const ids=['goal','assist','keepers','equalizer','lead','comeback','brace','hat','last','end',
- ...Array.from({length:9},(_,i)=>['goal'+(i+1),'assist'+(i+1)]).flat()]
+const pairs=(start,n)=>Array.from({length:n},(_,i)=>[['goal',i+start],['assist',i+start]]).flat()
+export const baseVoices=[['goal'],['assist'],['keepers'],['equalizer'],['lead'],['comeback'],['brace'],['hat'],['last'],['end'],...pairs(1,9)]
+export const extraVoices=pairs(10,10)
+export const voiceId=([event,n])=>event+(n||'')
+const ids=[...baseVoices,...extraVoices].map(voiceId)
+const base=baseVoices.length
 const key=(club,id)=>'v1/'+club+'/'+id+'.mp3'
 const format='undicesimo-voci-1'
 const maxSize=32*1024*1024
@@ -35,16 +39,17 @@ export async function exportVoices(club){
  const db=await archive()
  let files
  try{files=await read(db,club)}finally{db.close()}
- const count=files.filter(b=>b instanceof ArrayBuffer&&b.byteLength).length
- if(count!==ids.length)throw Error(count+'/28 frasi salvate. Usa la stessa icona e lo stesso gruppo con le 28 frasi.')
+ const count=files.slice(0,base).filter(b=>b instanceof ArrayBuffer&&b.byteLength).length
+ if(count!==base)throw Error(count+'/28 frasi salvate. Usa la stessa icona e lo stesso gruppo con le 28 frasi.')
  const clips=[]
  for(const [i,bytes] of files.entries()){
+  if(i>=base&&!bytes?.byteLength)continue
   if(bytes.byteLength>5000000)throw Error('Frase troppo grande.')
   clips.push({id:ids[i],hash:await checksum(bytes),audio:encode(bytes)})
  }
- const file=new File([JSON.stringify({format,clips})],'Undicesimo-28-voci.json',{type:'application/json'})
+ const file=new File([JSON.stringify({format,clips})],'Undicesimo-'+clips.length+'-voci.json',{type:'application/json'})
  if(file.size>maxSize)throw Error('Archivio troppo grande.')
- return file
+ return {file,total:clips.length}
 }
 export function transfer(root,club,valid,importVoices){
  const button=root.querySelector('[data-export]'),status=root.querySelector('[role=status]')
@@ -69,12 +74,14 @@ export function transfer(root,club,valid,importVoices){
   if(!active())return
   if(file)return save()
   button.disabled=true
-  message('Controllo le 28 frasi…')
+  message('Controllo le frasi salvate…')
   try{
-   file=await exportVoices(club)
+   const result=await exportVoices(club)
    if(!active())return
-   message('28/28 pronte. Su iPhone scegli Salva su File e poi Sul mio iPhone.')
-   button.textContent='Salva le 28 voci'
+   file=result.file
+   const total=result.total
+   message(total+'/'+total+' pronte. Su iPhone scegli Salva su File e poi Sul mio iPhone.')
+   button.textContent='Salva le '+total+' voci'
   }catch(e){message(e.message)}
   finally{button.disabled=false}
  }
@@ -86,10 +93,10 @@ export function transfer(root,club,valid,importVoices){
   input.disabled=button.disabled=true
   message('Verifico tutte le frasi prima di salvarle…')
   try{
-   const count=await importVoices(selected,club,active)
+   const {count,total}=await importVoices(selected,club,active)
    file=null
    button.textContent='Esporta telecronaca'
-   message('28/28 pronte · '+count+' aggiunte. Apri una nuova prova per ascoltarle.')
+   message(total+'/'+total+' presenti dal file · '+count+' aggiunte. Apri una nuova prova per ascoltarle.')
   }catch(e){message(e.message)}
   finally{input.value='';input.disabled=button.disabled=false}
  }
@@ -103,15 +110,18 @@ export async function importVoices(file,club,active){
  const files=[]
  try{
   const data=JSON.parse(await file.text())
-  if(data?.format!==format||!Array.isArray(data.clips)||data.clips.length!==ids.length)throw invalid
+  if(data?.format!==format||!Array.isArray(data.clips)||data.clips.length<base||data.clips.length>ids.length)throw invalid
   const decoder=new OfflineAudioContext(1,1,44100)
+  let previous=-1
   for(const [i,clip] of data.clips.entries()){
-   if(!active()||clip.id!==ids[i]||typeof clip.audio!=='string')throw invalid
+   const position=ids.indexOf(clip.id)
+   if(!active()||position<=previous||(i<base&&position!==i)||typeof clip.audio!=='string')throw invalid
+   previous=position
    const bytes=Uint8Array.from(atob(clip.audio),c=>c.charCodeAt(0)).buffer
    if(!bytes.byteLength||bytes.byteLength>5000000||await checksum(bytes)!==clip.hash)throw invalid
    const sound=await decoder.decodeAudioData(bytes.slice(0))
    if(!(sound.duration>0&&sound.duration<=60))throw invalid
-   files.push(bytes)
+   files.push({id:clip.id,bytes})
   }
  }catch{throw invalid}
  const db=await archive()
@@ -121,12 +131,12 @@ export async function importVoices(file,club,active){
    const tx=db.transaction('mp3','readwrite'),store=tx.objectStore('mp3')
    let count=0
    tx.onabort=()=>reject(Error('Importazione annullata. Controlla lo spazio disponibile.'))
-   tx.oncomplete=()=>resolve(count)
-   ids.forEach((id,i)=>{
+   tx.oncomplete=()=>resolve({count,total:files.length})
+   files.forEach(({id,bytes})=>{
     const k=key(club,id),req=store.get(k)
     req.onsuccess=()=>{
      if(!active()){tx.abort();return}
-     if(!req.result?.byteLength){store.put(files[i],k);count++}
+     if(!req.result?.byteLength){store.put(bytes,k);count++}
     }
    })
   })

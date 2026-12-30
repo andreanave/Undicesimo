@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.6 · Estensione della telecronaca
+
+Verificare con Node 24, `deno check supabase/functions/voci-stadio/index.ts` e `node tools/check-gruppi-ui.mjs` nelle modalità SOLO_NUOVE_VOCI, SOLO_TRASFERIMENTO, SOLO_VOCE e SOLO_STADIO impostate a 1 una alla volta, anche con WEBKIT=1. I test simulano la sintesi. Pubblicare prima voci-stadio con JWT attivo poi il client. Usare sul telefono la prova con nomi di esempio, verificare 20/20 e ascoltare gol e assist. Verificare che alla riapertura le 48 clip siano disponibili anche se il servizio non risponde. Gli errori del fornitore non autorizzano cambi di piano.
+
+Per il ritorno ripristinare il client 37.5.2 e poi la funzione precedente. Le 28 chiavi di base restano leggibili. Conservare il file da 28 per i client più vecchi che non accettano archivi estesi. Nessuna migrazione.
+
 ## 37.5.2 · Invito e recupero
 
 Il client mantiene i formati dei link e le funzioni di accesso esistenti. Ripetere `SOLO_PRIMO_ACCESSO=1 node tools/check-gruppi-ui.mjs` e `SOLO_GESTIONE=1 node tools/check-gruppi-ui.mjs`, anche con `WEBKIT=1`. I test simulano gli account e la condivisione senza inviare messaggi. Per tornare indietro ripubblicare il client precedente. Nessuna modifica lato database.

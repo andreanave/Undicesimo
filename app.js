@@ -1,6 +1,6 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37.4.1'
-import {listenStadium,stadiumClip} from './store.js?v=37.5.2'
+import {stadium} from './stadio.mjs?v=37.6'
+import {listenStadium,stadiumClip} from './store.js?v=37.6'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -14,7 +14,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.5.2'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.6'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -2617,12 +2617,12 @@ async function run(action,id){
   const club=s.club,owner=s.uid
   const valid=()=>s.admin&&s.club===club&&s.uid===owner
   open('Trasferisci telecronaca',`<section data-voices>
-   <p>Solo le 28 frasi generiche salvate su questo dispositivo. Il file resta privato. Non contiene squadre o referti.</p>
+   <p>Le 28 frasi di base e le nuove frasi già salvate su questo dispositivo. Il file resta privato. Non contiene squadre o referti.</p>
    <button type="button" class="wide" data-export>Esporta telecronaca</button>
    <p>Seleziona solo il tuo file. Le frasi presenti saranno conservate.</p><label>Importa telecronaca<input class="wide" type="file" accept=".json,application/json"></label>
    <p role="status"></p></section>`)
   const root=dialog.querySelector('[data-voices]')
-  const api=await import('./telecronaca.mjs?v=37.3.5')
+  const api=await import('./telecronaca.mjs?v=37.6')
   if(root.isConnected&&valid())api.transfer(root,club,valid,api.importVoices)
   return
  }

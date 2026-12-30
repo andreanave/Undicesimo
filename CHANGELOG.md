@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.6 · Dieci nuovi gol e dieci assist
+
+Il master può preparare fino a 20 frasi in più e provarle a gioco fermo. Restano le 28 di base. La rotazione integra i nuovi arrivi senza ricominciare il giro. La funzione distingue alcune cause degli errori 502 senza esporre la risposta di Fish Audio. Il trasferimento accetta gli archivi precedenti e include le nuove clip già salvate.
+
+Verificati con dati fittizi i due ruoli vocali, il limite delle varianti, la ripresa dopo errore, la coda audio, la riapertura senza richieste, l’importazione e le modalità senza audio su Chromium e WebKit. Da verificare generazione e resa su iPhone con l’account master. Nessuna modifica a database, segreti o piani.
+
 ## 37.5.2 · Due percorsi distinti per registrazione e recupero
 
 La seconda azione di accesso nei moduli privati poteva far abbandonare il recupero. Ciascun modulo ora presenta un solo pulsante con l’azione prevista dal link. Il master distingue i due tipi di link già al momento della creazione. Il recupero riconosce il punto finale dei vecchi messaggi e ne segnala la rimozione. Il nome utente resta obbligatorio.

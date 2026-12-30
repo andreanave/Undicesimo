@@ -70,3 +70,21 @@ test('Una sola battuta per gol, prima il punteggio poi le reti personali',()=>{
  for(const [events,key] of [[[0],''],[[4,1,0],'equalizer'],[[0,4,0],'lead'],[[4,0,0],'comeback'],
   [[0,0],'brace'],[[0,0,0],'hat'],[[0,1],'']])assert.equal(goalCue(events,names).key,key)
 })
+
+import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs'
+test('La raccolta estesa conserva le 28 chiavi e aggiunge dieci varianti per ruolo',()=>{
+ const ids=baseVoices.map(voiceId)
+ assert.deepEqual(ids.slice(0,10),['goal','assist','keepers','equalizer','lead','comeback','brace','hat','last','end'])
+ assert.equal(ids.length,28)
+ assert.equal(new Set([...ids,...extraVoices.map(voiceId)]).size,48)
+ for(const kind of ['goal','assist']){
+  const original=ids.filter(id=>id.startsWith(kind))
+  const expanded=original.concat(extraVoices.map(voiceId).filter(id=>id.startsWith(kind)))
+  assert.equal(expanded.length,20)
+  const next=rotation()
+  const first=next(original)
+  const round=[first,...expanded.slice(1).map(()=>next(expanded))]
+  assert.equal(new Set(round).size,20)
+  assert.notEqual(next(expanded),round.at(-1))
+ }
+})

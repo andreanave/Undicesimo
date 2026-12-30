@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.6 · Raccolta estesa
+
+Le 28 chiavi originali mantengono lo stesso significato. Si aggiungono goal10…goal19 e assist10…assist19. Il server accetta varianti intere da 0 a 19 solo per gol e assist. Usa i due profili Fish Audio esistenti, con testi fissi senza nomi e una sola richiesta s3-pro-free per frase. Il client carica prima le clip locali del gruppo. Richiede le nuove varianti solo su comando a gioco fermo, alternando gol e assist. Alla prima risposta di errore si ferma e conserva i risultati. La preparazione si interrompe anche se parte la gara, dopo l’eventuale richiesta in corso.
+
+Le anteprime pescano solo dalle nuove clip e usano la coda delle voci senza produrre azioni. In partita un annuncio speciale disponibile ha la precedenza sulla rotazione generale. La rotazione aggiunge le frasi appena pronte al giro in corso senza ripetere quelle già usate. Il trasferimento richiede tutte le 28 clip di base e ammette fino a 20 nuove clip in ordine, senza duplicati. Convalida tutto il file prima di inserire le sole clip mancanti. Esclude nomi, formazioni e referti.
+
 ## 37.5 · Arbitro fuori campo e voto
 
 Per una gara ufficiale ancora votabile o in attesa di apertura, il master può designare un solo profilo attivo esterno alle due cinquine. La designazione è privata e specifica per gruppo e partita. L’operazione `arbitro` di `fine_gara` controlla proprietario, revisione, designazione precedente, squadre, data e ora. Una stringa vuota revoca la scelta. Dopo la scheda dell’arbitro ogni modifica è respinta. Alla chiusura la designazione viene rimossa.
