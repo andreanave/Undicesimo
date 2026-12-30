@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.5 · Arbitro fuori campo e voto
+
+Per una gara ufficiale ancora votabile o in attesa di apertura, il master può designare un solo profilo attivo esterno alle due cinquine. La designazione è privata e specifica per gruppo e partita. L’operazione `arbitro` di `fine_gara` controlla proprietario, revisione, designazione precedente, squadre, data e ora. Una stringa vuota revoca la scelta. Dopo la scheda dell’arbitro ogni modifica è respinta. Alla chiusura la designazione viene rimossa.
+
+Con la designazione i possibili votanti passano da dieci a undici. L’arbitro attivo concorre al minimo di account per aprire il voto e la sua scheda alla soglia di cinque per i premi. Il calcolo dei primi irraggiungibili considera la scheda aggiuntiva. Se quattro giocatori hanno già votato e vota anche l’arbitro, il master vede 5/11. L’account master collegato e quello del medesimo giocatore condividono una sola scheda. Nessun diritto di voto deriva dal solo link di controllo. Restano dieci i candidati, le presenze e le righe del referto. L’arbitro esterno non riceve punti né premi.
+
 ## 37.4.1 · ritorno del tempo via HTTPS
 
 Quando manca WebSocket il Watch invia in POST a /tempo la sola chiave di sessione nel corpo. Il server ascolta il relativo canale Realtime, inoltra un solo messaggio timer filtrato e chiude entro 11 secondi. Nessun comando di gioco generato dal server, nessun archivio. Il Watch mantiene una richiesta alla volta e interrompe alla fine o quando la pagina viene nascosta. La conferma richiede la stessa revisione della cronaca ricevuta su iPhone. Un invio HTTP riuscito da solo non conferma il salvataggio.

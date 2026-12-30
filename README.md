@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.5 · Voto dell’arbitro fuori campo
+
+Con le squadre ufficiali il master apre **Account → Arbitro di giornata → Designa arbitro per il voto** oppure usa **Fine partita**. Sceglie un profilo attivo fuori dalle squadre e salva per la singola gara. L’arbitro entra con il suo account dal normale link di voto. Il link privato del segnapunti da solo non dà accesso alla scheda. Se il master ha arbitrato, può scegliere il proprio profilo collegato.
+
+La scheda conta per la soglia di cinque. Solo i dieci giocatori possono ricevere premi e punti. La scelta è modificabile fino al voto dell’arbitro.
+
 ## 37.4.1 · ritorno del tempo via HTTPS
 
 Sul nuovo dominio il segnapunti può ricevere tempo e conferme anche quando il browser non offre WebSocket. Tenere aperta la schermata Stadio del telefono. Finché appare Da sincronizzare controllare la cronaca del telefono e conservare il QR. Non reinserire un gol già presente.

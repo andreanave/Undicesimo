@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.5 · Una scheda anche per chi ha arbitrato
+
+Chi ha seguito la partita da fuori ora può votare se il master lo designa per la gara. Aggiunta la scelta in Arbitro di giornata e Fine partita. Il totale sale a undici solo con un arbitro esterno. Restano invariati i dieci presenti, le schede ricevute e le regole dei premi.
+
+Verifiche con dati inventati su PostgreSQL in memoria, Chromium e WebKit. Coperti la quinta scheda, il doppio accesso nei due ordini, la revoca prima del voto, la chiusura e il ritorno alla funzione precedente. Da verificare l’esperienza sul telefono reale. Procedura in CONTINUITA.
+
 ## 37.4.2 · Navigazione e verifiche del post partita
 
 Meno arrotondamenti e colori più uniformi per campo, menu, cronaca e voto. Verifiche su Chromium e WebKit con SOLO_POST_PARTITA e dati inventati. PostgreSQL in memoria verifica la classifica di tutti i dieci profili dopo i premi e il rifiuto di un secondo accredito. Nessuna modifica alle formule.

@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.5 · Voto dell’arbitro
+
+Prima del client applicare `supabase/migrations/20261230203500_voto_arbitro.sql`. Verifica la versione della funzione, crea la tabella privata con RLS e adegua `fine_gara`. Nessuna designazione automatica e nessuna modifica alle schede esistenti. Dopo la pubblicazione riaprire l’app. Usare il profilo attivo dell’arbitro fuori dalle due cinquine. La designazione compare al master anche se il voto è già aperto.
+
+Verificare con `node tools/check-gruppi.mjs`, `node tools/check-sondaggio.mjs` e `SOLO_VOTO_ARBITRO=1 node tools/check-gruppi-ui.mjs`, ripetendo l’ultimo con `WEBKIT=1`. Per il ritorno attendere la chiusura delle gare con arbitro o revocare solo le designazioni ancora prive di voto. Usare `tools/ritorno-voto-arbitro.sql` e ripristinare il client precedente. Lo script si ferma se trova designazioni o una versione inattesa della funzione. Conservare le urne.
+
 ## 37.4.1 · ritorno del tempo via HTTPS
 
 Cloudflare Pages ora pubblica functions/tempo.js insieme a dist. _routes.json limita la funzione a /tempo. Richiede solo la configurazione pubblica del sito. Consuma richieste Workers e connessioni Realtime quando usato. Non registrare corpo o chiave temporanea. Eseguire i test Node, tools/prepara-sito.mjs e tools/check-stadio-link.mjs anche con WEBKIT=1. Aprire una nuova prova fittizia, verificare timer, conferma gol, pausa e fine. In caso di problemi usare arbitro sul telefono. Ripristino tramite il rilascio 37.4 di Pages, senza migrazioni.

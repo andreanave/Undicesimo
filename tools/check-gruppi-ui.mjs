@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.4.2','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -148,6 +148,7 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
+ let referee=null
  let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
@@ -158,6 +159,23 @@ try{
    return {data:{player:'x0'}}
   }
   assert.equal(gara,'game')
+  if(process.env.SOLO_VOTO_ARBITRO){
+   if(operazione==='arbitro'){
+    assert.equal(state.admin,true)
+    assert.equal(payload.referee,'ref')
+    assert.equal(payload.previous,null)
+    assert.equal(payload.revision,state.revision)
+    referee=payload.referee
+    state.revision++
+    return {data:true}
+   }
+   if(operazione==='stato'){
+    if(payload?.profile)return {data:{player:'ref'}}
+    return {data:{phase,ended:true,player:referee,voted,opens:'2030-01-02T20:30:00Z',
+     ...(state.admin?{submitted,active:referee?11:10,referee,refereeOptions:['ref'],refereeVoted:voted,
+      pending:[...ids.slice(4),...(referee&&!voted?['ref']:[])],inactive:[]}:{})}}
+   }
+  }
   if(operazione==='stato'){
    if(payload?.profile&&process.env.SOLO_MASTER&&state.unlinked)return {data:{player:null}}
    const remaining=ids.slice(voted?submitted:submitted+1)
@@ -562,6 +580,39 @@ try{
   assert.equal(await page.locator('.master-self').count(),0)
   assert.equal(writes.length,2)
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
+ }else if(process.env.SOLO_VOTO_ARBITRO){
+  players.ref={...players.x0,number:22,name:'Teo'}
+  Object.assign(state,{admin:true,me:null,linked:[...ids,'ref']})
+  phase='open';submitted=4
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('ref-voter')
+  assert.equal(await page.locator('[name=referee] option').count(),2)
+  await page.selectOption('[name=referee]','ref')
+  await capture('scelta-arbitro',390)
+  const submit=()=>page.locator('dialog[open] form>button:not([type=button])').click()
+  await submit()
+  await page.getByText('4/11 schede').waitFor()
+  await capture('arbitro-voto',390)
+  await act('live-vote')
+  await page.getByText('Teo · Arbitro fuori campo').waitFor()
+  assert.equal(await page.locator('dialog option[value=ref]').count(),0)
+  assert.equal(await page.locator('dialog select option').count(),60)
+  await page.selectOption('dialog [name=mvp-a]','x1')
+  await submit();await submit()
+  await page.getByText('5/11 schede').waitFor()
+  assert.equal(await page.locator('[data-act=ref-voter],[data-act=live-vote]').count(),0)
+  Object.assign(state,{admin:false,me:'ref'})
+  await page.goto(path+'#vota/game')
+  await page.locator('.receipt').waitFor()
+  assert.equal(submitted,5)
+  voted=false;submitted=4
+  await page.reload()
+  await page.locator('dialog[data-ballot][open]').waitFor()
+  await page.getByText('Teo · Arbitro fuori campo').waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK designazione, scheda arbitro esterno, quinto voto e accesso giocatore')
  }else if(process.env.SOLO_MENU_GARA){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
@@ -815,7 +866,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.4.2',reloads=0,checks=0
+  let remote='37.5',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -831,7 +882,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.4.2']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

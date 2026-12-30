@@ -1748,7 +1748,7 @@ function recordedScoreForDisplay(game,rows){
 }
 function ballotFields(game,player){
  return `<div class="final-lead"><span class="kicker">${date(game)} · ${esc(game.time)}</span>
- <b>${name(player)} · ${game.a.includes(player)?'Bianchi':'Neri'}</b></div>
+ <b>${name(player)} · ${game.a.includes(player)?'Bianchi':game.b.includes(player)?'Neri':'Arbitro fuori campo'}</b></div>
  <p class="ballot-tip">Scegli almeno un nome. Puoi passare le altre voci e ripetere un nome, escluso il tuo. Il master vede chi deve ancora votare. Le preferenze restano anonime.</p>
  ${pairedQuestions(player,surveyCategories,surveyQuestions,surveyLabel,game)}
  <p class="hint">Servono almeno 5 schede e 2 preferenze per vincere. Due primi possono condividere il premio. I «Passo» sono esclusi. I bonus confermati dal master si sommano. Dopo l’invio non puoi modificare la scheda.</p>`
@@ -1837,24 +1837,50 @@ dialog.addEventListener('close',()=>{
  }
 })
 // I due elenchi arrivano solo al master. In assenza del modulo SQL resta il conteggio.
+const voters=f=>f.referee?11:10
+function refereeButton(f){
+ if(!s.admin||!Array.isArray(f?.refereeOptions))return ''
+ const label=f.referee?'Arbitro · '+name(f.referee):'Designa arbitro per il voto'
+ if(f.refereeVoted)return '<p class="hint">'+label+' · Scheda inviata</p>'
+ return btn('ref-voter',label,'wide')
+}
+function assignReferee(){
+ const f=statusFor(),game=m,key=mid,revision=s.revision
+ if(!s.admin||!Array.isArray(f?.refereeOptions)||f.refereeVoted)return
+ const options={'':'Nessun arbitro esterno'}
+ for(const id of f.refereeOptions.filter(id=>P[id]).sort((a,b)=>P[a].name.localeCompare(P[b].name,'it'))){
+  options[id]=P[id].name+(s.resultPlayer===id?' · Tu':'')
+ }
+ open('Arbitro fuori campo','<h3>'+esc(date(game))+'</h3>'+
+  select('Chi ha arbitrato?', 'referee',options,f.referee)+
+  '<p>La sua scheda vale come le altre e conta per la soglia di 5. Non riceve punti né premi. Dopo il voto la scelta è definitiva.</p>'+
+  '<p class="hint">Solo profili attivi fuori dalle due squadre. Per votare serve il proprio account. Il link del segnapunti consente solo di arbitrare.</p>',
+  async form=>{
+   if(key!==mid||s.revision!==revision)throw Error('Riapri la scelta dell’arbitro.')
+   if(form.referee===(f.referee??''))return
+   await finishGame(key,game,'arbitro',{revision,previous:f.referee,referee:form.referee})
+   render()
+   toast(form.referee?'Arbitro abilitato al voto':'Designazione rimossa')
+  },'Salva per questa gara')
+}
 function impact(f){
  if(!s.admin||f?.phase!=='open')return ''
  const count=f.submitted
- const label=count<5?'Schede insufficienti per i premi':count<8?'Puoi chiudere, ma mancano diverse schede':count<10?'Prima di chiudere, invia un promemoria':'Votazioni complete'
- const risk=Number.isInteger(f.stable)&&Number.isInteger(f.ties)&&count<10?
+ const label=count<5?'Schede insufficienti per i premi':count<8?'Puoi chiudere, ma mancano diverse schede':count<voters(f)?'Prima di chiudere, invia un promemoria':'Votazioni complete'
+ const risk=Number.isInteger(f.stable)&&Number.isInteger(f.ties)&&count<voters(f)?
   `<p>Primi irraggiungibili: ${f.stable} · Pari merito: ${f.ties} · Altre voci aperte: ${10-f.stable-f.ties}</p>`:''
  const url=new URL(location.pathname,location.origin)
  url.searchParams.set('gruppo',s.club)
  url.hash='vota/'+mid
  const message='⚽ Manca qualche voto per la partita del '+date(m)+'. Se non hai ancora votato, puoi farlo qui '+url
- return `<div class="vote-impact" data-level="${count<5?'low':count<10?'wait':'full'}"><strong>${label}</strong>${risk}
- ${count<10?`<a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">${icon('whatsapp',18)} Promemoria WhatsApp</a>`:''}</div>`
+ return `<div class="vote-impact" data-level="${count<5?'low':count<voters(f)?'wait':'full'}"><strong>${label}</strong>${risk}
+ ${count<voters(f)?`<a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">${icon('whatsapp',18)} Promemoria WhatsApp</a>`:''}</div>`
 }
 function pendingVotes(f,actions=false){
  if(!s.admin||f?.phase!=='open'||!Array.isArray(f.pending)||!Array.isArray(f.inactive))return ''
  const missing=[...f.pending,...f.inactive]
- if(missing.length+f.submitted!==10||new Set(missing).size!==missing.length||
-   missing.some(id=>!P[id]||!ids(m).includes(id)))return ''
+ if(missing.length+f.submitted!==voters(f)||new Set(missing).size!==missing.length||
+   missing.some(id=>!P[id]||(!ids(m).includes(id)&&id!==f.referee)))return ''
  if(!missing.length)return '<p class="votes-complete">'+icon('check')+'Tutti hanno votato</p>'
  const row=(list,label,action,button)=>list.length?`<div class="vote-group">
   <b>${label} · ${list.length}</b>
@@ -1873,11 +1899,12 @@ function finalCard(){
  if(!s.admin)return f.voted?'<section class="receipt">✓ Scheda inviata · In attesa del master'+mine+'</section>':''
  const start=new Date(f.opens).toLocaleTimeString('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'})
  return `<section class="final-progress">
- <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/10 schede</strong></div>
- <progress max="10" value="${f.submitted}"></progress>
+ <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/${voters(f)} schede</strong></div>
+ <progress max="${voters(f)}" value="${f.submitted}"></progress>
  <p class="hint">${f.active} account attivi · ${f.phase==='open'?'Voto aperto':f.active<5?'Servono almeno 5 attivi':'Voto dalle '+start+' (ora italiana)'}</p>
+ ${refereeButton(f)}
  ${impact(f)}${pendingVotes(f,true)}
- ${needsVote(statusFor())?btn('live-vote','Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
+ ${needsVote(statusFor())?btn('live-vote',f.referee===f.player?'Vota come arbitro · '+name(f.player):'Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
  ${mine}
  ${btn('result','Referto e chiusura','primary wide')}</section>`
 }
@@ -1888,7 +1915,7 @@ function reviewFinal(key,game,report){
   throw Error('Riapri il referto per verificare la partita e le schede.')
  const info=f.submitted?currentVotes(f):'Nessuna scheda. Se chiudi ora non sarà più possibile votare e non ci saranno premi.'
  open('Chiudi la partita?',`<div class="final-lead"><span class="kicker">${date(game)}</span><b>${resultLabel({...game,...report})}</b></div>
- <h3>${f.submitted}/10 schede · ${f.active} attivi</h3>
+ <h3>${f.submitted}/${voters(f)} schede · ${f.active} attivi</h3>
  ${impact(f)}${pendingVotes(f)}
  <p>${info}</p>
  ${needsVote(statusFor())?'<p class="hint">Non hai ancora votato come '+name(f.player)+'. Torna alla partita se vuoi farlo.</p>':''}
@@ -1900,7 +1927,7 @@ function reviewFinal(key,game,report){
   render()
   if(m?.poll?.phase==='closed')await surveyAwards()
   else toast('Partita chiusa · Classifica aggiornata')
- },f.submitted<10?'Chiudi comunque':'Chiudi partita e assegna punti')
+ },f.submitted<voters(f)?'Chiudi comunque':'Chiudi partita e assegna punti')
  dialog.querySelector('.revise').onclick=()=>report.stats?result(report.stats):outcomeForm(report.outcome===1?'a':report.outcome===-1?'b':'draw')
 }
 function currentVotes(f){
@@ -2658,10 +2685,12 @@ async function run(action,id){
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
+ case 'ref-voter':return assignReferee()
  case 'referee':
   if(!s.admin)return
   return open('Arbitro di giornata',`<p>Segna gol e assist, gestisci il tempo e i cambi. Il referto resta da confermare.</p>
    ${btn('ref-demo','Prova con nomi fittizi','wide')}
+   ${refereeButton(statusFor())}
    ${m?.official&&!m.done&&mid===s.data.active&&!changedAttendance()?
     '<h3>'+esc(date(m))+'</h3>'+btn('ref-local','Segno io su questo telefono','primary wide')+
     btn('ref-link','Affida con link privato','wide')+
