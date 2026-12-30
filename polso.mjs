@@ -53,9 +53,14 @@ function paint(){
 function onTimer(t){
  if(!t||!Number.isSafeInteger(t.at)||!Number.isFinite(t.ms)||t.ms<0||t.ms>duration||
     typeof t.running!=='boolean'||typeof t.ended!=='boolean'||Math.abs(Date.now()-t.at)>15000)return
- if(remote&&t.at<remote.at)return
+ if(remote?.ended||remote&&t.at<remote.at)return
  remote=t
- if(estimate&&t.at>=estimate.at)estimate=null
+ if(t.ended||estimate&&t.at>=estimate.at)estimate=null
+ if(t.ended){
+  waiting=null
+  closeSocket()
+  if(!board.querySelector('#qr,.stats'))list('Partita terminata')
+ }
  if(t.saved===rev)ackRev=rev
  if(waiting&&t.ack===waiting.id){waiting=null;notice('Ricevuto')}
  paint()
@@ -71,11 +76,11 @@ function closeSocket(){
  joined=false
  old?.close()
 }
-async function connect(){
- if(!session||document.hidden||socket||remote?.ended)return
+async function connect(interactive=false){
+ if(!session||(!interactive&&document.hidden)||socket||remote?.ended)return
  try{
   const {supabaseConfig:c}=await import('./config.js?v=10')
-  if(socket||document.hidden)return
+  if(socket||(!interactive&&document.hidden)||remote?.ended)return
   const ws=socket=new WebSocket(c.url.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(c.key)+'&vsn=1.0.0')
   let join
   ws.onopen=()=>{
@@ -83,15 +88,23 @@ async function connect(){
    join=String(ref+1)
    frame('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},postgres_changes:[],private:false}})
   }
-  ws.onmessage=e=>{
+  ws.onmessage=async e=>{
    if(ws!==socket)return
    let msg
-   try{msg=JSON.parse(e.data)}catch{return}
+   try{
+    const raw=typeof e.data==='string'?e.data:await new Response(e.data).text()
+    if(ws!==socket)return
+    msg=JSON.parse(raw)
+   }catch{return}
    if(msg.topic!=='realtime:'+topic)return
    if(msg.event==='phx_reply'&&String(msg.ref)===join){
     if(msg.payload?.status!=='ok')return ws.close()
     joined=true
     send('sync')
+    // Un primo invio può perdersi mentre il telefono riapre il canale.
+    setTimeout(()=>{
+     if(ws===socket&&joined&&(!remote||Date.now()-remote.at>8000))send('sync')
+    },2000)
    }
    if(msg.event==='broadcast'&&msg.payload?.event==='timer')onTimer(msg.payload.payload??msg.payload)
    if(['phx_error','phx_close'].includes(msg.event))ws.close()
@@ -104,7 +117,7 @@ async function connect(){
  }catch{retry=setTimeout(connect,5000)}
 }
 function send(action,index){
- if(!session)return
+ if(!session||remote?.ended)return
  const payload={action,index,score:currentScore(),at:Date.now(),seq:++sequence}
  if(rev)payload.log={tag:roster.tag,events,times,rev}
  const id=payload.at+'-'+payload.seq
@@ -269,12 +282,14 @@ board.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const k=b.dataset.key
+ if(session&&!remote?.ended&&!socket)connect(true)
  if(session&&k==='reconnect'){
   closeSocket()
   notice('Riconnessione…')
-  connect()
+  connect(true)
   return
  }
+ if(remote?.ended&&/^(stadium|audio-|p[0-9]|e[0-9]|undo|remove|reconnect)/.test(k))return notice('Partita terminata')
  if(session&&k==='stadium')return show(button('reconnect','Ricollega timer')+['test','start','pause','resume','end'].map((a,i)=>button('audio-'+a,['Prova audio','Inizia','Pausa','Riprendi','Termina…'][i])).join('')+back())
  if(session&&k==='audio-end')return show(button('audio-stop','Ferma lo stadio','cancel')+back())
  if(session&&k.startsWith('audio-')){send(k.slice(6));return list()}
@@ -295,6 +310,7 @@ window.onhashchange=()=>location.reload()
 function start(current){
  roster=current
  storageKey=demo&&session?'undicesimo:prova:'+session[1].slice(0,12):'undicesimo-polso-'+(group>1?'g'+group+':':'')+roster.tag
+ if(session&&!demo&&new URLSearchParams(location.search).get('arbitro')==='1')storageKey+='-arbitro-'+session[1].slice(0,12)
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'[]')
   if(!Array.isArray(saved))throw Error()

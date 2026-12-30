@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## 37.3.3 in preparazione · collaudo da bordo campo
+
+Eseguire `node tools/check-gruppi-ui.mjs` separatamente con SOLO_ARBITRO=1, SOLO_SYNC=1, SOLO_STADIO=1 e SOLO_VERSIONE=1, poi `node tools/check-stadio-link.mjs`. Ripetere con WEBKIT=1. I test usano dati inventati e trasporti simulati.
+
+Sul telefono scegliere Account → Arbitro di giornata → Prova con nomi fittizi. Verificare gol, assist, pareggio, annullamento, pausa e cambio. Ripetere senza audio. La prova non salva referti. In gara usare un solo segnapunti. Tenere il telefono in primo piano e controllare la cronaca prima della conferma. Per riprendere dopo una ricarica usare lo stesso telefono e la stessa scheda, quindi riattivare l’audio. La chiusura della scheda può perdere il tempo. Conservare una traccia manuale per sicurezza.
+
+Per il polso usare una prova Watch separata con un nuovo link. Terminare sul telefono mentre lo schermo del polso è spento, poi risvegliarlo entro due minuti e verificare Fine. Se resta la stima, fare riferimento al telefono. Non pubblicare link di sessione. Nessuna modifica a schema o DNS necessaria per questo aggiornamento.
+
 ## 37.3 in preparazione · sito statico
 
 Per la prova isolata usare Account → Prova Watch con nomi fittizi. Ripetere in Chromium e WebKit i comandi indicati sotto e `node tools/check-gruppi-ui.mjs` con SOLO_CRONACA=1, SOLO_PRESENZE=1 e SOLO_STADIO=1 separatamente. Controllare che la modalità demo non carichi le squadre vere. Il test del QR esamina il contenuto generato con una formazione fittizia. Scansione fisica, audio Bluetooth e notifiche reali richiedono i dispositivi. Per il rilascio temporaneo seguire docs/DOMINIO.md.

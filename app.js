@@ -1,5 +1,5 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37.3.2'
+import {stadium} from './stadio.mjs?v=37.3.3'
 import {listenStadium,stadiumClip} from './store.js?v=37.3'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
@@ -1473,7 +1473,7 @@ function watchDraft(){
    const j=Math.floor(n/2)
    return `<li>${minuteLabel(log.times[i])} · ${n%2?'Assist':'Gol'} · ${name(players[j])} · ${j<m.a.length?'Bianchi':'Neri'}</li>`
   }).join('')
-  return {rows,html:`<details class="quick"><summary>Registro Watch · ${log.events.length} azioni</summary><p class="hint">Su questo telefono. Il trattino indica un tempo sconosciuto. Le correzioni del referto non cambiano il registro.</p><ol>${list}</ol></details>`}
+  return {rows,html:`<details class="quick"><summary>Registro segnapunti · ${log.events.length} azioni</summary><p class="hint">Su questo telefono. Il trattino indica un tempo sconosciuto. Le correzioni del referto non cambiano il registro.</p><ol>${list}</ol></details>`}
  }catch{return null}
 }
 function result(draft){
@@ -1495,7 +1495,7 @@ function result(draft){
  const assistOn=participants.some(id=>rows[id][1])
  open(match.done?'Correggi referto':'Referto',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
  <div class="live" aria-live="polite"></div>
- ${book?(!draft&&!match.done?'<p class="hint">Bozza dal Watch · Verifica i conteggi prima di confermare.</p>':'')+book.html:''}
+ ${book?(!draft&&!match.done?'<p class="hint">Bozza dal segnapunti · Verifica i conteggi prima di confermare.</p>':'')+book.html:''}
  ${local?'':`<p class="hint">${reportHint(match)} ${match.scoring===4?'':'Se non conosci il risultato esatto, usa Solo esito.'}</p>`}
  ${local?'':'<button type="button" class="wide draft-image">'+icon('picture')+'Condividi bozza</button>'}
  <details class="quick notes"><summary>Importa appunti o Comandi Rapidi</summary>
@@ -2480,7 +2480,7 @@ function account(){
  ${block('Il mio profilo',profileActions+(s.me&&s.club?btn('devices','Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
- ${s.admin?block('Partita',btn('stadio','Modalità Stadio','wide')+btn('stadio-demo','Prova Watch con nomi fittizi','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
+ ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('stadio-demo','Prova Watch con nomi fittizi','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
  ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
   (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
@@ -2641,14 +2641,33 @@ async function run(action,id){
  case 'substitute':return replacement()
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
+ case 'referee':
+  if(!s.admin)return
+  return open('Arbitro di giornata',`<p>Segna gol e assist, gestisci il tempo e i cambi. Il referto resta da confermare.</p>
+   ${btn('ref-demo','Prova con nomi fittizi','wide')}
+   ${m?.official&&!m.done&&mid===s.data.active&&!changedAttendance()?
+    '<h3>'+esc(date(m))+'</h3>'+btn('ref-local','Segno io su questo telefono','primary wide')+
+    btn('ref-link','Affida con link privato','wide')+
+    '<p class="hint">Il link vale per i comandi di questa sessione il giorno della gara. Tieni aperto il tuo telefono. Chiunque abbia il link può leggere i nomi anche dopo la fine.</p>':
+    '<p>Per la gara servono le squadre confermate della partita attiva.</p>'}`)
+ case 'ref-demo':
+ case 'ref-local':
+ case 'ref-link':
  case 'stadio-demo':
  case 'stadio':{
   if(!s.admin)return
-  const club=s.club,owner=s.uid,prova=action==='stadio-demo'
+  const club=s.club,owner=s.uid,prova=action==='stadio-demo'||action==='ref-demo'
+  const mode=action==='ref-link'?'guest':action.startsWith('ref-')?'local':'watch'
+  const roma=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'})
+  const allowed=()=>mode!=='guest'||m?.date===roma.format(new Date())
   const live=()=>!prova&&s.admin&&s.club===club&&m?.a?.length&&m.official&&!m.done&&mid===s.data.active&&!changedAttendance()?rosterLink(mid,m,P):null
   const roster=live()
-  open(prova?'Prova Watch':'Modalità Stadio','<section class="stadium"></section>')
-  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&live()===roster,stadiumClip,roster?watchBook():null)
+  const book=roster?watchBook():null
+  if(mode!=='watch'&&!prova&&(!roster||!book))throw Error('Conferma prima le squadre della gara attiva.')
+  if(!allowed())throw Error('Puoi affidare il segnapunti solo il giorno della gara.')
+  if(mode==='guest'&&book.read()?.events.length)throw Error('Cronaca già iniziata. Continua sul telefono originale.')
+  open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"></section>')
+  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode)
  }
  case 'watch-link':return watchManager()
  case 'result':return local||(!m.done&&watchDraft())?result():outcomeForm()

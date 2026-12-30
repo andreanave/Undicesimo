@@ -150,9 +150,21 @@ try{
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+61000})
  await page.waitForFunction(()=>document.querySelector('[data-s=time]').textContent.startsWith('55:'))
  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
- await cmd('end')
- await tap('audio-stop')
- await text('Fine')
+ // Finisce sul telefono mentre il segnapunti non riceve messaggi.
+ await page.evaluate(()=>{
+  window.dropTimer=true
+  document.querySelector('[data-s=end]').click()
+  document.querySelector('[data-s=stop]').click()
+ })
+ await page.waitForTimeout(650)
+ await page.evaluate(()=>{
+  window.dropTimer=false
+  window.dispatchEvent(new Event('online'))
+ })
+ await page.waitForFunction(()=>document.querySelector('.phase').textContent==='Fine')
+ const finalScore=await page.locator('.score strong').textContent()
+ await tap('p0')
+ assert.equal(await page.locator('.score strong').textContent(),finalScore)
  assert.match(await page.locator('.stadium').textContent(),/Sessione terminata/)
  assert.deepEqual(await page.evaluate(()=>sounds),Array(9).fill('calcio-cambio.mp3'))
  // Seconda sessione sintetica. Nessun audio e nessuna scrittura remota.

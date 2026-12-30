@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.3.3 in preparazione · arbitro
+
+Account → Arbitro di giornata è riservato al master. La prova usa nomi fittizi e nessun registro della gara. Per segnare sul telefono servono gara attiva aperta, squadre confermate e presenze coerenti. Il telefono non apre il canale remoto. Il registro segue le regole del segnapunti e usa lo stesso archivio per utente, gruppo, gara e formazione. Gol e assist sono azioni distinte. Si annulla l’ultima azione previa conferma. Solo la conferma esplicita del master rende definitivo il referto.
+
+Il timer locale conserva nella scheda l’istante, lo stato e i millisecondi giocati a ogni avvio, pausa o ripresa. Alla riapertura entro 90 minuti somma il tempo trascorso solo se era in marcia. A fine gara rimuove il timer. La cronaca resta sul dispositivo. I turni durano sei minuti effettivi. Dopo una ricarica va riattivato l’audio.
+
+La delega richiede una cronaca vuota e la data della gara secondo il telefono del master in Europe/Rome. Il canale resta valido per una sessione di massimo 90 minuti finché la finestra è aperta, la gara è valida e il giorno coincide. Il link è trasferibile e contiene i nomi. I comandi vengono accettati da chiunque lo possieda. Non concede accesso al profilo del master. La chiusura revoca il controllo ma non cancella i nomi dal link. Alla fine esplicita o al sessantesimo minuto, il telefono ripete lo stato finale ogni otto secondi per due minuti e risponde alle richieste di sincronizzazione senza registrare azioni. Se il browser viene sospeso o il canale di ritorno manca, la consegna non è garantita.
+
 ## 37.3 in preparazione · sito statico
 
 Sul link privato Stadio il timer resta in alto nelle viste di gioco, escluso il QR. Stadio → Ricollega timer rinnova il collegamento senza inviare Inizia. Se manca il tempo di ritorno, il Watch può indicare una stima dal comando di avvio o dall’ultimo aggiornamento, marcata come tale fino al nuovo messaggio iPhone. Senza una base temporale resta in attesa. La stima non produce minuti ufficiali o fischi.

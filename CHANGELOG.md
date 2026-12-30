@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.3.3 in preparazione · arbitro di giornata
+
+Per segnare da bordo campo basta il telefono del master. Aggiunti prova isolata, gol, assist, annullamento, timer recuperabile nella scheda e modalità silenziosa. La delega usa un link temporaneo per la gara attiva con controllo della data italiana. Nessun nuovo ruolo nel database. Il telefono ripete il tempo finale per due minuti per il polso che si risveglia. Il segnapunti ritenta la sincronizzazione e blocca nuove azioni dopo la fine ricevuta.
+
+Verificati 120 test Node, build statica e simulazioni Chromium e WebKit con dati inventati. Restano da collaudare iPhone, Watch, lettura fisica del QR e audio Bluetooth. Nessuna attivazione del passaggio.
+
 ## 37.3 in preparazione · sito statico
 
 Prova Watch separata con nomi fittizi anche a squadre confermate. Una cronaca già verificata sul telefono non blocca il passaggio se corrisponde al referto chiuso. Per le azioni storiche non verificabili, apertura manuale in altra scheda dopo conferma. Nessun dato eliminato. Avviso spento. Aggiornati i test delle presenze e della navigazione tra figurine. Verificati 120 test Node, build, database temporaneo e simulazioni Watch e passaggio in Chromium e WebKit. Restano le prove su iPhone, Watch e cassa. Nessuna modifica a schema o permessi.
