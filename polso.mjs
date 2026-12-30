@@ -46,7 +46,8 @@ function paint(){
  set('.turn-label',!source?'iPhone':source.ended?'':clock.last?'Fine tra':'Cambio tra')
  set('.remaining',!source||source.ended?'':clock.remaining)
  if(waiting&&now-waiting.at>6000){waiting=null;note='Verifica su iPhone';noticeUntil=now+4500}
- const status=[!source?'In attesa di iPhone':!fresh?'Stima · verifica iPhone':'',rev&&ackRev!==rev?'Da sincronizzare':'',waiting?'Invio…':noticeUntil>now?note:'']
+ const state=!source?'In attesa di iPhone':!fresh?'Stima · verifica iPhone':''
+ const status=[!fresh&&typeof WebSocket!=='function'?'Timer solo su iPhone':state,rev&&ackRev!==rev?'Da sincronizzare':'',waiting?'Invio…':noticeUntil>now?note:'']
  set('.connection',status.filter(Boolean).join(' · '))
  el.classList.toggle('offline',!source)
 }
@@ -77,7 +78,7 @@ function closeSocket(){
  old?.close()
 }
 async function connect(interactive=false){
- if(!session||(!interactive&&document.hidden)||socket||remote?.ended)return
+ if(typeof WebSocket!=='function'||!session||(!interactive&&document.hidden)||socket||remote?.ended)return
  try{
   const {supabaseConfig:c}=await import('./config.js?v=10')
   if(socket||(!interactive&&document.hidden)||remote?.ended)return
@@ -124,7 +125,7 @@ function send(action,index){
  if(action!=='sync'){
   if(waiting?.action===action&&index===undefined&&Date.now()-waiting.at<2000)return
   waiting={id,action,at:payload.at}
-  estimateCommand(payload)
+  if(typeof WebSocket==='function')estimateCommand(payload)
  }
  const message={topic,event:'campo',payload}
  if(joined&&socket?.readyState===1){
@@ -160,10 +161,18 @@ function post(message,id){
 }
 if(session){
  const wake=()=>{paint();closeSocket();connect()}
- window.addEventListener('focus',()=>{if(!document.hidden&&!joined)connect()})
+ // Il browser può riprendere senza visibilitychange, con un socket aperto
+ // solo in apparenza. Richiedi lo stato senza ripetere l'ultimo comando.
+ function recover(){
+  if(document.hidden||remote?.ended)return
+  paint()
+  if(!joined||!remote||Date.now()-remote.at>8000)wake()
+  else send('sync')
+ }
+ window.addEventListener('focus',recover)
  document.addEventListener('visibilitychange',wake)
  window.addEventListener('pagehide',closeSocket)
- window.addEventListener('pageshow',()=>{paint();connect()})
+ window.addEventListener('pageshow',e=>{if(e.persisted)recover();else{paint();connect()}})
  window.addEventListener('online',wake)
  setInterval(paint,500)
  setInterval(()=>{if(rev!==ackRev&&!document.hidden&&!remote?.ended)send('sync')},5000)

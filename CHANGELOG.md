@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.3.6 in preparazione · risveglio del segnapunti
+
+Un collegamento che sembra ancora aperto può perdere la fine della partita. Al ritorno in primo piano il segnapunti richiede il tempo e riapre il canale se necessario. Avvisa quando WebSocket manca. Provati il recupero del finale e il solo invio in Chromium e WebKit con dati inventati. Resta la verifica su watchOS.
+
 ## 37.3.5 in preparazione · trasferimento telecronaca
 
 L’esportazione del master legge dal dispositivo solo i 28 MP3 generici del gruppo attivo e prepara un file privato. Non richiama il servizio di sintesi. La vecchia installazione va conservata. Il master può importare le sole frasi mancanti dopo la verifica di tutte le tracce. Verifiche Node e simulazione con audio di prova. Restano da verificare il pannello File e l’ascolto reale su iOS.

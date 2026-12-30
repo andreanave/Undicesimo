@@ -64,7 +64,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  try{settings=JSON.parse(localStorage.getItem(prefs))||{}}catch{}
  const levels={whistle:'Fischi',crowd:'Esultanza',voice:'Voci'}
  const key=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
- const url=new URL('polso.html?v=37.3.3',location.href)
+ const url=new URL('polso.html?v=37.3.6',location.href)
  if(guest)url.searchParams.set('arbitro','1')
  if(club>1)url.searchParams.set('gruppo',club)
  url.hash='stadio/'+key+'/'+(roster||'prova')
