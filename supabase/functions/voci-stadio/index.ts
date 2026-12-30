@@ -72,12 +72,14 @@ export async function voice(req:Request,env:(key:string)=>string|undefined,send:
   const audio=await send('https://api.fish.audio/v1/tts',{method:'POST',redirect:'error',
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',model:'s3-pro-free'},
    body:JSON.stringify({text,format:'mp3',reference_id:event==='assist'||event==='keepers'||event.startsWith('turn')?voices.commento:voices.cronaca}),
-   signal:AbortSignal.timeout(30000)})
+   signal:AbortSignal.timeout(90000)})
   if(!audio.ok)return fail([402,429].includes(audio.status)?audio.status:502)
   if(!/^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(audio.headers.get('content-type')||''))return fail(502)
   const bytes=await audio.arrayBuffer()
   if(!bytes.byteLength||bytes.byteLength>5000000)return fail(502)
   return new Response(bytes,{headers:{...headers,'Content-Type':'application/octet-stream'}})
- }catch{return fail(502)}
+ }catch(error){
+  return fail(error instanceof Error&&error.name==='TimeoutError'?504:502)
+ }
 }
 if(import.meta.main&&typeof Deno!=='undefined')Deno.serve(req=>voice(req,k=>Deno.env.get(k),fetch))

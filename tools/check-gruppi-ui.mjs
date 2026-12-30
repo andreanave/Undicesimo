@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.3','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.4','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -591,6 +591,42 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK registro privato, annullamento, pacchetto vecchio, altra gara, ricarica e volumi')
+ }else if(process.env.SOLO_VOCE){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{
+   window.calls=0
+   window.spoken=[]
+   window.mockVoice=async()=>{calls++;return {error:{context:{status:502}}}}
+   window.available=false
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+   Object.defineProperty(window,'speechSynthesis',{value:{
+    getVoices:()=>[{lang:'it-IT',localService:false},{lang:'it-IT',localService:available}],
+    speak(msg){spoken.push([msg.text,msg.voice.localService]);setTimeout(()=>msg.onend?.(),20)},
+    cancel(){}
+   }})
+  })
+  await page.setViewportSize({width:375,height:812})
+  await page.goto(path)
+  await act('account');await act('referee');await act('ref-demo')
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  await page.getByText(/0.28.*502/).waitFor()
+  await hit('device')
+  await page.getByText(/locale non disponibile/).waitFor()
+  await page.evaluate(()=>window.available=true)
+  await hit('device')
+  for(const key of ['start','player0','mark','player1','pass','player5','mark'])await hit(key)
+  await page.waitForFunction(()=>spoken.length===4)
+  assert.deepEqual(await page.evaluate(()=>spoken),[['Prova telecronaca. Si parte!',true],['Gol! Che spettacolo!',true],['Che assist!',true],['Gol! Pareggio!',true]])
+  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+360000})
+  await page.waitForFunction(()=>spoken.some(([line])=>line==='Cambio portieri!'))
+  await hit('mute');await hit('player0');await hit('mark')
+  assert.equal(await page.locator('[data-s=white]').innerText(),'2')
+  assert.equal(await page.evaluate(()=>spoken.length),5)
+  assert.equal(await page.evaluate(()=>calls),1)
+  await hit('end');await hit('stop')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK servizio 502, voce locale facoltativa, gol, assist, pareggio, cambio e silenzioso')
  }else if(process.env.SOLO_STADIO){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -687,7 +723,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.3.3',reloads=0,checks=0
+  let remote='37.3.4',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -703,7 +739,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.3']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.4']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

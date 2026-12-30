@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Il pacchetto Fish ha 28 frasi generiche salvate per origine, dispositivo e gruppo. La lettura precede le richieste delle frasi mancanti. Il download si interrompe al primo errore. La funzione usa un singolo tentativo con s3-pro-free, 90 secondi massimi per la sintesi e risposta 504 per timeout. Una risposta non valida produce 502.
+
+Il pulsante di prova del dispositivo abilita fino alla chiusura una sola voce italiana indicata dal browser come locale. Utilizza unicamente frasi fisse senza nomi per gol, assist, eventi speciali, cambio, ultimi minuti e fine. Niente lettura del tabellone. Sospende le richieste successive alla frase in corso. Il conteggio delle frasi Fish resta separato. Riprova disattiva la voce locale. Restano disponibili fischio, esultanza e modalità silenziosa.
+
 ## 37.3.3 in preparazione · arbitro
 
 Account → Arbitro di giornata è riservato al master. La prova usa nomi fittizi e nessun registro della gara. Per segnare sul telefono servono gara attiva aperta, squadre confermate e presenze coerenti. Il telefono non apre il canale remoto. Il registro segue le regole del segnapunti e usa lo stesso archivio per utente, gruppo, gara e formazione. Gol e assist sono azioni distinte. Si annulla l’ultima azione previa conferma. Solo la conferma esplicita del master rende definitivo il referto.

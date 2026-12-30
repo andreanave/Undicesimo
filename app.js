@@ -1,6 +1,6 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37.3.3'
-import {listenStadium,stadiumClip} from './store.js?v=37.3'
+import {stadium} from './stadio.mjs?v=37.3.4'
+import {listenStadium,stadiumClip} from './store.js?v=37.3.4'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -14,7 +14,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.3'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.3.4'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')

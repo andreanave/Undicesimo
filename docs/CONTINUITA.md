@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Eseguire SOLO_VOCE=1 e SOLO_STADIO=1 con node tools/check-gruppi-ui.mjs su Chromium e WebKit. La simulazione non contatta il fornitore. Il sito è compatibile con la funzione precedente. La nuova soglia richiede la pubblicazione separata di voci-stadio mantenendo invariati JWT e segreti. Nessuna migrazione di dati. Per tornare indietro ripristinare separatamente il sito e la funzione della revisione precedente. Non cancellare i dati dei siti per trasferire la cache.
+
+Sul dispositivo aprire la prova arbitro con nomi fittizi, premere «Prova e usa la voce del dispositivo» e ascoltare la frase di prova. Verificare gol, assist, pareggio e cambio portieri con la cassa. Se manca la voce italiana locale usare solo gli effetti o il segnapunti silenzioso.
+
 ## 37.3.3 in preparazione · collaudo da bordo campo
 
 Eseguire `node tools/check-gruppi-ui.mjs` separatamente con SOLO_ARBITRO=1, SOLO_SYNC=1, SOLO_STADIO=1 e SOLO_VERSIONE=1, poi `node tools/check-stadio-link.mjs`. Ripetere con WEBKIT=1. I test usano dati inventati e trasporti simulati.

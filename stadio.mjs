@@ -84,6 +84,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  <p data-s="audio" role="status">${local?'Premi Inizia per aprire il segnapunti. Puoi usare il telefono anche senza cassa.':'Attiva l’audio sull’iPhone prima di partire a distanza.'}</p>
  <p data-s="progress" role="status">Recupero telecronaca…</p>
  <button type="button" data-s="retry" hidden>Riprova voci mancanti</button>
+ <button type="button" class="wide" data-s="device">Prova e usa la voce del dispositivo</button>
+ <p class="hint" data-s="deviceInfo" role="status">Alternativa alle voci Fish Audio per questa sessione. Usa una voce italiana locale, senza nomi.</p>
  <p data-s="log" role="status">${book?'Cronaca · '+source:'Prova · Nessun salvataggio'}</p>
  <details class="quick" data-s="history" hidden><summary>Cronaca · ${source}</summary><ol data-s="events"></ol></details>
  <div class="stadium-controls" data-s="tests">${actions([['goal','Prova gol'],['assist','Prova assist'],['change','Prova cambio'],['equalizer','Prova pareggio']])}</div>
@@ -198,6 +200,54 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   }
   return clip
  }
+ // Una voce locale opzionale per tutta la sessione. Mai leggere i nomi o il testo del tabellone.
+ const lines={sample:'Prova telecronaca. Si parte!',goal:'Gol! Che spettacolo!',assist:'Che assist!',
+  equalizer:'Gol! Pareggio!',lead:'Gol! Di nuovo in vantaggio!',comeback:'Gol! Rimonta completata!',
+  brace:'Doppietta!',hat:'Tripletta!',keepers:'Cambio portieri!',last:'Ultimi cinque minuti!',end:'Partita terminata!'}
+ let deviceVoice=null
+ function italian(){
+  try{return window.speechSynthesis?.getVoices().find(v=>v.localService===true&&/^it([-_]|$)/i.test(v.lang))}catch{return null}
+ }
+ italian() // Alcuni browser popolano la lista solo dopo la prima lettura.
+ function spoken(kind){
+  let current
+  return {
+   async play(){
+    const msg=current=new SpeechSynthesisUtterance(lines[kind])
+    msg.lang=deviceVoice.lang
+    msg.voice=deviceVoice
+    msg.volume=settings.voice/100
+    msg.onend=()=>{if(current===msg){current=null;this.onended?.()}}
+    msg.onerror=()=>{if(current===msg){current=null;this.onerror?.()}}
+    window.speechSynthesis.speak(msg)
+   },
+   pause(){
+    if(current){current=null;window.speechSynthesis.cancel()}
+   },
+   release(){this.pause()}
+  }
+ }
+ function toggleVoice(){
+  silence()
+  if(deviceVoice){
+   deviceVoice=null
+   get('device').textContent='Prova e usa la voce del dispositivo'
+   get('deviceInfo').textContent='Voce locale spenta. Restano le frasi già pronte e gli effetti.'
+   return
+  }
+  deviceVoice=italian()
+  if(!deviceVoice||!window.SpeechSynthesisUtterance){
+   deviceVoice=null
+   get('deviceInfo').textContent='Voce italiana locale non disponibile. Puoi usare fischi ed esultanze.'
+   return
+  }
+  activateMixer()
+  ready=true
+  get('device').textContent='Disattiva voce del dispositivo'
+  get('deviceInfo').textContent='Voce del dispositivo selezionata. Verifica di sentire «Prova telecronaca».'
+  get('audio').textContent='Audio attivo · Verifica il volume.'
+  play('sample')
+ }
  const generated=new Map()
  let preparing=false,score='',lastAt=0,finalMinutes=false
  const picks={goal:rotation(),assist:rotation()}
@@ -227,6 +277,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
     else missing.push({id,key,event,n})
    }
    for(const {id,key,event,n} of missing){
+    if(deviceVoice){problem='Preparazione sospesa durante la voce locale.';break}
     if(disposed||Date.now()>=deadline||!valid())return
     progress.textContent='Telecronaca · '+generated.size+'/'+pack.length+' pronte. Puoi già iniziare.'
     const blob=await generate(event,null,n)
@@ -267,8 +318,12 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    active=null
    nextTimer=setTimeout(pump,180)
   }
-  clip.onended=clip.onerror=done
-  watchdog=setTimeout(done,15000)
+  clip.onended=done
+  clip.onerror=()=>{
+   if(deviceVoice&&!disposed)get('deviceInfo').textContent='Annuncio non riprodotto. Verifica audio e voce del dispositivo.'
+   done()
+  }
+  watchdog=setTimeout(()=>clip.onerror?.(),15000)
   if(kind==='goal'&&clip!==sounds.goal)cheer()
   clip.play().catch(e=>{
    if(disposed||active!==clip)return
@@ -281,7 +336,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const special=kind==='goal'&&context?.key&&generated.get(context.key)
   const choice=!special&&picks[kind]?.([...generated.keys()].filter(k=>k.startsWith(kind)))
-  const clip=special||generated.get(choice||kind)||sounds[kind]
+  const phrase=kind==='goal'&&context?.key||kind
+  const clip=deviceVoice&&lines[phrase]?spoken(phrase):special||generated.get(choice||kind)||sounds[kind]
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()
@@ -292,7 +348,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   get('line').textContent=(start?'Si parte! ':'Cambio portieri! ')+keepers(names,index)
   silence()
   play(start?'test':'change')
-  if(!start&&generated.has('keepers'))play('keepers')
+  if(!start&&(deviceVoice||generated.has('keepers')))play('keepers')
  }
  function announce(line,kind){
   get('line').textContent=line
@@ -356,8 +412,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(t.ended)finalTime=t
   if(action||t.ended||Date.now()-lastUpdate>=8000)publish(t,ack)
   if(t.ended){
-   const outro=ready&&generated.get('end')
-   if(outro)generated.delete('end')
+   const outro=ready&&(deviceVoice?spoken('end'):generated.get('end'))
+   if(outro&&!deviceVoice)generated.delete('end')
    finish(!!outro)
    if(outro){
     const release=()=>{
@@ -408,8 +464,9 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   const k=e.target.closest('button')?.dataset.s
   if(!k||disposed)return
   if(local&&handleField(k))return
+  if(k==='device')return toggleVoice()
   if(k==='equalizer'){
-   if(!generated.has('equalizer')){
+   if(!deviceVoice&&!generated.has('equalizer')){
     get('audio').textContent='Pareggio in preparazione. Puoi provare il fischio.'
     return
    }
@@ -418,7 +475,10 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    context=null
    return
   }
-  if(k==='retry')return prepare()
+  if(k==='retry'){
+   if(deviceVoice)toggleVoice()
+   return prepare()
+  }
   if(k==='copy'){
    try{await navigator.clipboard.writeText(url.href);if(!disposed)get(k).textContent='Link copiato'}
    catch{if(disposed)return;get('network').textContent='Copia manualmente il link privato';const field=document.createElement('textarea');field.readOnly=true;field.value=url.href;root.append(field);field.select()}
@@ -542,7 +602,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  if(local){
   get('mute').onchange=()=>{
    const mute=get('mute').checked
-   get('unlock').hidden=mute
+   get('device').hidden=get('deviceInfo').hidden=get('unlock').hidden=mute
    if(mute){silence();ready=false}
    get('audio').textContent=mute?'Audio spento':'Premi Attiva audio per sentire i fischi.'
   }

@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.3.4 in preparazione · telecronaca di riserva
+
+Il recupero delle voci può fermarsi alla prima risposta 502. La schermata mostra il tipo di errore ed elimina il riferimento a un caricamento di file assente. Una prova esplicita seleziona per la sessione una voce italiana locale. Per evitare cambi di timbro, la voce scelta copre tutti gli annunci. La funzione voci-stadio in questo ramo attende fino a 90 secondi per la sintesi gratuita e distingue il timeout. Nessuna modifica ai piani. Verificati 121 test Node, build e simulazioni vocali Chromium e WebKit. Restano da verificare il servizio reale e la riproduzione su iPhone con cassa.
+
 ## 37.3.3 in preparazione · arbitro di giornata
 
 Per segnare da bordo campo basta il telefono del master. Aggiunti prova isolata, gol, assist, annullamento, timer recuperabile nella scheda e modalità silenziosa. La delega usa un link temporaneo per la gara attiva con controllo della data italiana. Nessun nuovo ruolo nel database. Il telefono ripete il tempo finale per due minuti per il polso che si risveglia. Il segnapunti ritenta la sincronizzazione e blocca nuove azioni dopo la fine ricevuta.
