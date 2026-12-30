@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## 37.4 in preparazione · arbitro a bordo campo
+
+Eseguire node --test --test-isolation=none *.test.mjs e node tools/prepara-sito.mjs. Su Chromium e WebKit eseguire node tools/check-stadio-link.mjs e node tools/check-gruppi-ui.mjs con un selettore alla volta tra SOLO_MENU_GARA=1, SOLO_ARBITRO=1, SOLO_STADIO=1 e SOLO_VERSIONE=1. Provare la versione su un dispositivo fisico prima di abilitare i rilasci automatici. Ramo proposto per Cloudflare Pages release/cloudflare. Aggiornare solo con commit verificati. Lasciare separate le bozze e GitHub Pages. Verificare sempre dominio, versione e accesso alle anteprime dopo il cambio del ramo di produzione. Se necessario sospendere gli automatismi e ripristinare il rilascio precedente da Pages. Nessuna migrazione.
+
+## 37.3.6 in preparazione · risveglio del segnapunti
+
+Eseguire node tools/check-stadio-link.mjs anche con WEBKIT=1. In Prova Watch con nomi fittizi aprire un nuovo link privato. Avviare solo sul telefono, controllare il tempo al polso, spegnere lo schermo del Watch, terminare su iPhone e risvegliare il Watch entro due minuti tenendo aperta la pagina del telefono. Verificare Fine. Se appare Timer solo su iPhone usare il telefono come riferimento. Per tornare indietro ripubblicare la 37.3.5 e aprire una nuova prova. Nessuna migrazione.
+
 ## 37.3.5 in preparazione · trasferimento telecronaca
 
 Aprire dalla stessa icona Home con le 28 frasi. In Account → Trasferisci telecronaca premere Esporta, poi Salva le 28 voci. Nel pannello di condivisione scegliere Salva su File e Sul mio iPhone. Non trasferire in chat o nel repository. Sul nuovo dominio aprire lo stesso gruppo, Account → Trasferisci telecronaca → Importa telecronaca. Scegliere il proprio file e attendere 28/28. Verificare dalla prova con nomi fittizi dopo una riapertura. Un errore richiede di controllare il file e lo spazio disponibile. Non cancellare i dati dei siti. Simulare con SOLO_TRASFERIMENTO=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. Nessuna migrazione del database. Il ripristino del codice precedente conserva gli MP3 locali.

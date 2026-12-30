@@ -1,5 +1,5 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {stadium} from './stadio.mjs?v=37.3.4'
+import {stadium} from './stadio.mjs?v=37.4'
 import {listenStadium,stadiumClip} from './store.js?v=37.3.4'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
@@ -2480,9 +2480,11 @@ function account(){
  ${block('Il mio profilo',profileActions+(s.me&&s.club?btn('devices','Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
- ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('stadio-demo','Prova Watch con nomi fittizi','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
+ ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
+  (s.club?btn('transfer-voices','Trasferisci telecronaca','wide'):''))+
+  block('Prove',btn('stadio-demo','Prova Watch con nomi fittizi','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
- ${s.admin&&s.club?btn('transfer-voices','Trasferisci telecronaca','wide'):''}
+
  ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
   (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
  ${btn('logout','Esci','wide')}`)

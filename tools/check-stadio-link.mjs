@@ -30,6 +30,7 @@ try{
    }
    pause(){clearTimeout(this.timer)}
   }
+  if(location.search==='?soloInvio'){window.WebSocket=undefined;return}
   window.WebSocket=class{
    constructor(){window.ws=this;this.readyState=1;setTimeout(()=>this.onopen(),0)}
    close(){this.readyState=3}
@@ -157,11 +158,15 @@ try{
   document.querySelector('[data-s=stop]').click()
  })
  await page.waitForTimeout(650)
+ // Al risveglio il socket risulta ancora aperto ma non riceve più.
  await page.evaluate(()=>{
   window.dropTimer=false
-  window.dispatchEvent(new Event('online'))
+  window.ws.message=()=>{}
+  const now=Date.now
+  Date.now=()=>now()+21000
+  window.dispatchEvent(new Event('focus'))
  })
- await page.waitForFunction(()=>document.querySelector('.phase').textContent==='Fine')
+ await page.waitForFunction(()=>document.querySelector('.phase').textContent==='Fine',null,{timeout:1500})
  const finalScore=await page.locator('.score strong').textContent()
  await tap('p0')
  assert.equal(await page.locator('.score strong').textContent(),finalScore)
@@ -214,5 +219,13 @@ try{
  assert.deepEqual(readCounts('gara',match,qr.hash.slice('#polso/'.length)),{
   a:[1,0,0,0],b:[0,1,0,0],c:[1,0,0,0],d:[0,0,0,0]})
  console.log('OK recupero al risveglio, senza audio o doppioni, punteggio, assist e contenuto QR')
+ await page.route('**/realtime/v1/api/broadcast',r=>r.fulfill({status:202,body:'{}'}))
+ await page.goto('https://esempio.test/polso.html?soloInvio#stadio/'+'b'.repeat(48)+'/prova')
+ await text('Timer solo su iPhone')
+ const sent=page.waitForRequest('**/realtime/v1/api/broadcast')
+ await cmd('start')
+ assert.equal((await sent).postDataJSON().messages[0].payload.action,'start')
+ assert.equal(await clock.locator('.elapsed').textContent(),'--:--')
+ await visible()
  console.log('OK collegamento simulato, pausa, ripresa, cambio singolo, riconnessione e fine')
 }finally{await browser.close()}

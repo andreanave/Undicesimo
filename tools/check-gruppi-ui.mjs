@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.3.5','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.4','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -562,6 +562,37 @@ try{
   assert.equal(await page.locator('.master-self').count(),0)
   assert.equal(writes.length,2)
   console.log('OK scheda collegata, avatar e maglia master senza variazioni alle altre schede o alle partite')
+ }else if(process.env.SOLO_MENU_GARA){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
+  const hit=key=>page.locator('[data-s="'+key+'"]').click()
+  for(const width of [390,320,768]){
+   await page.setViewportSize({width,height:width===320?568:844})
+   await page.goto(path)
+   await act('account')
+   await capture('account',width)
+   await act('referee');await act('ref-demo')
+   await hit('mute');await hit('start')
+   await hit('player0')
+   await page.keyboard.press('Escape')
+   await hit('player5')
+   await page.mouse.click(5,5)
+   assert.equal(await page.locator('[data-s=choice]').isVisible(),false)
+   assert.equal(await page.locator('[data-s=events] li').count(),0)
+   for(const k of ['player0','mark','player1','pass','player5','mark'])await hit(k)
+   await capture('campo',width)
+   await hit('player2')
+   await capture('azione',width)
+   await hit('back');await hit('eventsTab')
+   assert.equal(await page.locator('[data-s=journal] li:visible').count(),3)
+   await capture('cronaca',width)
+   await hit('undo');await hit('remove')
+   assert.equal(await page.locator('[data-s=black]').innerText(),'0')
+   await hit('scoreTab');await hit('end');await hit('stop')
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK menu di gara, cronaca, annullamento e chiusura senza scritture')
  }else if(process.env.SOLO_ARBITRO){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{window.mockVoice=async()=>({error:{context:{status:503}}})})
@@ -784,7 +815,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.3.5',reloads=0,checks=0
+  let remote='37.4',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -800,7 +831,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.3.5']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.4']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

@@ -1136,3 +1136,45 @@ body>dialog.passaggio[open]:not(.summary-dialog){
 dialog.passaggio ol{padding-left:1.4em}
 dialog.passaggio li+li,dialog.passaggio button{margin-top:10px}
 dialog.passaggio button{width:100%}
+
+/* Comandi di gara e fogli di navigazione */
+body>dialog[open]:is([data-sheet],:has(.stadium,[data-act=ref-demo])){border-radius:6px;background:#151b1d;box-shadow:none}
+body>dialog[open]:not(.summary-dialog):is([data-sheet],:has(.stadium,[data-act=ref-demo]))>.line{background:#151b1d;border-bottom:1px solid var(--line);box-shadow:0 -26px #151b1d}
+body>dialog[open]:not(.summary-dialog):is([data-sheet],:has(.stadium,[data-act=ref-demo])) button{border-radius:4px;box-shadow:none}
+body>dialog[open]:not(.summary-dialog):is([data-sheet],:has(.stadium,[data-act=ref-demo]))>.line button{background:transparent;min-width:44px;min-height:44px}
+dialog .account-block h3{color:var(--mint);letter-spacing:.09em;font-size:11px;text-transform:uppercase}
+dialog form:has([data-act=logout]) .account-block button.wide:nth-child(n){border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 6px;min-height:48px}
+dialog .account-block button[data-act=referee]{color:var(--mint)}
+dialog .stadium,dialog .stadium [data-s=field]{background:none;box-shadow:none;border:0;padding:0;margin:0}
+.stadium>p:first-child{color:var(--muted);font-size:13px;text-align:center;margin:8px 0}
+.stadium .stadium-board{background:none;border-radius:0;padding:0;gap:7px;margin:10px 0}
+.stadium .stadium-score{display:grid;grid-template-columns:1fr auto 1fr}
+.stadium .stadium-score b{font-size:clamp(42px,13vw,60px);letter-spacing:-.04em}
+.stadium .stadium-score strong{font-size:clamp(26px,8vw,38px)}
+.stadium .next-keepers{border-radius:2px;padding:8px;line-height:1.28}
+.stadium :is([data-s=shift],[data-s=line]){font-size:14px}
+.stadium [data-s=field]{display:block}
+.stadium :is([data-s=pause],[data-s=resume],[data-s=start],[data-s=mark]){background:var(--mint);color:var(--on-green)}
+.stadium :is([data-s=stop],[data-s=remove]){color:#ffb5a7}
+.stadium label:has([data-s=mute]){display:flex;align-items:center;gap:10px;min-height:50px}
+.stadium .field-tabs{display:flex;border-bottom:1px solid var(--line);margin-top:8px}
+body>dialog .stadium .field-tabs button{min-height:45px;border:0;border-radius:0;background:none;color:var(--muted);padding:4px}
+.stadium .field-tabs button[aria-pressed=true]{color:var(--mint);border-bottom:3px solid}
+.stadium [data-s=players]{gap:0 12px}
+.stadium [data-s=players] strong{font-size:12px;color:var(--muted);padding:10px 4px 5px}
+.stadium [data-s=players] button{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:8px 4px;overflow-wrap:anywhere;gap:4px;font-size:17px}
+.stadium [data-s=players] button:after{content:'+';font-size:20px;font-weight:400;color:var(--mint)}
+.stadium [data-s=players] button:active{background:#234235}
+.stadium [data-s=journal] ol:not(:empty)+p{display:none}
+.stadium [data-s=events] li{overflow-wrap:anywhere}
+.stadium [data-s=undo]{margin:12px 0 0}
+.stadium dialog[data-s=choice]{width:min(440px,100%);background:#1b2326;border-radius:6px;border:1px solid #394244;padding:18px}
+.stadium dialog[data-s=choice]::backdrop{background:#020608b8;backdrop-filter:none}
+.stadium [data-s=who]{font-size:21px;margin:0 0 16px;overflow-wrap:anywhere}
+.stadium [data-s=choice] button{min-height:54px;font-size:17px}
+.stadium [data-s=choice] :is([data-s=remove],[data-s=back]){grid-column:1/-1}
+.stadium [data-s=choice] [data-s=back]{background:none;color:var(--muted)}
+@media(max-width:600px){
+ body>dialog[open][data-sheet]:not(.summary-dialog),body>dialog[open]:has(.stadium,[data-act=ref-demo]),.stadium dialog[data-s=choice]{width:100%;max-width:100%;margin:auto 0 0;border-radius:6px 6px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+.stadium:has([data-s=mute]:checked) :is([data-s=progress],[data-s=retry],.mixer,[data-s=audio]){display:none}
