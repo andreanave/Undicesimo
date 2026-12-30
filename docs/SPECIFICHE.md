@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.2.2 in preparazione · avviso sul vecchio sito
+
+Mostrare l’avviso solo su andreanave.github.io nei percorsi /Undicesimo/, /Undicesimo/index.html e /Undicesimo/gruppo.html, al login ordinario o nella panoramica senza voto obbligatorio. Escludere frammenti e query diverse da un singolo gruppo numerico. Aprire solo su richiesta https://undicesimo.navelab.it/ in un nuovo contesto senza opener né referrer. Non trasferire credenziali, query, frammenti o dati locali. “Resto qui” nasconde l’avviso per la pagina aperta.
+
+In presenza di bozze di referto, azioni Watch o cronache con eventi prive della corrispondente conferma identica, oppure se la memoria è illeggibile, richiedere un controllo esplicito prima di mostrare il collegamento. Il controllo non modifica il referto né cancella il registro. Il segnapunti e il flusso di voto restano sul sito corrente.
+
 ## 37.2.1 in preparazione · trasferimento telecronaca
 
 Formato JSON undicesimo-voci-1 con 28 elementi clips ordinati. Ogni elemento contiene id di frase generica, hash SHA-256 esadecimale dei byte e audio in base64. Nessun identificativo di gruppo o giocatore. Massimo 32 MiB complessivi, 5 milioni di byte per frase. È una copia in chiaro da conservare privatamente.

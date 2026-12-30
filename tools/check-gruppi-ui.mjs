@@ -4,7 +4,7 @@ import {chromium,webkit} from 'playwright-core'
 import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import assert from 'node:assert/strict'
-const base='https://esempio.test/Undicesimo/'
+const base=process.env.SOLO_RIMANDO?'https://andreanave.github.io/Undicesimo/':'https://esempio.test/Undicesimo/'
 const mime={'.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
 const players=Object.fromEntries(Array.from({length:10},(_,i)=>['x'+i,{name:'Ala '+i,number:i+1,role:'Da definire',base:50,look:i,face:{cut:7,beard:2,hat:2}}]))
 players.x9.number=null
@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.2.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.2.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -193,7 +193,53 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
- if(process.env.SOLO_TRASFERIMENTO){
+ if(process.env.SOLO_RIMANDO){
+  await page.setViewportSize({width:320,height:680})
+  const notice=page.locator('.new-address')
+  const link=notice.locator('a')
+  await page.goto(path)
+  await notice.waitFor()
+  await capture('nuovo-indirizzo',320)
+  assert.equal(page.url(),path)
+  assert.equal(await link.getAttribute('href'),'https://undicesimo.navelab.it/')
+  assert.equal(await link.getAttribute('rel'),'noopener noreferrer')
+  assert.equal(await link.getAttribute('target'),'_blank')
+  await notice.locator('summary').click()
+  assert.match(await notice.innerText(),/Aggiungi alla schermata Home/)
+  await notice.getByText('Resto qui').click()
+  await notice.waitFor({state:'detached'})
+  assert.equal(page.url(),path)
+  await page.evaluate(()=>localStorage.setItem('undicesimo:cronaca:prova','{"events":[1]}'))
+  await page.goto(base)
+  await notice.waitFor()
+  assert.equal(await link.count(),0)
+  await notice.locator('input').check()
+  await link.waitFor()
+  await notice.locator('input').uncheck()
+  assert.equal(await link.count(),0)
+  assert.equal(await page.evaluate(()=>localStorage.getItem('undicesimo:cronaca:prova')),'{"events":[1]}')
+  await page.evaluate(()=>localStorage.setItem('undicesimo:confermato:undicesimo:cronaca:prova','{"events":[1]}'))
+  await page.reload()
+  await link.waitFor()
+  await page.evaluate(()=>localStorage.setItem('undicesimo-polso-prova','[2]'))
+  await page.reload()
+  await notice.waitFor()
+  assert.equal(await link.count(),0)
+  await page.evaluate(()=>localStorage.removeItem('undicesimo-polso-prova'))
+  anonymous=true
+  await page.goto(base+'index.html')
+  await link.waitFor()
+  await page.locator('.signin').waitFor()
+  await capture('nuovo-indirizzo-accesso',320)
+  for(const suffix of ['#invito/prova','#recupero/prova','#vota/prova','?altro=prova']){
+   await page.goto(base+'index.html'+suffix)
+   await page.locator('.signin,.gate').first().waitFor()
+   assert.equal(await notice.count(),0)
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK avviso facoltativo, accesso, bozze, cronache confermate, azioni Watch e link privati')
+ }else if(process.env.SOLO_TRASFERIMENTO){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{
    Object.defineProperty(navigator,'standalone',{value:true})
@@ -623,7 +669,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.2.1',reloads=0,checks=0
+  let remote='37.2.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -639,7 +685,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.2.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.2.2']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)

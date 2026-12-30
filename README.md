@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.2.2 in preparazione · avviso sul vecchio sito
+
+Sul vecchio indirizzo puoi aprire undicesimo.navelab.it oppure scegliere “Resto qui”. Accedi di nuovo e verifica il gruppo. Salva il nuovo link, aggiungilo alla schermata Home e riattiva le notifiche. Rimuovi la vecchia icona solo dopo aver verificato il nuovo accesso e conservato le bozze, le azioni Watch e gli audio che ti servono.
+
 ## Versione 37.2 · scelta delle squadre
 
 In Prepara le squadre trovi la divisione consigliata e al massimo una seconda scelta. Se la formazione è ufficiale parti da quella. Tocca due avversari per scambiarli e controlla la variazione di equilibrio stimata. Ogni scheda conserva le proprie modifiche finché la finestra resta aperta. Solo il master conferma e pubblica.
