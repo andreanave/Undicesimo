@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5.1','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -866,7 +866,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.5',reloads=0,checks=0
+  let remote='37.5.1',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -882,7 +882,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5.1']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -1048,13 +1048,21 @@ try{
   await page.locator('.linked-list summary').click()
   await page.locator('[data-linked="1"]').click()
  }
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'share',{configurable:true,value:async({text})=>{window.sharedReset=text}})
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedReset=text}}})
+ })
  const issueLink=async()=>{
   await manageOne()
   await act('password-link')
   await page.fill('dialog [name=current]','Master!8')
   await page.locator('dialog .primary').click()
   const message=await page.locator('dialog textarea').inputValue()
-  assert.match(message,/mare[.]2/)
+  assert.ok(message.includes('\nNome utente\nmare.2\n\n'))
+  await page.locator('dialog [data-copy]').click()
+  await page.locator('dialog [data-send]').click()
+  assert.equal(await page.evaluate(()=>window.copiedReset),message)
+  assert.equal(await page.evaluate(()=>window.sharedReset),message)
   assert.doesNotMatch(message,/Master!8/)
   const link=message.match(/https:[^ ]+?gruppo=2#recupero\/[a-f0-9]{64}/)[0]
   await act('close')
@@ -1067,6 +1075,7 @@ try{
  await page.locator('dialog').waitFor({state:'hidden'})
  assert.equal(resetHash,null)
  const resetLink=await issueLink()
+ await page.evaluate(()=>{delete navigator.clipboard;delete navigator.share})
  phase='open'
  Object.assign(state,{admin:false,me:'x1'})
  await page.goto(resetLink)

@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 37.5.1 · Nome utente nel recupero password
+
+Il punto di fine frase poteva essere copiato insieme al nome utente. Ora il messaggio privato mostra il nome utente su una riga separata. Il link e le credenziali restano invariati. Il test di gestione accessi confronta anteprima, copia e condivisione simulate su Chromium e WebKit con un nome di esempio che contiene un punto. La resa finale in WhatsApp resta da verificare sul dispositivo.
+
 ## 37.5 · Una scheda anche per chi ha arbitrato
 
 Chi ha seguito la partita da fuori ora può votare se il master lo designa per la gara. Aggiunta la scelta in Arbitro di giornata e Fine partita. Il totale sale a undici solo con un arbitro esterno. Restano invariati i dieci presenti, le schede ricevute e le regole dei premi.

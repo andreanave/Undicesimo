@@ -2479,7 +2479,11 @@ function confirmInvite(id,previous){
  }
 }
 function showInvitation(id,{url,until},recovery=false,alias=null){
- const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'! '+(alias?'Il tuo nome utente è '+alias+'. Apri questo link per scegliere una nuova password. Se hai una sessione aperta, tocca «Esci e continua».':recovery?'Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.':'Apri il link e scegli nome utente e password per entrare nella squadra.')+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
+ const instructions=alias
+  ?'\n\nNome utente\n'+alias+'\n\nApri questo link per scegliere una nuova password. Se hai una sessione aperta, tocca «Esci e continua».'
+  :recovery?' Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.'
+  :' Apri il link e scegli nome utente e password per entrare nella squadra.'
+ const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'!'+instructions+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
  open((alias?'Recupero per ':'Invito per ')+name(id),back('invites','Lista inviti')+
   '<p>Condividi solo nella chat privata. Dopo la chiusura potrai sostituire il link.</p>'+
   '<textarea aria-label="Messaggio privato" rows="6" readonly>'+esc(text)+'</textarea>'+
