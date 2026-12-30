@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.5.2 · Invito e recupero
+
+Il client mantiene i formati dei link e le funzioni di accesso esistenti. Ripetere `SOLO_PRIMO_ACCESSO=1 node tools/check-gruppi-ui.mjs` e `SOLO_GESTIONE=1 node tools/check-gruppi-ui.mjs`, anche con `WEBKIT=1`. I test simulano gli account e la condivisione senza inviare messaggi. Per tornare indietro ripubblicare il client precedente. Nessuna modifica lato database.
+
 ## 37.5 · Voto dell’arbitro
 
 Prima del client applicare `supabase/migrations/20261230203500_voto_arbitro.sql`. Verifica la versione della funzione, crea la tabella privata con RLS e adegua `fine_gara`. Nessuna designazione automatica e nessuna modifica alle schede esistenti. Dopo la pubblicazione riaprire l’app. Usare il profilo attivo dell’arbitro fuori dalle due cinquine. La designazione compare al master anche se il voto è già aperto.

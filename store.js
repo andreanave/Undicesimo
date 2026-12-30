@@ -364,8 +364,10 @@ export async function resetFromLink(token,username,password,confirm){
  if(error||data?.code!=='ok'){
   const info=await error?.context?.json?.().catch(()=>null)
   if(info?.code==='weak')throw Error('Controlla i requisiti della password e riprova.')
-  throw Error(info?.code==='invalid'?'Nome o link non valido. Chiedi un nuovo link al master.':
+  const problem=Error(info?.code==='invalid'?'Nome o link non valido. Chiedi un nuovo link al master.':
    'Cambio non confermato. Prova ad accedere con la nuova password. Se necessario chiedi un nuovo link.')
+  problem.offerLogin=info?.code!=='invalid'
+  throw problem
  }
  history.replaceState(null,'',location.pathname+location.search)
  try{await login(username,password)}
@@ -381,12 +383,14 @@ export async function registerInvite(token,username,password,confirm){
  const {data,error}=await db.functions.invoke('attiva-invito',{body:{token,username,password}})
  if(error||!['ok','recovered'].includes(data?.code)){
   const info=await error?.context?.json?.().catch(()=>null)
-  throw Error(({
-   invalid:'Invito già usato, scaduto o revocato. Se hai già scelto la password, prova Accedi. Altrimenti chiedi un nuovo link.',
+  const problem=Error(({
+   invalid:'Invito già usato, scaduto o revocato. Se hai già creato il tuo account, accedi. Altrimenti chiedi un nuovo invito.',
    taken:'Nome utente già utilizzato. Scegline un altro.',
    weak:'Scegli una password più sicura e riprova.',
    busy:'Attivazione in corso. Riprova tra due minuti con gli stessi dati.'
   })[info?.code]||'Attivazione non confermata. Riprova con gli stessi dati.')
+  problem.offerLogin=info?.code==='invalid'
+  throw problem
  }
  history.replaceState(null,'',location.pathname+location.search)
  try{

@@ -1,20 +1,20 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {stadium} from './stadio.mjs?v=37.4.1'
-import {listenStadium,stadiumClip} from './store.js?v=37.3.4'
+import {listenStadium,stadiumClip} from './store.js?v=37.5.2'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
 import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37.2'
-import {passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
+import {loginId,passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.3.4'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.5.2'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -207,34 +207,54 @@ function passwordDialog(){
  observePassword(form)
  dialog.addEventListener('close',()=>form.reset(),{once:true})
 }
-function inviteSignup(reset=false){
+function privateAccess(reset){
  const token=location.hash.slice(reset?'#recupero/'.length:'#invito/'.length)
- const entry='<a class="button wide" href="'+esc(location.pathname+location.search)+'">Accedi con un account esistente</a>'
+ const loginPath=esc(location.pathname+location.search)
  if(!/^[a-f0-9]{64}$/.test(token)){
-  main.innerHTML='<section class="gate"><h2>Link incompleto</h2><p>Apri il link intero dal messaggio privato.</p>'+entry+'</section>'
+  main.innerHTML='<section class="gate"><h2>Link incompleto</h2><p>Apri il link intero dal messaggio privato.</p><a class="button wide" href="'+loginPath+'">Torna all’accesso</a></section>'
   return
  }
+ const intro=reset?
+  '<div class="kicker">Account esistente</div><h1>Reimposta la password</h1><p>Usa il nome utente del messaggio e scegli una nuova password. La tua figurina e i voti restano invariati.</p>':
+  '<div class="kicker">Primo accesso · 1 di 3</div><h1>Crea il tuo account</h1><p>Scegli un nome utente e una password per la figurina che ti ha assegnato il master.</p>'
  main.innerHTML=`<section class="signin invite-signup"><form>
- ${reset?'<div class="kicker">Recupero accesso</div><h1>Reimposta password</h1><p>Inserisci il nome utente ricevuto dal master. Mantieni la stessa figurina e i voti della partita.</p>':`
- <div class="kicker">Invito personale · 1 di 3</div>
- <h1>Entra in squadra</h1>
- <p>Crei il tuo accesso. Poi scegli la maglia e personalizzi l’avatar.</p>`}
- <label>Nome utente<input name="username" autocomplete="username" minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></label>
+ ${intro}
+ <label>${reset?'Il tuo nome utente':'Scegli il nome utente'}<input name="username" autocomplete="username" minlength="3" maxlength="${reset?33:32}" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="${reset?'Come nel messaggio':'nome.cognome'}" required></label>
+ ${reset?'<div class="password-hint" role="status"></div>':''}
  ${newPasswordFields()}
  <p class="warn" role="alert"></p>
  <button class="primary wide">${reset?'Salva password e accedi':'Crea account e continua'}</button>
- ${entry}</form></section>`
+ </form></section>`
  const form=$('.signin form')
  observePassword(form)
+ const field=form.elements.username
+ // Nei vecchi messaggi il punto di fine frase era attaccato al nome.
+ function removeFinalPeriod(){
+  const value=field.value.trim()
+  if(!value.endsWith('.'))return
+  const corrected=value.slice(0,-1)
+  try{loginId(corrected)}catch{return}
+  field.value=corrected
+  form.querySelector('[role=status]').textContent='Ho tolto il punto finale del messaggio.'
+ }
+ if(reset){
+  field.addEventListener('blur',removeFinalPeriod)
+  field.addEventListener('input',()=>{form.querySelector('[role=status]').textContent=''})
+ }
  form.onsubmit=async e=>{
   e.preventDefault()
   const submit=form.querySelector('button.primary')
   if(submit.disabled)return
   submit.disabled=true
+  if(reset)removeFinalPeriod()
   const {username,password,confirm}=Object.fromEntries(new FormData(form))
   try{await (reset?resetFromLink:registerInvite)(token,username,password,confirm)}
   catch(err){
-   main.querySelector('[role=alert]').textContent=err.message
+   const warning=main.querySelector('[role=alert]')
+   if(warning){
+    warning.textContent=err.message
+    if(err.offerLogin&&form.isConnected)warning.insertAdjacentHTML('beforeend',' <a href="'+loginPath+'">Torna all’accesso</a>')
+   }
    submit.disabled=false
   }
  }
@@ -242,12 +262,13 @@ function inviteSignup(reset=false){
 function accessScreen(){
  dialog.close()
  if(s.gate==='loading')return
- if(s.gate==='login'&&location.hash.startsWith('#recupero/'))return inviteSignup(true)
- if(s.gate==='login'&&location.hash.startsWith('#invito/'))return inviteSignup()
+ if(s.gate==='login'&&location.hash.startsWith('#recupero/'))return privateAccess(true)
+ if(s.gate==='login'&&location.hash.startsWith('#invito/'))return privateAccess(false)
  const first=s.gate==='password'
  const token=location.hash.startsWith('#attiva/')?location.hash.slice(8):''
  if(s.gate==='session'){
-  main.innerHTML=`<section class="gate"><h2>Hai già un account aperto</h2><p>Esci da questa sessione per usare il link privato.</p>${btn('logout','Esci e continua','wide primary')}</section>`
+  const next=location.hash.startsWith('#recupero/')?'reimpostare la password':location.hash.startsWith('#invito/')?'creare il nuovo account':'attivare il tuo account'
+  main.innerHTML=`<section class="gate"><h2>Hai già una sessione aperta</h2><p>Esci da questa sessione per ${next}.</p>${btn('logout','Esci e continua','wide primary')}</section>`
   return
  }
  if(s.gate==='setup'){
@@ -2359,7 +2380,7 @@ function managePlayer(id,list){
     form.elements.current.value=''
     const result=await passwordLink(id,list.revision,f.current)
     if(form.isConnected&&dialog.open)showInvitation(id,result,false,result.username)
-   },'Crea link privato')
+   },'Crea link di recupero')
   dialog.querySelector('[data-act=password-revoke]').onclick=()=>open('Revoca il link?',back('invites','Inviti e accessi')+summary+
    '<p>Il giocatore conserva l’accesso con la sua password.</p>',async()=>{
     await passwordLink(id,list.revision)
@@ -2456,10 +2477,10 @@ async function inviteList(){
 function confirmInvite(id,previous){
  if(!s.admin||!P[id])return
  const active=previous&&new Date(previous)>new Date()
- open('Invito personale',back('invites')+'<div class="club-card"><strong>'+name(id)+'</strong>'+esc(clubName())+'</div>'+
+ open('Primo accesso',back('invites')+'<div class="club-card"><strong>'+name(id)+'</strong>'+esc(clubName())+'</div>'+
   (active?'<p>Il link precedente scade il '+expiry(previous)+'. Creandone uno nuovo lo disattivi subito.</p>':'')+
   '<p>Il link vale 7 giorni. Chi lo usa per primo sceglie nome utente e password per questa scheda. Mandalo solo a '+name(id)+'.</p>'+
-  btn('make-invite',active?'Sostituisci link':'Crea link privato','primary wide')+
+  btn('make-invite',active?'Sostituisci link':'Crea link di registrazione','primary wide')+
   (active?btn('revoke-invite','Revoca invito','wide'):''))
  const form=dialog.querySelector('form')
  form.onclick=async e=>{
@@ -2480,9 +2501,9 @@ function confirmInvite(id,previous){
 }
 function showInvitation(id,{url,until},recovery=false,alias=null){
  const instructions=alias
-  ?'\n\nNome utente\n'+alias+'\n\nApri questo link per scegliere una nuova password. Se hai una sessione aperta, tocca «Esci e continua».'
+  ?'\n\nNome utente\n'+alias+'\n\nApri il link e scegli una nuova password. Tocca «Salva password e accedi» per entrare con il tuo account. Se hai una sessione aperta, tocca «Esci e continua».'
   :recovery?' Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.'
-  :' Apri il link e scegli nome utente e password per entrare nella squadra.'
+  :' Per il primo accesso, apri il link e crea il tuo account scegliendo nome utente e password.'
  const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'!'+instructions+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
  open((alias?'Recupero per ':'Invito per ')+name(id),back('invites','Lista inviti')+
   '<p>Condividi solo nella chat privata. Dopo la chiusura potrai sostituire il link.</p>'+

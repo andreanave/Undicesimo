@@ -173,6 +173,12 @@ Versione 30. Le preferenze, i conteggi e le identità dei votanti non vengono in
 
 Questo documento descrive il comportamento attuale. Le regole di calcolo valgono anche per una riscrittura in un altro linguaggio. Il [caso di prova](esempio.json) contiene solo dati inventati.
 
+## Primo accesso e recupero · versione 37.5.2
+
+Il tipo di link determina il modulo. Con `#invito/` il destinatario sceglie nome e password, crea l’account e prosegue con la figurina assegnata. Con `#recupero/` usa il nome esistente, cambia la password e accede. I moduli iniziali offrono una sola azione. Una sessione già aperta richiede l’uscita esplicita per proseguire. L’accesso ordinario resta disponibile dal sito e come alternativa in caso di invito scaduto o già usato.
+
+Solo nel recupero, all’uscita dal campo o all’invio, il client elimina un punto finale se il nome risultante supera la validazione e avvisa il giocatore. Per esempio `mare.2.` diventa `mare.2`, mentre `mare..2` resta non valido. L’identità, i vincoli del server e i link privati rimangono invariati.
+
 ## Recupero password · versione 30
 
 - Per creare un link servono master attivo, revisione corrente e conferma con password negli ultimi cinque minuti secondo il token Auth. La revoca richiede master e revisione. Il nome utente appare solo nel messaggio privato del singolo recupero, mai nella rosa. Dal client 37.5.1 la copia e la condivisione riportano il nome utente esatto su una riga dedicata, senza aggiungere punteggiatura. Per esempio, un profilo chiamato `mare.2` conserva il punto interno.

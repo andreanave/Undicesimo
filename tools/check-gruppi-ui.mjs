@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5.1','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.5.2','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -224,7 +224,51 @@ try{
   await browser.close()
   process.exit(0)
  }
- if(process.env.SOLO_TRASFERIMENTO){
+ async function checkRegistration(){
+  for(const width of [320,390,430]){
+   await page.setViewportSize({width,height:810})
+   Object.assign(state,{admin:true,me:null})
+   await page.goto(base+'?gruppo=2')
+   await act('account')
+   await act('invites')
+   await page.locator('[data-choice="0"]').waitFor()
+   assert.equal(await page.locator('[data-choice]').count(),9)
+   await capture('inviti',width)
+   await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
+   if(expiration){
+    page.once('dialog',d=>d.accept())
+    await act('revoke-invite')
+    await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
+   }
+   await act('make-invite')
+   const text=await page.locator('dialog textarea').inputValue()
+   assert.match(text,/primo accesso/i)
+   await capture('invia',width)
+   const link=text.match(/https:\/\/esempio\.test\/Undicesimo\/gruppo\.html\?gruppo=2#invito\/[0-9a-f]{64}/)[0]
+   anonymous=true
+   Object.assign(state,{admin:false,me:'x1'})
+   await page.goto(link)
+   await page.getByRole('heading',{name:'Crea il tuo account'}).waitFor()
+   assert.deepEqual(await page.locator('.signin button,.signin a').allTextContents(),['Crea account e continua'])
+   await page.locator('.signin [name=username]').fill('Mare.2')
+   await capture('registra',width)
+   await page.fill('[name=password]','Prova1!')
+   await page.fill('[name=confirm]','Prova1!')
+   await page.click('.signin .primary')
+   await page.locator('dialog[open] [name=number]').waitFor()
+   assert.equal(new URL(page.url()).hash,'')
+   await act('close')
+   await act('account')
+   assert.equal(await page.locator('[data-act=invites]').count(),0)
+  }
+ }
+ if(process.env.SOLO_PRIMO_ACCESSO){
+  Object.assign(state,{me:null,admin:true})
+  await checkRegistration()
+  assert.equal(resetCalls,0)
+  assert.deepEqual(errors,[])
+  console.log('OK invito, creazione account e accesso alla figurina a 320/390/430 px')
+ }else if(process.env.SOLO_TRASFERIMENTO){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.addInitScript(()=>{
    Object.defineProperty(navigator,'standalone',{value:true})
@@ -866,7 +910,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.5.1',reloads=0,checks=0
+  let remote='37.5.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -882,7 +926,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5.1']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.5.2']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -1080,7 +1124,14 @@ try{
  Object.assign(state,{admin:false,me:'x1'})
  await page.goto(resetLink)
  await act('logout')
- await page.locator('.signin [name=username]').fill('mare.2')
+ await page.getByRole('heading',{name:'Reimposta la password'}).waitFor()
+ assert.deepEqual(await page.locator('.signin button,.signin a').allTextContents(),['Salva password e accedi'])
+ const previousName=page.locator('.signin [name=username]')
+ await previousName.fill('mare.2.')
+ await previousName.blur()
+ assert.equal(await previousName.inputValue(),'mare.2')
+ assert.match(await page.locator('.signin [role=status]').innerText(),/punto finale/)
+ assert.equal(resetCalls,0)
  await page.fill('[name=password]','Rosa!10')
  await page.fill('[name=confirm]','Rosa!11')
  await page.click('.signin .primary')
@@ -1458,39 +1509,7 @@ try{
   await browser.close()
   process.exit(0)
  }
- for(const width of [320,390,430]){
-  await page.setViewportSize({width,height:810})
-  Object.assign(state,{admin:true,me:null})
-  await page.goto(base+'?gruppo=2')
-  await act('account')
-  await act('invites')
-  await page.locator('[data-choice="0"]').waitFor()
-  assert.equal(await page.locator('[data-choice]').count(),9)
-  await capture('inviti',width)
-  await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
-  if(expiration){
-   page.once('dialog',d=>d.accept())
-   await act('revoke-invite')
-   await page.locator('[data-choice]').filter({hasText:'Ala 1'}).click()
-  }
-  await act('make-invite')
-  const text=await page.locator('dialog textarea').inputValue()
-  await capture('invia',width)
-  const link=text.match(/https:\/\/esempio\.test\/Undicesimo\/gruppo\.html\?gruppo=2#invito\/[0-9a-f]{64}/)[0]
-  anonymous=true
-  Object.assign(state,{admin:false,me:'x1'})
-  await page.goto(link)
-  await page.locator('.signin [name=username]').fill('Mare.2')
-  await capture('registra',width)
-  await page.fill('[name=password]','Prova1!')
-  await page.fill('[name=confirm]','Prova1!')
-  await page.click('.signin .primary')
-  await page.locator('dialog[open] [name=number]').waitFor()
-  assert.equal(new URL(page.url()).hash,'')
-  await act('close')
-  await act('account')
-  assert.equal(await page.locator('[data-act=invites]').count(),0)
- }
+ await checkRegistration()
  if(process.env.SOLO_INVITI){
   assert.deepEqual(errors,[])
   console.log('OK inviti',browser.version())

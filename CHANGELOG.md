@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.5.2 · Due percorsi distinti per registrazione e recupero
+
+La seconda azione di accesso nei moduli privati poteva far abbandonare il recupero. Ciascun modulo ora presenta un solo pulsante con l’azione prevista dal link. Il master distingue i due tipi di link già al momento della creazione. Il recupero riconosce il punto finale dei vecchi messaggi e ne segnala la rimozione. Il nome utente resta obbligatorio.
+
+Verifiche con profili fittizi in Chromium e WebKit per invito, prima configurazione, recupero con sessione aperta, correzione del nome, controllo della conferma e ritorno al voto. Da provare su iPhone reale. Nessuna migrazione o sostituzione dei link già inviati.
+
 ## 37.5.1 · Nome utente nel recupero password
 
 Il punto di fine frase poteva essere copiato insieme al nome utente. Ora il messaggio privato mostra il nome utente su una riga separata. Il link e le credenziali restano invariati. Il test di gestione accessi confronta anteprima, copia e condivisione simulate su Chromium e WebKit con un nome di esempio che contiene un punto. La resa finale in WhatsApp resta da verificare sul dispositivo.

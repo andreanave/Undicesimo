@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.5.2 · Quale link inviare
+
+In **Account → Invita giocatori e gestisci accessi**, seleziona la figurina libera e scegli **Crea link di registrazione** per chi entra la prima volta. Per una persona già iscritta apri **Gestisci accessi**, seleziona il giocatore, poi **Recupera password → Crea link di recupero**. Condividi il messaggio solo in privato. Se il giocatore conosce già la password può cambiarla direttamente in **Account → Cambia password**.
+
 ## 37.5 · Voto dell’arbitro fuori campo
 
 Con le squadre ufficiali il master apre **Account → Arbitro di giornata → Designa arbitro per il voto** oppure usa **Fine partita**. Sceglie un profilo attivo fuori dalle squadre e salva per la singola gara. L’arbitro entra con il suo account dal normale link di voto. Il link privato del segnapunti da solo non dà accesso alla scheda. Se il master ha arbitrato, può scegliere il proprio profilo collegato.
