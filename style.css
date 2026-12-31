@@ -1336,7 +1336,7 @@ div.hero{
  background:radial-gradient(ellipse 55% 78% at 88% 30%,#698f8233,transparent 80%),radial-gradient(ellipse 78% 48% at 28% 110%,#919e6821,transparent),var(--panel);
  box-shadow:var(--rim);margin-bottom:16px}
 .match-heading{position:relative;padding-right:37%;min-height:clamp(106px,28vw,142px)}
-.hero .match-ball{position:absolute;width:34%;max-width:152px;top:50%;right:0;transform:translateY(-50%);filter:drop-shadow(0 10px 22px #97dbcf24)}
+.hero .match-ball{position:absolute;width:34%;max-width:152px;top:50%;right:0;transform:translateY(-50%);filter:drop-shadow(0 6px 9px #0005)}
 .hero .kicker{color:#c6c8c8;font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;justify-content:start;line-height:20px}
 .hero .kicker .edit{right:auto;position:static;margin:-12px 0 -12px 0;min-width:34px;width:34px}
 .hero h1{font-size:clamp(15px,4.6vw,23px);line-height:1.16;font-weight:590;margin:5px 0 9px;color:var(--mint);word-spacing:0;letter-spacing:-.035em}
