@@ -1,8 +1,8 @@
 # Riprendere o migrare Undicesimo
 
-## Proposta grafica mobile · non pubblicata
+## Opale · proposta grafica mobile non pubblicata
 
-Usare CAPTURES con SOLO_GRAFICA=1 su Chromium e WebKit per controllare i tre formati mobili e le schermate di fine gara. La build deve contenere bronzo.webp e divise.webp. Prima di pubblicare assegnare la nuova versione a HTML e test dell’aggiornamento.
+Usare CAPTURES con SOLO_GRAFICA=1 su Chromium e WebKit per controllare i tre formati mobili, la disponibilità, la rosa, il profilo, l’editor e la fine gara. La build deve contenere pallone.webp. Prima di pubblicare assegnare la nuova versione a HTML e test dell’aggiornamento. Verificare anche la Home su iPhone con l’app installata.
 
 ## 37.8 · Verifiche sul telefono
 

@@ -1,8 +1,8 @@
 # Registro del progetto
 
-## Proposta grafica mobile · non pubblicata
+## Opale · proposta grafica mobile non pubblicata
 
-Una nuova proposta sostituisce le icone della gara con le divise, semplifica le finestre e riunisce orario o esito, squadre e campo nella testata. La scheda usa una cornice in bronzo. Verifiche con dati fittizi tramite SOLO_GRAFICA, test unitari e build statica. Da valutare su iPhone prima del rilascio.
+La proposta Opale sostituisce la precedente prova con lo stadio e la cornice in bronzo per dare più spazio a orario, disponibilità e profilo. Introduce una scheda con il pallone di vetro, navigazione compatta e menu raggruppati. Passati 129 test unitari, build statica e prove con dati fittizi su Chromium e WebKit tramite SOLO_GRAFICA, SOLO_PWA, SOLO_MENU e SOLO_PRESENZE. Da valutare su iPhone prima del rilascio.
 
 ## 37.8 · Una scheda più compatta e un accesso esplicito
 

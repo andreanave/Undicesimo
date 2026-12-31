@@ -423,17 +423,21 @@ function otherGames(){
  return Object.keys(M).filter(k=>k!==mid&&awaiting(k)).map(k=>
   btn('match '+k,'<span>'+date(M[k])+'<small>Conclusa · '+endLabel(k)+'</small></span>'+icon('right',16),'wide past-vote')).join('')
 }
-function matchKits(){
+function matchHeader(){
  const score=m.done&&Array.isArray(m.score)
  const middle=score?m.score.join(' – '):m.done?resultLabel(m):m.time
- return `<div class="kick${m.done?' complete':''}${m.done&&!score?' outcome':''}"><b><i class="kit" aria-hidden="true"></i>Bianchi</b>
- <strong>${esc(middle)}</strong><b><i class="kit black" aria-hidden="true"></i>Neri</b></div>`
+ const ended=m.done||awaiting(mid)
+ return `<div class="match-heading">
+ <div class="kicker">${ended?'Partita conclusa':'Prossima partita'}${!ended&&s.admin?btn('modify',icon('edit',17),'plain edit'):''}</div>
+ <h1>${date(m)}</h1>
+ <div class="kick${m.done?' complete':''}${m.done&&!score?' outcome':''}"><strong>${esc(middle)}</strong>
+ ${score?'<span>Bianchi · Neri</span>':''}</div>
+ <img class="match-ball" src="pallone.webp" alt="">
+ </div>
+ <div class="meta">${m.done?'<span>'+icon('clock',16)+esc(m.time)+'</span>':''}<span>${icon('pin',16)}${venue(m)}</span></div>`
 }
 function endedDashboard(){
- return `<div class="hero"><div class="kicker"><i></i>Partita conclusa</div>
- <h1>${date(m)}</h1>
- ${matchKits()}
- <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
+ return `<div class="hero">${matchHeader()}
  <p class="end-state">${icon('cup',18)}${endLabel(mid)}</p>
  <p>Risultato e punti in attesa di conferma del master.</p></div>
  ${finalCard()}
@@ -446,7 +450,7 @@ const responseLabel={yes:'Presenza confermata',no:'Assenza confermata',bench:'In
 function playerActions(me,count){
  if(replying)return '<span class="my-answer" role="status">Salvataggio…</span>'
  if(me==='wait')return btn('yes',icon('check')+(count>=m.size||reserves().length?'Fai da riserva':'Ci sono'),'primary')+btn('no',icon('x')+'Non ci sono')
- return `<span role="status" class="my-answer ${me}">${icon(me==='bench'?'clock':me==='yes'?'check':'x',18)}${responseLabel[me]}</span>`+btn('change-answer',icon('edit',17)+'Modifica')
+ return btn('change-answer',`<span role="status" class="my-answer ${me}">${icon(me==='bench'?'clock':me==='yes'?'check':'x',18)}${responseLabel[me]}</span><span class="sr-only">Modifica disponibilità</span>`+icon('down',16))
 }
 function changeAnswer(){
  const me=answer(s.me)
@@ -477,13 +481,9 @@ function dashboard(){
  const confirmed=m.official&&!m.done&&m.a?.length&&!changedAttendance()
  const count=present().length, me=answer(s.me)
  const players=Object.keys(P).filter(id=>filter==='all'||answer(id)===filter).sort((a,b)=>Object.keys(status).indexOf(answer(a))-Object.keys(status).indexOf(answer(b)))
- return `<div class="hero">
- <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
- <h1>${date(m)}</h1>
- ${matchKits()}
- <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
+ return `<div class="hero">${matchHeader()}
  <div class="actions ${m.done&&directReport(m)?'report-actions':s.me&&!m.done?(me==='wait'&&!replying?'player-actions':'answered'):''}">${m.done?afterMatch():s.me?playerActions(me,count):masterShortcut(count)}
- ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
+ ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'<span>Condividi</span>','share')}</div></div>
  ${mid===s.data.active?otherGames():''}
  ${confirmed?'':preGameTools()}
  ${finalCard()}
@@ -1120,18 +1120,11 @@ function profile(id){
  const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
  const medals=distinctions(id)
  const title=experience(r.games).title
- const mini=[actionTotal(r,0),actionTotal(r,1),r.mvp]
- const metal=`<div class="metal">
-  <div class="metal-core">
-   <div class="metal-top"><strong class="overall"><b>${Math.round(r.rating)}</b> OVR</strong><span>#${esc(p.number||'–')}</span></div>
-   <div class="medallion">${avatar(p,true)}</div>
-   <strong class="player-name">${esc(shirtName(p))}</strong>
-   <div class="engraved">${mini.map((v,i)=>'<span><b>'+v+'</b>'+['GOL','ASSIST','MVP'][i]+'</span>').join('')}</div>
-  </div>
- </div>`
+ const portrait=`<div class="portrait-frame">${avatar(p,true)}</div>
+ <div class="rating-label"><b>${Math.round(r.rating)}</b> OVR</div>`
  open(myProfile(id)?'Il mio profilo':'Scheda giocatore',`<div class="player-intro">
- <div class="club-sign">${icon('shirt',16)}${esc(clubName())}</div>
- <div class="featured">${cards&&page===1?sticker(id,r):metal}</div>
+ <div class="club-sign">${icon('shirt',16)}${esc(clubName())} · #${esc(p.number||'–')}</div>
+ <div class="featured">${cards&&page===1?sticker(id,r):portrait}</div>
  <div class="identity"><h3>${esc(shirtName(p))}</h3>
  <span class="rank">${icon('medal',16)}${esc(title)}</span>
  ${profileRoles(p,skills)}${cards&&page===1?'':seals(id)}

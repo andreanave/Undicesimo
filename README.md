@@ -1,8 +1,8 @@
 # Undicesimo - L’assistente delle tue partite
 
-## Proposta grafica mobile · non pubblicata
+## Opale · proposta grafica mobile non pubblicata
 
-La proposta grafica è su un ramo separato. Conserva la versione 37.8 fino alla scelta di pubblicazione. Non richiede modifiche al database né nuovi permessi.
+La proposta Opale è su un ramo separato. Per modificare la presenza tocca la tua risposta nella scheda della partita. L’icona accanto permette di condividere la gara. La versione pubblicata resta la 37.8.
 
 ## 37.8 · Accesso, figurine e duetti
 

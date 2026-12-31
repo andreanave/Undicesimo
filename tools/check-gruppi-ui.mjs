@@ -530,9 +530,13 @@ try{
    await page.setViewportSize({width,height:844})
    await page.goto(path)
    await page.locator('.hero').waitFor()
-   await page.evaluate(()=>Promise.all(['divise.webp','bronzo.webp','stadio-notte.webp'].map(src=>{const img=new Image();img.src=src;return img.decode()})))
-   assert.ok(await page.locator('.hero .kit').first().evaluate(el=>el.offsetHeight>=70))
+   await page.evaluate(()=>Promise.all(['pallone.webp'].map(src=>{const img=new Image();img.src=src;return img.decode()})))
+   assert.ok(await page.locator('.hero .match-ball').first().evaluate(el=>el.offsetHeight>=70))
    await capture('home',width)
+   await act('change-answer')
+   await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
+   await capture('disponibilita',width)
+   await act('close')
    await act('view presenze')
    await capture('presenze',width)
    await act('view squadre')
@@ -545,12 +549,19 @@ try{
    await capture('rosa',width)
    await page.locator('.roster [data-act="profile x0"]').click()
    await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
+   assert.ok(await page.locator('.portrait-frame .portrait').evaluate(el=>{
+    const portrait=el.getBoundingClientRect(),frame=el.parentElement.getBoundingClientRect()
+    return portrait.width>80&&portrait.top>=frame.top-4&&portrait.bottom<=frame.bottom+4
+   }))
    await capture('profilo',width)
    for(const n of [1,2,0]){
     await page.locator('[data-panel="'+n+'"]').click()
     assert.equal(await page.locator('[data-section]:visible').count(),1)
     assert.equal(await page.locator('[data-section]:visible').getAttribute('data-section'),String(n))
    }
+   await act('customize x0')
+   await page.locator('.studio-scroll').waitFor()
+   await capture('avatar',width)
    await act('close')
   }
   assert.deepEqual(errors,[])

@@ -1,8 +1,8 @@
 # Specifiche della prima versione
 
-## Proposta grafica mobile · non pubblicata
+## Opale · proposta grafica mobile non pubblicata
 
-La testata mostra l’orario quando la partita deve ancora giocarsi e il punteggio se esiste un risultato numerico confermato. Con il solo esito mostra la squadra vincente o il pareggio. I nomi delle squadre e i numeri sulle maglie restano testo. Le divise sono decorative e non confermano le formazioni.
+La scheda mostra orario e campo prima della gara, punteggio e ordine delle squadre a risultato confermato oppure il solo esito se disponibile. Il pallone è decorativo. Con una risposta già registrata, il pulsante con lo stato apre la conferma di modifica. La condivisione rimane separata. Il profilo mostra il rating arrotondato accanto al ritratto e quello preciso sotto i numeri.
 
 ## 37.8 · Accesso e battute abbinate
 
