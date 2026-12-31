@@ -1498,3 +1498,16 @@ dialog form .studio{border-radius:20px;background:radial-gradient(ellipse at 50%
 dialog form .studio strong{background:#121514b3}
 dialog form:has(.studio-scroll) .go-back{background:none}
 dialog form .studio-scroll+button.primary{color:white;background:var(--gleam);box-shadow:var(--rim)}
+.studio-scroll .fittings[data-fit=pattern]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.studio-scroll .fittings button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:var(--tint)}
+.stadium [data-s=waiting]{padding:14px;background:#ffffff09;border-radius:14px;margin:12px 0}
+.stadium [data-s=step]{margin-top:0;font-size:15px;line-height:1.45}
+.stadium [data-s=seconds]{display:block;font-variant-numeric:tabular-nums;color:var(--mint)}
+.stadium .voice-catalog ol{max-height:42dvh;overflow:auto;padding:0 6px 0 24px;overscroll-behavior:contain}
+.stadium .voice-catalog li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stadium .voice-catalog li small{display:block;color:var(--muted);margin:5px 0 0;background:none}
+.stadium .voice-catalog li button{margin:8px 0 0;min-height:44px;background:var(--tint);border-radius:24px;color:var(--mint)}
+dialog .release-notes{padding:14px}
+body>dialog[open] form .stadium :is(button.wide,[data-s=retry],.voice-catalog li button){border-radius:26px}
+.stadium .voice-catalog :is(label,select){min-width:0;max-width:100%}
+.stadium [data-s=waiting] button.wide{background:#ffffff10}

@@ -11,6 +11,11 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.9':[
+  ['La tua partita','Data, orario e campo sono in primo piano. Tocca la tua risposta per modificare la disponibilità.'],
+  ['Una maglia nuova','In Account apri Modifica avatar. Prova i nuovi colori e motivi, il casco da portiere e gli sfondi.'],
+  ['Tre palloni','Il pallone cambia con la data della partita. Tutti vedono lo stesso disegno.']
+ ],
  '37.8':[
   ['La tua nuova figurina','Apri il profilo e passa da Numeri a Premi o Partite.'],
   ['Gara in primo piano','Orario, campo e squadre sono nella panoramica. Tocca la tua maglia per aprire la scheda.'],

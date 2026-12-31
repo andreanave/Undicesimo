@@ -1,8 +1,8 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.8'
-import {stadium,voiceStore} from './stadio.mjs?v=37.8'
+import {stadium,voiceStore} from './stadio.mjs?v=37.9'
 import {checkJammable,listenStadium,stadiumClip} from './store.js?v=37.8'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.8'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.9'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -17,7 +17,7 @@ import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.8'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
-import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
+import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -432,7 +432,7 @@ function matchHeader(){
  <h1>${date(m)}</h1>
  <div class="kick${m.done?' complete':''}${m.done&&!score?' outcome':''}"><strong>${esc(middle)}</strong>
  ${score?'<span>Bianchi · Neri</span>':''}</div>
- <img class="match-ball" src="pallone.webp" alt="">
+ <img class="match-ball" src="${matchBall(m.date)}" alt="">
  </div>
  <div class="meta">${m.done?'<span>'+icon('clock',16)+esc(m.time)+'</span>':''}<span>${icon('pin',16)}${venue(m)}</span></div>`
 }
@@ -1236,7 +1236,7 @@ function customize(id,first=false){
   }
   const arrow=(step,action)=>`<button type="button" aria-label="${label}, ${action}" data-field="${field}" data-step="${step}">${icon('right',19)}</button>`
   const row=`<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
-  if(panels[1][1].includes(field))return `<h3>${label}</h3><div class="fittings" role="group" aria-label="${label}" data-fit="${field}"></div>`
+  if(field==='pattern'||panels[1][1].includes(field))return `<h3>${label}</h3><div class="fittings" role="group" aria-label="${label}" data-fit="${field}"></div>`
   if(field!=='cut')return row
   return row+`<details class="hair-catalog"><summary>Sfoglia i ${values.length} tagli</summary>
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
@@ -1315,7 +1315,7 @@ function customize(id,first=false){
    for(const node of editor.querySelectorAll('[data-pane]'))node.hidden=node.dataset.pane!==panel
    for(const node of editor.querySelectorAll('[data-panel]'))node.setAttribute('aria-pressed',String(node===b))
    editor.querySelector('.studio-scroll').scrollTop=0
-   if(panel==='1')paint()
+   if(panel==='1'||panel==='4')paint()
    return
   }
   if(b.hasAttribute('data-undo'))face={...saved}

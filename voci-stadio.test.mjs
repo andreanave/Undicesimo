@@ -124,3 +124,14 @@ test('Jammable verifica soltanto il collegamento per il master',async()=>{
  assert.equal(calls.length,2)
  assert.deepEqual(await res.json(),{connected:true})
 })
+
+test('Le 48 frasi visibili corrispondono alla sintesi fissa del server',async()=>{
+ const {fishTexts}=await import('./voci-testi.mjs')
+ const {baseVoices,extraVoices}=await import('./telecronaca.mjs')
+ assert.equal(Object.values(fishTexts).flat().length,48)
+ for(const [event,variant=0] of [...baseVoices,...extraVoices]){
+  const {calls,result}=await call({event,variant})
+  assert.equal(result.status,200)
+  assert.equal(calls.at(-1).body.text,fishTexts[event][variant])
+ }
+})

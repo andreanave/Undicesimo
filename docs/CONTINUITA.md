@@ -1,8 +1,10 @@
 # Riprendere o migrare Undicesimo
 
-## Opale · proposta grafica mobile non pubblicata
+## 37.9 · Opale, avatar e telecronaca
 
-Usare CAPTURES con SOLO_GRAFICA=1 su Chromium e WebKit per controllare i tre formati mobili, la disponibilità, la rosa, il profilo, l’editor e la fine gara. La build deve contenere pallone.webp. Prima di pubblicare assegnare la nuova versione a HTML e test dell’aggiornamento. Verificare anche la Home su iPhone con l’app installata.
+Ramo di distribuzione release/cloudflare. Verificare che index.html e gruppo.html carichino la 37.9. La build deve contenere i tre SVG pallone e voci-testi.mjs. Nessuna modifica a database, funzioni remote, segreti o dati locali. In caso di problemi ripubblicare il client 37.8 con un numero superiore e gli asset precedenti.
+
+Usare Node 24, `node --test --test-isolation=none *.test.mjs`, `node tools/prepara-sito.mjs` e `node tools/check-gruppi-ui.mjs` con CAPTURES e una voce alla volta impostata a 1 tra SOLO_GRAFICA, SOLO_VERSIONE, SOLO_PROFILO, SOLO_PWA, SOLO_PRESENZE, SOLO_MENU, SOLO_COCCARDE, SOLO_MENU_GARA, SOLO_ATTESA_VOCI, SOLO_NUOVE_VOCI, SOLO_VOCE, SOLO_STADIO, SOLO_TRASFERIMENTO e SOLO_LIBRERIA. Ripetere con WEBKIT=1. Le richieste ai servizi vocali sono simulate. Sul telefono controllare consegna effettiva di Fish Audio e volume della cassa. Gli avvisi di versione e i progressi restano interni all’app.
 
 ## 37.8 · Verifiche sul telefono
 

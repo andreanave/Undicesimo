@@ -131,6 +131,7 @@ function eyewear(index){
  if(index===4)return `<path fill="#1e2430" d="M12 16L38 22V24L12 18Z"/><circle cx="31" cy="22" r="5" fill="#1e2430"/><path d="M29 20l4 4m0-4-4 4" stroke="#faf7e1" stroke-width="1.1"/>`
  if(index===5)return `<g fill="#e62c59" stroke="#9e1644" stroke-width=".6"><path d="M12 21H38"/>${[19,31].map(x=>`<path d="M${x} 27c-11-7-3-11 0-7c3-4 11 0 0 7"/>`).join('')}</g>`
  if(index===6)return '<path d="M10 20L14 19Q25 20 36 19L40 20M14 20Q16 32 23 22L23 20M27 20L27 22Q34 32 36 20Z" fill="#1e3341" stroke="#fdcc65" stroke-width="1.5"/><path d="M16 21l3 3m11-3 3 3" stroke="#fff" opacity=".7"/>'
+ if(index===8)return '<path d="M10 19L23 20H27L40 19 38 24Q31 29 27 23L25 22 23 23Q19 29 12 24Z" fill="#16224a" stroke="#131a27" stroke-width="1.3"/><path d="M13 21L21 22M29 22L37 21" stroke="#63efdb" stroke-width="1.5"/><path d="M16 21L18 24M31 21L33 24" stroke="white" opacity=".8"/>'
  if(index===7)return '<path d="M10 19Q25 16 40 19L38 25H28L25 22L22 25H12Z" fill="#4140c9" stroke="#221844" stroke-width="1.4"/><path d="M13 21l7-1m8 0 8 1" stroke="#42faff" stroke-width="2"/>'
  return ''
 }
@@ -165,23 +166,32 @@ function captainBand(portrait){
  <path d="M65.9 55.8Q62.1 54.9 63 58Q63.7 60 66.3 58.2" fill="none" stroke="#31240c" stroke-width="1.3" stroke-linecap="round"/>`:
  '<path d="M36 43L41 42L44 46L37 48Z" fill="#ffdc40"/>'
 }
+// Lo stesso giorno di gara dà lo stesso disegno in qualunque fuso orario.
+// Sette giorni spostano la scelta di un posto nel ciclo di tre.
+const balls=['pallone-onda.svg','pallone-notte.svg','pallone-lampo.svg']
+export function matchBall(date){
+ const day=Date.parse(date+'T00:00:00Z')/86400000
+ return balls[Number.isInteger(day)?(day%balls.length+balls.length)%balls.length:0]
+}
+
+// Gli indici appartengono anche agli avatar salvati. Aggiungere i valori in coda.
 export const faceOptions={
  cut:['Taglio',['Ciuffo','Riga centrale','Ricci','Corto','A punta','Raccolti','Sfumato','Rasato','Cresta','Frangia','Afro','Lunghi','Ribelli','Doppio bun','Trecce','Pompadour','Buzz cut','French crop','Ivy League','Flat top','Sfumatura alta','Stempiato','Riga laterale','Ricci sfumati','Tendina','All’indietro','Mullet','Mossi lunghi','Chignon alto','Coda bassa','Dreadlocks','Alle spalle','Caesar','Cresta a onde','Ciuffo laterale','Treccine alte']],
  hair:['Capelli',['Bruno','Castano','Nero','Caffè','Ramato','Biondo','Argento','Platino','Rame','Rosa','Blu','Viola','Menta','Rosso'],['#38241b','#74432b','#211d25','#4c3021','#b75a27','#e7b852','#bfc1c6','#ffefc2','#f3722f','#ff6dac','#2074d4','#9841d1','#30cea0','#d82941']],
  skin:['Carnagione',['Miele','Chiara','Bronzo','Pesca','Ambra','Scura','Ebano'],['#efaa70','#ffdbb4','#b67244','#f7be96','#d88d58','#895038','#5e3529']],
  beard:['Barba',['Senza barba','Piena','Corta','Baffi','Pizzetto','Manubrio','Vichinga','Basette','Ferro di cavallo','Baffo corto','Mosca']],
- glasses:['Occhiali',['Nessuno','Tondi','Rettangolari','Pixel','Pirata','A cuore','Aviatore','Visiera']],
- hat:['In testa',['Niente','Bandana','Fascia Italia','Corona','Cappellino','Aureola','Cornetti','Berretto','Cuffie','Cowboy','Festa']],
+ glasses:['Occhiali',['Nessuno','Tondi','Rettangolari','Pixel','Pirata','A cuore','Aviatore','Visiera','Sport']],
+ hat:['In testa',['Niente','Bandana','Fascia Italia','Corona','Cappellino','Aureola','Cornetti','Berretto','Cuffie','Cowboy','Festa','Portiere']],
  mood:['Espressione',['Sorriso','Occhiolino','Linguaccia','Bolla rosa','Denti stretti','Stupore','Risata','Impassibile','Lacrimuccia']],
  shape:['Viso',['Ovale','Tondo','Squadrato','Affusolato']],
  eyes:['Sguardo',['Classico','Spalancato','Sorridente','Assonnato','Arrabbiato','A stella','Concentrato','A spirale','Robot']],
  iris:['Occhi',['Moro','Nocciola','Verde','Cielo','Grigio','Miele','Viola'],['#291b18','#8a4828','#107358','#167bc4','#687687','#e49526','#8644dc']],
  brow:['Sopracciglia',['Classiche','Folte','Ad arco','Decise','Alzata','Monociglio']],
  nose:['Naso',['Piccolo','Largo','A punta','Tondo']],
- shirt:['Maglia',['Di ruolo','Bianca','Nera','Azzurra','Rossa','Viola','Lime'],['#98a9af','#fff','#242639','#3590ff','#ed374c','#8549ed','#b7ed34']],
- pattern:['Motivo',['Verticale','Tinta unita','Orizzontale','Diagonale','A metà','Scacchi']],
+ shirt:['Maglia',['Di ruolo','Bianca','Nera','Azzurra','Rossa','Viola','Lime','Menta','Arancio','Bordeaux','Notte','Rosa','Oro','Petrolio'],['#98a9af','#fff','#242639','#3590ff','#ed374c','#8549ed','#b7ed34','#77e5c4','#ff803e','#89163c','#152650','#ff9db7','#ffc85a','#026967']],
+ pattern:['Motivo',['Verticale','Tinta unita','Orizzontale','Diagonale','A metà','Scacchi','Doppia V','Gessata','Saetta']],
  neck:['Al collo',['Niente','Catena','Medaglia','Papillon']],
- scene:['Intorno a te',['Niente','Stadio','Fulmini','Spighe','Codice','Palestra','Chef']],
+ scene:['Intorno a te',['Niente','Stadio','Fulmini','Spighe','Codice','Palestra','Chef','Stelle','Coriandoli']],
  captain:['Sul braccio',['Niente','Capitano']],
  ...Object.fromEntries(Object.entries({freckles:'Lentiggini',mole:'Neo',tape:'Cerotto',bolt:'Fulmine',earring:'Orecchino',stripes:'Strisce',scar:'Cicatrice',blush:'Rossore',diamond:'Diamante',sweat:'Sudore',star:'Stella',flag:'Tricolore'}).map(([field,label])=>[field,[label,['No','Sì']]]))
 }
@@ -242,12 +252,15 @@ function features(f,hair){
 }
 function outfit(f,portrait){
  const base=f.shirt?faceOptions.shirt[2][f.shirt]:['var(--kit)','#174f40'][+!portrait]
- const contrast=[2,5].includes(f.shirt)?'#fff':f.shirt?'#16223b':portrait?'var(--dark)':'#09152d'
+ const contrast=[2,5,9,10,13].includes(f.shirt)?'#fff':f.shirt?'#16223b':portrait?'var(--dark)':'#09152d'
  const style=[
   'M16 66V46L22 44V66M30 66V43H44V66M52 66V44L58 46V66','',
   'M8 50H66L68 55H6ZM4 60H70L72 65H2Z',
   'M11 66L52 43L62 47L25 66Z','M37 40H45L63 47Q67 48 68 52L72 66H37Z',
-  'M17 48h8v8h-8ZM33 48h8v8h-8ZM49 48h8v8h-8ZM25 56h8v8h-8ZM41 56h8v8h-8Z'
+  'M17 48h8v8h-8ZM33 48h8v8h-8ZM49 48h8v8h-8ZM25 56h8v8h-8ZM41 56h8v8h-8Z',
+  'M12 47L16 45.5 37 55 58 45.5 62 47 37 59ZM12 53L16 51.5 37 61 58 51.5 62 53 37 65Z',
+  Array.from({length:11},(_,i)=>'M'+(12+5*i)+' 47h1.25v19h-1.25Z').join(''),
+  'M52 43L61 47 41 54 48 57 19 66H9L36 56 30 53Z'
  ][f.pattern]
  const extra=[
   '',
@@ -278,7 +291,8 @@ function fittedHead(f){
  `<path d="M9 22V17C9 -3 41 -3 41 17V22" stroke="#131d29" stroke-width="2.6" fill="none"/>
  <path d="M8 18Q9 -1 25 2Q41 2 42 18" fill="none" stroke="#637584" stroke-width=".6"/>
  ${[0,1].map(i=>`<g transform="translate(${i*50} 0) scale(${i?-1:1} 1)"><rect x="7" y="18" width="6" height="12" rx="2.7" fill="#101620"/><rect x="5.8" y="19.3" width="4.3" height="9.4" rx="2" fill="#405368"/><path stroke="#baf37e" stroke-width=".85" d="M7.5 22v4"/></g>`).join('')}`,
- hats[9],hats[10]
+ hats[9],hats[10],
+ '<path fill="#132439" d="M10 15C8 -3 42 -3 40 15L40 24 36 25 35 15Q25 12 15 15L14 25 10 24Z"/><path fill="none" stroke="#47617a" stroke-width="2.6" d="M13 15Q12 7 19 5L18 12M23 4V12M28 4V12M32 5Q38 7 37 15"/><path stroke="#64edce" d="M10 17L14 16M36 16L40 17"/>'
  ][f.hat]
  return cap?`<g transform="translate(25 0) scale(${wide} 1) translate(-25 0)">${cap}</g>`:''
 }
@@ -300,7 +314,9 @@ function scenery(index){
   '<path stroke="#ffd274" stroke-width="1.2" d="M13 46L8 20"/><path fill="#ffda86" d="M8 24Q4 19 7 14Q11 19 8 24M9 30Q3 29 2 22Q8 24 9 30M10 36Q4 35 3 29Q9 30 10 36M10 29Q8 23 14 20Q15 26 10 29M11 36Q10 30 16 27Q16 33 11 36"/>',
   '<path fill="none" stroke="#98ffda" stroke-linejoin="round" stroke-width="2" d="M10 19L4 25L10 31M16 18L12 32"/>',
   '<g transform="rotate(-20 10 30)"><path stroke="#bac8ce" stroke-width="3" d="M10 15V45"/><path stroke="#182233" stroke-width="6" d="M3 20H17M3 39H17"/><path stroke="#a6ecca" stroke-width="3" d="M5 16H15M5 43H15"/></g>',
-  '<g transform="rotate(-13 10 33)"><path stroke="#cb894f" stroke-width="3" d="M10 26V50"/><ellipse cx="10" cy="22" rx="5" ry="8" fill="#edb77b"/><ellipse cx="10" cy="21" rx="3" ry="5" fill="#ce9157"/></g>'
+  '<g transform="rotate(-13 10 33)"><path stroke="#cb894f" stroke-width="3" d="M10 26V50"/><ellipse cx="10" cy="22" rx="5" ry="8" fill="#edb77b"/><ellipse cx="10" cy="21" rx="3" ry="5" fill="#ce9157"/></g>',
+  '<g fill="#ffda75"><path d="M10 12L12 18 18 18 13 22 15 28 10 24 5 28 7 22 2 18 8 18Z"/><path fill="#fff3c9" d="M13 30L15 35 19 37 15 39 13 44 11 39 7 37 11 35Z"/></g>',
+  '<g fill="none" stroke-width="2.8"><path stroke="#ff668c" d="M14 9l2 5M3 32l4 4"/><path stroke="#6af0cd" d="M3 15l4 -3M11 28l4 -5M15 38l-3 6"/><path stroke="#fdd168" d="M6 22l1 5M17 31l-4 3"/></g>'
  ][index]
  const right=index===6?'<path fill="#d7e6eb" d="M7 15H14V29L12 32V48H9V32L7 29Z"/><path stroke="#63788d" d="M9 18V27M12 18V27"/>':motif
  return `<g class="scenery">${motif}<g transform="translate(74 0) scale(-1 1)">${right}</g></g>`
@@ -312,7 +328,7 @@ export function avatar(p,portrait=false){
  const face=faceFor(p),skin=faceOptions.skin[2][face.skin],hair=faceOptions.hair[2][face.hair]
  const {shirt,extra}=outfit(face,portrait)
  const opening=`<svg class="avatar" viewBox="0 0 50 50" role="img" aria-label="Avatar">
- <rect width="50" height="50" fill="${[bg,"#7da1bd","#ffbf50","#dbbc75","#69caba","#8caa91","#e9ac90"][face.scene]}"/>
+ <rect width="50" height="50" fill="${[bg,"#7da1bd","#ffbf50","#dbbc75","#69caba","#8caa91","#e9ac90","#8473cd","#55b6af"][face.scene]}"/>
 
 `
  const shape=['<rect x="12" y="8" width="26" height="30" rx="12"/>',
@@ -321,7 +337,7 @@ export function avatar(p,portrait=false){
   '<path d="M12 20Q12 6 25 7Q38 6 38 20L35 31L25 39L15 31Z"/>'][face.shape]
  const back=backHair[face.cut]
  const detail=hairDetail[face.cut]
- const covered=[1,2,3,4,7,9].includes(face.hat)
+ const covered=[1,2,3,4,7,9,11].includes(face.hat)
  const crop=face.hat===3?9:13
  const head=`${back?`<path fill="${hair}" d="${back}"/>`:''}<g fill="${skin}"><rect x="20" y="29" width="10" height="14" rx="4"/>${shape}<rect x="9" y="21" width="32" height="7" rx="3"/></g>
  <path fill="#502116" opacity=".13" d="M12 21Q15 36 29 36Q35 35 38 26Q36 39 25 38Q10 37 12 21"/>

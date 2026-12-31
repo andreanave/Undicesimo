@@ -1,8 +1,12 @@
 # Specifiche della prima versione
 
-## Opale · proposta grafica mobile non pubblicata
+## 37.9 · Opale, avatar e telecronaca
 
-La scheda mostra orario e campo prima della gara, punteggio e ordine delle squadre a risultato confermato oppure il solo esito se disponibile. Il pallone è decorativo. Con una risposta già registrata, il pulsante con lo stato apre la conferma di modifica. La condivisione rimane separata. Il profilo mostra il rating arrotondato accanto al ritratto e quello preciso sotto i numeri.
+La data della gara a mezzanotte UTC determina il pallone tramite il resto positivo del numero di giorni dal 1970 diviso per tre. Nell’ordine Onda, Notte e Lampo. La grafica resta uguale a fine gara. Le scelte di avatar esistenti conservano gli stessi indici. Le nuove opzioni sono aggiunte in coda e non influiscono sulle squadre o sui punti.
+
+La scheda mostra orario e campo prima della gara, punteggio e ordine delle squadre a risultato confermato oppure il solo esito. Il pulsante con la risposta apre la conferma di modifica. La condivisione rimane separata. Il profilo mostra il rating arrotondato accanto al ritratto e quello preciso sotto i numeri.
+
+Le 48 frasi fisse di Fish Audio hanno una copia testuale in voci-testi.mjs, verificata contro gli script del server. I testi della libreria personale sono separati. Ascolta è disponibile per gli audio caricati e i duetti completi. I tasti di prova extra usano le voci base disponibili in assenza delle extra del tipo richiesto. Il client limita l’attesa di ogni richiesta vocale a 105 secondi e di ogni accesso alla memoria a 8 secondi. Dopo l’interruzione ignora la risposta vocale tardiva. Nessun nuovo tentativo automatico a pagamento.
 
 ## 37.8 · Accesso e battute abbinate
 

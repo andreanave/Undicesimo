@@ -576,3 +576,22 @@ test('Dettagli del ritratto facoltativi e compatibili con le miniature',()=>{
  assert.doesNotMatch(avatar({face:{cut:1}},true),/class="scenery"/)
  assert.doesNotMatch(avatar({face:{scene:1}}),/class="scenery"/)
 })
+
+test('Palloni della gara, rotazione settimanale e date di confine',async()=>{
+ const {matchBall}=await import('./art.js')
+ const cycle=['2029-12-26','2030-01-02','2030-01-09','2030-01-16'].map(matchBall)
+ assert.equal(new Set(cycle).size,3)
+ assert.equal(cycle[0],cycle[3])
+ assert.equal(matchBall('2030-01-02'),cycle[1])
+ assert.notEqual(matchBall('2028-02-29'),matchBall('2028-03-01'))
+ for(const d of [undefined,'','1969-12-31'])assert.ok(cycle.includes(matchBall(d)))
+})
+
+test('Il nuovo completo è compatibile con le scelte salvate',()=>{
+ const face={hat:11,scene:8,pattern:6,shirt:10,glasses:8}
+ for(const [k,v] of Object.entries(face))assert.equal(faceFor({face})[k],v)
+ for(const portrait of [true,false])assert.doesNotMatch(avatar({face},portrait),/undefined|NaN/)
+ assert.equal(faceOptions.pattern[1][5],'Scacchi')
+ assert.equal(faceOptions.shirt[1][6],'Lime')
+ assert.equal(faceOptions.hat[1][10],'Festa')
+})

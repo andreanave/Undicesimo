@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <defs>
+  <clipPath id="sfera"><circle cx="100" cy="100" r="99"/></clipPath>
+  <radialGradient id="ombra" cx=".35" cy=".24" r=".78">
+   <stop stop-color="#fff" stop-opacity=".16"/>
+   <stop offset=".46" stop-color="#354664" stop-opacity="0"/>
+   <stop offset=".83" stop-color="#142440" stop-opacity=".19"/>
+   <stop offset=".965" stop-color="#102044" stop-opacity=".49"/>
+   <stop offset="1" stop-color="#31426a" stop-opacity=".26"/>
+  </radialGradient>
+  <g id="scia">
+   <path fill="#251652" d="M0 49 27 33 73 80 54 28 108 15 163 29 86 40 104 97 64 105Z"/>
+   <path fill="#6c45f9" d="M0 49 64 105 104 97 69 117Z"/>
+   <path fill="#ff527c" d="M29 36 80 82 54 28 62 69Z M67 31 105 24 148 29 94 30Z"/>
+   <path fill="#271c4b" d="M2 62 51 115 24 96Z M79 11 105 4 131 12 105 8Z"/>
+   <path d="M86 40 126 60 163 29M73 80 63 96 69 117" stroke="#332266" opacity=".33" fill="none"/>
+  </g>
+ </defs>
+ <g clip-path="url(#sfera)">
+  <rect width="200" height="200" fill="#e3ff56"/>
+  <g transform="rotate(42 100 100)">
+   <use href="#scia"/><use href="#scia" transform="rotate(120 100 100)"/><use href="#scia" transform="rotate(240 100 100)"/>
+  </g>
+  <circle cx="100" cy="100" r="20" fill="#f3f6fa"/>
+  <path d="M92 90 96 92V102A4 4 0 0 0 104 102V92L108 90V102A8 8 0 0 1 92 102Z" fill="#172244"/>
+  <circle cx="100" cy="100" r="99" fill="url(#ombra)" stroke="#fff" stroke-opacity=".24"/>
+ </g>
+</svg>

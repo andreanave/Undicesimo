@@ -1,8 +1,10 @@
 # Registro del progetto
 
-## Opale · proposta grafica mobile non pubblicata
+## 37.9 · Opale, avatar e telecronaca
 
-La proposta Opale sostituisce la precedente prova con lo stadio e la cornice in bronzo per dare più spazio a orario, disponibilità e profilo. Introduce una scheda con un pallone classico in pelle opaca, scelto per evitare i riflessi colorati, navigazione compatta e menu raggruppati. Passati 129 test unitari, build statica e prove con dati fittizi su Chromium e WebKit tramite SOLO_GRAFICA, SOLO_PWA, SOLO_MENU e SOLO_PRESENZE. Da valutare su iPhone prima del rilascio.
+La nuova panoramica mette in primo piano disponibilità e orario. Tre palloni illustrati a rotazione sostituiscono le prove in vetro e in pelle. Schede, menu, finestre, profili e accesso condividono la nuova grafica. Aggiunte 14 opzioni avatar e anteprime dei motivi.
+
+La simulazione distingueva poco le 20 extra dalle 28 base e dalla libreria personale. Ora mostra testi e disponibilità per evento, permette di ascoltare le registrazioni, interrompere la coda e riprendere dalle mancanti. Mostra il tempo di attesa e riabilita i comandi se il servizio non risponde. Verifiche con test Node, build e simulazioni mobili su Chromium e WebKit. Da verificare sul dispositivo la risposta reale del servizio gratuito.
 
 ## 37.8 · Una scheda più compatta e un accesso esplicito
 

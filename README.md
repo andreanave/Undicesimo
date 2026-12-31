@@ -1,8 +1,12 @@
 # Undicesimo - L’assistente delle tue partite
 
-## Opale · proposta grafica mobile non pubblicata
+## 37.9 · Opale, avatar e telecronaca
 
-La proposta Opale è su un ramo separato. Per modificare la presenza tocca la tua risposta nella scheda della partita. L’icona accanto permette di condividere la gara. La versione pubblicata resta la 37.8.
+Nella panoramica tocca la risposta per modificare la presenza. Il pallone illustrato cambia con la data della gara. In Account → Modifica avatar trovi sette nuovi colori, tre motivi con anteprima, il casco da portiere, gli occhiali Sport e gli sfondi Stelle e Coriandoli.
+
+In Prova arbitro o Prova Watch apri **Sfoglia la telecronaca**. Fish Audio ha 28 frasi base e 20 extra. Le registrazioni già disponibili hanno il pulsante Ascolta. In Libreria personale trovi i testi per 96 battute, 18 duetti e 8 esultanze. Carica i file da Account → Libreria telecronaca. Il catalogo è consultabile anche mentre aspetti la voce.
+
+Durante la preparazione puoi leggere la frase e il tempo trascorso. Con **Interrompi preparazione** fermi la coda sul telefono. Una richiesta già inoltrata può terminare sul server. Riprendi dalle mancanti. Non cancellare i dati dell’app per riprovare.
 
 ## 37.8 · Accesso, figurine e duetti
 

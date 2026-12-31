@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.8','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.9','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -530,8 +530,9 @@ try{
    await page.setViewportSize({width,height:844})
    await page.goto(path)
    await page.locator('.hero').waitFor()
-   await page.evaluate(()=>Promise.all(['pallone.webp'].map(src=>{const img=new Image();img.src=src;return img.decode()})))
+   await page.evaluate(()=>Promise.all(['pallone-notte.svg','pallone-onda.svg','pallone-lampo.svg'].map(src=>{const img=new Image();img.src=src;return img.decode()})))
    assert.ok(await page.locator('.hero .match-ball').first().evaluate(el=>el.offsetHeight>=70))
+   assert.equal(await page.locator('.match-ball').getAttribute('src'),'pallone-notte.svg')
    await capture('home',width)
    await act('change-answer')
    await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
@@ -562,6 +563,15 @@ try{
    await act('customize x0')
    await page.locator('.studio-scroll').waitFor()
    await capture('avatar',width)
+   await page.locator('.studio-nav [data-panel="1"]').click()
+   for(const [field,index] of [['hat',11],['scene',8]]){
+    await page.locator('[data-field="'+field+'"][data-index="'+index+'"]').click()
+   }
+   await page.locator('.studio-nav [data-panel="4"]').click()
+   await page.locator('[data-field="shirt"][data-index="10"]').click()
+   await page.locator('[data-field="pattern"][data-index="6"]').click()
+   await page.locator('.studio-scroll').evaluate(el=>el.scrollTop=0)
+   await capture('maglia',width)
    await act('close')
   }
   assert.deepEqual(errors,[])
@@ -572,6 +582,7 @@ try{
   await capture('partite',430)
   await act('match old')
   await page.locator('.kick.outcome').waitFor()
+  assert.equal(await page.locator('.match-ball').getAttribute('src'),'pallone-onda.svg')
   await capture('esito',430)
   anonymous=true
   await page.setViewportSize({width:390,height:844})
@@ -645,8 +656,14 @@ try{
   await page.reload()
   await page.locator('.studio-scroll').waitFor()
   await capture('benvenuto',320)
+  const kit={hat:11,glasses:8,scene:7,shirt:13,pattern:8}
+  for(const [panel,fields] of [[1,['hat','glasses','scene']],[4,['shirt','pattern']]]){
+   await page.locator('.studio-nav [data-panel="'+panel+'"]').click()
+   for(const field of fields)await page.locator('[data-field="'+field+'"][data-index="'+kit[field]+'"]').click()
+  }
   await page.getByText('Salva avatar',{exact:true}).click()
   await page.locator('.identity').waitFor()
+  for(const [key,value] of Object.entries(kit))assert.equal(players.x0.face[key],value)
   await act('pairs x0')
   await page.selectOption('[name=peer]','x2')
   assert.match(await page.locator('.peer-head').innerText(),/Ala 2/)
@@ -978,6 +995,55 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK file locale, rifiuto audio corrotto, prova, rimozione e verifica simulata')
+ }else if(process.env.SOLO_ATTESA_VOCI){
+  await page.addInitScript(()=>{
+   const schedule=window.setTimeout.bind(window)
+   window.setTimeout=(fn,ms,...a)=>schedule(fn,ms===105000&&window.shorten?120:ms,...a)
+   window.requested=[]
+   window.mockVoice=async body=>{
+    if(body.variant>=10){
+     requested.push(body.variant)
+     return new Promise(resolve=>{window.late=()=>resolve({data:window.mockFile})})
+    }
+    window.mockFile??=await (await fetch('fischio.mp3')).blob()
+    return {data:window.mockFile}
+   }
+  })
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('account');await act('referee');await act('ref-demo')
+  const s=k=>page.locator('[data-s="'+k+'"]')
+  await page.getByText(/Telecronaca pronta · 28/).waitFor()
+  await s('catalog').locator('summary').click()
+  await s('scripts').locator('li').first().waitFor()
+  assert.equal(await s('scripts').locator('li').count(),20)
+  assert.equal(await s('scripts').locator('button').count(),10)
+  await s('collection').selectOption('personal')
+  assert.equal(await s('scripts').locator('li').count(),32)
+  await s('scripts').scrollIntoViewIfNeeded()
+  await capture('catalogo',390)
+  await s('category').selectOption('risposta')
+  assert.equal(await s('scripts').locator('li').count(),18)
+  await s('catalog').locator('summary').click()
+  await s('extras').locator('summary').click()
+  assert.ok(await s('extraGoal').isEnabled())
+  await s('prepareExtra').click()
+  await page.getByText(/In attesa di Fish Audio · [1-9]/).waitFor()
+  await s('halt').scrollIntoViewIfNeeded()
+  await capture('preparazione',390)
+  await s('halt').click()
+  await page.getByText(/Preparazione interrotta/).waitFor()
+  await page.evaluate(()=>{window.late();window.shorten=true})
+  await s('prepareExtra').click()
+  await page.getByText(/Tempo scaduto/).waitFor()
+  assert.ok(await s('prepareExtra').isEnabled())
+  assert.match(await s('extraStatus').innerText(),/0.20 nuove/)
+  assert.deepEqual(await page.evaluate(()=>requested),[10,10])
+  await act('close')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK catalogo, attesa, interruzione, risposta tardiva e timeout')
  }else if(process.env.SOLO_NUOVE_VOCI){
   await page.addInitScript(()=>{
    window.prepared=[]
@@ -1131,7 +1197,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.8',reloads=0,checks=0
+  let remote='37.9',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1141,7 +1207,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/La tua nuova figurina/)
+  assert.match(await page.locator('.release-notes').innerText(),/Una maglia nuova/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
