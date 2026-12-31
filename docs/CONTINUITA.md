@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## 37.11 · Cinque voci in campo
+
+Per il gruppo abilitato servono il bucket privato esistente e la funzione libreria-stadio con JWT attivo. Nessuna modifica SQL. Prima di pubblicare il sito, verifica che i cinque volumi aggiuntivi siano presenti in `<gruppo>/v2/` con nomi da 12.json a 16.json e che la funzione legga le due edizioni. La funzione pubblicata non genera voci. I file dei video e le credenziali restano fuori dal repository.
+
+Per il ripristino usa la revisione corrispondente e gli MP3 privati identificati da telecronisti.mjs. Esegui `node tools/prepara-libreria.mjs /percorso/privato 2` nella cartella del progetto. Carica i cinque JSON risultanti con la procedura di verifica della 37.10, senza sovrascrivere v1. Per la prima edizione resta valido il comando precedente senza il parametro 2. In caso di problemi ripubblica il sito 37.10 e conserva entrambi gli archivi. Il vecchio client chiede solo le prime dodici parti.
+
+Ripeti i controlli della 37.10. SOLO_PACCHETTI verifica anche l’aggiornamento da 188 audio, i cambi rapidi di telecronista e i nuovi duetti. Verifica le risorse telecronisti.mjs, repertorio.mjs, pacchetti.mjs e stadio.mjs nella build. Sul telefono prova ciascuna nuova voce e poi una sequenza di gol e assist prima di una partita.
+
 ## 37.10 · Telecronaca pronta
 
 Ramo di distribuzione `release/cloudflare`. Nessuna migrazione SQL. La raccolta usa il bucket privato `undicesimo-voci` e la funzione `libreria-stadio` con verifica JWT attiva. Le chiavi Supabase sono quelle dell’ambiente Edge. Il client abilita la raccolta per il gruppo 1, allineato alla configurazione FISH_CLUB_ID. Evitare policy di accesso generico agli oggetti. La funzione di lettura non accetta scritture, sintesi o percorsi liberi.

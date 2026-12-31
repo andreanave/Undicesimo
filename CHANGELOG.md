@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.11 · Cinque voci in campo
+
+Aggiunti tre modelli vocali sintetici, 90 registrazioni e sei duetti. La libreria mostra i telecronisti e consente di filtrare per voce ed evento. Le anteprime hanno una rotazione indipendente. Il lettore rilascia la sorgente precedente al cambio e carica il file su richiesta. Il telefono conserva le 188 tracce della versione precedente e scarica solo i volumi mancanti.
+
+Superati 137 test Node, verifica Deno e prove su Chromium e WebKit con sessione simulata. Verificati decodifica di 278 MP3, esportazione delle 48 frasi, lettura dei cinque volumi privati dopo il caricamento e rifiuto delle richieste anonime. Resta da provare il download autenticato dall’iPhone del master e l’ascolto con la cassa del campo.
+
 ## 37.10 · Telecronaca pronta
 
 La preparazione sul telefono lasciava il master in attesa di Fish per ogni frase. Per il gruppo abilitato viene sostituita da una raccolta privata già registrata. Il master può ascoltare subito le copie sul dispositivo, scaricare quelle mancanti e riprendere dopo un’interruzione. Libreria e Stadio mostrano insieme tutte le tracce dello stesso evento. I file personali restano locali e hanno la precedenza.

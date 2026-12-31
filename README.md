@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.11 · Cinque voci in campo
+
+Il master del gruppo abilitato apre **Prova arbitro → Prova le voci**, sceglie il telecronista e tocca **Ascolta gol** o **Ascolta assist**. Il selettore agisce solo sull’anteprima. In partita le voci si alternano automaticamente. Puoi usare anche **Account → Libreria telecronaca** per ascoltare le registrazioni per voce ed evento. Alcune voci della prima raccolta intervengono solo su determinati eventi.
+
+La raccolta privata comprende ora 278 audio. I modelli Fish Audio indicati come Adani, Piccinini e Pardo si aggiungono a quelli indicati come Caressa e Bergomi. Sono simulazioni vocali. Le frasi sono state scritte per il calcetto. Le registrazioni dei video restano fuori dalla raccolta. Per usare un tuo breve estratto autorizzato scegli una battuta modificabile nella libreria e apri **Audio personale**. Resta su questo dispositivo e può essere rimosso per ripristinare la traccia inclusa.
+
 ## 37.10 · Telecronaca pronta
 
 Il master del gruppo abilitato apre **Account → Libreria telecronaca**, **Prova arbitro** oppure **Stadio**. La prima apertura scarica automaticamente le tracce mancanti. Puoi cominciare con gli audio già presenti. Se interrompi, premi **Riprendi download** oppure riapri la schermata. A raccolta completa il telefono usa la copia locale. Se passi a un’altra icona Home, cambi dispositivo o cancelli i dati del sito, l’app recupera i file dall’archivio privato.

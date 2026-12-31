@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {download} from './supabase/functions/libreria-stadio/index.ts'
-import {volumes,packKey} from './pacchetti.mjs'
+import {volumes,allVolumes,packKey} from './pacchetti.mjs'
 import {slots} from './repertorio.mjs'
 import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs'
 
@@ -33,7 +33,7 @@ test('Solo il master del gruppo abilitato apre i volumi, percorsi arbitrari escl
  for(const [body,user,token,status] of [
   [{},null,'',401],[{gid:2},null,undefined,403],[{},{admin:true,club:2},undefined,403],
   [{},{admin:true,gate:'blocked',club:1},undefined,403],[{},{admin:false,club:1},undefined,403],
-  ...[-1,12,1.5,'1','../file',null].map(part=>[{part},null,undefined,400])
+  ...[-1,17,1.5,'1','../file',null].map(part=>[{part},null,undefined,400])
  ]){
   const {result,calls}=await call(body,user,token)
   assert.equal(result.status,status)
@@ -56,4 +56,37 @@ test('Identità del richiedente per la verifica, accesso al solo oggetto privato
  const failed=await call({},undefined,undefined,false)
  assert.equal(failed.result.status,503)
  assert.deepEqual(await failed.result.json(),{status:503})
+})
+import {newCalls,narrator,speakers} from './telecronisti.mjs'
+import {audioCount,fullCatalog} from './repertorio.mjs'
+import {commentary} from './stadio.mjs'
+
+test('Espansione con cinque nuovi volumi senza alterare la prima raccolta',async()=>{
+ const parts=allVolumes(slots)
+ assert.deepEqual(parts.slice(0,12),volumes(slots))
+ assert.deepEqual(parts.slice(12).map(p=>p.length),[18,18,18,18,18])
+ assert.equal(audioCount,278)
+ assert.equal(new Set(fullCatalog.map(item=>item.id)).size,audioCount)
+ assert.equal(new Set(fullCatalog.map(item=>item.text)).size,audioCount)
+ for(const x of newCalls)assert.equal(packKey(1,x),'bundle/1/v2/'+x.id)
+ for(const name of speakers)assert.equal(newCalls.filter(x=>x.speaker===name).length,30)
+ for(const x of newCalls.filter(x=>x.kind==='apertura')){
+  const other=parts.at(-1).find(y=>y.id===x.id.replace('apertura','risposta'))
+  assert.ok(other&&other.speaker!==x.speaker)
+ }
+ for(const part of [12,16]){
+  const {result,calls}=await call({part})
+  assert.equal(result.status,200)
+  assert.ok(calls[1].url.endsWith('/1/v2/'+part+'.json'))
+ }
+})
+test('Le nuove voci entrano nella rotazione senza attendere la fine delle 188 tracce',()=>{
+ const choose=commentary()
+ for(const kind of ['goal','assist','keepers']){
+  const pool=fullCatalog.filter(item=>item.kind===kind).map(x=>({...x,clip:x,speaker:narrator(x)}))
+  const first=Array.from({length:4},()=>choose(kind,pool))
+  assert.equal(new Set(first.map(narrator)).size,4)
+  const rest=Array.from({length:pool.length-4},()=>choose(kind,pool))
+  assert.equal(new Set([...first,...rest]).size,pool.length)
+ }
 })

@@ -1,3 +1,4 @@
+import {newCalls,speakers} from './telecronisti.mjs?v=37.11'
 // Edizione 1. Volumi separati per non riscaricare la base già importata.
 import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs?v=37.6'
 import {fishTexts} from './voci-testi.mjs?v=37.9'
@@ -10,7 +11,11 @@ export function volumes(slots){
  const single=slots.filter(x=>x.kind!=='crowd'&&!pairs.includes(x))
  return [...group(fishItems.slice(0,baseVoices.length),14),fishItems.slice(baseVoices.length),...group(pairs,18),...group(single,16),slots.filter(x=>x.kind==='crowd')]
 }
-export const packKey=(club,item)=>item.fish?'v1/'+club+'/'+item.id+'.mp3':'bundle/'+club+'/v1/'+item.id
+// Le 12 parti già pubblicate sono immutabili. I sei duetti nuovi sono tutti nell’ultima parte.
+export function allVolumes(slots){
+ return [...volumes(slots),...Array.from({length:5},(_,i)=>newCalls.slice(i*18,(i+1)*18))]
+}
+export const packKey=(club,item)=>item.fish?'v1/'+club+'/'+item.id+'.mp3':'bundle/'+club+'/v'+(item.edition||1)+'/'+item.id
 const present=(value,item)=>!!(item.fish?value:value?.bytes)?.byteLength
 function complete(tx){
  return new Promise((ok,no)=>{
@@ -20,10 +25,11 @@ function complete(tx){
 }
 async function unpack(data,part,items){
  const invalid=Error('Audio incompleto. Riprova il download.')
- if(data?.edition!==1||data.part!==part||data.clips?.length!==items.length)throw invalid
+ if(data?.edition!==(items[0].edition||1)||data.part!==part||data.clips?.length!==items.length)throw invalid
  return Promise.all(items.map(async(item,i)=>{
   const clip=data.clips[i]
-  if(clip?.id!==item.id||!['Cronaca','Commento','Pubblico'].includes(clip.speaker)||!clip.audio||clip.audio.length>2000000)throw invalid
+  const validSpeaker=item.edition===2?clip?.speaker===item.speaker&&speakers.includes(clip?.speaker):['Cronaca','Commento','Pubblico'].includes(clip?.speaker)
+  if(clip?.id!==item.id||!validSpeaker||!clip.audio||clip.audio.length>2000000)throw invalid
   const bytes=Uint8Array.from(atob(clip.audio),c=>c.charCodeAt(0)).buffer
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   if(!bytes.byteLength||Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==clip.hash)throw invalid
@@ -53,7 +59,7 @@ async function inventory(db,club,parts){
  return {count,missing}
 }
 export async function syncPacks(db,club,slots,download,live,progress){
- const parts=volumes(slots)
+ const parts=allVolumes(slots)
  let {count,missing}=await inventory(db,club,parts)
  if(!live())return
  await progress(count)

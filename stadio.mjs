@@ -1,6 +1,7 @@
+import {castOptions,narrator,newCalls} from './telecronisti.mjs?v=37.11'
 import {fishTexts} from './voci-testi.mjs?v=37.9'
-import {catalog,slots,savedClips} from './repertorio.mjs?v=37.10'
-import {fishItems,syncPacks} from './pacchetti.mjs?v=37.10'
+import {audioCount,catalog,slots,fullCatalog,savedClips} from './repertorio.mjs?v=37.11'
+import {fishItems,syncPacks} from './pacchetti.mjs?v=37.11'
 import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs?v=37.6'
 import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.7'
 export {turn,duration}
@@ -62,9 +63,13 @@ export function dialoghi(){
 }
 // Una sola rotazione per evento, con preferenza per una voce diversa.
 export function commentary(){
- const bags=new Map(),last=new Map()
+ const bags=new Map(),last=new Map(),heard=new Set()
  let speaker
- return (kind,items)=>{
+ function remember(voice){
+  heard.add(voice)
+  speaker=voice
+ }
+ function pick(kind,items){
   if(!items.length)return
   const state=bags.get(kind)||{left:[],known:[]}
   const keys=items.map(x=>x.id)
@@ -74,13 +79,19 @@ export function commentary(){
   bags.set(kind,state)
   const options=items.filter(x=>state.left.includes(x.id)&&(state.left.length===1||last.get(kind)!==x.id))
   const different=options.filter(x=>x.speaker!==speaker)
-  const pool=different.length?different:options
+  const eligible=different.length?different:options
+  // Dai un turno a ogni voce disponibile anche se ha meno battute delle altre.
+  if(kind!=='crowd'&&eligible.every(x=>heard.has(x.speaker)))heard.clear()
+  const fresh=eligible.filter(x=>!heard.has(x.speaker))
+  const pool=kind!=='crowd'&&fresh.length?fresh:eligible
   const item=pool[Math.floor(Math.random()*pool.length)]
   last.set(kind,item.id)
   state.left.splice(state.left.indexOf(item.id),1)
-  if(kind!=='crowd')speaker=item.speaker
+  if(kind!=='crowd')remember(item.speaker)
   return item.clip
  }
+ pick.remember=remember
+ return pick
 }
 // ArrayBuffer anche su WebKit, dove i Blob possono non sopravvivere alla riapertura.
 export function voiceStore(){
@@ -139,15 +150,16 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  <button type="button" class="wide" data-s="halt">Interrompi preparazione</button>
  </div>
  <details class="quick" data-s="extras">
- <summary>${download?'Prova gol e assist':'Fish Audio · Gol e assist'}</summary>
- <p class="hint">${download?'Ascolta le 20 frasi extra. In partita si alternano a tutte le altre.':'28 frasi base e 20 extra (10 gol e 10 assist). Le nuove voci entrano in rotazione appena pronte.'}</p>
+ <summary>${download?'Prova le voci':'Fish Audio · Gol e assist'}</summary>
+ <p class="hint">${download?'Voci sintetiche. La scelta vale per la prova. In partita si alternano automaticamente.':'28 frasi base e 20 extra (10 gol e 10 assist). Le nuove voci entrano in rotazione appena pronte.'}</p>
+ ${download?`<label>Telecronista<select data-s="narrator"><option value="">A rotazione</option>${castOptions}</select></label>`:''}
  <p role="status" data-s="extraStatus">Controllo le frasi salvate…</p>
  <button type="button" class="wide" data-s="prepareExtra" disabled>Prepara le nuove frasi</button>
  <div class="stadium-controls">${actions([['extraGoal','Ascolta gol'],['extraAssist','Ascolta assist']])}</div>
  </details>
  <details class="quick voice-catalog" data-s="catalog">
  <summary>Sfoglia la telecronaca</summary>
- <p class="hint">${download?'52 gol, 44 assist, 18 duetti e altre azioni.':'Fish Audio · 48 frasi. Libreria · 96 battute, 18 duetti e 8 esultanze.'} Aggiungi i tuoi audio da Account → Libreria telecronaca.</p>
+ <p class="hint">${download?'82 gol, 65 assist, 24 duetti e altre azioni.':'Fish Audio · 48 frasi. Libreria · 96 battute, 18 duetti e 8 esultanze.'} Aggiungi i tuoi audio da Account → Libreria telecronaca.</p>
  <label ${download?'hidden':''}>Raccolta<select data-s="collection"><option value="fish">Fish Audio</option><option value="personal">Libreria personale</option></select></label>
  <label>Evento<select data-s="category"></select></label>
  <ol data-s="scripts"></ol>
@@ -320,22 +332,28 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  let preparing=false,score='',lastAt=0,finalMinutes=false
  const personal=[],pick=commentary(),duetto=dialoghi()
  let currentEvents,openings=[],lastCount=0
- function choose(kind){
+ function poolFor(kind,duets=false){
   const pool=personal.filter(x=>x.kind===kind)
-  if(kind==='goal')pool.push(...openings)
+  if(duets&&kind==='goal')pool.push(...openings)
   for(const [id,clip] of generated){
    if(id===kind||(['goal','assist'].includes(kind)&&id.startsWith(kind)))
-    pool.push({id,clip,speaker:kind==='assist'||kind==='keepers'?'commento':'cronaca'})
+    pool.push({id,clip,speaker:download?narrator({kind,fish:true}):kind==='assist'||kind==='keepers'?'commento':'cronaca'})
   }
   if(kind==='crowd')pool.push({id:'crowd',clip:sounds.goal})
-  const selected=pick(kind,pool)
+  return pool
+ }
+ function choose(kind){
+  const selected=pick(kind,poolFor(kind,true))
   if(kind==='goal')openings.find(x=>x.clip===selected)?.arm()
   return selected
  }
  let loaded=false
  const previews={goal:rotation(),assist:rotation()}
+ const previewPick=commentary(),selector=get('narrator')
+ if(selector)selector.onchange=()=>{silence();extraStatus()}
  const extrasFor=kind=>extraVoices.filter(([event])=>!kind||event===kind).map(voiceId).filter(id=>generated.has(id))
  const samples=kind=>{
+  if(download)return poolFor(kind).filter(x=>!selector.value||selector.value===x.speaker)
   const extras=extrasFor(kind)
   return extras.length?extras:baseVoices.filter(([event])=>event===kind).map(voiceId).filter(id=>generated.has(id))
  }
@@ -343,16 +361,22 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  function browse(reset=false){
   if(disposed||!get('catalog').open)return
   if(!category.value)reset=true
-  const items=download?[...slots,...fishItems]:collection.value==='fish'?fishItems:slots
+  const items=download?fullCatalog:collection.value==='fish'?fishItems:slots
   if(reset){
    const keys=Object.keys(catalog).filter(k=>items.some(item=>item.kind===k))
    category.replaceChildren(...keys.map(k=>new Option(catalog[k].title+' · '+items.filter(item=>item.kind===k).length,k)))
   }
   const entries=items.filter(item=>item.kind===category.value)
-  scripts.replaceChildren(...entries.map(({text,id,fish})=>{
+  scripts.replaceChildren(...entries.map(item=>{
+   const {text,id,fish}=item
    const li=document.createElement('li'),b=document.createElement('button')
    const clip=fish?generated.get(id):personal.find(item=>item.id===id)?.clip
    li.textContent=text
+   if(download&&item.kind!=='crowd'){
+    const label=document.createElement('small')
+    label.textContent=personal.find(x=>x.id===id)?.speaker||narrator(item)
+    li.prepend(label)
+   }
    if(clip){
     b.type='button'
     b.textContent='Ascolta'
@@ -401,6 +425,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   get('extraGoal').disabled=!samples('goal').length
   get('extraAssist').disabled=!samples('assist').length
   browse()
+  if(download){
+   const count=personal.filter(x=>newCalls.some(c=>c.id===x.id)).length
+   get('extraStatus').textContent=problem||(selector.value?
+    samples('goal').length+' gol · '+samples('assist').length+' assist disponibili':
+    count+'/'+newCalls.length+' nuove tracce pronte')
+   return
+  }
   get('extraStatus').textContent=n+'/'+extraVoices.length+' nuove frasi pronte. '+
    (problem||(expanding?'Preparazione in corso…':full?'Pacchetto completo.':n?'Le frasi già pronte restano disponibili.':'Puoi ascoltare le frasi base già pronte.'))
  }
@@ -420,17 +451,18 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    try{cache=await guarded(opening)}catch(e){opening.then(db=>db.close(),()=>{});throw e}
    if(!live())return
    await guarded(syncPacks(cache,club,slots,download,live,async(count,items)=>{
-    const clips=await savedClips(cache,club,items||[...fishItems,...slots])
+    const clips=await savedClips(cache,club,items||fullCatalog)
     if(!live())return
-    for(const {kind,id,speaker,bytes,type,fish} of clips){
+    for(const item of clips){
+     const {kind,id,speaker,bytes,type,fish}=item
      if(fish){
       if(!generated.has(id))generated.set(id,audioClip(new Blob([bytes],{type}),'voice'))
      }else if(!personal.some(x=>x.id===id)){
-      personal.push({kind,id,speaker:speaker.toLowerCase(),clip:audioClip(new Blob([bytes],{type}),kind==='crowd'?'crowd':'voice')})
+      personal.push({kind,id,speaker:item.bundled?narrator(item):speaker,clip:audioClip(new Blob([bytes],{type}),kind==='crowd'?'crowd':'voice')})
      }
     }
     available=count
-    progress.textContent='Telecronaca · '+count+'/188 audio sul dispositivo'
+    progress.textContent='Telecronaca · '+count+'/'+audioCount+' audio sul dispositivo'
     get('step').textContent='Scarico gli audio mancanti. Puoi già iniziare.'
     extraStatus()
    }),180000)
@@ -442,8 +474,8 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    if(!disposed){
     waiting.hidden=true
     retry.hidden=!problem
-    progress.textContent=available===188?'Telecronaca pronta · 188 audio':
-     'Telecronaca · '+available+'/188 audio. '+problem
+    progress.textContent=available===audioCount?'Telecronaca pronta · '+audioCount+' audio':
+     'Telecronaca · '+available+'/'+audioCount+' audio. '+problem
     extraStatus()
    }
   }
@@ -591,11 +623,12 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const phrase=kind==='goal'&&context?.key||kind
-  if(kind==='goal')openings=duetto(kind,personal,currentEvents,names.length)||[]
-  let clip=kind==='assist'?duetto(kind,personal,currentEvents,names.length):null
+  if(!preview&&kind==='goal')openings=duetto(kind,personal,currentEvents,names.length)||[]
+  let clip=!preview&&kind==='assist'?duetto(kind,personal,currentEvents,names.length):null
   if(deviceVoice&&lines[phrase])clip=spoken(phrase)
-  else if(preview)clip=generated.get(previews[kind](samples(kind)))
-  else if(!clip)clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
+  else if(preview)clip=download?previewPick(kind,samples(kind)):generated.get(previews[kind](samples(kind)))
+  else if(clip)pick.remember(personal.find(x=>x.clip===clip)?.speaker)
+  else clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()

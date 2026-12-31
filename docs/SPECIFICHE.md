@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.11 · Cinque voci in campo
+
+Alla prima edizione immutata si aggiungono 90 tracce parlate, per un totale di 278 file. Ogni nuova voce ha 10 gol, 7 assist, 2 cambi portiere e un intervento per ciascuno degli eventi pareggio, vantaggio, rimonta, doppietta, tripletta, ultimi minuti e fine. Completano ciascuna voce due aperture e due risposte, abbinate a voci diverse in sei nuovi duetti. Per attivare la risposta vale la regola del gol seguito entro 15 secondi da un assist valido della stessa squadra.
+
+Le chiavi nuove sono `bundle/<gruppo>/v2/<id>`. Le parti da 12 a 16 contengono 18 registrazioni ciascuna, l’ultima include tutte le coppie. Il client verifica anche la corrispondenza tra battuta e voce. La funzione di sola lettura accetta gli indici interi da 0 a 16 e sceglie la cartella v1 per le prime dodici parti e v2 per le successive. La prima edizione e il formato di scambio delle 48 frasi restano invariati.
+
+Per ciascun tipo di evento la rotazione consuma le battute senza ripetizioni. Tra quelle disponibili preferisce una voce diversa dall’ultima e le voci non ancora sentite nel giro corrente. La risposta di un duetto conta come ultima voce. Le esultanze usano una rotazione separata. Il filtro del catalogo e la prova di ascolto non cambiano la selezione automatica durante la gara.
+
 ## 37.10 · Telecronaca pronta
 
 La prima edizione comprende 188 file MP3. Le 28 tracce base e le 20 extra usano le chiavi preesistenti `v1/<gruppo>/<id>.mp3`. Le altre 140 (96 battute, 18 coppie apertura e risposta, 8 esultanze) usano `bundle/<gruppo>/v1/<id>`. Le registrazioni `personal/<gruppo>/<id>` hanno la precedenza e non vengono inviate al server. L’app conserva anche l’originale per ripristinarlo alla rimozione della copia personale. Le statistiche e le azioni di partita restano indipendenti dall’audio.

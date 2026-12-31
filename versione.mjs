@@ -11,6 +11,9 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.11':[
+  ['Cinque voci in campo','La telecronaca si arricchisce di 90 tracce sintetiche e sei nuovi duetti. Il master può provare ogni voce in Stadio.']
+ ],
  '37.10':[
   ['Telecronaca pronta','Il master del gruppo abilitato può scaricare la raccolta da Account o aprendo Stadio. Le frasi restano disponibili sul dispositivo.']
  ],

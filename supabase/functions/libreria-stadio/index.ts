@@ -8,7 +8,7 @@ export async function download(req:Request,env:(name:string)=>string|undefined,s
  if(!/^Bearer [\w.-]+$/i.test(authorization))return fail(401)
  try{
   const {gid,part}=await req.json().catch(()=>null)||{}
-  if(!Number.isSafeInteger(gid)||gid<1||!Number.isInteger(part)||part<0||part>=12)return fail(400)
+  if(!Number.isSafeInteger(gid)||gid<1||!Number.isInteger(part)||part<0||part>=17)return fail(400)
   if(gid!==Number(env('FISH_CLUB_ID')||1))return fail(403)
   const url=env('SUPABASE_URL'),apikey=env('SUPABASE_ANON_KEY')||JSON.parse(env('SUPABASE_PUBLISHABLE_KEYS')||'{}').default
   if(!url||!apikey)return fail(503)
@@ -22,7 +22,8 @@ export async function download(req:Request,env:(name:string)=>string|undefined,s
   // Il percorso è fisso. La chiave privata rimane confinata a Storage.
   const key=env('SUPABASE_SERVICE_ROLE_KEY')||JSON.parse(env('SUPABASE_SECRET_KEYS')||'{}').default
   if(!key)return fail(503)
-  const file=await send(url+'/storage/v1/object/authenticated/undicesimo-voci/'+gid+'/v1/'+part+'.json',{
+  const edition=part<12?'v1':'v2'
+  const file=await send(url+'/storage/v1/object/authenticated/undicesimo-voci/'+gid+'/'+edition+'/'+part+'.json',{
    redirect:'error',headers:{apikey:key,Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000)})
   if(!file.ok)return fail(503)
   return new Response(file.body,{headers:{...headers,'Content-Type':'application/json'}})

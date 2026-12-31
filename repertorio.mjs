@@ -1,4 +1,5 @@
-import {fishItems,packKey,syncPacks} from './pacchetti.mjs?v=37.10'
+import {newCalls,narrator,castOptions} from './telecronisti.mjs?v=37.11'
+import {fishItems,packKey,syncPacks} from './pacchetti.mjs?v=37.11'
 const duetti=[
  [
   "È dentro! Chi se lo prende il merito?",
@@ -237,6 +238,8 @@ export const catalog={
 catalog.apertura={title:'Duetto · Gol',lines:duetti.map(d=>d[0])}
 catalog.risposta={title:'Duetto · Assist',lines:duetti.map(d=>d[1])}
 export const slots=Object.entries(catalog).flatMap(([kind,{lines}])=>lines.map((text,i)=>({kind,text,id:kind+'-'+String(i+1).padStart(2,'0')})))
+export const fullCatalog=[...slots,...fishItems,...newCalls]
+export const audioCount=fullCatalog.length
 const key=(club,id)=>'personal/'+club+'/'+id
 // Solo le chiavi del catalogo, separate dalle voci Fish e dal trasferimento.
 export async function savedClips(db,club,items=slots){
@@ -251,18 +254,15 @@ export async function savedClips(db,club,items=slots){
  })
 }
 export async function library(root,club,valid,connect,check,download){
- const items=download?[...slots,...fishItems]:slots
- const options=Object.entries(catalog).map(([k,v])=>{
-  const n=items.filter(item=>item.kind===k).length
-  return '<option value="'+k+'">'+v.title+' · '+n+'</option>'
- }).join('')
- root.innerHTML=`${download?`<p class="hint">48 frasi base ed extra, 96 battute, 18 duetti e 8 esultanze.</p>
+ const items=download?fullCatalog:slots
+ root.innerHTML=`${download?`<p class="hint">Cinque voci sintetiche, 24 duetti e 8 esultanze. Il filtro serve solo per l’ascolto.</p>
  <p data-sync role="status">Controllo la raccolta…</p>
  <button type="button" class="wide" data-resume hidden>Riprendi download</button>`:`<p>96 battute, 18 duetti e 8 idee per le esultanze. Per i duetti aggiungi le due tracce con lo stesso numero, preferibilmente con voci diverse. Le frasi con audio entrano nella rotazione dalla prossima sessione.</p>`}
- <label>Evento<select data-event>${options}</select></label>
+ ${download?`<label>Telecronista<select data-narrator><option value="">Tutte le voci</option>${castOptions}</select></label>`:''}
+ <label>Evento<select data-event></select></label>
  <label>Frase o effetto<select style="min-width:0;width:100%;max-width:100%" data-line></select></label>
  <p data-text></p>
- <audio controls style="width:100%" hidden></audio>
+ <audio controls preload="none" style="width:100%" hidden></audio>
  <p class="hint" data-clip-status role="status"></p>
  <button type="button" class="wide" data-copy-line>Copia frase</button>
  <details data-edit class="quick" ${download?'':'open'}><summary>Audio personale</summary>
@@ -274,7 +274,7 @@ export async function library(root,club,valid,connect,check,download){
  <details class="quick"><summary>Jammable</summary>
  <p>Controlla la chiave con una lettura del saldo. Non avvia la sintesi e non mostra il saldo.</p>
  <button type="button" class="wide" data-check>Verifica collegamento</button><p aria-live="polite" data-response></p></details>`
- const find=s=>root.querySelector(s),event=find('select'),line=find('[data-line]'),cast=find('[data-speaker]'),input=find('input'),status=find('[data-clip-status]'),player=find('audio')
+ const find=s=>root.querySelector(s),filter=find('[data-narrator]'),event=find('[data-event]'),line=find('[data-line]'),cast=find('[data-speaker]'),input=find('input'),status=find('[data-clip-status]'),player=find('audio')
  let closed=false
  const live=()=>!closed&&root.isConnected&&root.closest('dialog')?.open&&valid()
  find('[data-check]').onclick=async e=>{
@@ -292,7 +292,7 @@ export async function library(root,club,valid,connect,check,download){
  if(!live())return
  function stop(){
   player.pause()
-  if(url){URL.revokeObjectURL(url);url=null;player.removeAttribute('src')}
+  if(url){player.removeAttribute('src');player.load();URL.revokeObjectURL(url);url=null}
  }
  root.closest('dialog').addEventListener('close',()=>{closed=true;stop()},{once:true})
  const selected=()=>items.find(s=>s.id===line.value)
@@ -307,21 +307,32 @@ export async function library(root,club,valid,connect,check,download){
   player.hidden=!file
   cast.disabled=!!file&&!file.bundled
   if(file){
-   if(!crowd&&!item.fish)cast.value=file.speaker
+   if(!crowd&&!item.fish)cast.value=file.bundled?'Cronaca':file.speaker
    url=URL.createObjectURL(new Blob([file.bytes],{type:file.type}))
    player.src=url
   }
   const partner=item.kind==='apertura'?'risposta':item.kind==='risposta'?'apertura':null
   const other=partner&&item.id.replace(item.kind,partner)
-  status.textContent=(download?(file?.bundled?'Incluso nella raccolta.':file?'Audio personale.':'Da scaricare.'):files.length+' audio salvati sul dispositivo.')+(partner?
+  status.textContent=(download?(file?.bundled?(crowd?'Esultanza inclusa.':'Voce sintetica · '+narrator(item)+'.'):file?'Audio personale.':'Da scaricare.'):files.length+' audio salvati sul dispositivo.')+(partner?
    (file&&files.some(f=>f.id===other)?' Duetto completo.':' Per attivarlo servono '+item.id+' e '+other+'.'):'')
  }
+ const filtered=()=>filter?.value?items.filter(s=>narrator(s)===filter.value):items
+ function categories(){
+  const previous=event.value,choices=filtered()
+  event.replaceChildren(...Object.entries(catalog).flatMap(([kind,{title}])=>{
+   const n=choices.filter(s=>s.kind===kind).length
+   return n?[new Option(title+' · '+n,kind)]:[]
+  }))
+  if(choices.some(s=>s.kind===previous))event.value=previous
+  list()
+ }
  function list(id){
-  line.replaceChildren(...items.filter(s=>s.kind===event.value)
+  line.replaceChildren(...filtered().filter(s=>s.kind===event.value)
    .map((s,i)=>new Option((files.some(f=>f.id===s.id)?'✓ ':'')+(download?'Traccia '+(i+1):s.id)+' · '+s.text,s.id)))
   if(id)line.value=id
   show()
  }
+ if(filter)filter.onchange=categories
  event.onchange=()=>list()
  line.onchange=show
  find('[data-copy-line]').onclick=async()=>{
@@ -331,7 +342,7 @@ export async function library(root,club,valid,connect,check,download){
  async function save(file){
   if(!live()||input.disabled||selected()?.fish)return
   const {id,kind}=selected(),speaker=kind==='crowd'?'Pubblico':cast.value
-  const controls=[event,line,input,cast,find('[data-remove]')]
+  const controls=[filter,event,line,input,cast,find('[data-remove]')].filter(Boolean)
   controls.forEach(c=>c.disabled=true)
   try{
    let record
@@ -358,7 +369,7 @@ export async function library(root,club,valid,connect,check,download){
  }
  input.onchange=()=>{if(input.files[0])save(input.files[0])}
  find('[data-remove]').onclick=()=>{if(confirm('Rimuovere questo audio dal dispositivo?'))save(null)}
- list()
+ categories()
  if(download){
   const progress=find('[data-sync]'),retry=find('[data-resume]')
   async function sync(){
@@ -367,7 +378,7 @@ export async function library(root,club,valid,connect,check,download){
    try{
     cache=await connect()
     await syncPacks(cache,club,slots,download,live,async(count,part)=>{
-     progress.textContent=count===188?'Raccolta completa · 188/188 audio':'Download · '+count+'/188 audio'
+     progress.textContent=(count===audioCount?'Raccolta completa':'Download')+' · '+count+'/'+audioCount+' audio'
      if(part){
       const added=await savedClips(cache,club,part)
       files.push(...added.filter(item=>!files.some(f=>item.id===f.id)))

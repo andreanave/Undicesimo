@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.10','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.11','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -961,7 +961,7 @@ try{
   Object.assign(state,{admin:true,club:1,me:null,teamRules:[]})
   await page.setViewportSize({width:375,height:812})
   const {slots}=await import('../repertorio.mjs')
-  const {volumes}=await import('../pacchetti.mjs')
+  const {allVolumes}=await import('../pacchetti.mjs')
   const audio=await readFile('fischio.mp3')
   const {createHash}=await import('node:crypto')
   const sample={speaker:'Cronaca',audio:audio.toString('base64'),hash:createHash('sha256').update(audio).digest('hex')}
@@ -971,39 +971,56 @@ try{
    assert.equal(gid,1)
    requests.push(part)
    if(part===3&&interrupted){interrupted=false;return {error:{context:{status:503}}}}
-   return {data:{edition:1,part,clips:volumes(slots)[part].map(({id})=>({...sample,id}))}}
+   return {data:{edition:part<12?1:2,part,clips:allVolumes(slots)[part].map(({id,speaker})=>({...sample,id,speaker:speaker||sample.speaker}))}}
   })
   await page.addInitScript(()=>{window.mockVoice=()=>{throw Error('Richiesta di sintesi inattesa')}})
   await page.goto(base+'gruppo.html?gruppo=1')
   await act('account');await act('referee');await act('ref-demo')
   const s=k=>page.locator('[data-s="'+k+'"]')
   await s('retry').waitFor()
-  assert.match(await s('progress').innerText(),/48\/188/)
+  assert.match(await s('progress').innerText(),/48\/278/)
   await s('extras').locator('summary').click()
-  assert.match(await s('extraStatus').innerText(),/20\/20/)
+  assert.match(await s('extraStatus').innerText(),/0\/90/)
   assert.equal(await s('prepareExtra').isVisible(),false)
   await s('extraGoal').click()
   await s('retry').click()
-  await page.getByText('Telecronaca pronta · 188 audio').waitFor()
-  assert.deepEqual(requests,[0,1,2,3,3,4,5,6,7,8,9,10,11])
+  await page.getByText('Telecronaca pronta · 278 audio').waitFor()
+  assert.deepEqual(requests,[0,1,2,3,3,4,5,6,7,8,9,10,11,12,13,14,15,16])
+  for(const name of ['Adani','Piccinini','Pardo']){
+   await s('narrator').selectOption(name)
+   assert.match(await s('extraStatus').innerText(),/10 gol · 7 assist/)
+   await s('extraGoal').click()
+   await s('extraAssist').click()
+  }
+  await capture('telecronisti',375)
   await s('catalog').locator('summary').click()
   await s('scripts').locator('button').first().waitFor()
-  assert.equal(await s('scripts').locator('button').count(),52)
+  assert.equal(await s('scripts').locator('button').count(),82)
   await s('category').selectOption('assist')
-  assert.equal(await s('scripts').locator('button').count(),44)
+  assert.equal(await s('scripts').locator('button').count(),65)
   await s('category').selectOption('risposta')
-  assert.equal(await s('scripts').locator('button').count(),18)
+  assert.equal(await s('scripts').locator('button').count(),24)
   await s('category').selectOption('crowd')
   assert.equal(await s('scripts').locator('button').count(),8)
   await capture('raccolta',375)
   await act('close')
   await page.reload()
   await act('account');await act('library')
-  await page.getByText('Raccolta completa · 188/188 audio').waitFor()
-  await page.getByText(/Incluso nella raccolta/).waitFor()
+  await page.getByText('Raccolta completa · 278/278 audio').waitFor()
+  await page.getByText(/Voce sintetica · Caressa/).waitFor()
+  const filter=page.locator('[data-narrator]')
+  await filter.selectOption('Adani')
+  assert.equal(await page.locator('[data-line] option').count(),10)
+  await page.getByText(/Voce sintetica · Adani/).waitFor()
+  await page.locator('[data-event]').selectOption('apertura')
+  assert.equal(await page.locator('[data-line] option').count(),2)
+  await page.getByText(/Duetto completo/).waitFor()
+  await filter.selectOption('Pardo')
+  await page.locator('[data-event]').selectOption('goal')
   await capture('audio',375)
+  for(const name of ['','Adani','Piccinini','Pardo',''])await filter.selectOption(name)
   await page.locator('[data-line]').selectOption('goal19')
-  assert.equal(await page.locator('[data-line] option').count(),52)
+  assert.equal(await page.locator('[data-line] option').count(),82)
   assert.equal(await page.locator('[data-edit]').isVisible(),false)
   assert.equal(await page.locator('[data-library] audio').isVisible(),true)
   await page.locator('[data-line]').selectOption('goal-01')
@@ -1012,9 +1029,9 @@ try{
   await page.locator('[data-remove]').waitFor()
   page.once('dialog',d=>d.accept())
   await page.locator('[data-remove]').click()
-  await page.getByText(/Incluso nella raccolta/).waitFor()
+  await page.getByText(/Voce sintetica · Caressa/).waitFor()
   await act('close');await act('account');await act('stadio-demo')
-  await page.getByText('Telecronaca pronta · 188 audio').waitFor()
+  await page.getByText('Telecronaca pronta · 278 audio').waitFor()
   // Una copia preesistente delle 28 voci salta i primi due volumi. Un errore
   // nell'ultima traccia del terzo volume non deve produrre scritture parziali.
   const resume=await page.evaluate(async sample=>{
@@ -1046,10 +1063,22 @@ try{
   assert.match(resume.error,/incompleto/)
   assert.equal(resume.total,28)
   assert.equal(resume.saved,false)
-  assert.equal(requests.length,13)
+  assert.equal(requests.length,18)
+  await act('close')
+  // Simula un dispositivo aggiornato dalla 37.10 con tutti i 188 MP3 già in cache.
+  await page.evaluate(async()=>{
+   const db=await (await import('./stadio.mjs')).voiceStore()
+   const tx=db.transaction('mp3','readwrite')
+   tx.objectStore('mp3').delete(IDBKeyRange.bound('bundle/1/v2/','bundle/1/v2/~'))
+   await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=no})
+   db.close()
+  })
+  await act('account');await act('library')
+  await page.getByText('Raccolta completa · 278/278 audio').waitFor()
+  assert.deepEqual(requests.slice(18),[12,13,14,15,16])
   assert.deepEqual(writes,[])
   assert.deepEqual(errors,[])
-  console.log('OK 188 audio, ripresa, sostituzione locale, riapertura senza rete audio')
+  console.log('OK 278 audio, ripresa, sostituzione locale, riapertura senza rete audio')
  }else if(process.env.SOLO_LIBRERIA){
   await page.addInitScript(()=>{
    window.mockVoice=async body=>body.event==='check-jammable'?{data:{connected:true}}:{error:{context:{status:503}}}
@@ -1290,7 +1319,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.10',reloads=0,checks=0
+  let remote='37.11',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1300,7 +1329,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Telecronaca pronta/)
+  assert.match(await page.locator('.release-notes').innerText(),/Cinque voci in campo/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
