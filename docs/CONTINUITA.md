@@ -1,5 +1,13 @@
 # Riprendere o migrare Undicesimo
 
+## 37.10 · Telecronaca pronta
+
+Ramo di distribuzione `release/cloudflare`. Nessuna migrazione SQL. La raccolta usa il bucket privato `undicesimo-voci` e la funzione `libreria-stadio` con verifica JWT attiva. Le chiavi Supabase sono quelle dell’ambiente Edge. Il client abilita la raccolta per il gruppo 1, allineato alla configurazione FISH_CLUB_ID. Evitare policy di accesso generico agli oggetti. La funzione di lettura non accetta scritture, sintesi o percorsi liberi.
+
+Per ripristinare l’edizione da backup usa una cartella privata esterna al progetto. Inserisci gli MP3 identificati da `<id>.mp3` e `voci.json`, un oggetto con gli ID vocali associati a Cronaca o Commento. Le otto esultanze ricevono automaticamente Pubblico. Da questa revisione esegui `node tools/prepara-libreria.mjs /percorso/privato` e verifica i file prima del caricamento. Copia tramite Storage i dodici JSON da v1/ in `<gruppo>/v1/` nel bucket privato. Verifica gli hash, le dimensioni, l’assenza di accesso anonimo e la riproduzione. Non includere audio, archivi o credenziali nella build. Per una raccolta diversa crea una nuova edizione con chiavi e percorsi nuovi. Sovrascrivere l’edizione esistente lascerebbe copie locali incoerenti.
+
+Distribuisci la funzione con JWT prima del sito. Compila con `node tools/prepara-sito.mjs` e verifica i moduli in dist. Esegui `node --test --test-isolation=none *.test.mjs`, `deno check supabase/functions/libreria-stadio/index.ts` e `SOLO_PACCHETTI=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. Ripeti con SOLO_LIBRERIA, SOLO_TRASFERIMENTO, SOLO_NUOVE_VOCI, SOLO_ATTESA_VOCI, SOLO_VOCE, SOLO_STADIO e SOLO_VERSIONE. Sul telefono prova la riapertura dalla stessa icona Home e un gol con assist. In caso di problemi ripubblica il sito 37.9 mantenendo il bucket privato e le chiavi IndexedDB. La versione precedente ignora i nuovi file della raccolta e continua a riconoscere fino a 48 frasi.
+
 ## 37.9 · Opale, avatar e telecronaca
 
 Ramo di distribuzione release/cloudflare. Verificare che index.html e gruppo.html carichino la 37.9. La build deve contenere i tre SVG pallone e voci-testi.mjs. Nessuna modifica a database, funzioni remote, segreti o dati locali. In caso di problemi ripubblicare il client 37.8 con un numero superiore e gli asset precedenti.

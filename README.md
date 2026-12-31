@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.10 · Telecronaca pronta
+
+Il master del gruppo abilitato apre **Account → Libreria telecronaca**, **Prova arbitro** oppure **Stadio**. La prima apertura scarica automaticamente le tracce mancanti. Puoi cominciare con gli audio già presenti. Se interrompi, premi **Riprendi download** oppure riapri la schermata. A raccolta completa il telefono usa la copia locale. Se passi a un’altra icona Home, cambi dispositivo o cancelli i dati del sito, l’app recupera i file dall’archivio privato.
+
+Per ascoltare una frase scegli l’evento e la traccia nella libreria. Ci sono 52 gol e 44 assist, oltre ai duetti e alle altre azioni. In **Audio personale** puoi sostituire una battuta, una parte del duetto o un’esultanza sul dispositivo. Rimuovi la tua copia per riascoltare l’originale. Il comando **Trasferisci telecronaca** continua a esportare solo la base e le extra, fino a 48 frasi. Le istruzioni delle versioni precedenti sulla generazione manuale restano valide per il percorso senza raccolta.
+
 ## 37.9 · Opale, avatar e telecronaca
 
 Nella panoramica tocca la risposta per modificare la presenza. Il pallone illustrato cambia con la data della gara. In Account → Modifica avatar trovi sette nuovi colori, tre motivi con anteprima, il casco da portiere, gli occhiali Sport e gli sfondi Stelle e Coriandoli.

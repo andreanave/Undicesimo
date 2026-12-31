@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.10 · Telecronaca pronta
+
+La preparazione sul telefono lasciava il master in attesa di Fish per ogni frase. Per il gruppo abilitato viene sostituita da una raccolta privata già registrata. Il master può ascoltare subito le copie sul dispositivo, scaricare quelle mancanti e riprendere dopo un’interruzione. Libreria e Stadio mostrano insieme tutte le tracce dello stesso evento. I file personali restano locali e hanno la precedenza.
+
+Superati 135 test Node, controllo Deno e prove su Chromium e WebKit con sessione simulata. Entrambi i browser decodificano i 188 MP3 reali ed esportano le 48 frasi. Verificati integrità, ripresa con 28 frasi preesistenti, anteprima e rimozione delle sostituzioni. I 12 volumi sono stati riletti e confrontati dopo il caricamento privato. Verificato il rifiuto delle richieste anonime. Restano da provare il download autenticato dall’iPhone del master e la resa sulla cassa Bluetooth.
+
 ## 37.9 · Opale, avatar e telecronaca
 
 La nuova panoramica mette in primo piano disponibilità e orario. Tre palloni illustrati a rotazione sostituiscono le prove in vetro e in pelle. Schede, menu, finestre, profili e accesso condividono la nuova grafica. Aggiunte 14 opzioni avatar e anteprime dei motivi.

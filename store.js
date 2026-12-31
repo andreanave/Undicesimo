@@ -436,6 +436,13 @@ export function listenStadium(topic,receive,status){
  return close
 }
 
+export async function stadiumPack(part){
+ if(!state.admin||state.gate||state.club!==1||!db)throw Error('Accedi come master.')
+ const {data,error}=await db.functions.invoke('libreria-stadio',{body:{gid:state.club,part}})
+ if(error||!data)throw Error([401,403].includes(error?.context?.status)?'Accedi di nuovo come master.':'Download non riuscito. Controlla la rete e riprova.')
+ return data
+}
+
 export async function stadiumClip(event,pair,variant=0){
  if(!state.admin||state.gate||!state.club||!db)throw Error('Accedi come master.')
  const {data,error}=await db.functions.invoke('voci-stadio',{body:{gid:state.club,event,pair,variant}})

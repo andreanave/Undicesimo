@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.9','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.10','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -132,7 +132,7 @@ try{
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
-    functions:{invoke:(name,options)=>name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
+    functions:{invoke:(name,options)=>name==='libreria-stadio'?window.pack(options.body):name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
     rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
@@ -152,7 +152,7 @@ try{
  let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
-  assert.equal(gid,2)
+  assert.equal(gid,process.env.SOLO_PACCHETTI?1:2)
   if(payload?.profile&&gara!=='game'){
    assert.equal(gara,state.data.active)
    assert.equal(operazione,'stato')
@@ -957,6 +957,99 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK servizio 502, voce locale facoltativa, gol, assist, pareggio, cambio e silenzioso')
+ }else if(process.env.SOLO_PACCHETTI){
+  Object.assign(state,{admin:true,club:1,me:null,teamRules:[]})
+  await page.setViewportSize({width:375,height:812})
+  const {slots}=await import('../repertorio.mjs')
+  const {volumes}=await import('../pacchetti.mjs')
+  const audio=await readFile('fischio.mp3')
+  const {createHash}=await import('node:crypto')
+  const sample={speaker:'Cronaca',audio:audio.toString('base64'),hash:createHash('sha256').update(audio).digest('hex')}
+  const requests=[]
+  let interrupted=true
+  await page.exposeFunction('pack',({part,gid})=>{
+   assert.equal(gid,1)
+   requests.push(part)
+   if(part===3&&interrupted){interrupted=false;return {error:{context:{status:503}}}}
+   return {data:{edition:1,part,clips:volumes(slots)[part].map(({id})=>({...sample,id}))}}
+  })
+  await page.addInitScript(()=>{window.mockVoice=()=>{throw Error('Richiesta di sintesi inattesa')}})
+  await page.goto(base+'gruppo.html?gruppo=1')
+  await act('account');await act('referee');await act('ref-demo')
+  const s=k=>page.locator('[data-s="'+k+'"]')
+  await s('retry').waitFor()
+  assert.match(await s('progress').innerText(),/48\/188/)
+  await s('extras').locator('summary').click()
+  assert.match(await s('extraStatus').innerText(),/20\/20/)
+  assert.equal(await s('prepareExtra').isVisible(),false)
+  await s('extraGoal').click()
+  await s('retry').click()
+  await page.getByText('Telecronaca pronta · 188 audio').waitFor()
+  assert.deepEqual(requests,[0,1,2,3,3,4,5,6,7,8,9,10,11])
+  await s('catalog').locator('summary').click()
+  await s('scripts').locator('button').first().waitFor()
+  assert.equal(await s('scripts').locator('button').count(),52)
+  await s('category').selectOption('assist')
+  assert.equal(await s('scripts').locator('button').count(),44)
+  await s('category').selectOption('risposta')
+  assert.equal(await s('scripts').locator('button').count(),18)
+  await s('category').selectOption('crowd')
+  assert.equal(await s('scripts').locator('button').count(),8)
+  await capture('raccolta',375)
+  await act('close')
+  await page.reload()
+  await act('account');await act('library')
+  await page.getByText('Raccolta completa · 188/188 audio').waitFor()
+  await page.getByText(/Incluso nella raccolta/).waitFor()
+  await capture('audio',375)
+  await page.locator('[data-line]').selectOption('goal19')
+  assert.equal(await page.locator('[data-line] option').count(),52)
+  assert.equal(await page.locator('[data-edit]').isVisible(),false)
+  assert.equal(await page.locator('[data-library] audio').isVisible(),true)
+  await page.locator('[data-line]').selectOption('goal-01')
+  await page.locator('[data-edit] summary').click()
+  await page.locator('[data-library] input').setInputFiles('fischio.mp3')
+  await page.locator('[data-remove]').waitFor()
+  page.once('dialog',d=>d.accept())
+  await page.locator('[data-remove]').click()
+  await page.getByText(/Incluso nella raccolta/).waitFor()
+  await act('close');await act('account');await act('stadio-demo')
+  await page.getByText('Telecronaca pronta · 188 audio').waitFor()
+  // Una copia preesistente delle 28 voci salta i primi due volumi. Un errore
+  // nell'ultima traccia del terzo volume non deve produrre scritture parziali.
+  const resume=await page.evaluate(async sample=>{
+   const {voiceStore}=await import('./stadio.mjs')
+   const {syncPacks,volumes,packKey}=await import('./pacchetti.mjs')
+   const {slots}=await import('./repertorio.mjs')
+   const db=await voiceStore(),parts=volumes(slots)
+   try{
+    const tx=db.transaction('mp3','readwrite'),store=tx.objectStore('mp3')
+    for(const entry of parts.slice(0,2).flat())store.put(new Uint8Array([5]).buffer,packKey(3,entry))
+    await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=no})
+    let live=true,error='',total=0
+    const calls=[]
+    const run=()=>syncPacks(db,3,slots,async part=>{
+     calls.push(part)
+     const clips=parts[part].map(({id})=>({...sample,id}))
+     if(calls.length===1)clips.at(-1).hash=''
+     else live=false
+     return {edition:1,part,clips}
+    },()=>live,n=>{total=n})
+    try{await run()}catch(e){error=e.message}
+    await run()
+    const req=db.transaction('mp3').objectStore('mp3').get(packKey(3,parts[2][0]))
+    await new Promise((ok,no)=>{req.onsuccess=ok;req.onerror=no})
+    return {calls,error,total,saved:!!req.result}
+   }finally{db.close()}
+  },sample)
+  assert.deepEqual(resume.calls,[2,2])
+  assert.match(resume.error,/incompleto/)
+  assert.equal(resume.total,28)
+  assert.equal(resume.saved,false)
+  assert.equal(requests.length,13)
+  assert.deepEqual(writes,[])
+  assert.deepEqual(errors,[])
+  console.log('OK 188 audio, ripresa, sostituzione locale, riapertura senza rete audio')
  }else if(process.env.SOLO_LIBRERIA){
   await page.addInitScript(()=>{
    window.mockVoice=async body=>body.event==='check-jammable'?{data:{connected:true}}:{error:{context:{status:503}}}
@@ -973,7 +1066,7 @@ try{
   await page.getByText(/Audio illeggibile/).waitFor()
   await field.setInputFiles('fischio.mp3')
   await page.getByText(/1 audio salvati/).waitFor()
-  await page.locator('[data-library] summary').click()
+  await page.locator('[data-library] summary').filter({hasText:'Jammable'}).click()
   await page.locator('[data-check]').click()
   await page.getByText(/Chiave accettata/).waitFor()
   await act('close');await act('account');await act('stadio-demo')
@@ -1197,7 +1290,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.9',reloads=0,checks=0
+  let remote='37.10',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1207,7 +1300,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Una maglia nuova/)
+  assert.match(await page.locator('.release-notes').innerText(),/Telecronaca pronta/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')

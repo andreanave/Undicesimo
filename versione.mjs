@@ -11,6 +11,9 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.10':[
+  ['Telecronaca pronta','Il master del gruppo abilitato può scaricare la raccolta da Account o aprendo Stadio. Le frasi restano disponibili sul dispositivo.']
+ ],
  '37.9':[
   ['La tua partita','Data, orario e campo sono in primo piano. Tocca la tua risposta per modificare la disponibilità.'],
   ['Una maglia nuova','In Account apri Modifica avatar. Prova i nuovi colori e motivi, il casco da portiere e gli sfondi.'],

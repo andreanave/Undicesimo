@@ -1,8 +1,8 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {library} from './repertorio.mjs?v=37.8'
-import {stadium,voiceStore} from './stadio.mjs?v=37.9'
-import {checkJammable,listenStadium,stadiumClip} from './store.js?v=37.8'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.9'
+import {library} from './repertorio.mjs?v=37.10'
+import {stadium,voiceStore} from './stadio.mjs?v=37.10'
+import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.10'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.10'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -15,7 +15,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.8'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.10'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -2707,14 +2707,14 @@ async function run(action,id){
   if(!s.admin||!s.club)return
   const club=s.club,owner=s.uid
   open('Libreria telecronaca','<section data-library></section>')
-  return library(dialog.querySelector('[data-library]'),club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable)
+  return library(dialog.querySelector('[data-library]'),club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable,club===1?stadiumPack:null)
  }
  case 'transfer-voices':{
   if(!s.admin||!s.club)return
   const club=s.club,owner=s.uid
   const valid=()=>s.admin&&s.club===club&&s.uid===owner
   open('Trasferisci telecronaca',`<section data-voices>
-   <p>Le 28 frasi di base e le nuove frasi già salvate su questo dispositivo. Il file resta privato. Non contiene squadre o referti.</p>
+   <p>Il file privato include le 28 frasi base e fino a 20 extra. Restano esclusi battute, duetti, esultanze, file personali e dati delle partite.</p>
    <button type="button" class="wide" data-export>Esporta telecronaca</button>
    <p>Seleziona solo il tuo file. Le frasi presenti saranno conservate.</p><label>Importa telecronaca<input class="wide" type="file" accept=".json,application/json"></label>
    <p role="status"></p></section>`)
@@ -2836,7 +2836,7 @@ async function run(action,id){
   if(!allowed())throw Error('Puoi affidare il segnapunti solo il giorno della gara.')
   if(mode==='guest'&&book.read()?.events.length)throw Error('Cronaca già iniziata. Continua sul telefono originale.')
   open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"></section>')
-  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode)
+  return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode,club===1?stadiumPack:null)
  }
  case 'watch-link':return watchManager()
  case 'result':return local||(!m.done&&watchDraft())?result():outcomeForm()

@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.10 · Telecronaca pronta
+
+La prima edizione comprende 188 file MP3. Le 28 tracce base e le 20 extra usano le chiavi preesistenti `v1/<gruppo>/<id>.mp3`. Le altre 140 (96 battute, 18 coppie apertura e risposta, 8 esultanze) usano `bundle/<gruppo>/v1/<id>`. Le registrazioni `personal/<gruppo>/<id>` hanno la precedenza e non vengono inviate al server. L’app conserva anche l’originale per ripristinarlo alla rimozione della copia personale. Le statistiche e le azioni di partita restano indipendenti dall’audio.
+
+Il master del primo gruppo scarica i volumi mancanti all’apertura di Libreria, Stadio o Prova arbitro. Nessuna sintesi automatica in questo percorso, anche con server irraggiungibile. Dopo il controllo iniziale i file locali sono già utilizzabili. La composizione dei volumi è fissa in `pacchetti.mjs`. I primi due contengono 14 frasi ciascuno, il terzo le 20 extra, i due successivi 9 duetti ciascuno. Seguono 6 volumi da 16 battute e un volume da 8 effetti. Per ciascuno si controllano edizione, indice, numero e ordine degli ID, dimensioni e SHA-256 prima della transazione IndexedDB. Un blocco respinto o interrotto si richiede alla riapertura. Il download ricontrolla le chiavi nella transazione di scrittura ed evita di sostituire copie locali già valide.
+
+La funzione `libreria-stadio` richiede JWT e verifica il gruppo configurato con FISH_CLUB_ID. Interroga la RPC calcetto con la sessione del richiedente e ammette solo un master senza gate dello stesso gruppo. Il client può indicare solo gruppo e indice intero da 0 a 11. La funzione usa la chiave di servizio esclusivamente per leggere il volume corrispondente dal bucket privato, senza collegamenti pubblici o cache HTTP condivise. Nessun accesso a Fish durante il download.
+
 ## 37.9 · Opale, avatar e telecronaca
 
 La data della gara a mezzanotte UTC determina il pallone tramite il resto positivo del numero di giorni dal 1970 diviso per tre. Nell’ordine Onda, Notte e Lampo. La grafica resta uguale a fine gara. Le scelte di avatar esistenti conservano gli stessi indici. Le nuove opzioni sono aggiunte in coda e non influiscono sulle squadre o sui punti.
