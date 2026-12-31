@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## Proposta grafica mobile · non pubblicata
+
+La proposta grafica è su un ramo separato. Conserva la versione 37.8 fino alla scelta di pubblicazione. Non richiede modifiche al database né nuovi permessi.
+
 ## 37.8 · Accesso, figurine e duetti
 
 In **Account → La mia scheda** trovi Numeri, Premi e Partite. In **Novità della versione** trovi anche il collegamento ai progressi se l’ultima partita pubblicata ha aumentato il tuo overall.

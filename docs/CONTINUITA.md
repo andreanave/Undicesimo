@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## Proposta grafica mobile · non pubblicata
+
+Usare CAPTURES con SOLO_GRAFICA=1 su Chromium e WebKit per controllare i tre formati mobili e le schermate di fine gara. La build deve contenere bronzo.webp e divise.webp. Prima di pubblicare assegnare la nuova versione a HTML e test dell’aggiornamento.
+
 ## 37.8 · Verifiche sul telefono
 
 Provare anche SOLO_VERSIONE. Verificare che un aggiornamento non interrompa la modifica della maglia. SOLO_COCCARDE controlla il collegamento ai punti positivi. L’avviso è interno, le iscrizioni push restano riservate a squadre e voto.

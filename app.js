@@ -376,7 +376,7 @@ function render(){
    const value=field==='name'?i+1:field in statIndex?actionTotal(r,statIndex[field]):r[field]
    const label=field==='rating'?String(Math.round(value)):typeof value==='number'?value.toLocaleString('it-IT'):value
    if(!i&&field!=='name')return btn('profile '+id,avatar(P[id],true)+'<span>'+esc(shirtName(P[id]))+'</span><strong>'+esc(label)+'</strong>','club-leading')
-   return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+' partite · '+r.wins+' vittorie'+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
+   return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+(r.games===1?' partita · ':' partite · ')+r.wins+(r.wins===1?' vittoria':' vittorie')+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${btn('rules','Come funziona il rating?','plain')}</footer>`
  showNews()
@@ -405,7 +405,7 @@ function venue(g){
   : place
 }
 function afterMatch(){
- if(directReport(m))return `<strong class="score-summary">${resultLabel(m)}</strong>`
+ if(directReport(m))return ''
  if(!local&&s.admin&&!m.tally)return ''
  const label=m.tally?'Risultati voto':!usesBallot(m)?'Vota MVP':
   s.votes[mid]?.claims[s.me]!==undefined?'Scheda inviata':'Vota e segna gol'
@@ -423,9 +423,16 @@ function otherGames(){
  return Object.keys(M).filter(k=>k!==mid&&awaiting(k)).map(k=>
   btn('match '+k,'<span>'+date(M[k])+'<small>Conclusa · '+endLabel(k)+'</small></span>'+icon('right',16),'wide past-vote')).join('')
 }
+function matchKits(){
+ const score=m.done&&Array.isArray(m.score)
+ const middle=score?m.score.join(' – '):m.done?resultLabel(m):m.time
+ return `<div class="kick${m.done?' complete':''}${m.done&&!score?' outcome':''}"><b><i class="kit" aria-hidden="true"></i>Bianchi</b>
+ <strong>${esc(middle)}</strong><b><i class="kit black" aria-hidden="true"></i>Neri</b></div>`
+}
 function endedDashboard(){
  return `<div class="hero"><div class="kicker"><i></i>Partita conclusa</div>
  <h1>${date(m)}</h1>
+ ${matchKits()}
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
  <p class="end-state">${icon('cup',18)}${endLabel(mid)}</p>
  <p>Risultato e punti in attesa di conferma del master.</p></div>
@@ -439,7 +446,7 @@ const responseLabel={yes:'Presenza confermata',no:'Assenza confermata',bench:'In
 function playerActions(me,count){
  if(replying)return '<span class="my-answer" role="status">Salvataggio…</span>'
  if(me==='wait')return btn('yes',icon('check')+(count>=m.size||reserves().length?'Fai da riserva':'Ci sono'),'primary')+btn('no',icon('x')+'Non ci sono')
- return `<span role="status" class="my-answer ${me}">${icon(me==='bench'?'clock':me==='yes'?'check':'x',18)}${responseLabel[me]}</span>`+btn('change-answer','Modifica')
+ return `<span role="status" class="my-answer ${me}">${icon(me==='bench'?'clock':me==='yes'?'check':'x',18)}${responseLabel[me]}</span>`+btn('change-answer',icon('edit',17)+'Modifica')
 }
 function changeAnswer(){
  const me=answer(s.me)
@@ -473,9 +480,9 @@ function dashboard(){
  return `<div class="hero">
  <div class="kicker"><i></i>${m.done?'Partita conclusa':'Prossima partita'}${s.admin&&!m.done?btn('modify',icon('edit',15),'plain edit'):''}</div>
  <h1>${date(m)}</h1>
- ${confirmed?`<div class="kick"><b>${jersey('',true)}Bianchi</b><strong>${esc(m.time)}</strong><b>${jersey('',false)}Neri</b></div>`:''}
+ ${matchKits()}
  <div class="meta"><span>${icon('clock',20)}${esc(m.time)}</span><span>${icon('pin',20)}${venue(m)}</span></div>
- <div class="actions ${s.me&&!m.done?(me==='wait'&&!replying?'player-actions':'answered'):''}">${m.done?afterMatch():s.me?playerActions(me,count):masterShortcut(count)}
+ <div class="actions ${m.done&&directReport(m)?'report-actions':s.me&&!m.done?(me==='wait'&&!replying?'player-actions':'answered'):''}">${m.done?afterMatch():s.me?playerActions(me,count):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'Condividi','share')}</div></div>
  ${mid===s.data.active?otherGames():''}
  ${confirmed?'':preGameTools()}
@@ -738,7 +745,7 @@ function pitch(){
   return sorted.map((id,k)=>{
    const [x,y]=coords[k]
    const label=esc(shirtName(P[id]))
-   return `<button class="player" title="${label}" aria-label="${label}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||'–',!i)}<span>${label}</span></button>`
+   return `<button class="player" data-kit="${i}" title="${label}" aria-label="${label}" data-act="profile ${id}" style="left:${i?100-x:x}%;top:${y}%">${jersey(Number(P[id].number)||'–',!i)}<span>${label}</span></button>`
   }).join('')
  }).join('')}</div>`
 }
@@ -747,7 +754,7 @@ function pointsLabel(points){
 }
 function results(){
  if(directReport(m)){
-  return title('cup','Risultato')+`<h1 class="final-score">${resultLabel(m)}</h1>
+  return title('cup','Punti della partita')+`
    <p class="hint">${m.scoring===6?'Vittoria +1 · Pareggio 0 · Sconfitta −1.':m.scoring===5?'Solo chi vince riceve +1. Pareggio e sconfitta valgono 0.':'Gara storica con la formula precedente.'}</p>
    ${surveyButton()}
    ${s.admin?btn('result','Correggi referto','wide'):''}`+
@@ -757,7 +764,7 @@ function results(){
      (game.white?'Bianchi':'Neri')+(game.row?.[0]!=null?' · '+game.row[0]+' gol':'')+(game.row?.[1]!=null?' · '+game.row[1]+' assist':''))
    }).join('')
  }
- return title('cup','Risultato')+`<h1 class="final-score">Bianchi ${m.score.join(' – ')} Neri</h1>`+(s.admin&&!m.tally?btn('finish',usesBallot(m)?'Verifica gol e chiudi il voto':'Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>i===0||v?v+' '+fields[i].toLowerCase():'').filter(Boolean).join(' · '))).join('')
+ return title('cup','Tabellino')+(s.admin&&!m.tally?btn('finish',usesBallot(m)?'Verifica gol e chiudi il voto':'Chiudi voto MVP','wide'):'')+ids(m).map(id=>person(id,chip(id),(m.a.includes(id)?'Bianchi':'Neri')+' · '+m.stats[id].map((v,i)=>i===0||v?v+' '+fields[i].toLowerCase():'').filter(Boolean).join(' · '))).join('')
 }
 const input=(label,key,v='',type='text',extra='required maxlength="45"')=>`<label>${label}<input name="${key}" type="${type}" ${type==='number'?'inputmode="numeric"':''} value="${esc(v??'')}" ${extra}></label>`
 function select(label,key,options,current){
@@ -1429,7 +1436,7 @@ function watchSetup(){
  if(s.club>1)url.searchParams.set('gruppo',s.club)
  url.hash=rosterLink(mid,m,P)
  const roster=ids(m).map(id=>P[id].name).join('\n')
- open('Segnapunti da polso',`${btn('watch-link','Link fisso Apple Watch','wide')+btn('stadio','Modalità Stadio','wide')}
+ open('Segnapunti da polso',`${btn('watch-link',icon('link')+'Link fisso Apple Watch','wide')+btn('stadio',icon('pitch')+'Modalità Stadio','wide')}
  <p>Per una sola partita invia il link solo a te stesso in Messaggi. Contiene i nomi delle due squadre. Aprilo sull’orologio e fai una prova prima di giocare.</p>
  <a class="button primary wide" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Prova sul telefono</a>
  <button type="button" class="wide send-watch">Condividi link privato</button>
@@ -2617,18 +2624,18 @@ function account(){
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
  const block=(title,body)=>body?`<div class="account-block"><h3>${title}</h3>${body}</div>`:''
  const mine=s.admin?self:s.me
- const profileActions=myProfile(mine)?btn('profile '+mine,'<span aria-hidden="true">'+avatar(P[mine])+'</span>La mia scheda'+(s.admin?' · '+esc(shirtName(P[mine])):'')+icon('right',16),'wide master-self')+
+ const profileActions=myProfile(mine)?btn('profile '+mine,icon('shirt')+'La mia scheda'+(s.admin?' · '+esc(shirtName(P[mine])):'')+icon('right',16),'wide master-self')+
   btn('customize '+mine,icon('edit')+(hasAvatar(P[mine])?'Modifica avatar':'Crea il tuo avatar'),'wide'):''
- open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p>
+ open('Account',`<div class="account-summary">${avatar(P[mine])}<div><b>${P[mine]?esc(shirtName(P[mine])):esc(clubName())}</b><small>${s.admin?'Master':'Giocatore'} · ${esc(clubName())}</small></div></div>
  ${block('Il mio profilo',profileActions+btn('guida',icon('plus',18)+'Installazione e avvisi','wide')+(s.me&&s.club?btn('devices',icon('clock',18)+'Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
- ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
-  (s.club?btn('library','Libreria telecronaca','wide')+btn('transfer-voices','Trasferisci telecronaca','wide'):''))+
-  block('Prove',btn('stadio-demo','Prova Watch con nomi fittizi','wide')+
+ ${s.admin?block('Partita',btn('referee',icon('clock')+'Arbitro di giornata','wide')+btn('stadio',icon('pitch')+'Modalità Stadio','wide')+btn('watch-link',icon('link')+'Link fisso Apple Watch','wide')+
+  (s.club?btn('library',icon('people')+'Libreria telecronaca','wide')+btn('transfer-voices',icon('arrow')+'Trasferisci telecronaca','wide'):''))+
+  block('Prove',btn('stadio-demo',icon('clock')+'Prova Watch con nomi fittizi','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
 
- ${block('Accesso e applicazione',(s.me?btn('username','Cambia nome utente','wide'):'')+btn('password','Cambia password','wide')+
+ ${block('Accesso e applicazione',(s.me?btn('username',icon('user')+'Cambia nome utente','wide'):'')+btn('password',icon('lock')+'Cambia password','wide')+
   (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
  ${btn('logout','Esci','wide')}`)
 }

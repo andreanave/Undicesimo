@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## Proposta grafica mobile · non pubblicata
+
+Una nuova proposta sostituisce le icone della gara con le divise, semplifica le finestre e riunisce orario o esito, squadre e campo nella testata. La scheda usa una cornice in bronzo. Verifiche con dati fittizi tramite SOLO_GRAFICA, test unitari e build statica. Da valutare su iPhone prima del rilascio.
+
 ## 37.8 · Una scheda più compatta e un accesso esplicito
 
 Il nuovo stile unifica accesso, panoramica, pulsanti, moduli, voto e segnapunti. Le finestre hanno un fondo scuro per restare leggibili anche senza sfocatura. La scheda in bronzo su sfondo stadio separa Numeri, Premi e Partite. Per segnalare l’aggiornamento senza usare i canali di gara, le novità in app mostrano la variazione positiva dell’ultimo esito pubblicato e aprono il dettaglio. Nessun cambiamento a punteggi o consensi push.

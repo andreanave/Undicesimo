@@ -16,7 +16,7 @@ const state={gate:null,admin:false,uid:'user',me:'x0',club:2,clubs:[{id:1,name:'
  data:{players,matches:{game,old},active:'game'},responses:{game:Object.fromEntries(ids.map(id=>[id,'yes']))}}
 const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.executablePath()}):await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/bin/chromium',args:['--no-sandbox']})
 try{
- const page=await browser.newPage({isMobile:true,hasTouch:true})
+ const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
  if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.8','1'))
  const errors=[],writes=[],confirmations=[]
@@ -524,18 +524,27 @@ try{
   assert.deepEqual(errors,[])
   console.log('OK conferma e modifica, ricarica, riserva, barra ed editor')
  }else if(process.env.SOLO_GRAFICA){
+  const nomi=['Milo','Nico','Teo','Bruno','Eli','Ricky','Dani','Leo','Jack','Vale']
+  ids.forEach((id,i)=>Object.assign(players[id],{name:nomi[i],role:['Difensore','Centrocampista','Attaccante'][i%3],face:{cut:3*i,beard:i%3,hair:i%4}}))
   for(const width of [390,320,430]){
    await page.setViewportSize({width,height:844})
    await page.goto(path)
    await page.locator('.hero').waitFor()
+   await page.evaluate(()=>Promise.all(['divise.webp','bronzo.webp','stadio-notte.webp'].map(src=>{const img=new Image();img.src=src;return img.decode()})))
+   assert.ok(await page.locator('.hero .kit').first().evaluate(el=>el.offsetHeight>=70))
    await capture('home',width)
+   await act('view presenze')
+   await capture('presenze',width)
+   await act('view squadre')
    await act('account')
-   await page.waitForTimeout(360)
+   await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
+   await page.locator('.account-summary').waitFor()
    await capture('account',width)
    await act('close')
    await act('page 1')
+   await capture('rosa',width)
    await page.locator('.roster [data-act="profile x0"]').click()
-   await page.waitForTimeout(360)
+   await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
    await capture('profilo',width)
    for(const n of [1,2,0]){
     await page.locator('[data-panel="'+n+'"]').click()
@@ -546,6 +555,19 @@ try{
   }
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
+  await act('page 3')
+  await capture('classifica',430)
+  await act('page 2')
+  await capture('partite',430)
+  await act('match old')
+  await page.locator('.kick.outcome').waitFor()
+  await capture('esito',430)
+  anonymous=true
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await page.locator('.signin').waitFor()
+  await capture('login',390)
+  assert.deepEqual(errors,[])
   console.log('OK panoramica, account e profilo')
  }else if(process.env.SOLO_MENU){
   await page.setViewportSize({width:390,height:844})

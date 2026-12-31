@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## Proposta grafica mobile · non pubblicata
+
+La testata mostra l’orario quando la partita deve ancora giocarsi e il punteggio se esiste un risultato numerico confermato. Con il solo esito mostra la squadra vincente o il pareggio. I nomi delle squadre e i numeri sulle maglie restano testo. Le divise sono decorative e non confermano le formazioni.
+
 ## 37.8 · Accesso e battute abbinate
 
 Mostrare le novità una volta per utente, versione e archivio locale dopo voto obbligatorio ed esito personale. Riapertura manuale da Account. Nell’avviso usare il giocatore associato e l’ultimo esito pubblicato del gruppo corrente. Solo con variazione positiva dell’overall mostrare il guadagno e il collegamento alla partita. Nessun nuovo accredito o invio push. La scheda separa Numeri, Premi e Partite.
