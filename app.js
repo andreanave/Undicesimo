@@ -2,7 +2,7 @@ import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.8'
 import {stadium,voiceStore} from './stadio.mjs?v=37.8'
 import {checkJammable,listenStadium,stadiumClip} from './store.js?v=37.8'
-import {newerVersion,releaseNotes} from './versione.mjs?v=35'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.8'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -102,10 +102,13 @@ function releasePopup(manual=false){
  if(!notes?.length)return manual?undefined:guida()
  if(!manual){
   if(viewed.has(key))return
-  try{if(localStorage.getItem(key))return}catch{}
+  try{if(localStorage.getItem(key))return guida()}catch{}
  }
+ const id=s.resultPlayer,match=latestResult(s.data,id)
+ const delta=match?growth(s.data,id,match)?.delta:0
  open('Novità di Undicesimo',`<div class="release-notes">
   <span class="kicker">Versione ${esc(appVersion)}</span>
+  ${delta>0?btn('growth',icon('cup')+'Ultima gara · +'+delta.toLocaleString('it-IT')+' punti overall','wide progress-link'):''}
   ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
   <p class="hint">L’app controlla gli aggiornamenti a ogni apertura.</p>
   ${btn('close','Continua','primary wide')}</div>`)
@@ -1108,26 +1111,44 @@ function profile(id){
  const sequence=[...main.querySelectorAll('.roster .sticker')].map(b=>b.dataset.act.slice(8))
  const index=sequence.indexOf(id)
  const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
- open('Scheda giocatore',`<div class="player-intro">
- <div class="featured">${cards&&page===1?sticker(id,r):portraitCard(id,r,true)}</div>
- <div class="club-strip">${[r.games,actionTotal(r,0),actionTotal(r,1)].map((v,i)=>'<div><b>'+v+'</b>'+['Partite','Gol','Assist'][i]+'</div>').join('')}</div>
- <div class="identity"><h3>${esc(shirtName(p))}</h3>${profileRoles(p,skills)}${cards&&page===1?'':seals(id)}
+ const medals=distinctions(id)
+ const title=experience(r.games).title
+ const mini=[actionTotal(r,0),actionTotal(r,1),r.mvp]
+ const metal=`<div class="metal">
+  <div class="metal-core">
+   <div class="metal-top"><strong class="overall"><b>${Math.round(r.rating)}</b> OVR</strong><span>#${esc(p.number||'–')}</span></div>
+   <div class="medallion">${avatar(p,true)}</div>
+   <strong class="player-name">${esc(shirtName(p))}</strong>
+   <div class="engraved">${mini.map((v,i)=>'<span><b>'+v+'</b>'+['GOL','ASSIST','MVP'][i]+'</span>').join('')}</div>
+  </div>
+ </div>`
+ open(myProfile(id)?'Il mio profilo':'Scheda giocatore',`<div class="player-intro">
+ <div class="club-sign">${icon('shirt',16)}${esc(clubName())}</div>
+ <div class="featured">${cards&&page===1?sticker(id,r):metal}</div>
+ <div class="identity"><h3>${esc(shirtName(p))}</h3>
+ <span class="rank">${icon('medal',16)}${esc(title)}</span>
+ ${profileRoles(p,skills)}${cards&&page===1?'':seals(id)}
  </div><div class="profile-actions">
- ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e ruolo'):
+ ${myProfile(id)?btn('customize '+id,icon('edit',17)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary')+btn('personal '+id,icon('shirt',17)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
  ${slides}
+ <div class="profile-switch" role="group" aria-label="Sezioni della scheda">
+ ${['Numeri','Premi','Partite'].map((t,i)=>'<button type="button" data-panel="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')}
+ </div>
+ <div data-section="0">
+ <div class="stat-board"><h3>${icon('pitch',18)} Statistiche</h3>
+ <div class="numbers${local?'':' compact-stats'}">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
+ </div>
  <div class="ovr-detail"><div class="line"><strong>Overall</strong><b>${r.rating.toLocaleString('it-IT',{minimumFractionDigits:2})} / 99</b></div>
  <meter min="0" max="99" value="${r.rating}" aria-label="Overall preciso"></meter></div>
  ${history.length?`<details class="rating-history"><summary>Andamento del rating</summary>
  <table><thead><tr><th>Partita</th><th>Variazione</th><th>OVR</th></tr></thead><tbody></tbody></table></details>`:''}
- ${distinctions(id)}
+
  ${id===s.resultPlayer&&latestResult(s.data,id)?btn('growth',icon('cup')+'Rivedi la tua partita','wide'):''}
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
  ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
- <h3>Statistiche</h3>
- <div class="numbers${local?'':' compact-stats'}">${numbers.map((n,i)=>`<span><b>${n}</b>${['Partite','Vittorie','Pareggi','Sconfitte','Gol','Assist','MVP','Coccarde'][i]}</span>`).join('')}</div>
  ${performanceStats(r)}
  ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
  ${!local&&history.length?`<h3>Carriera</h3>
@@ -1137,10 +1158,23 @@ function profile(id){
  <span><b>${pointsLabel(record.bonus)}</b>Bonus gara</span></div>
  <p class="hint">Migliore serie di vittorie e bonus confermati dal master.</p>`:''}
  ${career(r.games)}
+ </div>
+ <div data-section="1" hidden>
+ ${medals||cabinet||jokes?'':'<p class="hint">Ancora nessun premio per questo giocatore.</p>'}
+ ${medals}
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
  ${jokes?`<h3>Premi da spogliatoio</h3><div class="cabinet jokes">${jokes}</div>`:''}
+ </div>
+ <div data-section="2" hidden>
  <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
+ </div>
  ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
+ const sections=dialog.querySelectorAll('[data-section]')
+ const tabs=dialog.querySelectorAll('[data-panel]')
+ for(const tab of tabs)tab.onclick=()=>{
+  for(const other of tabs)other.setAttribute('aria-pressed',String(other===tab))
+  for(const panel of sections)panel.hidden=panel.dataset.section!==tab.dataset.panel
+ }
  const trend=dialog.querySelector('.rating-history')
  if(trend){
   const data=s.data

@@ -11,6 +11,11 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.8':[
+  ['La tua nuova figurina','Apri il profilo e passa da Numeri a Premi o Partite.'],
+  ['Gara in primo piano','Orario, campo e squadre sono nella panoramica. Tocca la tua maglia per aprire la scheda.'],
+  ['Undicesimo sulla Home','In Account trovi la guida per installare l’app e attivare gli avvisi di gara.']
+ ],
  '32':[['Turni in porta','Le squadre confermate seguono l’ordine dei cambi concordato prima del calcio d’inizio.'],['Premi','Un premio condiviso può andare a due giocatori. I bonus restano separati dalla pubblicazione dei premi.']],
  '31':[
   ['Premi condivisi','Due primi con almeno due voti a testa possono dividersi il premio. Con tre o più primi il premio resta libero.'],

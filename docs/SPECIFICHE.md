@@ -2,6 +2,8 @@
 
 ## 37.8 · Accesso e battute abbinate
 
+Mostrare le novità una volta per utente, versione e archivio locale dopo voto obbligatorio ed esito personale. Riapertura manuale da Account. Nell’avviso usare il giocatore associato e l’ultimo esito pubblicato del gruppo corrente. Solo con variazione positiva dell’overall mostrare il guadagno e il collegamento alla partita. Nessun nuovo accredito o invio push. La scheda separa Numeri, Premi e Partite.
+
 Dopo una conferma positiva del recupero, rimuovere il frammento privato dalla cronologia e mostrare il login con nome precompilato e campo password vuoto. Nessun accesso implicito. Questa regola sostituisce il comportamento di recupero della 37.5.2.
 
 La guida è facoltativa e viene proposta una volta per utente e archivio locale, separatamente sul web mobile e dalla Home. Hanno precedenza il voto obbligatorio e i nuovi risultati. Il solo ingresso non richiede permessi. La voce in Account resta disponibile.

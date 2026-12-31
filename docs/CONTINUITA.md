@@ -2,6 +2,8 @@
 
 ## 37.8 · Verifiche sul telefono
 
+Provare anche SOLO_VERSIONE. Verificare che un aggiornamento non interrompa la modifica della maglia. SOLO_COCCARDE controlla il collegamento ai punti positivi. L’avviso è interno, le iscrizioni push restano riservate a squadre e voto.
+
 Node 24. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/prepara-sito.mjs`. Su Chromium e WebKit usare `node tools/check-gruppi-ui.mjs` con una variabile alla volta tra SOLO_GUIDA, SOLO_GRAFICA, SOLO_GESTIONE, SOLO_PRIMO_ACCESSO, SOLO_LIBRERIA, SOLO_PWA, SOLO_COCCARDE e SOLO_VOTO_ARBITRO impostata a 1. WEBKIT=1 seleziona WebKit.
 
 Verificare su dispositivo fisico installazione, autorizzazione e recapito di un avviso di prova. Da Prova arbitro con nomi fittizi ascoltare una coppia importata e controllare che il cambio portieri mantenga la precedenza. Per tornare indietro ripubblicare il client 37.7 senza cancellare la memoria del sito. Nessuna migrazione di dati, funzioni o segreti.

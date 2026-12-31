@@ -5,7 +5,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import assert from 'node:assert/strict'
 const base='https://esempio.test/Undicesimo/'
-const mime={'.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
+const mime={'.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
 const players=Object.fromEntries(Array.from({length:10},(_,i)=>['x'+i,{name:'Ala '+i,number:i+1,role:'Da definire',base:50,look:i,face:{cut:7,beard:2,hat:2}}]))
 players.x9.number=null
 const ids=Object.keys(players)
@@ -295,7 +295,7 @@ try{
    await act('guida')
    await guide.waitFor()
    await act('close')
-   if(mode==='ios')await page.evaluate(()=>localStorage.clear())
+   if(mode==='ios')await page.evaluate(()=>localStorage.removeItem('undicesimo:guida:user:web'))
   }
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
@@ -537,6 +537,11 @@ try{
    await page.locator('.roster [data-act="profile x0"]').click()
    await page.waitForTimeout(360)
    await capture('profilo',width)
+   for(const n of [1,2,0]){
+    await page.locator('[data-panel="'+n+'"]').click()
+    assert.equal(await page.locator('[data-section]:visible').count(),1)
+    assert.equal(await page.locator('[data-section]:visible').getAttribute('data-section'),String(n))
+   }
    await act('close')
   }
   assert.deepEqual(errors,[])
@@ -1102,21 +1107,15 @@ try{
    return route.fulfill({contentType:'text/html',body:html.replace(/app\.js\?v=[\d.]+/,'app.js?v='+remote)})
   })
   await page.goto(path)
-  await page.locator('.hero').waitFor()
-  await act('account')
-  assert.equal(await page.locator('[data-act=release-notes],.release-notes').count(),0)
-  assert.equal(await page.locator('[data-act=update-app]').count(),1)
-  await act('close')
-  // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
-  await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.8']=[['Calendario','Controlla la prossima gara.']]"}))
-  await page.reload()
   await page.locator('dialog .release-notes').waitFor()
+  assert.match(await page.locator('.release-notes').innerText(),/La tua nuova figurina/)
+  assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
   await page.reload()
   await page.locator('.hero').waitFor()
   await act('account')
+  assert.equal(await page.locator('[data-act=update-app]').count(),1)
   await act('release-notes')
   await page.locator('.release-notes').waitFor()
   await act('close')
@@ -1164,6 +1163,15 @@ try{
   assert.match(await page.locator('.growth-axes').innerText(),/→/)
   await capture('crescita',width)
   await act('close')
+  if(width===390){
+   await act('account')
+   await act('release-notes')
+   assert.match(await page.locator('.progress-link').innerText(),/Ultima gara · [+]\d/)
+   await capture('progressi',width)
+   await page.locator('.progress-link').click()
+   await page.locator('.progression').waitFor()
+   await act('close')
+  }
   await act('page 1')
   await page.locator('.seal.weekly').first().waitFor()
   assert.equal(await page.locator('.roster [data-act="profile x0"] .overall b').textContent(),'54')
@@ -1178,7 +1186,9 @@ try{
   await page.selectOption('[name=order]','goals')
   await act('page 1')
   await act('profile x0')
+  await page.locator('[data-panel="1"]').click()
   await page.locator('.distinctions').waitFor()
+  await page.locator('[data-panel="0"]').click()
   assert.equal(await page.locator('.axis').count(),4)
   await page.locator('.rating-history summary').click()
   await page.locator('.rating-history td').first().waitFor()

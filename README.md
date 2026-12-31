@@ -2,6 +2,8 @@
 
 ## 37.8 · Accesso, figurine e duetti
 
+In **Account → La mia scheda** trovi Numeri, Premi e Partite. In **Novità della versione** trovi anche il collegamento ai progressi se l’ultima partita pubblicata ha aumentato il tuo overall.
+
 Il link di recupero porta al login con il nome già inserito. Digita la nuova password e tocca **Accedi**. Il primo accesso da invito mantiene il percorso di creazione della figurina.
 
 Su telefono trovi **Account → Installazione e avvisi**. Su iPhone aggiungi il sito alla Home e apri la nuova icona prima di abilitare gli avvisi. Su Android usa il pulsante di installazione quando disponibile oppure il menu di Chrome. Le notifiche sono facoltative.

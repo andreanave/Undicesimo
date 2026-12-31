@@ -2,6 +2,8 @@
 
 ## 37.8 · Una scheda più compatta e un accesso esplicito
 
+Il nuovo stile unifica accesso, panoramica, pulsanti, moduli, voto e segnapunti. Le finestre hanno un fondo scuro per restare leggibili anche senza sfocatura. La scheda in bronzo su sfondo stadio separa Numeri, Premi e Partite. Per segnalare l’aggiornamento senza usare i canali di gara, le novità in app mostrano la variazione positiva dell’ultimo esito pubblicato e aprono il dettaglio. Nessun cambiamento a punteggi o consensi push.
+
 Il recupero ora torna al login per evitare dubbi sulla nuova password. Aggiunta una guida mobile facoltativa. La scheda affianca figurina e ruoli, rende subito visibili le statistiche e usa un nuovo sfondo di campo con riflessi fissi. Le finestre mantengono le azioni e i gesti esistenti. Nella libreria locale 18 dialoghi originali collegano gol e assist senza modificare il registro.
 
 Verifiche con dati sintetici su Chromium e WebKit, test unitari e build statica. Da provare su telefoni reali installazione, notifiche e ascolto delle tracce autorizzate.
