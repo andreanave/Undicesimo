@@ -1,7 +1,7 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {library} from './repertorio.mjs?v=37.7'
-import {stadium,voiceStore} from './stadio.mjs?v=37.7'
-import {checkJammable,listenStadium,stadiumClip} from './store.js?v=37.7'
+import {library} from './repertorio.mjs?v=37.8'
+import {stadium,voiceStore} from './stadio.mjs?v=37.8'
+import {checkJammable,listenStadium,stadiumClip} from './store.js?v=37.8'
 import {newerVersion,releaseNotes} from './versione.mjs?v=35'
 import {decorations,growth,latestResult} from './riconoscimenti.mjs?v=35'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -15,7 +15,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.7'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.8'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=36.2'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -98,7 +98,8 @@ async function checkRelease(){
 function releasePopup(manual=false){
  const key='undicesimo:novita:'+s.uid+':'+appVersion
  const notes=releaseNotes[appVersion]
- if(!notes?.length||s.gate||local)return
+ if(s.gate||local)return
+ if(!notes?.length)return manual?undefined:guida()
  if(!manual){
   if(viewed.has(key))return
   try{if(localStorage.getItem(key))return}catch{}
@@ -224,7 +225,7 @@ function privateAccess(reset){
  ${reset?'<div class="password-hint" role="status"></div>':''}
  ${newPasswordFields()}
  <p class="warn" role="alert"></p>
- <button class="primary wide">${reset?'Salva password e accedi':'Crea account e continua'}</button>
+ <button class="primary wide">${reset?'Salva nuova password':'Crea account e continua'}</button>
  </form></section>`
  const form=$('.signin form')
  observePassword(form)
@@ -249,7 +250,16 @@ function privateAccess(reset){
   submit.disabled=true
   if(reset)removeFinalPeriod()
   const {username,password,confirm}=Object.fromEntries(new FormData(form))
-  try{await (reset?resetFromLink:registerInvite)(token,username,password,confirm)}
+  try{
+   await (reset?resetFromLink:registerInvite)(token,username,password,confirm)
+   if(reset){
+    const loginForm=main.querySelector('.signin form')
+    if(!loginForm?.querySelector('#login-password'))return
+    loginForm.elements.username.value=username
+    loginForm.querySelector('h1').insertAdjacentHTML('afterend','<p role="status">Password aggiornata. Accedi con la nuova password.</p>')
+    loginForm.elements.password.focus()
+   }
+  }
   catch(err){
    const warning=main.querySelector('[role=alert]')
    if(warning){
@@ -885,7 +895,7 @@ function portraitCard(id,r,big=false){
  return `<span class="club-player ${big?'big':''}" style="--tone:${tone}">
   <img src="logo.svg" alt="">${avatar(p,true)}
   <strong class="overall"><b>${Math.round(r.rating)}</b></strong>
-  <span class="cap"><b class="player-name">${esc(shirtName(p))}</b><span class="player-role">${role==='Da definire'?'Ruolo da definire':esc(role)}</span> · #${esc(p.number||'–')}${seals(id)}</span></span>`
+  <span class="cap"><b class="player-name">${esc(shirtName(p))}</b><span class="player-role">${role==='Da definire'?'Ruolo da definire':esc(role)}</span> · #${esc(p.number||'–')}${big?'':seals(id)}</span></span>`
 }
 function starters(){
  const lineup=ids(m)
@@ -1101,7 +1111,8 @@ function profile(id){
  open('Scheda giocatore',`<div class="player-intro">
  <div class="featured">${cards&&page===1?sticker(id,r):portraitCard(id,r,true)}</div>
  <div class="club-strip">${[r.games,actionTotal(r,0),actionTotal(r,1)].map((v,i)=>'<div><b>'+v+'</b>'+['Partite','Gol','Assist'][i]+'</div>').join('')}</div>
- <div class="identity">${profileRoles(p,skills)}
+ <div class="identity"><h3>${esc(shirtName(p))}</h3>${profileRoles(p,skills)}${cards&&page===1?'':seals(id)}
+ </div><div class="profile-actions">
  ${myProfile(id)?btn('customize '+id,icon('edit',15)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'))+btn('personal '+id,icon('edit',15)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
@@ -2392,6 +2403,51 @@ function managePlayer(id,list){
  handler('remove-link',false)
 }
 
+let installPrompt
+window.addEventListener('beforeinstallprompt',event=>{
+ installPrompt=event
+ const button=dialog.querySelector('[data-install]')
+ if(button)button.hidden=false
+})
+window.addEventListener('appinstalled',()=>{
+ installPrompt=null
+ if(dialog.open&&dialog.querySelector('[data-guida]'))guida(true,true)
+})
+function guida(manual=false,installed=false){
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+ const android=/Android/i.test(navigator.userAgent)
+ const standalone=installed||navigator.standalone||matchMedia('(display-mode: standalone)').matches
+ const key='undicesimo:guida:'+s.uid+':'+(standalone?'app':'web')
+ if(!manual){
+  if(!s.me||!s.club||(!ios&&!android)||location.hash||viewed.has(key)||(standalone&&noticeHidden())||
+     (standalone&&window.Notification?.permission!=='default'))return
+  try{if(localStorage.getItem(key))return}catch{}
+  viewed.add(key)
+  try{localStorage.setItem(key,'1')}catch{}
+ }
+ const install=ios?'Tocca <b>Condividi</b> in Safari o Chrome. Scorri fino a <b>Aggiungi alla schermata Home</b>. Se compare, attiva <b>Apri come app web</b>, poi tocca <b>Aggiungi</b>.':
+ android?'In Chrome apri il menu <b>⋮</b>, scegli <b>Aggiungi a schermata Home</b> o <b>Installa app</b> e conferma.':
+ 'Cerca il comando per installare il sito nel menu del browser o nella barra degli indirizzi.'
+ const blocked=window.Notification?.permission==='denied'
+ const homeFirst=ios&&!standalone
+ open('Undicesimo sul telefono',(manual?back('account','Account'):'')+
+  '<div data-guida>'+(standalone?'<p>Stai già usando l’app installata.</p>':
+  '<h3>1 · Aggiungi alla Home</h3><p>'+install+'</p><button type="button" class="wide" data-install '+(installPrompt?'':'hidden')+'>Installa Undicesimo</button>')+
+  (s.me&&s.club?'<h3>'+(standalone?'':'2 · ')+'Squadre e voto</h3><p>'+
+  (homeFirst?'Apri Undicesimo dalla nuova icona. In Account → Notifiche della partita attiva gli avvisi e scegli Consenti. Serve iOS o iPadOS 16.4 o successivo.':
+   blocked?'Gli avvisi sono bloccati. Consenti le notifiche nelle impostazioni del dispositivo o del sito, poi torna in Account → Notifiche della partita.':
+   'Puoi ricevere un avviso quando escono le squadre o si apre il voto. Scegli tu se attivarlo per questo gruppo.')+'</p>'+
+   (homeFirst||blocked?'':btn('devices','Gestisci notifiche','primary wide')):'')+
+  '<p class="hint">Puoi ritrovare questa guida in Account.</p>'+btn('close',manual?'Chiudi':'Continua','wide')+'</div>')
+ const button=dialog.querySelector('[data-install]')
+ if(button)button.onclick=async()=>{
+  const prompt=installPrompt
+  if(!prompt)return
+  installPrompt=null
+  button.hidden=true
+  try{await prompt.prompt()}catch{toast('Usa il menu del browser per installare l’app.')}
+ }
+}
 async function devices(){
  if(!s.me||local)return
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
@@ -2502,7 +2558,7 @@ function confirmInvite(id,previous){
 }
 function showInvitation(id,{url,until},recovery=false,alias=null){
  const instructions=alias
-  ?'\n\nNome utente\n'+alias+'\n\nApri il link e scegli una nuova password. Tocca «Salva password e accedi» per entrare con il tuo account. Se hai una sessione aperta, tocca «Esci e continua».'
+  ?'\n\nNome utente\n'+alias+'\n\nApri il link e scegli una nuova password. Tocca «Salva nuova password». Nella schermata di accesso inserisci la nuova password e tocca «Accedi». Se hai una sessione aperta, tocca «Esci e continua».'
   :recovery?' Se hai già una sessione aperta, tocca «Esci e continua». Scegli un nome utente diverso dal precedente e una nuova password per ritrovare la tua figurina.'
   :' Per il primo accesso, apri il link e crea il tuo account scegliendo nome utente e password.'
  const text='⚽ Undicesimo · '+clubName()+'\nCiao '+P[id].name+'!'+instructions+'\n\n'+url+'\n\nÈ personale e scade il '+expiry(until)+'. Non inoltrarlo.'
@@ -2530,7 +2586,7 @@ function account(){
  const profileActions=myProfile(mine)?btn('profile '+mine,'<span aria-hidden="true">'+avatar(P[mine])+'</span>La mia scheda'+(s.admin?' · '+esc(shirtName(P[mine])):'')+icon('right',16),'wide master-self')+
   btn('customize '+mine,icon('edit')+(hasAvatar(P[mine])?'Modifica avatar':'Crea il tuo avatar'),'wide'):''
  open('Account',`<p>${s.admin?'Master · Gestione del gruppo':esc(shirtName(P[s.me]))+' · Giocatore'}</p>
- ${block('Il mio profilo',profileActions+(s.me&&s.club?btn('devices','Notifiche della partita','wide'):''))}
+ ${block('Il mio profilo',profileActions+btn('guida',icon('plus',18)+'Installazione e avvisi','wide')+(s.me&&s.club?btn('devices',icon('clock',18)+'Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
  ${s.admin?block('Partita',btn('referee','Arbitro di giornata','wide')+btn('stadio','Modalità Stadio','wide')+btn('watch-link','Link fisso Apple Watch','wide')+
@@ -2634,6 +2690,7 @@ async function run(action,id){
   return
  }
  case 'update-app':return updateApp()
+ case 'guida':return guida(true)
  case 'devices':return devices()
  case 'alert':return sendAlert(id)
  case 'groups':return groups()

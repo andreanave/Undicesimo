@@ -1,5 +1,13 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.8 · Accesso, figurine e duetti
+
+Il link di recupero porta al login con il nome già inserito. Digita la nuova password e tocca **Accedi**. Il primo accesso da invito mantiene il percorso di creazione della figurina.
+
+Su telefono trovi **Account → Installazione e avvisi**. Su iPhone aggiungi il sito alla Home e apri la nuova icona prima di abilitare gli avvisi. Su Android usa il pulsante di installazione quando disponibile oppure il menu di Chrome. Le notifiche sono facoltative.
+
+In **Libreria telecronaca** scegli **Duetto · Gol** e **Duetto · Assist**. Abbina due registrazioni autorizzate con lo stesso numero, ad esempio apertura-01 e risposta-01. Solo le coppie complete entrano nella rotazione dalla sessione successiva. Le tracce si aggiungono sul dispositivo, senza generazione automatica.
+
 ## 37.7 · Libreria telecronaca
 
 Il master apre **Account → Libreria telecronaca**, sceglie un evento e copia il testo. Per aggiungere una registrazione autorizzata sceglie una delle quattro etichette vocali e carica il file. Usa la stessa etichetta per lo stesso commentatore. Gli effetti del pubblico hanno una sezione propria. Prima di giocare, ascolta i file e avvia una nuova prova. Conserva gli originali, perché le importazioni manuali restano sul dispositivo e sono escluse dal trasferimento delle frasi Fish.

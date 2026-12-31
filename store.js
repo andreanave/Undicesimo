@@ -370,11 +370,7 @@ export async function resetFromLink(token,username,password,confirm){
   throw problem
  }
  history.replaceState(null,'',location.pathname+location.search)
- try{await login(username,password)}
- catch{
-  refresh()
-  throw Error('Password aggiornata. Accedi con il tuo nome utente e la nuova password.')
- }
+ refresh()
 }
 export async function registerInvite(token,username,password,confirm){
  if(local||state.gate!=='login'||!/^[a-f0-9]{64}$/.test(token))throw Error('Link incompleto. Riapri il messaggio privato.')

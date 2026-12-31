@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.8 · Una scheda più compatta e un accesso esplicito
+
+Il recupero ora torna al login per evitare dubbi sulla nuova password. Aggiunta una guida mobile facoltativa. La scheda affianca figurina e ruoli, rende subito visibili le statistiche e usa un nuovo sfondo di campo con riflessi fissi. Le finestre mantengono le azioni e i gesti esistenti. Nella libreria locale 18 dialoghi originali collegano gol e assist senza modificare il registro.
+
+Verifiche con dati sintetici su Chromium e WebKit, test unitari e build statica. Da provare su telefoni reali installazione, notifiche e ascolto delle tracce autorizzate.
+
 ## 37.7 · Repertorio e rotazione
 
 Aggiunte 96 battute originali, otto idee per esultanze e una libreria locale riservata al master. Le clip importate partecipano alla rotazione nelle sessioni successive, anche per gli eventi speciali. Il controllo facoltativo di Jammable usa solo la lettura del saldo. Non avvia generazioni.

@@ -37,7 +37,7 @@ La procedura richiede la versione 30 del server e dell’app. Se la persona ries
 1. Verifica l’identità del destinatario su un canale conosciuto. Apri **Account → Invita giocatori e gestisci accessi → Gestisci accessi**. Controlla gruppo, nome in rosa e maglia.
 2. Scegli **Recupera password**, conferma la tua password di master nell’app e tocca **Crea link privato**. Solo i giocatori attivi di un singolo gruppo, senza protezioni, sono idonei.
 3. Il messaggio contiene nome utente, link e scadenza. Condividilo solo con la persona interessata. Chi riceve il messaggio può cambiare la password. In caso di errore usa subito **Revoca link di recupero**. La revoca vale per un link ancora inutilizzato.
-4. Entro 30 minuti il giocatore apre il link, tocca **Esci e continua** se richiesto, inserisce il nome utente indicato e sceglie e conferma la password. Al rientro trova la propria figurina. Se è in campo e la votazione è aperta, può inviare la scheda ancora mancante.
+4. Entro 30 minuti il giocatore apre il link, tocca **Esci e continua** se richiesto, inserisce il nome utente indicato e sceglie e conferma la password. Dopo **Salva nuova password** il sito torna al login. Il giocatore controlla il nome, digita la nuova password e tocca **Accedi** per ritrovare la propria figurina. Se è in campo e la votazione è aperta, può inviare la scheda ancora mancante.
 5. Il link è monouso. Generarne un altro invalida quello precedente. Anche un nome utente errato al momento del riscatto può consumarlo. Se manca la conferma, prova prima il normale accesso con la nuova password e chiedi un altro link se necessario. Non inviare password in chat.
 
 #### Sostituire l’account · procedura disponibile dalla versione 29

@@ -1199,3 +1199,101 @@ body>dialog .stadium .field-tabs button{min-height:45px;border:0;border-radius:0
  body>dialog[open][data-sheet]:not(.summary-dialog),body>dialog[open]:has(.stadium,[data-act=ref-demo]),.stadium dialog[data-s=choice]{width:100%;max-width:100%;margin:auto 0 0;border-radius:6px 6px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 .stadium:has([data-s=mute]:checked) :is([data-s=progress],[data-s=retry],.mixer,[data-s=audio]){display:none}
+
+/* Luci di bordo campo. Il riflesso è fisso anche quando si scorre. */
+body:not(.access){
+ background:radial-gradient(ellipse 80% 180px at 0 0,#254b59aa,transparent),
+ radial-gradient(ellipse 65% 160px at 98% 0,#2958449e,transparent),#0c1116
+}
+body:not(.access) header{border:0}
+div.hero{
+ background:linear-gradient(180deg,#07141c11,#08141eb8 73%,#0b151e),url(tribuna.svg) center/100% 100% no-repeat,
+ radial-gradient(ellipse at 38% 100%,#285046,#10202d 70%);
+ border:1px solid #ffffff20;border-top-color:#ffffff47;border-radius:12px;
+ box-shadow:inset 0 1px #ffffff0b;padding:15px 10px 10px;margin-bottom:6px
+}
+.hero .kick strong{font-variant-numeric:tabular-nums;color:#c0ffe4;letter-spacing:-.05em}
+.hero :is(h1,.kick b,.meta){text-shadow:0 2px 6px #000b}
+.hero .actions button:not(.primary,.danger),dialog .profile-actions button{
+ background:linear-gradient(140deg,#ffffff16,#ffffff06),#14212bb8;border:1px solid #ffffff24;
+ box-shadow:inset 0 1px #ffffff0e;border-radius:7px;min-height:44px
+}
+@media(max-width:760px){
+ nav[aria-label]{
+  background:#0a1015ed;border:1px solid #ffffff24;border-top-color:#ffffff42;
+  box-shadow:inset 0 1px #ffffff0c,0 -8px 26px #0003;border-radius:16px;
+  margin:0 8px;width:auto;padding:3px 3px max(6px,var(--inset-fondo));border-bottom:0;border-radius:16px 16px 0 0
+ }
+ nav[aria-label] button.on:before{width:32px;background:var(--mint);box-shadow:0 3px 11px #8dfac288}
+ nav[aria-label] button.on{background:linear-gradient(#8dfac214,transparent);border-radius:11px}
+}
+body>dialog[open]:not(.summary-dialog,.passaggio):not([data-ballot]){
+ background:linear-gradient(147deg,#ffffff0d,transparent 28%),radial-gradient(ellipse 90% 230px at 100% 0,#25483fd9,transparent),#141c22f5;
+ border:1px solid #ffffff25;border-top-color:#ffffff54;border-radius:14px;
+ box-shadow:inset 0 1px #ffffff0d,0 16px 70px #0008
+}
+body>dialog[open]:not(.summary-dialog,.passaggio):not([data-ballot])>.line{
+ background:linear-gradient(105deg,#ffffff04,#ffffff06);box-shadow:none;border-bottom:1px solid #ffffff17
+}
+body>dialog[open]:not(.summary-dialog)>.line button[data-act=close]{
+ border:1px solid #ffffff21;border-radius:9px;background:#ffffff0b
+}
+body>dialog[open]::backdrop{background:#02070bad}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ @media(prefers-reduced-transparency:no-preference){
+  body>dialog[open]::backdrop,nav[aria-label]{-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
+ }
+}
+@media(max-width:600px){
+ body>dialog[open][data-sheet]:not(.summary-dialog,.passaggio):not([data-ballot]),
+ body>dialog[open]:has(.stadium,[data-act=ref-demo]){border-radius:16px 16px 0 0}
+}
+dialog .account-block{padding:0 9px;border-radius:9px;background:#ffffff06;border:1px solid #ffffff12}
+dialog .account-block h3{margin:13px 5px 2px}
+dialog form:has([data-act=logout]) .account-block button.wide:last-child{border-bottom:0}
+dialog [data-guida] h3{color:var(--mint);font-size:17px}
+dialog [data-guida] p{font-size:15px;line-height:1.5}
+dialog [data-guida]:not(:has([data-act=devices])) button[data-act=close]{background:var(--mint);color:#082218}
+.player-intro{
+ display:grid;grid-template-columns:44% minmax(0,1fr);gap:12px;align-items:center;
+ background:linear-gradient(115deg,#050c1444,#050a12b0),url(tribuna.svg) center/100% 100% no-repeat,#11232b;
+ border:1px solid #ffffff24;border-radius:11px;padding:12px;margin-bottom:15px
+}
+.player-intro .featured{grid-column:1;grid-row:1;min-width:0}
+.player-intro .identity{grid-column:2;grid-row:1;margin:0}
+.identity h3{font-size:clamp(19px,5.6vw,27px);line-height:1.1;margin:0 0 4px;letter-spacing:-.03em}
+.identity dl.profile-roles{background:none;border:none;padding:0}
+.identity dl.profile-roles dd{font-size:14px}
+.player-intro .club-strip,.profile-actions{grid-column:1/-1;width:100%;margin:0}
+.player-intro .club-strip{grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0;background:#ffffff09;border:1px solid #ffffff12;border-radius:7px}
+.player-intro .club-strip div+div{border-left:1px solid #ffffff20}
+.player-intro .club-strip b{font-size:21px}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.profile-actions:empty{display:none}
+dialog .profile-actions button{font-size:13px;gap:4px;padding:7px 2px;color:var(--mint)}
+.club-player,.foil{box-shadow:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff29,0 5px 16px #0003}
+.club-player:after,.foil:after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(118deg,transparent 12%,#ffffff13 25%,#ffffff26 26%,transparent 42%,transparent 70%,#ffffff12 82%,transparent 83%)
+}
+.player-intro .club-player.big{
+ aspect-ratio:.72;margin:0;isolation:isolate;border-radius:9px;
+ border:2px solid transparent;
+ background:radial-gradient(ellipse at 60% 48%,var(--tone),#0e1b21 93%) padding-box,
+ linear-gradient(128deg,#a6724b,#ffe5bb 13%,#a8714d 29%,#fff5cd 44%,#81533f 65%,#f8d7a4 85%,#a46b46) border-box
+}
+.player-intro .club-player.big:after{inset:3px;border:1px solid #fce1bb92;border-radius:5px}
+.player-intro .club-player.big svg.portrait{width:131%;left:-15%;bottom:16%}
+.player-intro .club-player.big>strong{left:10px;top:10px;color:#ffe9ca}
+.player-intro .club-player.big .cap{font-size:10px;padding:24px 6px 11px;text-align:center;background:linear-gradient(transparent,#071018 44%)}
+.player-intro .club-player.big .cap b{font-size:clamp(13px,11cqw,20px)}
+.identity .medal-strip{justify-content:flex-start;flex-wrap:wrap}
+@media(max-width:365px){
+ .player-intro{padding:8px;gap:8px}
+ .profile-actions button svg{display:none}
+ .player-intro .club-player.big .cap .player-role{display:none}
+}
+@media(prefers-reduced-transparency:reduce){
+ body>dialog[open]:not(.summary-dialog,.passaggio):not([data-ballot]),nav[aria-label]{background:#141c22}
+ body>dialog[open]::backdrop{background:#05090ef5;backdrop-filter:none;-webkit-backdrop-filter:none}
+}

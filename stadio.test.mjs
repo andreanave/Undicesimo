@@ -92,7 +92,7 @@ test('La raccolta estesa conserva le 28 chiavi e aggiunge dieci varianti per ruo
 import {commentary} from './stadio.mjs'
 import {slots} from './repertorio.mjs'
 test('Rotazione di 22 gol, 15 assist e nove cambi con archivio completo',()=>{
- assert.equal(new Set(slots.map(x=>x.text)).size,104)
+ assert.equal(new Set(slots.map(x=>x.text)).size,140)
  const choose=commentary()
  for(const [kind,count] of [['goal',22],['assist',15],['keepers',9],['crowd',8]]){
   const clips=slots.filter(x=>x.kind===kind).map((x,i)=>({...x,clip:x.id,speaker:i%4}))
@@ -102,4 +102,23 @@ test('Rotazione di 22 gol, 15 assist e nove cambi con archivio completo',()=>{
  const voices=[0,1].map(n=>({clip:n,speaker:n,id:'v'+n}))
  const first=choose('equalizer',voices)
  assert.notEqual(choose('brace',voices),first)
+})
+
+import {dialoghi} from './stadio.mjs'
+test('Duetto completo solo tra gol e assist consecutivi della stessa squadra',()=>{
+ const pair=dialoghi(),files=[{kind:'apertura',id:'apertura-01',clip:'A'},{kind:'risposta',id:'risposta-01',clip:'B'}]
+ assert.deepEqual(pair('goal',files.slice(0,1),[0]),[])
+ const begin=()=>pair('goal',files,[2,0],10,100)[0].arm()
+ begin()
+ assert.equal(pair('assist',files,[2,0,3],10,200),'B')
+ assert.equal(pair('assist',files,[2,0,3],10,300),undefined)
+ for(const seq of [[2,0,11],[2,0,1],[0,3],[2,0,4,3],[4,0,3]]){
+  begin()
+  assert.equal(pair('assist',files,seq,10,200),undefined)
+ }
+ begin()
+ assert.equal(pair('assist',files,[2,0,3],10,15101),undefined)
+ begin()
+ pair('reset')
+ assert.equal(pair('assist',files,[2,0,3],10,200),undefined)
 })

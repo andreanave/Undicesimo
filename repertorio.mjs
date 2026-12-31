@@ -1,3 +1,77 @@
+const duetti=[
+ [
+  "È dentro! Chi se lo prende il merito?",
+  "Un attimo. Qui ci sono due firme."
+ ],
+ [
+  "Gol! E chi la paga la pizza?",
+  "Chi ha segnato. A chi ha fatto l’assist."
+ ],
+ [
+  "È sua! È tutta sua!",
+  "Tutta? Riguardati il passaggio!"
+ ],
+ [
+  "Rete! Questo se lo incornicia.",
+  "Fate la cornice larga. Ci va anche l’assist."
+ ],
+ [
+  "Gol! Fatelo capitano!",
+  "E a chi gliel’ha data diamo le chiavi del campo."
+ ],
+ [
+  "Dentro! Stasera si mette in prima pagina.",
+  "Sotto il titolo, per favore, il nome di chi l’ha servita."
+ ],
+ [
+  "La mette! E adesso tutti ad abbracciarlo!",
+  "Uno lasciatelo libero per chi ha fatto l’assist."
+ ],
+ [
+  "Gol! Chi è che tiene il conto?",
+  "Io. E mi sono segnato anche il passaggio."
+ ],
+ [
+  "Gol! Chiamate il fotografo!",
+  "Aspetta, ne manca uno. Quello dell’assist!"
+ ],
+ [
+  "Dentro! Aprite il gruppo, scrivete!",
+  "E taggate pure chi gli ha dato la palla."
+ ],
+ [
+  "Gol! Questo vale il biglietto!",
+  "Per l’assist avrei pagato il supplemento."
+ ],
+ [
+  "Rete! Che regalo per chi è venuto a vedere!",
+  "Il regalo l’ha ricevuto anche chi ha segnato."
+ ],
+ [
+  "Gol! Un posto nella storia del mercoledì!",
+  "Stringetevi. C’è posto anche per l’assist."
+ ],
+ [
+  "È dentro! E si prende gli applausi!",
+  "Un secondo, ne ho tenuti due per il passaggio."
+ ],
+ [
+  "Gol! Domani lo racconta a tutti!",
+  "Vediamo se si ricorda di dire chi gliel’ha data."
+ ],
+ [
+  "La mette! Che serata per lui!",
+  "E che serata per chi lo manda in gol!"
+ ],
+ [
+  "Gol! Qua ci vuole la moviola!",
+  "Sì, ma parti un passaggio prima."
+ ],
+ [
+  "Dentro! Ci vuole un premio!",
+  "Due. Uno per il gol e uno per l’idea."
+ ]
+]
 export const catalog={
  "goal": {
   "title": "Gol",
@@ -159,6 +233,8 @@ export const catalog={
   ]
  }
 }
+catalog.apertura={title:'Duetto · Gol',lines:duetti.map(d=>d[0])}
+catalog.risposta={title:'Duetto · Assist',lines:duetti.map(d=>d[1])}
 export const slots=Object.entries(catalog).flatMap(([kind,{lines}])=>lines.map((text,i)=>({kind,text,id:kind+'-'+String(i+1).padStart(2,'0')})))
 const key=(club,id)=>'personal/'+club+'/'+id
 // Solo le chiavi del catalogo, separate dalle voci Fish e dal trasferimento.
@@ -169,7 +245,7 @@ export async function savedClips(db,club){
  return reqs.flatMap((r,i)=>r.result?.bytes?.byteLength?[{...slots[i],...r.result}]:[])
 }
 export async function library(root,club,valid,connect,check){
- root.innerHTML=`<p>96 battute originali e 8 idee per le esultanze. Le frasi con audio entrano nella rotazione dalla prossima sessione.</p>
+ root.innerHTML=`<p>96 battute, 18 duetti e 8 idee per le esultanze. Per i duetti aggiungi le due tracce con lo stesso numero, preferibilmente con voci diverse. Le frasi con audio entrano nella rotazione dalla prossima sessione.</p>
  <label>Evento<select data-event>${Object.entries(catalog).map(([k,v])=>'<option value="'+k+'">'+v.title+'</option>').join('')}</select></label>
  <label>Frase o effetto<select style="min-width:0;width:100%;max-width:100%" data-line></select></label>
  <p data-text></p><button type="button" class="wide" data-copy-line>Copia frase</button>
@@ -216,7 +292,10 @@ export async function library(root,club,valid,connect,check){
    url=URL.createObjectURL(new Blob([file.bytes],{type:file.type}))
    player.src=url
   }
-  status.textContent=files.length+' audio salvati sul dispositivo.'
+  const partner=item.kind==='apertura'?'risposta':item.kind==='risposta'?'apertura':null
+  const other=partner&&item.id.replace(item.kind,partner)
+  status.textContent=files.length+' audio salvati sul dispositivo.'+(partner?
+   (file&&files.some(f=>f.id===other)?' Duetto completo.':' Per attivarlo servono '+item.id+' e '+other+'.'):'')
  }
  function list(id){
   line.replaceChildren(...slots.filter(s=>s.kind===event.value).map(s=>new Option((files.some(f=>f.id===s.id)?'✓ ':'')+s.id+' · '+s.text,s.id)))

@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.8 · Accesso e battute abbinate
+
+Dopo una conferma positiva del recupero, rimuovere il frammento privato dalla cronologia e mostrare il login con nome precompilato e campo password vuoto. Nessun accesso implicito. Questa regola sostituisce il comportamento di recupero della 37.5.2.
+
+La guida è facoltativa e viene proposta una volta per utente e archivio locale, separatamente sul web mobile e dalla Home. Hanno precedenza il voto obbligatorio e i nuovi risultati. Il solo ingresso non richiede permessi. La voce in Account resta disponibile.
+
+Le 18 coppie hanno identificatori distinti dalle registrazioni esistenti. Se viene scelta un’apertura, la risposta ha precedenza sugli assist generici solo per l’evento immediatamente successivo, entro 15 secondi dalla selezione, per un altro giocatore della stessa squadra e con lo stesso registro precedente. Un annullamento invalida l’abbinamento. Il limite riguarda la battuta, mai la registrazione dei punti.
+
 ## 37.7 · Rotazione delle voci
 
 Una posizione per battuta o effetto, con chiave stabile per gruppo in IndexedDB. I file MP3 o WAV devono essere decodificabili, di massimo 2 MB e otto secondi. Nessun caricamento in rete. Per ciascun evento si esauriscono le clip disponibili, preferendo una voce diversa da quella precedente se possibile. Le esultanze ruotano indipendentemente e non modificano la voce precedente. Senza file nuovo si usano i suoni disponibili. Le anteprime delle sole frasi Fish restano separate. La verifica Jammable è riservata al master del gruppo abilitato e restituisce soltanto l’esito di una GET su /api/v1/credits.

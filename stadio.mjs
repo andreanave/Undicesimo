@@ -1,4 +1,4 @@
-import {savedClips} from './repertorio.mjs?v=37.7'
+import {savedClips} from './repertorio.mjs?v=37.8'
 import {baseVoices,extraVoices,voiceId} from './telecronaca.mjs?v=37.6'
 import {readRoster,turn,duration,matchTime,checkLog,goalCue,minuteLabel} from './polso-core.mjs?v=36.7'
 export {turn,duration}
@@ -36,6 +36,26 @@ export function rotation(){
   previous=options[Math.floor(Math.random()*options.length)]
   bag.splice(bag.indexOf(previous),1)
   return previous
+ }
+}
+// Solo un assist immediatamente successivo e della stessa squadra può completare il dialogo.
+export function dialoghi(){
+ let attesa
+ return (kind,items,events=[],size=10,now=Date.now())=>{
+  const prev=attesa
+  attesa=null
+  const last=events.at(-1)
+  if(kind==='goal'&&last!=null&&last%2===0){
+   const replies=new Map(items.filter(x=>x.kind==='risposta').map(x=>[x.id,x.clip]))
+   return items.filter(x=>x.kind==='apertura'&&replies.has(x.id.replace('apertura','risposta'))).map(x=>({
+    ...x,arm(){
+     attesa={now,events:events.slice(),reply:replies.get(x.id.replace('apertura','risposta'))}
+    }
+   }))
+  }
+  if(kind==='assist'&&prev&&now>=prev.now&&now-prev.now<=15000&&last%2===1&&
+     events.length===prev.events.length+1&&prev.events.every((e,i)=>events[i]===e)&&
+     (last<size)===(prev.events.at(-1)<size)&&last-1!==prev.events.at(-1))return prev.reply
  }
 }
 // Una sola rotazione per evento, con preferenza per una voce diversa.
@@ -285,15 +305,19 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  }
  const generated=new Map()
  let preparing=false,score='',lastAt=0,finalMinutes=false
- const personal=[],pick=commentary()
+ const personal=[],pick=commentary(),duetto=dialoghi()
+ let currentEvents,openings=[],lastCount=0
  function choose(kind){
   const pool=personal.filter(x=>x.kind===kind)
+  if(kind==='goal')pool.push(...openings)
   for(const [id,clip] of generated){
    if(id===kind||(['goal','assist'].includes(kind)&&id.startsWith(kind)))
     pool.push({id,clip,speaker:kind==='assist'||kind==='keepers'?'commento':'cronaca'})
   }
   if(kind==='crowd')pool.push({id:'crowd',clip:sounds.goal})
-  return pick(kind,pool)
+  const selected=pick(kind,pool)
+  if(kind==='goal')openings.find(x=>x.clip===selected)?.arm()
+  return selected
  }
  let loaded=false
  const previews={goal:rotation(),assist:rotation()}
@@ -326,8 +350,12 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
     try{
      const clips=await savedClips(cache,club)
      if(disposed||!valid())return
-     for(const {kind,id,speaker,bytes,type} of clips)
+     const ids=new Set(clips.map(x=>x.id))
+     for(const {kind,id,speaker,bytes,type} of clips){
+      if(kind==='apertura'&&!ids.has(id.replace(kind,'risposta')))continue
+      if(kind==='risposta'&&!ids.has(id.replace(kind,'apertura')))continue
       personal.push({kind,id,speaker,clip:audioClip(new Blob([bytes],{type}),kind==='crowd'?'crowd':'voice')})
+     }
      if(personal.length){
       get('custom').hidden=false
       get('custom').textContent='Libreria · '+personal.length+' audio personali attivi'
@@ -378,6 +406,7 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
  }
  let crowd,active=null,pending=[],nextTimer,watchdog
  function silence(){
+  duetto('stop')
   clearTimeout(nextTimer)
   clearTimeout(watchdog)
   if(active){active.onended=active.onerror=null;active.pause();active=null}
@@ -418,10 +447,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const phrase=kind==='goal'&&context?.key||kind
-  let clip
+  if(kind==='goal')openings=duetto(kind,personal,currentEvents,names.length)||[]
+  let clip=kind==='assist'?duetto(kind,personal,currentEvents,names.length):null
   if(deviceVoice&&lines[phrase])clip=spoken(phrase)
   else if(preview)clip=generated.get(previews[kind](extrasFor(kind)))
-  else clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
+  else if(!clip)clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
   if(kind==='test')silence()
   if(!clip)return
   if(pending.length>=3)pending.shift()
@@ -668,7 +698,10 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   }
   seen.add(id)
   if(!local)get('network').textContent=source+' · Comando ricevuto'
-  update(p.action,p.index,id)
+  if(p.action==='sync'&&p.log?.rev===latest&&p.log.events.length<lastCount)duetto('reset')
+  currentEvents=p.log?.events
+  if(currentEvents)lastCount=currentEvents.length
+  try{update(p.action,p.index,id)}finally{currentEvents=null;openings=[]}
  }
  let record={tag,events:[],times:[],rev:0},selected=-1,seq=0
  function fieldTab(history){

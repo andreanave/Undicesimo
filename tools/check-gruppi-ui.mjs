@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.7','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.8','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -109,9 +109,9 @@ try{
   assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex'),resetHash)
   resetCalls++
   resetHash=null
-  anonymous=false
   return {data:{code:'ok'}}
  })
+ await page.exposeFunction('signIn',()=>{anonymous=false;return {data:{user:{id:'user'}}}})
  await page.exposeFunction('exitSession',()=>{anonymous=true;return {error:null}})
  const recoveries=[]
  await page.exposeFunction('manageRpc',({gid,azione,pid,impronta_link,versione})=>{
@@ -131,7 +131,7 @@ try{
   if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
-    auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:async()=>({data:{user:{id:'user'}}}),onAuthStateChange:()=>{}},
+    auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
     rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
@@ -261,6 +261,47 @@ try{
    await act('account')
    assert.equal(await page.locator('[data-act=invites]').count(),0)
   }
+ }
+ if(process.env.SOLO_GUIDA){
+  await page.addInitScript(()=>{
+   const mode=new URL(location.href).searchParams.get('test')
+   Object.defineProperty(navigator,'userAgent',{value:mode==='android'?'Android':'iPhone'})
+   Object.defineProperty(navigator,'standalone',{value:mode==='app'})
+   Object.defineProperty(window,'Notification',{value:{permission:'default',requestPermission(){throw Error('Richiesta automatica')}}})
+  })
+  for(const mode of ['ios','android','app']){
+   await page.setViewportSize({width:320,height:680})
+   await page.goto(path+'&test='+mode)
+   const guide=page.locator('[data-guida]')
+   await guide.waitFor()
+   await page.waitForTimeout(360)
+   await capture('guida-'+mode,320)
+   assert.match(await guide.innerText(),mode==='ios'?/Condividi/:mode==='android'?/Chrome/:/già usando/)
+   assert.equal(await guide.locator('[data-act=devices]').count(),mode==='ios'?0:1)
+   assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   if(mode==='android'){
+    await page.evaluate(()=>{
+     const e=new Event('beforeinstallprompt')
+     e.prompt=()=>window.installTest=true
+     dispatchEvent(e)
+    })
+    await guide.locator('[data-install]').click()
+    assert.ok(await page.evaluate(()=>window.installTest))
+   }
+   await guide.locator('[data-act=close]').click()
+   await page.reload()
+   await page.locator('.hero').waitFor()
+   await act('account')
+   await act('guida')
+   await guide.waitFor()
+   await act('close')
+   if(mode==='ios')await page.evaluate(()=>localStorage.clear())
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK guida iOS, Android e Home, ritorno da Account')
+  await browser.close()
+  process.exit(0)
  }
  if(process.env.SOLO_PRIMO_ACCESSO){
   Object.assign(state,{me:null,admin:true})
@@ -482,6 +523,25 @@ try{
   assert.equal(writes.length,4)
   assert.deepEqual(errors,[])
   console.log('OK conferma e modifica, ricarica, riserva, barra ed editor')
+ }else if(process.env.SOLO_GRAFICA){
+  for(const width of [390,320,430]){
+   await page.setViewportSize({width,height:844})
+   await page.goto(path)
+   await page.locator('.hero').waitFor()
+   await capture('home',width)
+   await act('account')
+   await page.waitForTimeout(360)
+   await capture('account',width)
+   await act('close')
+   await act('page 1')
+   await page.locator('.roster [data-act="profile x0"]').click()
+   await page.waitForTimeout(360)
+   await capture('profilo',width)
+   await act('close')
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK panoramica, account e profilo')
  }else if(process.env.SOLO_MENU){
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
@@ -867,6 +927,16 @@ try{
   page.once('dialog',d=>d.accept())
   await page.locator('[data-remove]').click()
   await page.getByText(/0 audio salvati/).waitFor()
+  await page.selectOption('[data-event]','apertura')
+  assert.equal(await page.locator('[data-line] option').count(),18)
+  await field.setInputFiles('fischio.mp3')
+  await page.getByText(/1 audio salvati.*risposta-01/).waitFor()
+  await page.selectOption('[data-event]','risposta')
+  await page.selectOption('[data-speaker]','Commento')
+  await field.setInputFiles('fischio.mp3')
+  await page.getByText(/Duetto completo/).waitFor()
+  await act('close');await act('account');await act('stadio-demo')
+  await page.getByText(/Libreria · 2 audio/).waitFor()
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK file locale, rifiuto audio corrotto, prova, rimozione e verifica simulata')
@@ -1023,7 +1093,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.7',reloads=0,checks=0
+  let remote='37.8',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1039,7 +1109,7 @@ try{
   await act('close')
   // Simula un annuncio esplicitamente selezionato, soltanto nella prova.
   await page.route(/versione[.]mjs/,async route=>route.fulfill({contentType:'text/javascript',
-   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.7']=[['Calendario','Controlla la prossima gara.']]"}))
+   body:(await readFile('versione.mjs','utf8'))+"\nreleaseNotes['37.8']=[['Calendario','Controlla la prossima gara.']]"}))
   await page.reload()
   await page.locator('dialog .release-notes').waitFor()
   await capture('novita',390)
@@ -1238,7 +1308,7 @@ try{
  await page.goto(resetLink)
  await act('logout')
  await page.getByRole('heading',{name:'Reimposta la password'}).waitFor()
- assert.deepEqual(await page.locator('.signin button,.signin a').allTextContents(),['Salva password e accedi'])
+ assert.deepEqual(await page.locator('.signin button,.signin a').allTextContents(),['Salva nuova password'])
  const previousName=page.locator('.signin [name=username]')
  await previousName.fill('mare.2.')
  await previousName.blur()
@@ -1253,6 +1323,14 @@ try{
  await page.fill('[name=confirm]','Rosa!10')
  await capture('password-giocatore',430)
  await page.click('.signin .primary')
+ await page.locator('#login-password').waitFor()
+ assert.equal(anonymous,true)
+ assert.equal(new URL(page.url()).hash,'')
+ assert.equal(await page.inputValue('[name=username]'),'mare.2')
+ assert.equal(await page.inputValue('#login-password'),'')
+ assert.match(await page.locator('.signin [role=status]').innerText(),/Password aggiornata/)
+ await page.fill('#login-password','Rosa!10')
+ await page.click('.signin .primary')
  await page.locator('dialog[data-ballot][open]').waitFor()
  assert.equal(new URL(page.url()).hash,'')
  assert.match(await page.locator('dialog .final-lead b').innerText(),/Ala 1 · Bianchi/)
@@ -1261,7 +1339,7 @@ try{
  assert.equal(submitted,0)
  assert.deepEqual(recoveries,['scollega','recupera'])
  phase='waiting'
- console.log('OK link privato, revoca, nuova password, sessione aperta e ritorno al voto')
+ console.log('OK link privato, revoca, nuova password, login esplicito e ritorno al voto')
  Object.assign(state,{admin:false,me:'x0'})
  await page.addInitScript(()=>{
   if(location.search.includes('avvisi='))

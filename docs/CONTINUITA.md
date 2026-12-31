@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.8 · Verifiche sul telefono
+
+Node 24. Eseguire `node --test --test-isolation=none *.test.mjs` e `node tools/prepara-sito.mjs`. Su Chromium e WebKit usare `node tools/check-gruppi-ui.mjs` con una variabile alla volta tra SOLO_GUIDA, SOLO_GRAFICA, SOLO_GESTIONE, SOLO_PRIMO_ACCESSO, SOLO_LIBRERIA, SOLO_PWA, SOLO_COCCARDE e SOLO_VOTO_ARBITRO impostata a 1. WEBKIT=1 seleziona WebKit.
+
+Verificare su dispositivo fisico installazione, autorizzazione e recapito di un avviso di prova. Da Prova arbitro con nomi fittizi ascoltare una coppia importata e controllare che il cambio portieri mantenga la precedenza. Per tornare indietro ripubblicare il client 37.7 senza cancellare la memoria del sito. Nessuna migrazione di dati, funzioni o segreti.
+
 ## 37.7 · Libreria
 
 Pubblicare prima voci-stadio con JWT attivo poi il sito. Il controllo Jammable usa solo il segreto JAMMABLE_API_KEY nelle Edge Functions. Il suo mancato inserimento lascia utilizzabili Fish e la libreria. Testare con SOLO_LIBRERIA, SOLO_NUOVE_VOCI, SOLO_STADIO e SOLO_VOCE uno per volta in tools/check-gruppi-ui.mjs su entrambi i browser. Per il ritorno ripristinare il sito 37.6 e la funzione precedente. Le registrazioni personali restano nel browser. Nessuna migrazione.
