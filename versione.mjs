@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.16':[
+  ['Leggende','In Giocatori trovi le figurine di chi ha fatto la storia del gruppo. Aprile per scoprire le abilità speciali e i ricordi della squadra.'],
+  ['Oltre il 99','Le leggende possono arrivare a 120. Questi numeri sono per gioco e restano fuori dalle classifiche e dal mercato.']
+ ],
  '37.15':[
   ['La tua rosa fantasy','In Classifica → Mercato hai 10 milioni virtuali per scegliere fino a cinque figurine. La rosa resta su questo dispositivo.'],
   ['Nuove quotazioni','Apri una figurina nel mercato per capire quanto pesano risultati, presenze, gol, assist e premi.'],

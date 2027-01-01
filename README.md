@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.16 · Leggende
+
+In **Giocatori → Leggende** il gruppo ritrova le figurine avorio e oro degli ex compagni. Apri una carta per vedere le abilità e leggere il ricordo. Il master può aggiungere e modificare le leggende, creare un avatar oppure lasciare la maglia con le iniziali. Le figurine storiche non occupano posti nella rosa.
+
 ## 37.15 · Quotazioni e rosa fantasy
 
 In **Classifica → Mercato** apri una quotazione per scoprire come è calcolata e acquistare la figurina. Con 10 milioni virtuali puoi scegliere fino a cinque giocatori e rivenderli alla quotazione corrente. **Rosa fantasy** mostra saldo, valore e guadagno o perdita. La simulazione è individuale e resta in questo browser o nell’app installata. Non si trasferisce tra dispositivi.

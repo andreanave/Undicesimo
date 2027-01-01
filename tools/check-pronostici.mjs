@@ -34,7 +34,17 @@ try{
  await assert.rejects(prediction(),/permission denied/)
  await actor(0)
  await assert.rejects(prediction('1'),/collegata/)
+ // Il documento mantiene anche l’album storico, riservando le modifiche al master.
+ const state=await rpc()
+ const legends={demo:{name:'Milo Gialli',nickname:'Fulmine',speed:106,attack:93,skill1:'Scatto',skill2:'Tocco'}}
+ await rpc('save',{data:{...state.data,legends},revision:state.revision})
+ await actor(2)
+ const member=await rpc()
+ assert.deepEqual(member.data.legends,legends)
+ await assert.rejects(rpc('save',{data:state.data,revision:member.revision}))
+ await actor(0)
  const before=await rpc()
+ assert.deepEqual(before.data,{...state.data,legends})
  assert.deepEqual((await draft('ritira')).a,teams.a)
  assert.deepEqual((await rpc()).responses,before.responses)
  assert.deepEqual((await rpc()).data.matches.game.a,[])

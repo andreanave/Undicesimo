@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.15','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.16','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -27,6 +27,16 @@ try{
   if(action==='read'&&payload._club===1)return {data:{...state,club:1,settings:{...state.settings,name:'Luna'}}}
   assert.equal(payload._club,2)
   if(action==='read')return {data:state}
+  if(action==='save'&&process.env.SOLO_LEGGENDE){
+   assert.equal(state.admin,true)
+   assert.equal(payload.revision,state.revision)
+   const {legends,...unchanged}=payload.data
+   const {legends:previous,...current}=state.data
+   assert.deepEqual(unchanged,current)
+   state.data.legends=legends
+   state.revision++
+   return {data:true}
+  }
   if(action==='save'&&state.data.active==='game'&&payload.data.active!=='game'){
    assert.equal(state.admin,true)
    const upcoming=payload.data.matches[payload.data.active]
@@ -234,6 +244,67 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_LEGGENDE){
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path+'#giocatori')
+  await act('legends')
+  await act('legend-edit')
+  const fill=async fields=>{for(const [key,value] of Object.entries(fields))await page.fill('dialog [name="'+key+'"]',value)}
+  await fill({name:'Sergio Olivieri',nickname:'Ser Oli',speed:'110',attack:'105',skill1:'Lampo a sinistra',skill2:'Palla incollata',memory:'Lo aspettava al varco anche la bandierina.'})
+  await page.getByText('Salva leggenda',{exact:true}).click()
+  await page.locator('.legacy-detail').waitFor()
+  await page.waitForTimeout(360)
+  await capture('leggenda',390)
+  const id=Object.keys(state.data.legends)[0]
+  assert.equal(await page.locator('.legacy-detail .legacy-shirt text').textContent(),'SO')
+  await act('close')
+  await capture('singola',390)
+  await act('legend '+id)
+  await act('legend-avatar '+id)
+  await page.locator('dialog [data-random]').click()
+  await page.getByText('Salva avatar',{exact:true}).click()
+  await page.locator('.legacy-detail .portrait').waitFor()
+  await page.waitForTimeout(360)
+  await capture('avatar',390)
+  await act('legend-edit '+id)
+  await page.fill('dialog [name="nickname"]','Sergio')
+  await page.getByText('Salva leggenda',{exact:true}).click()
+  await page.locator('.legacy-detail .portrait').waitFor()
+  await act('close')
+  await act('legend-edit')
+  await fill({name:'Toni Marrone',nickname:'Il Muro',skill1:'Stop di petto',skill2:'Uscita a valanga'})
+  await page.getByText('Salva leggenda',{exact:true}).click()
+  await page.locator('.legacy-detail').waitFor()
+  await act('close')
+  for(const width of [320,390,1080]){
+   await page.setViewportSize({width,height:844})
+   await capture('album',width)
+  }
+  const other=Object.keys(state.data.legends).find(key=>key!==id)
+  await act('legend '+other)
+  await act('legend-edit '+other)
+  await act('legend-remove '+other)
+  await page.getByText('Conferma rimozione',{exact:true}).click()
+  await page.locator('dialog').waitFor({state:'hidden'})
+  Object.assign(state,{admin:false,me:'x0'})
+  await page.reload()
+  await page.locator('.legacy-entry').waitFor()
+  assert.equal(await page.locator('.legacy-entry').count(),1)
+  await act('legend '+id)
+  assert.equal(await page.locator('.legacy-detail .portrait').count(),1)
+  assert.equal(await page.locator('[data-act^="legend-edit"],[data-act^="legend-avatar"]').count(),0)
+  await act('close')
+  await act('page 1')
+  assert.equal(await page.locator('.roster .sticker').count(),10)
+  await act('market')
+  assert.equal(await page.locator('.quote-row').count(),10)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK album, avatar, modifica, rimozione, accesso e mercato separato')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_PRONOSTICI){
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
@@ -447,7 +518,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.15')
+    localStorage.removeItem('undicesimo:novita:user:37.16')
     sessionStorage.firstRun='1'
    }
   })
@@ -1564,7 +1635,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.15',reloads=0,checks=0
+  let remote='37.16',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1574,7 +1645,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/La tua rosa fantasy/)
+  assert.match(await page.locator('.release-notes').innerText(),/Leggende/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')

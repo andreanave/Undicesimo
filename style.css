@@ -1624,3 +1624,39 @@ dialog .career small{background:none;padding:0}
  dialog form .slides{gap:4px}
  dialog form .slides button{font-size:12px;padding-inline:1px}
 }
+
+/* Album storico. La cornice avorio e oro distingue le leggende dalla rosa attiva. */
+main button.legacy-link{background:linear-gradient(110deg,#352d20,#181612);border-color:#e2c28f45;margin-top:-5px}
+main .legacy-link svg,.legacy-title span,.legacy-skills span{color:#e5c181}
+.legacy-title{text-align:center;margin:15px 0 24px}
+.legacy-title span{font-size:11px;letter-spacing:.15em;font-weight:650;text-transform:uppercase}
+.legacy-title h1{margin:2px 0 0;font-size:34px}
+.legacy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,205px),1fr));gap:26px 12px;max-width:980px;margin:auto}
+.legacy-grid button.legacy-entry{display:block;min-width:0;width:100%;margin:auto;background:none;padding:0;border:0;box-shadow:none}
+.legacy-caption{display:block;font-size:15px;margin-top:12px;overflow-wrap:anywhere;letter-spacing:-.02em}
+.legacy-foil,.legacy-paper{clip-path:polygon(0 11%,7% 9%,11% 5%,36% 4%,50% 0,64% 4%,89% 5%,93% 9%,100% 11%,100% 86%,95% 91%,81% 94%,50% 100%,19% 94%,5% 91%,0 86%)}
+.legacy-foil{display:block;position:relative;width:min(100%,224px);aspect-ratio:4/5.45;margin:auto;container-type:inline-size;background:linear-gradient(124deg,#754c12,#fff5c3 15%,#b58839 33%,#fff5b9 48%,#805215 61%,#eac280 79%,#8c6223 95%)}
+.legacy-paper{position:absolute;inset:1.55cqw;display:flex;flex-direction:column;align-items:center;color:#362606;background:linear-gradient(116deg,#f3e7c7,#fffef7 42%,#eadbb8 74%,#fffff8);text-align:center;line-height:1.15;isolation:isolate}
+.legacy-paper:before{content:"";position:absolute;inset:1.4cqw 1.5cqw;clip-path:inherit;background:linear-gradient(175deg,transparent 58%,#fff8e4 80%),repeating-conic-gradient(from 2deg at 56% 59%,#9f7d3966 0 .2deg,transparent .3deg 6deg),radial-gradient(ellipse at 70% 22%,#fffdf7 12%,#ebd69c 55%,#fff);z-index:-1}
+.legacy-seal{font-size:5.1cqw;font-weight:850;letter-spacing:.12em;margin:10cqw 0 0;color:#6b490a}
+.legacy-art{position:relative;width:100%;height:62cqw;overflow:hidden}
+.legacy-art:before{content:"";position:absolute;left:25%;width:62%;aspect-ratio:1;border:1px solid #b68b43;border-radius:50%;box-shadow:0 0 0 2cqw #fff6,0 0 0 2.4cqw #ad803875;top:7cqw}
+.legacy-ovr{position:absolute;z-index:1;left:5cqw;top:6cqw;font-size:14cqw;letter-spacing:-.06em;line-height:1;font-weight:850}
+.legacy-ovr small{display:block;font-size:4.7cqw;letter-spacing:.04em;color:#6c4a0f;background:none;margin:1cqw 0;padding:0}
+.legacy-art svg{position:absolute;bottom:-1%;left:18%;width:74%;height:auto;filter:drop-shadow(1cqw 2cqw 2cqw #50371433)}
+.legacy-art svg.legacy-shirt{left:23%;width:69%;bottom:-6%}
+.legacy-name{display:block;width:100%;font-size:9cqw;padding:2.5cqw 3cqw;font-weight:850;letter-spacing:-.04em;text-transform:uppercase;color:#fff4d8;background:linear-gradient(110deg,#473315,#826124 52%,#483416);border-block:1cqw double #cda864;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.12}
+.legacy-scores{display:flex;width:86%;margin-top:3cqw}
+.legacy-scores span{width:50%;font-size:5.6cqw;font-weight:650}
+.legacy-scores span+span{border-left:1px solid #9469276b}
+.legacy-scores b{display:block;font-size:10cqw;letter-spacing:-.05em;line-height:1}
+.legacy-star{font-size:7cqw;color:#8f6320;line-height:1;margin-top:1cqw}
+.legacy-note{text-align:center;margin:24px auto;max-width:400px;font-size:14px}
+.legacy-detail{text-align:center;overflow-wrap:anywhere;background:radial-gradient(ellipse at top,#70512a5c,transparent 70%);padding:10px 0;border-radius:18px}
+.legacy-detail .legacy-foil{width:min(65%,220px)}
+.legacy-detail h3{margin:14px 0 6px;font-size:23px;overflow-wrap:anywhere}
+.legacy-detail p{font-size:15px;font-style:italic;margin:6px auto 16px;max-width:34ch;overflow-wrap:anywhere;color:#efe2c7}
+.legacy-skills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.legacy-skills span{display:flex;align-items:center;gap:6px;background:#d6b97a10;border:1px solid #d6b97a35;border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.legacy-open{display:flex;align-items:center;justify-content:center;gap:4px;color:#e5c181;font-weight:550;margin-top:8px;font-size:14px}
+.legacy-grid button.legacy-entry:only-child{max-width:320px}

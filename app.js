@@ -2,7 +2,8 @@ import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.11'
 import {stadium,voiceStore} from './stadio.mjs?v=37.11'
 import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.14'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.15'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.16'
+import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.16'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.15'
 import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.13'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -29,7 +30,7 @@ const clubName=()=>s.settings?.name||'Il tuo gruppo'
 const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back')
 const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</span>Passaggio ${n} di 3</div><div class="step-meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</div>`
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
-const routePage=()=>['#mercato','#pronostici'].includes(location.hash)?3:location.hash==='#giocatori'?1:0
+const routePage=()=>['#mercato','#pronostici'].includes(location.hash)?3:['#giocatori','#leggende'].includes(location.hash)?1:0
 let marketSort='value',marketRole='all',predictionTimer
 let view,page=routePage(),filter='all',P,M,m,mid,timer
 const appVersion=new URL(import.meta.url).searchParams.get('v')
@@ -375,7 +376,7 @@ function render(){
   ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>ranking(list)
- ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${page===3&&['#mercato','#pronostici'].includes(location.hash)?'':btn('rules','Come funziona il rating?','plain')}</footer>`
+ ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${['#mercato','#pronostici','#leggende'].includes(location.hash)?'':btn('rules','Come funziona il rating?','plain')}</footer>`
  clearTimeout(predictionTimer)
  const ticket=main.querySelector('[data-predictions]')
  if(ticket)loadPredictions(ticket)
@@ -1197,11 +1198,81 @@ function quote(id,fromSquad=false){
  <p>I valori sono fittizi. La classifica e le squadre restano indipendenti dal mercato. Lo storico si ricalcola con i referti e il rating di base attuali.</p></details>
  ${btn('profile '+id,'Apri figurina','wide')}</div>`)
 }
+const legendBook=()=>s.data.legends??{}
+const legendById=id=>Object.hasOwn(legendBook(),id)?legendBook()[id]:null
+function commemorativeCard(p){
+ const shirt=`<svg class="legacy-shirt" viewBox="0 0 160 132" aria-hidden="true">
+ <path fill="#21302d" stroke="#a98a4a" stroke-width="2" d="M56 5Q80 13 104 5L137 18L158 55L131 70L121 57L124 131H36L39 57L29 70L2 55L23 18Z"/>
+ <path fill="#0f1b1b" d="M39 57L28 21L46 14L52 130H36ZM121 57L132 21L114 14L108 130H124Z"/>
+ <path fill="none" stroke="#f4d18e" stroke-width="3" d="M56 5Q80 34 104 5M52 11L27 22L10 51M108 11L133 22L150 51M6 48L32 62M154 48L128 62"/>
+ <path fill="none" stroke="#fff" opacity=".16" d="M56 27V130M68 27V130M80 27V130M92 27V130M104 27V130"/>
+ <text x="80" y="84" font-size="44" font-weight="850" fill="#ffe6aa" text-anchor="middle">${esc(legendInitials(p))}</text></svg>`
+ return `<span class="legacy-foil">
+  <span class="legacy-paper">
+   <span class="legacy-seal">✦ &nbsp; LEGGENDA &nbsp; ✦</span>
+   <span class="legacy-art"><span class="legacy-ovr">${legendOverall(p)}<small>OVR</small></span>
+    ${hasAvatar(p)?avatar(p,true):shirt}
+   </span>
+   <span class="legacy-name" title="${esc(p.nickname)}">${esc(p.nickname)}</span>
+   <span class="legacy-scores"><span><b>${p.speed}</b>Velocità</span><span><b>${p.attack}</b>Attacco</span></span>
+   <span class="legacy-star">✦</span>
+  </span></span>`
+}
+function legends(){
+ const entries=Object.entries(legendBook()).sort(([,a],[,b])=>a.nickname.localeCompare(b.nickname,'it'))
+ return `<div class="line">${back('page 1','Giocatori')}${s.admin?btn('legend-edit',icon('plus')+'Aggiungi','compact primary'):''}</div>
+ <div class="legacy-title"><span>${esc(clubName())} · Album storico</span><h1>Leggende</h1></div>
+ ${entries.length?`<div class="legacy-grid">${entries.map(([key,p])=>btn('legend '+key,commemorativeCard(p)+`<span class="legacy-caption">${esc(p.name)}</span>${entries.length===1?`<span class="legacy-open">Scopri la leggenda ${icon('right',14)}</span>`:''}`,'legacy-entry')).join('')}</div>`:'<section><p>Qui raccogliamo le figurine di chi ha fatto la storia della squadra.</p>'+ (s.admin?btn('legend-edit','Crea la prima leggenda','wide'):'Il master può aggiungere la prima leggenda.')+'</section>'}
+ <p class="hint legacy-note">Valori di fantasia. Le leggende restano fuori da convocazioni, classifiche e mercato.</p>`
+}
+function showLegend(id){
+ const p=legendById(id)
+ if(!p)return toast('Figurina non disponibile.')
+ open('Leggenda',`<div class="legacy-detail">
+  ${commemorativeCard(p)}<h3>${esc(p.name)}</h3>
+  ${p.nickname.length>12?`<b>${esc(p.nickname)}</b>`:''}
+  ${p.memory?`<p>«${esc(p.memory)}»</p>`:''}
+  <div class="legacy-skills">${[p.skill1,p.skill2].map(skill=>`<span>✦ <b>${esc(skill)}</b></span>`).join('')}</div>
+  </div>${s.admin?btn('legend-avatar '+id,icon('user')+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary wide')+btn('legend-edit '+id,icon('edit')+'Modifica leggenda','wide'):''}`)
+}
+function legendWriter(id){
+ const original=legendById(id),club=s.club,uid=s.uid
+ return async next=>{
+  if(!s.admin||s.gate||s.club!==club||s.uid!==uid)throw Error('Riapri il gruppo come master.')
+  await updateData(data=>updateLegends(data,id,original,next))
+  if(next&&s.club===club&&location.hash==='#leggende')showLegend(id)
+ }
+}
+function editLegend(id){
+ if(!s.admin)return
+ const p=id?legendById(id):null
+ if(id&&!p)return toast('Riapri l’album.')
+ const save=legendWriter(id??crypto.randomUUID())
+ const number=(label,k)=>input(label,k,p?.[k]??99,'number','required min="1" max="120" step="1"')
+ open(p?'Modifica leggenda':'Nuova leggenda',`<p class="hint">Solo nell’album del gruppo. Puoi creare l’avatar dopo il salvataggio.</p>
+ ${input('Nome e cognome','name',p?.name)}
+ ${input('Soprannome','nickname',p?.nickname,'text','required maxlength="22"')}
+ <div class="market-pair">${number('Velocità','speed')}${number('Attacco','attack')}</div>
+ <p class="hint">Da 1 a 120. L’overall è la media dei due valori.</p>
+ ${input('Prima abilità','skill1',p?.skill1,'text','required maxlength="32"')}
+ ${input('Seconda abilità','skill2',p?.skill2,'text','required maxlength="32"')}
+ <label>Ricordo della squadra (facoltativo)<textarea name="memory" maxlength="140" rows="3">${esc(p?.memory)}</textarea></label>
+ ${p?btn('legend-remove '+id,'Rimuovi dall’album','plain'):''}`,fields=>save({...p,...legendFields(fields)}),'Salva leggenda')
+}
+function legendAvatar(id){
+ const p=legendById(id)
+ if(!p||!s.admin)return
+ const save=legendWriter(id)
+ customize(id,false,{p,save:face=>save({...p,face})})
+}
 function album(list){
+ if(location.hash==='#leggende')return legends()
+
  const order=preferredOrder()
  const entries=ordered(list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter),order)
  return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
  ${btn('market',icon('cup',18)+'<span>Mercato</span><small>Quotazioni e variazioni</small>'+icon('right',16),'open-market wide')}
+ ${btn('legends',icon('medal',18)+'<span>Leggende</span><small>Album storico</small>'+icon('right',16),'open-market legacy-link wide')}
  <div class="album-tools">
  ${select('Ruolo preferito','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
  ${orderControl()}
@@ -1491,9 +1562,9 @@ function pairs(id){
  field.onchange=paint
  paint()
 }
-function customize(id,first=false){
- if(!myProfile(id))return
- const p=P[id],saved=faceFor(p)
+function customize(id,first=false,legend=null){
+ if(legend ? !s.admin : !myProfile(id))return
+ const p=legend?.p??P[id],saved=faceFor(p)
  let face={...saved}
  const panels=[
   ['Capelli',['cut','hair','beard']],
@@ -1517,7 +1588,7 @@ function customize(id,first=false){
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
    <div class="hair-grid"></div></details>`
  }
- open('Personalizza avatar',`${first?step(3)+back('shirt-step','Maglia'):back('profile '+id,'Scheda')}<div class="studio"><div class="mirror"></div><strong>${esc(shirtName(p))}</strong></div>
+ open('Personalizza avatar',`${legend?back('legend '+id,'Leggenda'):first?step(3)+back('shirt-step','Maglia'):back('profile '+id,'Scheda')}<div class="studio"><div class="mirror"></div><strong>${esc(shirtName(p))}</strong></div>
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
  ${[0,3,1,2,4].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="studio-scroll"><div class="face-options">
@@ -1531,7 +1602,8 @@ function customize(id,first=false){
  <div class="studio-tools">
  <button type="button" data-random>${icon('shuffle',16)}Sorprendimi</button>
  <button type="button" data-undo>Ripristina</button></div>
- ${hasAvatar(p)?btn('hideAvatar '+id,'Torna in incognito','wide'):''}</div>`,async()=>{
+ ${hasAvatar(p)?btn((legend?'legend-reset ':'hideAvatar ')+id,legend?'Usa la maglia con iniziali':'Torna in incognito','wide'):''}</div>`,async()=>{
+  if(legend)return legend.save({...face})
   await saveProfile(id,{face:{...face}})
   setupStep(0)
   toast('Avatar aggiornato')
@@ -2994,6 +3066,21 @@ async function run(action,id){
  case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();return run('match',id)
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
+ case 'legends':
+  page=1
+  history.replaceState(null,'',location.href.split('#')[0]+'#leggende')
+  scrollStart()
+  return render()
+ case 'legend':return showLegend(id)
+ case 'legend-edit':return editLegend(id)
+ case 'legend-avatar':return legendAvatar(id)
+ case 'legend-reset':
+ case 'legend-remove':{
+  const p=legendById(id)
+  if(!p||!s.admin)return
+  const save=legendWriter(id),remove=action==='legend-remove'
+  return open(remove?'Rimuovere la leggenda?':'Rimuovere l’avatar?',`<p>${esc(p.name)} · ${remove?'La figurina e il ricordo saranno eliminati dall’album del gruppo.':'Al posto del volto apparirà la maglia con le iniziali.'}</p>`,()=>save(remove?null:{...p,face:null}),'Conferma rimozione')
+ }
  case 'market':
  case 'predictions':
   if(dialog.open)dialog.close()

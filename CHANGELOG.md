@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.16 · Leggende
+
+Aggiunto l’album privato delle Leggende per ricordare gli ex giocatori senza reinserirli in rosa. La carta avorio e oro accetta abilità personalizzate e valori oltre 99. Il master può disegnare l’avatar dopo la creazione. Nessuna nuova tabella o modifica ai permessi.
+
+Verificate le operazioni del master e la vista dei giocatori con dati sintetici in Chromium e WebKit, PGlite per i permessi, build e test Node. Un’esecuzione della prova casuale sulla rotazione delle voci ha restituito tre voci distinte su quattro. La suite successiva è passata interamente. Nessun intervento sulla telecronaca. Restano da verificare i dispositivi fisici.
+
 ## 37.15 · Quotazioni e rosa fantasy
 
 Unificati forma, altezza e colori dei pulsanti di squadra, delle schede giocatore e dei pronostici. La formula precedente lasciava quotazioni troppo vicine. Ora contano anche risultati, premi, gol e assist, con limiti per le prestazioni isolate. Aggiunti dettaglio del prezzo, ordinamento per valore, rosa fantasy personale e confronto tra formazioni prima del pronostico.

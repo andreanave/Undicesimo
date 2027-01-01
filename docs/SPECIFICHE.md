@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.16 · Leggende
+
+**Album commemorativo**. La mappa facoltativa `data.legends` è separata da `data.players`. Un identificativo autonomo per figurina, nome fino a 45 caratteri, soprannome fino a 22, due abilità fino a 32 ciascuna e un ricordo facoltativo fino a 140. Velocità e attacco sono interi da 1 a 120, con overall pari alla media arrotondata per eccesso in caso di mezzo punto. Per esempio, 110 e 105 danno 108. In assenza di avatar si usano le iniziali della prima e dell’ultima parola del nome. L’avatar usa le opzioni del normale editor, memorizzate nella sola figurina.
+
+Il gruppo può leggere l’album. Solo il master può aggiungere, modificare e rimuovere voci con controllo di revisione. Un nome già presente nell’album non si può duplicare. Nessuna iscrizione, convocazione, statistica, quotazione fantasy o classifica è associata alla carta.
+
 ## 37.15 · Quotazioni e rosa fantasy
 
 **Valore**. Sostituisce il prezzo della 37.13 anche nello storico. La base è 1.000.000 € × 2^((overall esatto − 50) / 6). Alla base si applicano in modo additivo i correttivi seguenti, usando esclusivamente gare concluse.

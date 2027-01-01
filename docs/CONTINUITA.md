@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.16 · Leggende
+
+Nessuna migrazione. Il master usa il salvataggio del gruppo con revisione. Mantenere la proprietà opzionale `data.legends` nelle copie private. In caso di errore di inserimento correggere la voce dal pannello del master. In caso di cancellazione recuperare dalla copia del gruppo solo la voce interessata, verificando la revisione e le altre modifiche prima del ripristino. Una versione web precedente nasconde l’album. Non inserire mai le leggende fra i giocatori attivi per farle apparire.
+
+Aggiungere `leggende.mjs` alla build. Verificare con i test Node, `node tools/check-pronostici.mjs` (permessi su dati sintetici), `node tools/check-identita.mjs` e `SOLO_LEGGENDE=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. Provare la creazione dell’avatar e il passaggio a un secondo dispositivo.
+
 ## 37.15 · Quotazioni e rosa fantasy
 
 Release solo web. Pubblicare HTML, JS, CSS e moduli tramite la build consueta. Nessuna migrazione. Eseguire i test Node, `node tools/check-identita.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile a 1 per volta fra SOLO_FANTASY, SOLO_MASTER, SOLO_BOZZA, SOLO_MERCATO, SOLO_PRONOSTICI e SOLO_VERSIONE. Ripetere con WEBKIT=1. Provare anche il rientro dalla Home con una figurina acquistata.
