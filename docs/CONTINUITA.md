@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.12 · Dal referto ai premi
+
+Aggiornamento web senza migrazione. Eseguire i test Node e `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_VOTO_ARBITRO, SOLO_POST_PARTITA, SOLO_VERSIONE, SOLO_COCCARDE e SOLO_ARBITRO. Ripetere con WEBKIT=1. Usare il gruppo simulato per la chiusura e la decisione sui bonus, entrambe definitive. Pubblicare con `node tools/prepara-sito.mjs`. La versione dell’app è visibile in Account. Le ultime note restano quelle della 37.11. Per ripristinare il client precedente ripubblicare i suoi file con un numero di versione più alto.
+
 ## 37.11 · Cinque voci in campo
 
 Per il gruppo abilitato servono il bucket privato esistente e la funzione libreria-stadio con JWT attivo. Nessuna modifica SQL. Prima di pubblicare il sito, verifica che i cinque volumi aggiuntivi siano presenti in `<gruppo>/v2/` con nomi da 12.json a 16.json e che la funzione legga le due edizioni. La funzione pubblicata non genera voci. I file dei video e le credenziali restano fuori dal repository.

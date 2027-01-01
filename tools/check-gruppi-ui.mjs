@@ -148,7 +148,7 @@ try{
   assert.equal(overflow,false,key+' '+width)
   if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'-'+width+'.png'})
  }
- let referee=null
+ let referee=null,offlineAwards=false
  let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
@@ -172,8 +172,8 @@ try{
    if(operazione==='stato'){
     if(payload?.profile)return {data:{player:'ref'}}
     return {data:{phase,ended:true,player:referee,voted,opens:'2030-01-02T20:30:00Z',
-     ...(state.admin?{submitted,active:referee?11:10,referee,refereeOptions:['ref'],refereeVoted:voted,
-      pending:[...ids.slice(4),...(referee&&!voted?['ref']:[])],inactive:[]}:{})}}
+     ...(state.admin?{submitted,active:referee&&submitted!==10?11:10,referee,refereeOptions:['ref'],refereeVoted:voted,
+      pending:submitted===10?[]:[...ids.slice(4),...(referee&&!voted?['ref']:[])],inactive:submitted===10?['x9']:[]}:{})}}
    }
   }
   if(operazione==='stato'){
@@ -191,6 +191,7 @@ try{
    return {data:true}
   }
   if(operazione==='dubbi'){
+   if(offlineAwards)return {error:{message:'Connessione interrotta'}}
    assert.equal(payload.totals,true)
    return {data:{leaders:decided?{}:{'keeper-a':['x0','x2','x4'],'keeper-b':['x5'],'attack-b':['x6','x7']},
     totals:decided?{}:{'keeper-a':{votes:2,valid:7},'keeper-b':{votes:4,valid:9},'attack-b':{votes:4,valid:9}}}}
@@ -789,6 +790,20 @@ try{
   await submit();await submit()
   await page.getByText('5/11 schede').waitFor()
   assert.equal(await page.locator('[data-act=ref-voter],[data-act=live-vote]').count(),0)
+  submitted=10
+  await page.reload()
+  await page.getByText('10/11 schede').waitFor()
+  assert.equal(await page.locator('.vote-impact a').count(),0)
+  await act('result')
+  await act('detailed')
+  await submit()
+  await page.locator('.revise').waitFor()
+  assert.match(await page.locator('dialog').innerText(),/Tutti gli attivi hanno votato/)
+  assert.equal(await page.locator('.award-board').count(),0)
+  await page.locator('dialog form').evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished)))
+  await capture('arbitro-chiusura',390)
+  await act('close')
+  submitted=5
   Object.assign(state,{admin:false,me:'ref'})
   await page.goto(path+'#vota/game')
   await page.locator('.receipt').waitFor()
@@ -1319,7 +1334,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.11',reloads=0,checks=0
+  let remote='37.12',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1694,6 +1709,8 @@ try{
  assert.match(await remaining.innerText(),/Accesso da verificare/)
  assert.equal(await remaining.locator('[data-act=copy-vote]').count(),0)
  assert.equal(await remaining.locator('[data-act=invites]').count(),1)
+ assert.equal(await page.locator('.vote-impact a').count(),0)
+ assert.match(await page.locator('.vote-impact').innerText(),/Tutti gli attivi hanno votato/)
  active=10
  await refresh()
  await remaining.getByText('In attesa del voto',{exact:false}).waitFor()
@@ -1705,6 +1722,8 @@ try{
  await refresh()
  await page.locator('.votes-complete').waitFor()
  assert.equal(await remaining.count(),0)
+ assert.equal(await page.locator('.award-board').count(),0)
+ assert.match(await page.locator('.final-progress').innerText(),/Referto e chiusura/)
  active=7;voted=false;submitted=4
  await refresh()
  await act('live-vote')
@@ -1772,10 +1791,18 @@ try{
  await page.locator('.revise').waitFor()
  assert.equal(closed,false)
  assert.equal(await page.locator('dialog .missing-votes li').count(),5)
+ assert.equal(await page.locator('.award-board').count(),0)
+ assert.match(await page.locator('dialog').innerText(),/Chiudi il voto e vai ai premi/)
  await capture('conferma',390)
  await submit()
  await page.locator('dialog [name=keeper-a]').waitFor()
  assert.equal(await page.locator('.award-status.tied').count(),2)
+ const board=page.locator('dialog .award-board')
+ assert.equal(await board.locator('tbody tr').count(),5)
+ assert.equal(await board.locator('tbody td').count(),10)
+ assert.equal(await board.locator('[data-award]').count(),3)
+ assert.match(await board.innerText(),/Ala 1/)
+ assert.match(await board.innerText(),/Nessun premio/)
  assert.match(await page.locator('#status-keeper-b').innerText(),/Ala 5/)
  assert.equal(await page.locator('#status-keeper-a li b').filter({hasText:'2 su 7'}).count(),3)
  assert.match(await page.locator('#status-keeper-b').innerText(),/5 su 9/)
@@ -1789,7 +1816,17 @@ try{
  assert.equal(await page.locator('[data-act="survey-confirm assegna"]').count(),0)
  await page.getByText('Decidi più tardi',{exact:true}).click()
  assert.equal(decided,false)
+ await act('page 0')
+ await page.locator('.past-vote').filter({hasText:'Premi e bonus da confermare'}).waitFor()
+ await act('match game')
+ assert.equal(await page.locator('[data-act=survey]').count(),1)
+ offlineAwards=true
  await act('survey')
+ await page.getByText('Connessione interrotta').waitFor()
+ offlineAwards=false
+ await page.getByRole('button',{name:'Riprova',exact:true}).click()
+ await board.locator('[data-award=keeper-a]').click()
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'award-keeper-a')
  assert.equal(await page.locator('#award-keeper-a option[value^=\":pair\"]').count(),3)
  await page.selectOption('#award-keeper-a',':skip')
  assert.equal(await page.locator('dialog [name=seal-keeper]').isVisible(),false)
@@ -1805,12 +1842,15 @@ try{
  })
  const review=page.locator('dialog .award-review')
  assert.equal(await review.locator('.points-team b').count(),10)
+ assert.equal(await board.locator('tbody td').count(),10)
+ assert.equal(await board.locator('button').count(),0)
  assert.match(await review.innerText(),/Ala 6 \/ Ala 7/)
  for(const proposed of [true,false]){
   if(!proposed){
    await act('survey-confirm assegna')
    await submit()
    await review.getByText('Punti definitivi').waitFor()
+   assert.equal(await board.locator('tbody td').count(),10)
   }
   await review.locator('[data-act=share]').click()
   const panel=page.locator('.summary-dialog')
@@ -1828,6 +1868,15 @@ try{
  await page.locator('dialog[open]>.line button').click()
  assert.deepEqual(errors,[])
  assert.equal(state.data.active,nextId)
+ await act('page 0')
+ assert.equal(await page.locator('.past-vote').count(),0)
+ await act('page 2')
+ await act('match game')
+ await act('survey')
+ await review.getByText('Punti definitivi').waitFor()
+ assert.equal(await board.locator('tbody tr').count(),5)
+ assert.equal(await board.locator('button').count(),0)
+ await act('close')
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:scheda:'))),false)
  state.data.active='game'
  delete state.data.matches[nextId]

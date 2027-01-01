@@ -1511,3 +1511,10 @@ dialog .release-notes{padding:14px}
 body>dialog[open] form .stadium :is(button.wide,[data-s=retry],.voice-catalog li button){border-radius:26px}
 .stadium .voice-catalog :is(label,select){min-width:0;max-width:100%}
 .stadium [data-s=waiting] button.wide{background:#ffffff10}
+
+/* Riepilogo del master dopo la chiusura del voto. */
+.award-board td,.award-board th{padding-block:7px}
+.award-board tbody th{width:32%;font-size:clamp(12px,3.5vw,15px)}
+.award-board td small{display:block;color:var(--mint);font-size:12px}
+.award-board button[data-award]{width:100%;min-height:44px;background:#a6ffd913;color:var(--mint);font-size:13px;border-radius:6px;white-space:normal;padding:4px;line-height:1.2}
+.award-decision:focus-within{outline:2px solid var(--mint);outline-offset:2px}

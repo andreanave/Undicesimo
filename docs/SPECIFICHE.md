@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.12 · Dal referto ai premi
+
+Prima della chiusura il master controlla il numero di schede e i punti del risultato. A parità tra schede inviate e account attivi non si propone un promemoria, anche quando resta un accesso da verificare. La prima revisione del referto non scrive dati. La conferma definitiva verifica ancora la revisione e le schede sul server. Rimangono invariate la soglia di cinque e la maggioranza stretta con almeno due preferenze per il premio automatico.
+
+Con voto chiuso il master vede le cinque categorie per entrambe le squadre. La tabella riunisce i premi in `poll.awards` e, solo durante la decisione, le voci sospese della risposta riservata `dubbi`. Se la lettura fallisce il master può riprovarla senza ripetere la chiusura. La panoramica mantiene le gare con `poll.phase` uguale a `closed` per il master fino a conferma o rinuncia ai bonus. Dopo la decisione si consulta lo storico.
+
 ## 37.11 · Cinque voci in campo
 
 Alla prima edizione immutata si aggiungono 90 tracce parlate, per un totale di 278 file. Ogni nuova voce ha 10 gol, 7 assist, 2 cambi portiere e un intervento per ciascuno degli eventi pareggio, vantaggio, rimonta, doppietta, tripletta, ultimi minuti e fine. Completano ciascuna voce due aperture e due risposte, abbinate a voci diverse in sei nuovi duetti. Per attivare la risposta vale la regola del gol seguito entro 15 secondi da un assist valido della stessa squadra.

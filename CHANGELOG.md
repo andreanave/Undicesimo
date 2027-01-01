@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.12 · Dal referto ai premi
+
+Il master poteva confondere la revisione del risultato con la scelta dei premi. Ora vede quando si chiude il voto, quali premi sono automatici e quali richiedono una decisione. Può riprendere dalla panoramica dopo aver organizzato la gara successiva. Rimossa la richiesta di promemoria quando tutti gli attivi hanno votato. Regole di calcolo e permessi invariati.
+
+Verifiche con 137 test Node e gruppo simulato su Chromium e WebKit, inclusi arbitro esterno, accesso inattivo, ripresa dopo errore, premi condivisi, storico e progressi. Resta la prova della nuova interfaccia su iPhone fisico.
+
 ## 37.11 · Cinque voci in campo
 
 Aggiunti tre modelli vocali sintetici, 90 registrazioni e sei duetti. La libreria mostra i telecronisti e consente di filtrare per voce ed evento. Le anteprime hanno una rotazione indipendente. Il lettore rilascia la sorgente precedente al cambio e carica il file su richiesta. Il telefono conserva le 188 tracce della versione precedente e scarica solo i volumi mancanti.

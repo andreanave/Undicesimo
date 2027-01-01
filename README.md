@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.12 · Dal referto ai premi
+
+Il master apre **Referto e chiusura** sulla partita conclusa. **Rivedi e chiudi…** mostra il risultato e il numero di schede. Solo la conferma successiva chiude il voto. Con almeno cinque schede, **Chiudi il voto e vai ai premi** apre il riepilogo delle due squadre. Tocca **Da decidere** per andare ai candidati. Dopo aver salvato i premi, controlla i punti proposti prima di confermare i bonus.
+
+Se rimandi, riparti da **Panoramica → data della gara → Premi e bonus da confermare**. A decisione conclusa trovi il riepilogo in **Partite → data della gara → Risultato → Premi della partita**.
+
 ## 37.11 · Cinque voci in campo
 
 Il master del gruppo abilitato apre **Prova arbitro → Prova le voci**, sceglie il telecronista e tocca **Ascolta gol** o **Ascolta assist**. Il selettore agisce solo sull’anteprima. In partita le voci si alternano automaticamente. Puoi usare anche **Account → Libreria telecronaca** per ascoltare le registrazioni per voce ed evento. Alcune voci della prima raccolta intervengono solo su determinati eventi.

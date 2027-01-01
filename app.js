@@ -30,6 +30,8 @@ const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
 let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
 const appVersion=new URL(import.meta.url).searchParams.get('v')
+// La correzione del referto mantiene le ultime novità e non le ripropone a chi le ha già viste.
+const newsVersion=appVersion==='37.12'?'37.11':appVersion
 // In modalità installata iOS può sottrarre la barra di stato dalle unità
 // CSS anche quando innerHeight copre già lo schermo. Usa sempre una misura in px.
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){
@@ -96,8 +98,8 @@ async function checkRelease(){
  }
 }
 function releasePopup(manual=false){
- const key='undicesimo:novita:'+s.uid+':'+appVersion
- const notes=releaseNotes[appVersion]
+ const key='undicesimo:novita:'+s.uid+':'+newsVersion
+ const notes=releaseNotes[newsVersion]
  if(s.gate||local)return
  if(!notes?.length)return manual?undefined:guida()
  if(!manual){
@@ -107,7 +109,7 @@ function releasePopup(manual=false){
  const id=s.resultPlayer,match=latestResult(s.data,id)
  const delta=match?growth(s.data,id,match)?.delta:0
  open('Novità di Undicesimo',`<div class="release-notes">
-  <span class="kicker">Versione ${esc(appVersion)}</span>
+  <span class="kicker">Versione ${esc(newsVersion)}</span>
   ${delta>0?btn('growth',icon('cup')+'Ultima gara · +'+delta.toLocaleString('it-IT')+' punti overall','wide progress-link'):''}
   ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
   <p class="hint">L’app controlla gli aggiornamenti a ogni apertura.</p>
@@ -392,10 +394,11 @@ function balanceCard(){
  <p>Formazioni suggerite · ${part(r.suggested)}<br>Con cambi · ${part(r.changed)}</p>
  <small>Il confronto include solo gare con risultato numerico e origine della formazione registrata.</small></details>`
 }
+const pendingAwards=g=>!local&&s.admin&&g?.done&&g.surveyEnabled&&g.scoring===6&&g.poll?.phase==='closed'
 function matchRow(key,g){
  const result=g.done?(outcomeOnly(g)?resultLabel(g):g.score.join(' – ')):awaiting(key)?'Conclusa · '+endLabel(key):'In programma'
  return btn('match '+key,`<span class="game-date">${date(g)} ${g.date.slice(0,4)}</span>
- <span class="game-status ${g.done||awaiting(key)?'finished':''}">${esc(result)}</span>
+ <span class="game-status ${g.done||awaiting(key)?'finished':''}">${esc(result)}${pendingAwards(g)?' · Premi e bonus':''}</span>
  <span class="game-place"><time>${esc(g.time)}</time>${esc(g.place)}</span>${icon('right')}`,'game-row')
 }
 function venue(g){
@@ -420,8 +423,12 @@ function masterShortcut(count){
 }
 function otherGames(){
  if(mid!==s.data.active)return btn('page 0',icon('calendar')+'Torna alla panoramica','wide')
- return Object.keys(M).filter(k=>k!==mid&&awaiting(k)).map(k=>
-  btn('match '+k,'<span>'+date(M[k])+'<small>Conclusa · '+endLabel(k)+'</small></span>'+icon('right',16),'wide past-vote')).join('')
+ return Object.keys(M).filter(k=>k!==mid&&(awaiting(k)||pendingAwards(M[k]))).map(k=>{
+  const f=statusFor(k)
+  const label=pendingAwards(M[k])?'Premi e bonus da confermare':
+   s.admin&&f?.phase==='open'?f.submitted+' schede · Referto e chiusura':'Conclusa · '+endLabel(k)
+  return btn('match '+k,'<span>'+date(M[k])+'<small>'+label+'</small></span>'+icon('right',16),'wide past-vote')
+ }).join('')
 }
 function matchHeader(){
  const score=m.done&&Array.isArray(m.score)
@@ -439,7 +446,7 @@ function matchHeader(){
 function endedDashboard(){
  return `<div class="hero">${matchHeader()}
  <p class="end-state">${icon('cup',18)}${endLabel(mid)}</p>
- <p>Risultato e punti in attesa di conferma del master.</p></div>
+ ${s.admin?'':'<p>Risultato e punti in attesa di conferma del master.</p>'}</div>
  ${finalCard()}
  ${mid===s.data.active&&s.admin?btn('new',icon('plus',18)+'Organizza la prossima partita','primary wide'):''}
  ${otherGames()}
@@ -484,6 +491,7 @@ function dashboard(){
  return `<div class="hero">${matchHeader()}
  <div class="actions ${m.done&&directReport(m)?'report-actions':s.me&&!m.done?(me==='wait'&&!replying?'player-actions':'answered'):''}">${m.done?afterMatch():s.me?playerActions(me,count):masterShortcut(count)}
  ${btn('share',icon(directReport(m)?'picture':'whatsapp',20)+'<span>Condividi</span>','share')}</div></div>
+ ${pendingAwards(m)?surveyButton():''}
  ${mid===s.data.active?otherGames():''}
  ${confirmed?'':preGameTools()}
  ${finalCard()}
@@ -756,7 +764,7 @@ function results(){
  if(directReport(m)){
   return title('cup','Punti della partita')+`
    <p class="hint">${m.scoring===6?'Vittoria +1 · Pareggio 0 · Sconfitta −1.':m.scoring===5?'Solo chi vince riceve +1. Pareggio e sconfitta valgono 0.':'Gara storica con la formula precedente.'}</p>
-   ${surveyButton()}
+   ${pendingAwards(m)?'':surveyButton()}
    ${s.admin?btn('result','Correggi referto','wide'):''}`+
    ids(m).map(id=>{
     const game=playerHistory(s.data,id).find(g=>g.key===mid)
@@ -1472,13 +1480,14 @@ function outcomeForm(side){
  const selected=side||(outcomeOnly(match)?match.outcome===1?'a':match.outcome===-1?'b':'draw':'')
  const options={a:'Bianchi',b:'Neri',draw:'Pareggio'}
  open('Solo esito',`<p class="hint">${date(match)} · ${esc(match.time)}</p>
+ ${finalReview(match)?'<p>Con Solo esito non registri gol e assist. Se hai usato il segnapunti, apri il referto sullo stesso dispositivo.</p>':''}
+ ${btn('detailed','Inserisci anche gol e assist','wide')}
  <p>Chi ha vinto? ${reportHint(match)}</p>
  <div class="outcomes">${Object.entries(options).map(([v,label])=>
   `<label><input type="radio" name="side" value="${v}" required ${selected===v?'checked':''}><span>${label}</span></label>`).join('')}</div>
  <div class="award-list"></div>
  <p class="hint">${outcomeOnly(match)&&match.stats?'Gli assist già registrati resteranno in scheda.':match.done&&match.stats?'Salvando sostituirai i conteggi precedenti con il solo esito.':'Il referto conterrà solo l’esito e le formazioni.'}</p>
- <button type="button" class="wide draft-image">Condividi bozza</button>
- ${btn('detailed','Inserisci anche gol e assist','wide')}`,async f=>{
+ <button type="button" class="wide draft-image">Condividi bozza</button>`,async f=>{
   if(mid!==key||!s.admin||(!match.done&&changedAttendance()))throw Error('Controlla di nuovo le squadre.')
   if(finalReview(match))return reviewFinal(key,match,publishOutcome(match,f.side))
   await updateData(d=>{
@@ -1575,7 +1584,7 @@ function result(draft){
  <div class="goals">${teams.map((team,i)=>group(team,i,0)).join('')}</div>
  <details class="quick assists" ${assistOn?'open':''}><summary>Assist facoltativi</summary>${teams.map((team,i)=>group(team,i,1)).join('')}</details>
  ${local?'':'<div class="point-preview"></div>'}
- <p class="hint">${local?'Bozza salvata in questo browser. Dopo la conferma si aprirà il voto.':finalReview(match)?'Vedrai le schede ricevute prima di chiudere.':'Controlla i conteggi. Il salvataggio aggiorna subito la classifica del gruppo.'}</p>`,async()=>{
+ <p class="hint">${local?'Bozza salvata in questo browser. Dopo la conferma si aprirà il voto.':finalReview(match)?'Nel prossimo passaggio controlli il numero di schede. Il voto resta aperto fino alla conferma. Poi vedrai i premi e potrai confermare i bonus.':'Controlla i conteggi. Il salvataggio aggiorna subito la classifica del gruppo.'}</p>`,async()=>{
   sync()
   if(mid!==key||!s.admin||(!match.done&&changedAttendance()))throw Error('Presenze cambiate. Ricontrolla le squadre.')
   if(finalReview(match))return reviewFinal(key,match,publishReport(match,rows))
@@ -1618,7 +1627,7 @@ function result(draft){
   form.querySelector('.live').textContent='Bianchi   '+score.join(' – ')+'   Neri'
   if(!local){
    const outcome=Math.sign(score[0]-score[1])
-   form.querySelector('.point-preview').innerHTML='<h3>Punti della partita</h3>'+participants.map(id=>{
+   form.querySelector('.point-preview').innerHTML=(finalReview(match)?'<h3>Punti del risultato · senza bonus</h3>':'<h3>Punti della partita</h3>')+participants.map(id=>{
     const result=match.a.includes(id)?outcome:-outcome
     const points=contribution({result,bonus:totalBonus({...match,stats:rows,score},id),row:rows[id],scoring:reportScoring(match)})
     return `<div><span>${name(id)}</span><b>${pointsLabel(points)}</b></div>`
@@ -1933,15 +1942,15 @@ function assignReferee(){
 function impact(f){
  if(!s.admin||f?.phase!=='open')return ''
  const count=f.submitted
- const label=count<5?'Schede insufficienti per i premi':count<8?'Puoi chiudere, ma mancano diverse schede':count<voters(f)?'Prima di chiudere, invia un promemoria':'Votazioni complete'
- const risk=Number.isInteger(f.stable)&&Number.isInteger(f.ties)&&count<voters(f)?
+ const label=count<5?'Schede insufficienti per i premi':count===f.active?'Tutti gli attivi hanno votato':'Soglia di 5 raggiunta · Puoi chiudere il voto'
+ const risk=Number.isInteger(f.stable)&&Number.isInteger(f.ties)&&count<f.active?
   `<p>Primi irraggiungibili: ${f.stable} · Pari merito: ${f.ties} · Altre voci aperte: ${10-f.stable-f.ties}</p>`:''
  const url=new URL(location.pathname,location.origin)
  url.searchParams.set('gruppo',s.club)
  url.hash='vota/'+mid
  const message='⚽ Manca qualche voto per la partita del '+date(m)+'. Se non hai ancora votato, puoi farlo qui '+url
- return `<div class="vote-impact" data-level="${count<5?'low':count<voters(f)?'wait':'full'}"><strong>${label}</strong>${risk}
- ${count<voters(f)?`<a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">${icon('whatsapp',18)} Promemoria WhatsApp</a>`:''}</div>`
+ return `<div class="vote-impact" data-level="${count<5?'low':count<f.active?'wait':'full'}"><strong>${label}</strong>${risk}
+ ${count<f.active?`<a class="button wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">${icon('whatsapp',18)} Promemoria WhatsApp</a>`:''}</div>`
 }
 function pendingVotes(f,actions=false){
  if(!s.admin||f?.phase!=='open'||!Array.isArray(f.pending)||!Array.isArray(f.inactive))return ''
@@ -1969,11 +1978,12 @@ function finalCard(){
  <div class="line">${title('cup','Fine partita')}<strong>${f.submitted}/${voters(f)} schede</strong></div>
  <progress max="${voters(f)}" value="${f.submitted}"></progress>
  <p class="hint">${f.active} account attivi · ${f.phase==='open'?'Voto aperto':f.active<5?'Servono almeno 5 attivi':'Voto dalle '+start+' (ora italiana)'}</p>
+ ${btn('result','Referto e chiusura','primary wide')}
+ <p class="hint">Controlla il referto e conferma la chiusura del voto. Con almeno 5 schede vedrai i premi per Bianchi e Neri.</p>
  ${refereeButton(f)}
  ${impact(f)}${pendingVotes(f,true)}
  ${needsVote(statusFor())?btn('live-vote',f.referee===f.player?'Vota come arbitro · '+name(f.player):'Vota come '+name(f.player),'wide'):f.voted?'<p>✓ Hai già votato come '+name(f.player)+'</p>':''}
- ${mine}
- ${btn('result','Referto e chiusura','primary wide')}</section>`
+ ${mine}</section>`
 }
 const finalReview=game=>!local&&s.club&&!game.done&&game.official&&game.a?.length===5&&game.b?.length===5
 function reviewFinal(key,game,report){
@@ -1983,23 +1993,26 @@ function reviewFinal(key,game,report){
  const info=f.submitted?currentVotes(f):'Nessuna scheda. Se chiudi ora non sarà più possibile votare e non ci saranno premi.'
  open('Chiudi la partita?',`<div class="final-lead"><span class="kicker">${date(game)}</span><b>${resultLabel({...game,...report})}</b></div>
  <h3>${f.submitted}/${voters(f)} schede · ${f.active} attivi</h3>
- ${impact(f)}${pendingVotes(f)}
+ ${f.submitted===f.active&&f.submitted>=5?'<p class="votes-complete">'+icon('check')+'Tutti gli attivi hanno votato</p>':''}
+ <p><b>La chiusura è definitiva.</b> Nessuno potrà più votare.</p>
+ ${f.submitted>=5?'<h3>Dopo la chiusura</h3><p>Per ciascuna squadra vedrai MVP, difensore, attaccante, regista e portiere. Potrai decidere i premi in sospeso.</p>':''}
  <p>${info}</p>
  ${needsVote(statusFor())?'<p class="hint">Non hai ancora votato come '+name(f.player)+'. Torna alla partita se vuoi farlo.</p>':''}
- <p>La chiusura aggiorna la classifica. Vittoria +1, pareggio 0, sconfitta −1. Gol e assist valgono +0,25 ciascuno, fino a +1,50 complessivi a testa.</p>
+ <p>La classifica si aggiorna con il risultato. Vittoria +1, pareggio 0, sconfitta −1.${f.submitted?' I bonus si confermano a parte.':''}</p>
+ ${f.submitted<voters(f)&&f.phase==='open'?'<details class="quick"><summary>'+(f.submitted===f.active?'Accessi da verificare':'Chi manca e promemoria')+'</summary>'+impact(f)+pendingVotes(f)+'</details>':''}
  <button type="button" class="wide revise">Torna al referto</button>`,async()=>{
   if(mid!==key)throw Error('Riapri la partita.')
   await finishGame(key,game,'chiudi',{report,revision,submitted:f.submitted})
   view='presenze'
   render()
-  if(m?.poll?.phase==='closed')await surveyAwards()
+  if(mid===key&&pendingAwards(m))await surveyAwards()
   else toast('Partita chiusa · Classifica aggiornata')
- },f.submitted<voters(f)?'Chiudi comunque':'Chiudi partita e assegna punti')
+ },f.submitted>=5?'Chiudi il voto e vai ai premi':'Chiudi senza premi')
  dialog.querySelector('.revise').onclick=()=>report.stats?result(report.stats):outcomeForm(report.outcome===1?'a':report.outcome===-1?'b':'draw')
 }
 function currentVotes(f){
  if(f.submitted<5)return 'Con meno di 5 schede chiudi senza premi. Potrai confermare i bonus di gol e assist.'
- return 'Alla chiusura servono almeno due preferenze. Un primo con più di metà dei voti vince direttamente. Negli altri casi puoi confermare il primo unico o una coppia a pari merito.'
+ return 'Il premio è automatico con almeno due preferenze e più della metà dei voti validi. Chi passa non conta.'
 }
 function pairedQuestions(player,group=categories,prompts=questions,points=bonusLabel,game=m){
  return Object.entries(group).map(([field,label])=>`<fieldset class="question">
@@ -2015,7 +2028,7 @@ function surveyButton(){
  if(!s.admin&&!phase)return ''
  const label=!phase?'Sondaggio di fine partita':phase==='open'?(s.admin?'Gestisci sondaggio':'Vota i premi'):
   phase==='closed'&&s.admin?'Premi e bonus da confermare':'Premi della partita'
- const note={closed:'Premi pubblicati · Bonus in attesa',skipped:'Solo premi · Nessun bonus',applied:'Bonus inclusi nei punti della gara'}
+ const note={closed:s.admin?'Controlla i premi prima di decidere i bonus.':'Bonus in attesa di conferma',skipped:'Solo premi · Nessun bonus',applied:'Bonus inclusi nei punti della gara'}
  return btn('survey',icon('cup')+label,'primary wide')+(note[phase]?`<p class="hint">${note[phase]}</p>`:'')
 }
 async function surveyDialog(){
@@ -2067,6 +2080,23 @@ function awardCards(poll,spotlight={}){
    .join('')}</div></div>`
  }).join('')
 }
+function awardBoard(game,list={},totals={}){
+ const cell=field=>{
+  const winners=recipients(game.poll.awards?.[field])
+  if(winners.length){
+   const shared=winners.length>1?'<small>'+pointsLabel(sharedPoints(field.split('-')[0]))+' a testa</small>':''
+   const seal=game.spotlight?.[field]?'<small>Coccarda</small>':''
+   return winners.map(name).join(' / ')+shared+seal
+  }
+  if(!list[field]?.length)return '<span>Nessun premio</span>'
+  const eligible=game.pointsRule!=='shared-31'||totals[field]?.votes>=2
+  return eligible?'<button type="button" class="plain" data-award="'+field+'">Da decidere</button>':'<span>Sotto soglia</span>'
+ }
+ return `<table class="choices award-board" aria-label="Premi per squadra">
+  <thead><tr><th>Premio</th><th>Bianchi</th><th>Neri</th></tr></thead>
+  <tbody>${Object.entries(surveyCategories).map(([field,label])=>
+   '<tr><th scope="row">'+label.replace('Miglior ','')+'</th><td>'+cell(field+'-a')+'</td><td>'+cell(field+'-b')+'</td></tr>').join('')}</tbody></table>`
+}
 function unresolvedAwards(key,revision,list,totals={}){
  const shared=m.pointsRule==='shared-31'
  const rows=Object.entries(list).map(([field,players])=>{
@@ -2094,6 +2124,8 @@ function unresolvedAwards(key,revision,list,totals={}){
  }).join('')
  const pairs=Object.keys(surveyCategories).filter(k=>list[k+'-a']&&list[k+'-b'])
  open('Premi in sospeso',`<p>${date(m)} · ${esc(m.time)}</p>
+  <p class="hint">I nomi in tabella hanno già vinto. Tocca «Da decidere» per vedere i candidati.</p>
+  ${awardBoard(m,list,totals)}
   <div class="award-guide">${shared?'Minimo due voti per persona. Tra i primi puoi scegliere un nome, una coppia o nessuno.':'Il premio è automatico solo con più del 50% dei voti validi.'} Chi passa non conta.
    <p>Solo tu vedi i candidati. «Primo unico» significa che un giocatore ha ricevuto più voti di ciascun altro.</p>
   </div>
@@ -2113,6 +2145,13 @@ function unresolvedAwards(key,revision,list,totals={}){
    if(mid===key)await surveyAwards()
   },'Salva e pubblica i premi')
  const form=dialog.querySelector('form')
+ for(const button of form.querySelectorAll('[data-award]')){
+  button.onclick=()=>{
+   const select=form.elements[button.dataset.award]
+   select.focus({preventScroll:true})
+   select.closest('.award-decision').scrollIntoView({block:'center'})
+  }
+ }
  form.onchange=()=>{
   for(const k of pairs){
    const menu=form.elements['seal-'+k]
@@ -2128,16 +2167,23 @@ async function surveyAwards(){
  if(!poll||poll.phase==='open')throw Error('Riapri il sondaggio per aggiornare.')
  const pending=poll.phase==='closed'
  const title=poll.phase==='applied'?'Punti definitivi':pending?'Premi salvati':'Punti definitivi · senza bonus'
- const cards=awardCards(poll,m.spotlight)
  const decide=pending&&s.admin
+ const cards=s.admin?awardBoard(m):awardCards(poll,m.spotlight)
  if(decide&&m.awardRule==='majority-sum'){
   const key=mid,revision=s.revision
   open('Premi della partita','<p role="status">Verifica dei premi in corso…</p>')
   const panel=dialog.querySelector('form')
-  const data=await reviewAwards(key)
+  const current=()=>mid===key&&s.admin&&panel.isConnected&&dialog.open
+  let data
+  try{
+   data=await reviewAwards(key)
+   if(!current())return
+   if(revision!==s.revision)throw Error('La partita è cambiata. Aggiorna i premi.')
+  }catch(error){
+   if(current())open('Premi della partita','<p>Il voto è chiuso. Non è stato possibile aggiornare i premi.</p><p class="hint">'+esc(error.message)+'</p>'+btn('survey','Riprova','primary wide'))
+   return
+  }
   const list=data.leaders??data
-  if(mid!==key||!s.admin||!panel.isConnected||!dialog.open)return
-  if(revision!==s.revision)throw Error('Riapri i premi per aggiornare i dati.')
   if(Object.keys(list).length)return unresolvedAwards(key,revision,list,data.totals)
  }
  const result=matchSummary(m,P,false,decide)
@@ -2150,8 +2196,9 @@ async function surveyAwards(){
   ${btn('share',decide?'Anteprima e condivisione':'Condividi il riepilogo','wide')}
   ${m.pointsRule==='shared-31'&&result.breakdown?'<p class="hint">Bonus = gol e assist (fino a +1,50) più premi. Totale = risultato più bonus.</p>':''}
   ${s.admin&&m.pointsRule==='shared-31'?btn('points-copy',icon('whatsapp',16)+' Copia regole per WhatsApp','wide'):''}
+  ${s.admin?cards:''}
   ${table}
-  ${cards||'<p>Nessun vincitore.</p>'}
+  ${s.admin?'':cards||'<p>Nessun vincitore.</p>'}
   ${decide?`<div class="award-actions">
    ${bonuses?btn('survey-confirm assegna','Assegna tutti i bonus…','primary wide'):''}
    ${btn('survey-confirm salta','Mantieni solo i premi…','wide')}
@@ -2629,7 +2676,7 @@ function account(){
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
 
  ${block('Accesso e applicazione',(s.me?btn('username',icon('user')+'Cambia nome utente','wide'):'')+btn('password',icon('lock')+'Cambia password','wide')+
-  (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
+  (releaseNotes[newsVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
  ${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
