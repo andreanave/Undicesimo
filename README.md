@@ -1,5 +1,13 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.13 · Figurine e mercato
+
+In **Giocatori**, la rosa è un unico album di figurine. Ogni carta riporta ruolo, numero, partite e valore fittizio. In **Mercato** confronta i valori, i rialzi e i ribassi. Tocca un giocatore per le ultime sei variazioni. Sul campo scegli **Figurine** o **Maglie**. Il dispositivo ricorda la scelta.
+
+Il giocatore del mese (POTM) ha una figurina viola dal 1° al 7 del mese successivo. Sulla coccarda trovi mese e anno. In **Premi** trovi il numero di titoli e i mesi vinti.
+
+L’app controlla gli aggiornamenti all’apertura, quando torna in primo piano e al ritorno della rete. Se stai compilando un modulo o gestendo una partita aspetta la chiusura della finestra. Per ripetere la guida, apri **Account → Installazione e avvisi**.
+
 ## 37.12 · Dal referto ai premi
 
 Il master apre **Referto e chiusura** sulla partita conclusa. **Rivedi e chiudi…** mostra il risultato e il numero di schede. Solo la conferma successiva chiude il voto. Con almeno cinque schede, **Chiudi il voto e vai ai premi** apre il riepilogo delle due squadre. Tocca **Da decidere** per andare ai candidati. Dopo aver salvato i premi, controlla i punti proposti prima di confermare i bonus.

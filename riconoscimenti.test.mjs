@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {decorations,growth,latestResult,released} from './riconoscimenti.mjs'
+import {decorations,growth,latestResult,released,monthlyWinners} from './riconoscimenti.mjs'
 import {stats} from './engine.mjs'
 
 const awards={'mvp-a':'x','keeper-b':'y','attack-a':'x'}
@@ -53,18 +53,28 @@ test('Scadenza alla partita ufficiale successiva o dopo 168 ore, con orario ital
  assert.equal(decorations({game,scheduled},at('2030-01-07T18:59')).size,2)
  assert.equal(decorations({game,scheduled},at('2030-01-07T19:00')).size,0)
 })
-test('TOTM al cambio anno, parità, conteggio per ruolo e settimana di visibilità',()=>{
+test('POTM solo a mese concluso in Italia, resta nello storico dopo il 7',()=>{
  const dec={...game,date:'2029-12-12',resultsAt:'2029-12-12T21:15:00Z'}
- const second={...dec,date:'2029-12-19',resultsAt:'2029-12-19T21:15:00Z',spotlight:{'mvp-b':'y'},poll:{phase:'skipped',awards:{'mvp-b':'y'}}}
- const list={dec,second}
+ const list={dec,game}
  assert.equal(decorations(list,at('2029-12-31T22:59')).size,0)
- const winners=decorations(list,at('2029-12-31T23:00'))
- for(const id of ['x','y'])assert.equal(winners.get(id).find(b=>b.role==='mvp').month,'2029-12')
- const third={...dec,date:'2029-12-20'}
- assert.equal(decorations({...list,third},at('2030-01-07T22:59')).get('y').some(b=>b.role==='mvp'),false)
- assert.equal(decorations(list,at('2030-01-07T23:00')).size,0)
+ const winners=decorations({dec},at('2029-12-31T23:00'))
+ assert.equal(winners.size,1)
+ assert.equal(winners.get('x')[0].month,'2029-12')
+ assert.equal(decorations({dec},at('2030-01-07T22:59')).size,1)
+ assert.equal(decorations({dec},at('2030-01-07T23:00')).size,0)
+ assert.deepEqual(monthlyWinners(list,at('2030-02-10T12:00')).map(x=>x.month),['2030-01','2029-12'])
+ assert.equal(monthlyWinners({dec,pending:{...dec,poll:{phase:'closed'}}},at('2030-01-02T12:00')).length,0)
+ assert.equal(monthlyWinners({dec,open:{date:dec.date,awaitingVotes:true}},at('2030-01-02T12:00')).length,0)
 })
-
+test('POTM, spareggio per MVP e gare distinte, nessuna scelta arbitraria',()=>{
+ const round=spotlight=>({...game,spotlight,poll:{phase:'applied',awards:spotlight}})
+ const winner=(...games)=>monthlyWinners(games,at('2030-02-01T12:00'))[0]?.id
+ const shared=round({'mvp-a':'x','mvp-b':'y'})
+ assert.equal(winner(shared),undefined)
+ assert.equal(winner(round({'mvp-a':'x','keeper-b':'y'})),'x')
+ assert.equal(winner(round({'mvp-a':'x','attack-a':'x','mvp-b':'y'}),round({'defence-b':'y'})),'y')
+ assert.equal(winner(round({})),undefined)
+})
 test('La coccarda condivisa appare su entrambi i profili',()=>{
  const shared={'keeper-b':['y','z']}
  const match={...game,b:['y','z'],pointsRule:'shared-31',spotlight:shared,poll:{phase:'applied',awards:shared}}

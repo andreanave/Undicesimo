@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.13 · Figurine e mercato
+
+Nessuna migrazione o nuova dipendenza. Includere il modulo `mercato.mjs` tra le risorse della build. Verificare con Node 24, `node --test --test-isolation=none *.test.mjs`, `node tools/check-identita.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_MERCATO, SOLO_COCCARDE, SOLO_BOZZA, SOLO_MENU, SOLO_GRAFICA, SOLO_PROFILO, SOLO_GUIDA e SOLO_VERSIONE. Ripetere le prove di gruppo con WEBKIT=1. Generare con `node tools/prepara-sito.mjs`. Verificare che HTML, moduli e CSS corrispondano alla versione pubblicata. Per tornare indietro ripubblicare i file precedenti con una versione superiore.
+
+La guida è disponibile da Account e viene proposta ai giocatori su telefono anche dopo le note. Il permesso per le notifiche richiede sempre un gesto esplicito. Per verificare l’aggiornamento lasciare aperto un modulo durante un rilascio, tornare nell’app e chiudere il modulo. Controllare che il gruppo e la pagina siano conservati e le novità appaiano una sola volta per account e dispositivo.
+
 ## 37.12 · Dal referto ai premi
 
 Aggiornamento web senza migrazione. Eseguire i test Node e `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_VOTO_ARBITRO, SOLO_POST_PARTITA, SOLO_VERSIONE, SOLO_COCCARDE e SOLO_ARBITRO. Ripetere con WEBKIT=1. Usare il gruppo simulato per la chiusura e la decisione sui bonus, entrambe definitive. Pubblicare con `node tools/prepara-sito.mjs`. La versione dell’app è visibile in Account. Le ultime note restano quelle della 37.11. Per ripristinare il client precedente ripubblicare i suoi file con un numero di versione più alto.

@@ -6,7 +6,7 @@ const output=join(root,'dist')
 const files=new Set(`
 index.html gruppo.html polso.html guida-polso.html 404.html manifest.webmanifest _headers _routes.json
 passaggio.mjs app.js art.js store.js config.js avvisi-sw.js access.mjs engine.mjs fine-gara.mjs
-formazioni.mjs gruppi.mjs match.mjs menu.mjs polso-core.mjs polso.mjs prepartita.mjs
+formazioni.mjs gruppi.mjs match.mjs mercato.mjs menu.mjs polso-core.mjs polso.mjs prepartita.mjs
 ricevute.mjs riconoscimenti.mjs riepilogo.mjs rosa.mjs stadio.mjs voci-testi.mjs repertorio.mjs pacchetti.mjs telecronisti.mjs telecronaca.mjs stagione.mjs versione.mjs
 style.css polso.css dm.ttf OFL.txt campo-linee.svg pallone-notte.svg pallone-onda.svg pallone-lampo.svg campo.svg logo.svg coppa.png
 avvio.mp3 calcio-cambio.mp3 calcio-inizio.mp3 cambio.mp3 fischio.mp3 gol.mp3 palestra-cambio.mp3 palestra-inizio.mp3

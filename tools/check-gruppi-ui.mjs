@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.11','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.13','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -212,6 +212,82 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_MERCATO){
+  ids.forEach((id,i)=>Object.assign(players[id],{name:['Milo','Nico','Teo','Bruno','Eli','Ricky','Dani','Leo','Jack','Vale'][i],role:['Difensore','Centrocampista','Attaccante'][i%3],face:{cut:3*i,beard:i%3,hair:i%4}}))
+  const games=Object.fromEntries([1,1,-1,1,-1,1].map((outcome,i)=>['g'+i,{...old,date:'2029-12-'+(10+i),outcome}]))
+  state.data.matches={...games,game}
+  for(const width of [390,320,430,1080]){
+   await page.setViewportSize({width,height:844})
+   await page.goto(path)
+   await page.locator('.hero').waitFor()
+   if(width<900)await act('view squadre')
+   const pitch=page.locator('.field')
+   const checkPitch=async count=>{
+    assert.equal(await pitch.locator('.pitch-card').count(),count)
+    const clean=await pitch.evaluate(node=>{
+     const box=node.getBoundingClientRect()
+     const cards=[...node.querySelectorAll('.pitch-card')].map(e=>e.getBoundingClientRect())
+     return cards.every((c,i)=>c.left>=box.left&&c.top>=box.top&&c.right<=box.right&&c.bottom<=box.bottom&&
+      !cards.some((d,j)=>i!==j&&d.left<c.right&&d.right>c.left&&d.top<c.bottom&&d.bottom>c.top))
+    })
+    assert.ok(clean,'Figurine sovrapposte o fuori dal campo a '+width)
+   }
+   await checkPitch(10)
+   await pitch.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+   await capture('formazione',width)
+   const formation=()=>pitch.locator('.player').evaluateAll(bs=>bs.map(b=>[b.dataset.act,b.dataset.kit]))
+   const before=await formation()
+   await act('pitch-mode shirts')
+   assert.equal(await pitch.locator('.pitch-card').count(),0)
+   assert.deepEqual(await formation(),before)
+   await page.reload()
+   await page.locator('[data-act="pitch-mode shirts"][aria-pressed=true]').waitFor()
+   await act('pitch-mode cards')
+   assert.deepEqual(await formation(),before)
+   await pitch.locator('.player').first().click()
+   await page.locator('.featured .foil').waitFor()
+   await act('close')
+   await act('page 1')
+   assert.equal(await page.locator('.roster .card-value').count(),10)
+   assert.equal(await page.locator('[data-act^="album "]').count(),0)
+   await capture('figurine',width)
+   await act('market')
+   await page.locator('dialog .quote-row').first().waitFor()
+   await page.waitForTimeout(300)
+   await capture('mercato',width)
+   assert.equal(await page.locator('.quote-row').count(),10)
+   await page.locator('[data-sort=drop]').click()
+   assert.equal(await page.locator('.quote-row').count(),5)
+   await page.locator('[data-sort=rise]').click()
+   assert.equal(await page.locator('.quote-row').count(),5)
+   await act('quote x0')
+   await page.locator('.market-chart').waitFor()
+   assert.equal(await page.locator('.price-event').count(),6)
+   assert.match(await page.locator('.market').innerText(),/4,8%/)
+   assert.equal(await page.locator('.market-value').innerText(),'1.142.000 €')
+   await page.waitForTimeout(300)
+   await capture('valore',width)
+   await act('market rise')
+   assert.equal(await page.locator('[data-sort=rise]').getAttribute('aria-pressed'),'true')
+   await act('close')
+  }
+  await page.setViewportSize({width:320,height:680})
+  for(const size of [4,6,8,12,14,16]){
+   const lineup=Array.from({length:size},(_,i)=>'x'+i)
+   for(const id of lineup)players[id]??={...players.x1,name:'Ala '+id}
+   state.data.matches.game={...game,size,a:lineup.slice(0,size/2),b:lineup.slice(size/2)}
+   state.responses.game=Object.fromEntries(lineup.map(id=>[id,'yes']))
+   await page.goto(path)
+   await act('view squadre')
+   assert.equal(await page.locator('.pitch-card').count(),size)
+   assert.ok(await page.locator('.field').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK album unico, campo da 4 a 16, maglie persistenti, quotazioni e variazioni')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_CAMPO){
   await page.goto(base+'?gruppo=2')
   const link=page.locator('.meta a[href*="google.com/maps"]').first()
@@ -270,9 +346,16 @@ try{
    Object.defineProperty(navigator,'standalone',{value:mode==='app'})
    Object.defineProperty(window,'Notification',{value:{permission:'default',requestPermission(){throw Error('Richiesta automatica')}}})
   })
+  await page.addInitScript(()=>{
+   if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
+    localStorage.removeItem('undicesimo:novita:user:37.13')
+    sessionStorage.firstRun='1'
+   }
+  })
   for(const mode of ['ios','android','app']){
    await page.setViewportSize({width:320,height:680})
    await page.goto(path+'&test='+mode)
+   if(mode==='ios')await page.locator('.release-notes [data-act=close]').click()
    const guide=page.locator('[data-guida]')
    await guide.waitFor()
    await page.waitForTimeout(360)
@@ -551,7 +634,7 @@ try{
    await capture('rosa',width)
    await page.locator('.roster [data-act="profile x0"]').click()
    await page.locator('dialog[open]').evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished)))
-   assert.ok(await page.locator('.portrait-frame .portrait').evaluate(el=>{
+   assert.ok(await page.locator('.featured .artwork .portrait').evaluate(el=>{
     const portrait=el.getBoundingClientRect(),frame=el.parentElement.getBoundingClientRect()
     return portrait.width>80&&portrait.top>=frame.top-4&&portrait.bottom<=frame.bottom+4
    }))
@@ -1334,7 +1417,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.12',reloads=0,checks=0
+  let remote='37.13',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1344,7 +1427,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Cinque voci in campo/)
+  assert.match(await page.locator('.release-notes').innerText(),/Il mercato delle figurine/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
@@ -1372,6 +1455,13 @@ try{
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
+  for(const [event,version] of [['focus','38.1'],['online','38.2']]){
+   remote=version
+   await page.evaluate(type=>window.dispatchEvent(new Event(type)),event)
+   await page.getByText('App ricaricata · v'+version).waitFor()
+   assert.equal(page.url(),path+'#giocatori')
+  }
+  assert.equal(reloads,3)
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK aggiornamento automatico, dati sotto il modulo, note una volta sola e ritorno alla rosa')
@@ -1412,6 +1502,7 @@ try{
   await page.locator('.seal.weekly').first().waitFor()
   assert.equal(await page.locator('.roster [data-act="profile x0"] .overall b').textContent(),'54')
   assert.equal(await page.locator('.roster .seal.monthly').count(),1)
+  assert.match(await page.locator('.roster .seal.monthly').innerText(),/POTM · dic 29/i)
   await capture('coccarde',width)
   assert.equal(await page.locator('[name=order]').inputValue(),'rating')
   await act('page 3')
@@ -1424,6 +1515,7 @@ try{
   await act('profile x0')
   await page.locator('[data-panel="1"]').click()
   await page.locator('.distinctions').waitFor()
+  assert.match(await page.locator('.distinctions .monthly').innerText(),/dicembre 2029/i)
   await page.locator('[data-panel="0"]').click()
   assert.equal(await page.locator('.axis').count(),4)
   await page.locator('.rating-history summary').click()
@@ -1461,7 +1553,7 @@ try{
  await page.locator('dialog[data-ballot]').waitFor()
  assert.equal(await page.locator('.progression').count(),0)
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('undicesimo:esito:'))),false)
- console.log('OK riepilogo personale, calo, master in campo, coccarde e TOTM a 320/390/430 px')
+ console.log('OK riepilogo personale, calo, master in campo, coccarde e POTM a 320/390/430 px')
 
  }else{
  if(!process.env.SOLO_POST_PARTITA){
@@ -1994,7 +2086,7 @@ try{
    await page.goto(base+'?gruppo=2')
    await page.locator('.hero').waitFor()
    await capture(admin?'master':'giocatore',width)
-   assert.equal(await page.locator('.player[data-act="profile x9"] text').textContent(),'–')
+   assert.match(await page.locator('.player[data-act="profile x9"]').getAttribute('aria-label'),/–$/)
    const sizes=await page.locator('.actions button').evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]))
    const actions=page.locator('.hero .actions button')
    const keys=await actions.evaluateAll(bs=>bs.map(b=>b.dataset.act))
@@ -2044,7 +2136,6 @@ try{
    const after=await portrait.screenshot()
    assert.ok(after.equals(before),'Avatar cambiato durante lo scorrimento')
    await act('close')
-   await act('album carte')
    await act('profile x0')
    await page.locator('.slides button:last-child').click()
    await page.locator('.slides .prev').click()

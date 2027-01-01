@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.13 · Figurine e mercato
+
+Unificati rosa e figurine. Aggiunti il cambio di vista sul campo, le quotazioni fittizie e il pulsante Mercato con andamento per giocatore. La precedente regola TOTM poteva evidenziare molti giocatori a pari merito. Il POTM seleziona al massimo una persona per mese e mostra lo storico personale. Rinforzati il controllo della versione al rientro e la guida dopo le novità. Nessuna modifica a voti, bonus o punti.
+
+Verificati 141 test Node, identità e navigazione, prove Chromium e WebKit con dati simulati per album, campo, quotazioni, premi, guida e aggiornamento automatico. Restano da verificare su dispositivi fisici l’installazione, la consegna degli avvisi e il rientro dall’icona Home.
+
 ## 37.12 · Dal referto ai premi
 
 Il master poteva confondere la revisione del risultato con la scelta dei premi. Ora vede quando si chiude il voto, quali premi sono automatici e quali richiedono una decisione. Può riprendere dalla panoramica dopo aver organizzato la gara successiva. Rimossa la richiesta di promemoria quando tutti gli attivi hanno votato. Regole di calcolo e permessi invariati.

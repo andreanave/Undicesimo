@@ -881,28 +881,14 @@ dialog[open] form{margin:0}dialog::backdrop{background:#08090bc9;backdrop-filter
 .studio{border:0;background:radial-gradient(ellipse at 50% 25%,#608f7d,#19222e);box-shadow:none}.mirror{height:clamp(104px,19dvh,180px)}
 .studio-nav button[aria-pressed=true]{background:white;color:#101419}
 
-.club-player{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:.79;background:radial-gradient(ellipse at 55% 0%,var(--tone),#293e44);--trim:#d6f7e9;--dark:#121f29;--kit:#137954}
-.club-player>img{width:75%;position:absolute;top:10%;left:12.5%;opacity:.18;filter:grayscale(1) brightness(2)}
-.club-player svg.portrait{width:120%;bottom:0;left:-10%}
-.club-player .cap{position:absolute;inset:auto 0 0;z-index:3;padding:55px 11px 11px;background:linear-gradient(transparent,#101419f2);font-size:12px}.club-player .cap b{font-size:20px;display:block;letter-spacing:-.6px}
-.club-player>strong{position:absolute;top:9px;left:10px;font-size:19px;z-index:2}
-.club-player.big{aspect-ratio:1.15;margin:0 0 16px}.club-player.big .cap b{font-size:35px}.club-player.big .cap{padding:78px 16px 16px;font-size:14px}.club-player.big svg.portrait{width:92%;left:4%}
-.club-player.big>strong{font-size:25px;left:16px}
 .club-strip{display:flex;justify-content:space-between;margin:16px auto;text-align:center;background:#ffffff0b;border-radius:13px;padding:12px 20px;font-size:12px;color:#c5ccce}.club-strip b{display:block;color:white;font-size:28px}
 .club-leading{display:flex;align-items:center;gap:12px;margin:4px -14px 0;padding-right:15px;background:linear-gradient(120deg,#375247,#23272b);font-size:18px;font-weight:800}.club-leading svg.portrait{width:40%;height:auto;position:static;--kit:#268356;--dark:#142039;--trim:#ffffff}.club-leading strong{margin-left:auto;font-size:24px}
 .line.club-heading{margin:18px 0 10px}.club-heading span{color:#b6beba;font-size:13px}
 .radar{background:radial-gradient(ellipse at 50% 49%,#155c46,transparent 58%),#162f2b}
 .album-tools{margin-bottom:14px}.club-info{font-size:12px;color:#a6e8c1;margin-top:8px}
-.club-tile{background:transparent;display:block;padding:0;width:100%;text-align:left;color:white;min-width:0}
-.club-player{display:block;width:100%;container-type:inline-size}
-.club-player .overall{font-style:normal;color:white}
-.club-player .overall b{font-size:clamp(18px,10cqw,26px);letter-spacing:-.04em}
-.club-player .player-name{all:unset;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:850;font-size:clamp(16px,11cqw,26px)}
-.club-player .medal-strip{justify-content:start;max-width:100%;gap:3px}
-.club-player .seal{font-size:10px;height:20px;min-width:32px;padding:0 4px 2px;letter-spacing:0}
-.club-row,.club-tabs{display:flex;gap:12px;overflow-x:auto;margin:8px 0 16px;scroll-snap-type:x proximity}
+.club-row{display:flex;gap:12px;overflow-x:auto;margin:8px 0 16px;scroll-snap-type:x proximity}
 .club-row button{flex:0 0 min(calc(50% - 6px),190px);scroll-snap-align:start}
-.club-tabs button{flex:1}
+.pitch-mode button{flex:1}
 .player-intro{display:block}
 .player-intro .featured{width:min(100%,390px);margin:auto}
 .player-intro .featured:has(.foil){width:min(100%,230px)}
@@ -948,15 +934,11 @@ dialog[open]>.line:first-child h2{font-size:20px}
 .teams .match-tools,.teams>button.wide{margin-top:10px}
 .teams .preflight,main>.preflight{background:var(--raised);border:1px solid var(--line);border-radius:12px}
 .club-row{padding-bottom:5px;scrollbar-width:thin}
-.club-player .cap{background:linear-gradient(transparent,#101419ee 60%);text-shadow:0 1px 3px #0008}
-.club-player .cap .medal-strip{min-height:20px;text-shadow:none}
 @media(max-width:900px){
  body:not(.access) #toast:not(:empty){bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px);padding:10px 14px;pointer-events:none}
  .hero .player-actions button{font-size:clamp(12px,3.35vw,14px)}
 }
 .master-self .avatar{width:32px;height:32px}
-.club-row .cap:has(.medal-strip){padding-bottom:10px}
-.club-row .cap:not(:has(.medal-strip)){padding-bottom:calc(30px + 2cqw)}
 @media(max-width:350px){.hero .player-actions button{font-size:12px;padding-inline:2px}}
 
 /* La barra occupa una riga propria, fino al bordo inferiore della PWA. */
@@ -1053,11 +1035,11 @@ dialog form:has([data-act=logout]) .account-block button.wide:last-child{border-
 dialog form:has([data-act=logout]) .account-block button.master-self{background:var(--tint)}
 dialog button[data-act=logout]{color:#ffbcb6}
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-.club-player,.club-leading{box-shadow:inset 0 0 0 1px #ffffff0f}
+.club-leading{box-shadow:inset 0 0 0 1px #ffffff0f}
 /* Tabellone e liste di gara */
 :is(.pill,.rating,.legend b,.game-status,.award-status strong,.vote-group li){border-radius:3px}
 :is(.filters,.match-tools,.actions) button,.teams .compact{box-shadow:none;border-radius:4px}
-:is(.final-lead,.vote-group,.voter,.club-strip,.club-player,button.club-leading,.club-tabs button,dialog details.quick,.preflight,.draft-tabs){border-radius:5px}
+:is(.final-lead,.vote-group,.voter,.club-strip,button.club-leading,dialog details.quick,.preflight,.draft-tabs){border-radius:5px}
 :is(.signin,.gate,dialog) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){border-radius:4px}
 dialog form :is(button.wide,button.primary,button.compact,.go-back){border-radius:4px}
 .hero .actions.answered .my-answer{font-size:13px;color:var(--mint)}
@@ -1070,7 +1052,7 @@ dialog form :is(button.wide,button.primary,button.compact,.go-back){border-radiu
 .teams .match-tools button.primary{background:var(--mint)}
 .teams .line .compact{color:var(--mint);background:var(--tint)}
 
-.club-player .cap,.club-leading span{line-height:1.15}
+.club-leading span{line-height:1.15}
 button.club-leading{background:linear-gradient(115deg,#295748,#253348);border-radius:14px}
 .standings .rating{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .standings .person{min-height:64px}
@@ -1275,12 +1257,6 @@ dialog[data-sheet] form:has([data-act=logout]) .account-block button.wide:nth-ch
  padding:7px 0;min-height:46px;color:#fafafa;font-weight:530;font-size:15px;gap:12px;box-shadow:none;border-color:#ffffff12}
 dialog[data-sheet] .account-block button svg{color:#d7e2e4}
 dialog[data-sheet] .account-block button.wide:after,.account-block .master-self svg:last-child{opacity:.6}
-.club-tile .club-player>img{display:none}
-.club-tile .club-player svg.portrait{width:104%;left:-2%;bottom:8%}
-.club-tile .club-player .cap{background:linear-gradient(transparent,#17191efa 66%);font-weight:500;line-height:1.35;color:#c7c9ce}
-.club-tile .club-player .cap b{color:white;font-weight:720}
-.club-player .overall:after{content:'OVR';font-size:9px;letter-spacing:.03em;color:#bac2ca}
-.club-player .overall{line-height:.9}
 .hero .kick.outcome strong{max-width:9ch;font-size:clamp(16px,5vw,24px);letter-spacing:-.03em}
 .hero .actions.report-actions{display:flex;justify-content:center}
 .hero .report-actions .share{width:auto;padding-inline:24px}
@@ -1326,7 +1302,7 @@ main .game-row{padding:20px}
 :is(main,dialog) :is(button.wide,button.primary,button.compact,button.go-back),.teams .match-tools button,
 body>dialog[open]:has(.stadium) .stadium-controls button,dialog .profile-actions button{
  border-radius:40px;font-weight:580;box-shadow:none}
-:is(main,dialog) button.primary:not(.mobileTabs button,.field-tabs button,.club-tabs button,.filters button),
+:is(main,dialog) button.primary:not(.mobileTabs button,.field-tabs button,.pitch-mode button,.filters button),
 .teams .match-tools button.primary,.stadium .stadium-controls :is([data-s=start],[data-s=resume],[data-s=mark]){
  background:#f9faf9;color:#111;box-shadow:none;font-weight:660}
 :is(main,dialog) button:active:not(:disabled){filter:brightness(.85)}
@@ -1354,10 +1330,10 @@ div.hero{
 .access main .signin button.primary:not(.filters button){
  color:white;background:var(--gleam);box-shadow:inset 0 1px #ffffff25,inset 0 -1px #d6ffef47,inset 0 0 0 1px #b4f4dc29}
 .hero .actions.player-actions .share{grid-column:1/-1}
-div.mobileTabs,.profile-switch,.club-tabs,.filters{background:#111212;border:0;box-shadow:var(--rim);border-radius:28px;padding:4px;gap:0;margin:16px 0}
+div.mobileTabs,.profile-switch,.pitch-mode,.filters{background:#111212;border:0;box-shadow:var(--rim);border-radius:28px;padding:4px;gap:0;margin:16px 0}
 .profile-switch{display:flex}
-div.mobileTabs button,.profile-switch button,.club-tabs button,.filters button{flex:1;background:none;color:#b8b9b9;font-size:14px;font-weight:530;min-height:42px;border:0;border-radius:30px;padding:0 6px}
-div.mobileTabs button.primary,.profile-switch button[aria-pressed=true],.club-tabs button.primary,.filters button.chosen{color:#fff;background:#2c2d2d;box-shadow:var(--rim);border-radius:30px}
+div.mobileTabs button,.profile-switch button,.pitch-mode button,.filters button{flex:1;background:none;color:#b8b9b9;font-size:14px;font-weight:530;min-height:42px;border:0;border-radius:30px;padding:0 6px}
+div.mobileTabs button.primary,.profile-switch button[aria-pressed=true],.pitch-mode button.primary,.filters button.chosen{color:#fff;background:#2c2d2d;box-shadow:var(--rim);border-radius:30px}
 .grid>section,.grid>section.teams{padding:18px;margin-top:0}
 .grid .line h2{font-size:20px;font-weight:600}
 .grid .line h2 svg{display:none}
@@ -1423,25 +1399,8 @@ div.mobileTabs button.primary,.profile-switch button[aria-pressed=true],.club-ta
  nav[aria-label] button{font-size:10px}
 }
 /* Profili e rosa */
-.roster:has(.club-tile){gap:13px}
-.club-tile .club-player{
- background:radial-gradient(ellipse at 50% 7%,color-mix(in srgb,var(--tone) 55%,#111),transparent 65%),#0f1010;
- border-radius:23px;box-shadow:var(--rim)}
-.club-tile .club-player:before{content:'';position:absolute;inset:0 12% auto;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent)}
-.club-tile .club-player .cap{background:linear-gradient(transparent,#101111 68%);padding:54px 14px 14px}
-.club-tile .club-player .overall{font-size:12px;top:14px;left:14px}
-.club-player .overall b{font-weight:570}
-.club-tile .club-player svg.portrait{width:98%;left:1%;bottom:12%}
 .player-intro{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;padding:6px 0;text-align:center}
-.player-intro .featured{width:124px;position:relative;margin:0}
-.portrait-frame{position:relative;overflow:hidden;border-radius:50%;aspect-ratio:1;container-type:inline-size;
- --kit:#11735b;--dark:#15191a;--trim:#d2f3e5;
- background:radial-gradient(ellipse at top,#2c4b47,#121715);
- box-shadow:0 0 0 2px #151917,0 0 0 3px #98b3aa,0 0 70px #74edc534}
-.portrait-frame .portrait{width:106%;left:-3%;bottom:-1%}
-.rating-label{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:4px;
- color:#f1ffe9;font-weight:600;font-size:10px;padding:2px 10px;box-shadow:inset 0 0 0 1px #ffffff42;border-radius:24px;background:#23322e}
-.rating-label b{font-size:16px}
+.player-intro .featured{position:relative;margin:0}
 .player-intro .identity{margin:0;width:100%;justify-items:center;gap:5px}
 .player-intro .identity h3{margin:5px 0 0;font-size:29px;font-weight:600;line-height:1.2}
 .club-sign,.identity .rank{display:flex;gap:6px;align-items:center;font-size:14px;color:#c5c6c6}
@@ -1518,3 +1477,57 @@ body>dialog[open] form .stadium :is(button.wide,[data-s=retry],.voice-catalog li
 .award-board td small{display:block;color:var(--mint);font-size:12px}
 .award-board button[data-award]{width:100%;min-height:44px;background:#a6ffd913;color:var(--mint);font-size:13px;border-radius:6px;white-space:normal;padding:4px;line-height:1.2}
 .award-decision:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+
+/* Il tabellone conserva la stessa metà campo nei due formati. */
+.pitch-mode{display:flex}
+.pitch-mode button{gap:7px}
+.pitch-mode button[aria-pressed=true]{color:white;background:#2c2d2d;box-shadow:var(--rim)}
+.field.with-cards{aspect-ratio:100 / calc(var(--rows) * 29);background:repeating-linear-gradient(90deg,transparent 0 10%,#ffffff04 10% 20%),radial-gradient(ellipse at top,#234037,#101917 76%)}
+.field.with-cards .player{width:19%;min-height:0;border:0;box-shadow:none;background:none;container-type:inline-size}
+.field.with-cards .player:hover{z-index:2}
+.field.with-cards .player[data-kit="0"]{--team:#f6faf8;--number:#0d1416}
+.field.with-cards .player[data-kit="1"]{--team:#0b0e14;--number:white}
+.field .pitch-card{display:block;border:2cqw solid var(--team);border-radius:11cqw;box-shadow:0 2px 6px #0006,0 0 0 1px #ffffff47;text-shadow:none}
+.field .pitch-card:after{display:none}
+.pitch-art{display:block;position:relative;height:88cqw;overflow:hidden;background:radial-gradient(ellipse at 68% 60%,var(--mid),var(--dark))}
+.pitch-art strong{position:absolute;left:5cqw;top:6cqw;font-size:23cqw;color:var(--trim);letter-spacing:-1cqw;font-weight:850;z-index:1}
+.field .pitch-card svg.portrait{width:96%;height:auto;left:9%;bottom:-1%;--kit:var(--team);--trim:var(--number)}
+.pitch-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:30cqw;padding:0 3cqw;font-size:clamp(10px,17cqw,15px);font-weight:760;letter-spacing:-.03em;color:var(--number);background:var(--team)}
+.club-row .sticker{display:flex;align-items:stretch}
+.club-row .mini-stats{margin-top:auto;padding-top:4cqw}
+
+/* Quotazioni della rosa */
+main button.open-market{display:flex;gap:10px;justify-content:start;padding:14px 16px;margin:14px 0;background:linear-gradient(110deg,#21312d,#131917);border:1px solid #93d4b130;border-radius:14px}
+.open-market svg{color:var(--mint);flex:none}
+.open-market small{margin-left:auto;font-size:12px;font-weight:500;color:#b8c5c0}
+.card-value{width:88%;display:flex;align-items:center;justify-content:space-between;gap:1cqw;border-top:1px solid #ffffff26;color:var(--trim);font-size:max(11px,7.3cqw);font-weight:770;padding:4cqw 0 6cqw;letter-spacing:-.03em}
+.card-value span{font-size:max(9px,5.4cqw);font-weight:500;color:#fff}
+.foil .mini-stats{margin-bottom:4cqw}
+.growth-card .card-value{display:none}
+.market{font-variant-numeric:tabular-nums}
+.market .hint{font-size:14px}
+.market-order{display:flex;gap:8px;margin:14px 0;border-bottom:1px solid var(--line)}
+dialog .market-order button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0;min-height:44px;font-size:15px;color:var(--muted)}
+dialog .market-order button[aria-pressed=true]{color:var(--mint);border-bottom-color:currentColor}
+.market button.quote-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:0;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;background:none;font-size:16px;box-shadow:none}
+.market .avatar{width:42px;height:42px}
+.market .quote-row span,.market-head h3{overflow-wrap:anywhere;line-height:1.2}
+.market .quote-row strong{text-align:right;white-space:nowrap;letter-spacing:-.025em}
+.market small{display:block;color:var(--muted);font-size:12px;margin-top:4px;font-weight:500;letter-spacing:0}
+.market .rise{color:#98f1c9}
+.market .drop{color:#ffa499}
+.market .flat{color:var(--muted)}
+.market-head{display:flex;align-items:center;gap:14px;margin:12px 0}
+.market-head h3{font-size:22px;margin:0}
+.market-value{font-size:clamp(28px,8.5vw,39px);letter-spacing:-.04em}
+.market-value+p{margin:4px 0 14px}
+.market .market-chart{display:block;width:100%;height:auto;background:repeating-linear-gradient(#ffffff16 0 1px,transparent 1px 33.333%);margin:18px 0}
+.price-event{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:clamp(12px,3.55vw,16px);border-bottom:1px solid var(--line);padding:11px 0}
+.price-event span:last-child{text-align:right;width:30%}
+@media(max-width:365px){
+ .market button.quote-row{font-size:14px;gap:8px}
+ .open-market small{font-size:11px}
+}
+.seal.monthly{font-size:max(9px,5.6cqw);min-height:17px;letter-spacing:0;padding-inline:5cqw;text-transform:uppercase;white-space:nowrap}
+.market .quote-row small,main button.open-market small{padding:0;background:none}
+.trend-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-12px 0 20px}

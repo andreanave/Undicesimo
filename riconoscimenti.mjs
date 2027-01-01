@@ -40,21 +40,45 @@ export function decorations(matches,now=Date.now()){
    }
   }
  }
- // La selezione del mese è visibile nei primi sette giorni del mese successivo.
+ // La coccarda del mese è visibile nei primi sette giorni del mese successivo.
  if(+today.slice(8,10)>7)return result
  const priorMonth=new Date(Date.parse(today.slice(0,7)+'-01T00:00:00Z')-1).toISOString().slice(0,7)
- const previous=games.filter(g=>g.date?.slice(0,7)===priorMonth&&released(g)&&Date.parse(g.resultsAt)<=now)
- const totals=new Map()
- for(const game of previous)for(const {role,id} of medals(game)){
-  if(!totals.has(role))totals.set(role,new Map())
-  const counts=totals.get(role)
-  counts.set(id,(counts.get(id)||0)+1)
- }
- for(const [role,counts] of totals){
-  const best=Math.max(...counts.values())
-  for(const [id,count] of counts)if(count===best)add(id,{role,month:priorMonth,count})
- }
+ const winner=monthlyWinners(matches,now).find(entry=>entry.month===priorMonth)
+ if(winner)add(winner.id,winner)
  return result
+}
+// Un solo vincitore per mese solare chiuso. I pari merito perfetti restano senza titolo.
+export function monthlyWinners(matches,now=Date.now()){
+ const current=rome.format(now).slice(0,7)
+ const months=new Map(),pending=new Set()
+ for(const g of Object.values(matches)){
+  const month=g.date?.slice(0,7)
+  if(!month||month>=current)continue
+  if(g.awaitingVotes&&!g.done||['closed','open'].includes(g.poll?.phase)||Date.parse(g.resultsAt)>now){
+   pending.add(month)
+   continue
+  }
+  if(!released(g))continue
+  if(!months.has(month))months.set(month,new Map())
+  const table=months.get(month)
+  const participants=new Set()
+  for(const {id,role} of medals(g)){
+   if(!table.has(id))table.set(id,{id,month,count:0,mvp:0,games:0})
+   const entry=table.get(id)
+   entry.count++
+   if(role==='mvp')entry.mvp++
+   if(!participants.has(id))entry.games++
+   participants.add(id)
+  }
+ }
+ const compare=(a,b)=>b.count-a.count||b.mvp-a.mvp||b.games-a.games
+ const winners=[]
+ for(const [month,table] of months){
+  if(pending.has(month))continue
+  const [first,second]=[...table.values()].sort(compare)
+  if(first&&(!second||compare(first,second)))winners.push(first)
+ }
+ return winners.sort((a,b)=>b.month.localeCompare(a.month))
 }
 export function latestResult(data,id){
  if(!id||!data.players[id])return null

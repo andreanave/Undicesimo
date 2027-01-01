@@ -11,6 +11,11 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.13':[
+  ['Il mercato delle figurine','In Giocatori apri Mercato per confrontare le quotazioni in euro di fantasia. Tocca un nome per vedere il grafico.'],
+  ['La tua squadra sul campo','Passa dalle figurine alle maglie. L’app ricorda la vista che scegli.'],
+  ['Giocatore del mese','Una sola figurina viola per il mese concluso. Nella scheda apri Premi per vedere tutti i mesi vinti.']
+ ],
  '37.11':[
   ['Cinque voci in campo','La telecronaca si arricchisce di 90 tracce sintetiche e sei nuovi duetti. Il master può provare ogni voce in Stadio.']
  ],
