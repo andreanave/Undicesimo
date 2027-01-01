@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.14 · Bozze, mercato e pronostici
+
+Ridotte le figurine sul campo e distanziate le file del 4 contro 4. Per prevenire conferme accidentali, salvataggio privato e pubblicazione sono separati. Il master può ritirare la formazione prima del calcio d’inizio. In Classifica si possono confrontare quotazioni e giocare ai pronostici 1X2 con punti separati. Nuove tabelle private e funzioni autenticate, senza modifiche alla logica di voti e premi.
+
+Verificati test Node, PGlite su dati inventati, identità, build e simulazioni Chromium e WebKit per campo, bozza, mercato, pronostici, coccarde e aggiornamenti. Da verificare il passaggio tra dispositivi fisici con lo stesso account.
+
 ## 37.13 · Figurine e mercato
 
 Unificati rosa e figurine. Aggiunti il cambio di vista sul campo, le quotazioni fittizie e il pulsante Mercato con andamento per giocatore. La precedente regola TOTM poteva evidenziare molti giocatori a pari merito. Il POTM seleziona al massimo una persona per mese e mostra lo storico personale. Rinforzati il controllo della versione al rientro e la guida dopo le novità. Nessuna modifica a voti, bonus o punti.

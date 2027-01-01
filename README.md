@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.14 · Bozze, mercato e pronostici
+
+In **Classifica** passa da **Rendimento** a **Mercato** per filtrare per ruolo, vedere rialzi e ribassi e confrontare due figurine. Con **Pronostici** scegli 1 (Bianchi), X (pareggio) o 2 (Neri) e salva prima del calcio d’inizio. Ogni esito indovinato vale un punto nella classifica dedicata. Si gioca senza denaro.
+
+Il master può salvare la divisione dei presenti come bozza privata tra dispositivi. Per renderla ufficiale deve scegliere **Rivedi pubblicazione** e poi **Pubblica squadre**. Prima della partita può usare **Riporta in bozza** senza perdere le presenze. Sul campo le figurine sono più piccole e lasciano visibili le linee di gioco.
+
 ## 37.13 · Figurine e mercato
 
 In **Giocatori**, la rosa è un unico album di figurine. Ogni carta riporta ruolo, numero, partite e valore fittizio. In **Mercato** confronta i valori, i rialzi e i ribassi. Tocca un giocatore per le ultime sei variazioni. Sul campo scegli **Figurine** o **Maglie**. Il dispositivo ricorda la scelta.

@@ -1,8 +1,8 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.11'
 import {stadium,voiceStore} from './stadio.mjs?v=37.11'
-import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.11'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.13'
+import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.14'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.14'
 import {quotation,marketTrend} from './mercato.mjs?v=37.13'
 import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.13'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -16,7 +16,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup} from './store.js?v=37.11'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict} from './store.js?v=37.14'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -29,7 +29,9 @@ const clubName=()=>s.settings?.name||'Il tuo gruppo'
 const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back')
 const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</span>Passaggio ${n} di 3</div><div class="step-meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</div>`
 const tabs=['Panoramica','Giocatori','Partite','Classifica']
-let view,page=location.hash==='#giocatori'?1:0,filter='all',P,M,m,mid,timer
+const routePage=()=>['#mercato','#pronostici'].includes(location.hash)?3:location.hash==='#giocatori'?1:0
+let marketSort='value',marketRole='all',predictionTimer
+let view,page=routePage(),filter='all',P,M,m,mid,timer
 const appVersion=new URL(import.meta.url).searchParams.get('v')
 // In modalità installata iOS può sottrarre la barra di stato dalle unità
 // CSS anche quando innerHeight copre già lo schermo. Usa sempre una misura in px.
@@ -372,15 +374,27 @@ function render(){
   ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
-  ()=>`<div class="line"><h1>Classifica</h1>${btn('rules','Come funziona?')}</div>${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
+  ()=>ranking(list)
+ ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${btn('rules','Come funziona il rating?','plain')}</footer>`
+ clearTimeout(predictionTimer)
+ const ticket=main.querySelector('[data-predictions]')
+ if(ticket)loadPredictions(ticket)
+ showNews()
+}
+function ranking(list){
+ const current=location.hash
+ const tabs=[['performance','Rendimento',''],['market','Mercato','#mercato'],['predictions','Pronostici','#pronostici']]
+ const header=`<div class="line"><h1>Classifica</h1>${!current?btn('rules','Come funziona?'):''}</div>
+ <div class="ranking-tabs" role="group" aria-label="Classifica">${tabs.map(([action,label,hash])=>`<button type="button" data-act="${action}" aria-pressed="${current===hash}">${label}</button>`).join('')}</div>`
+ if(current==='#mercato')return header+market()
+ if(current==='#pronostici')return header+'<div data-predictions aria-live="polite">Caricamento…</div>'
+ return header+`${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
    const field=preferredOrder()
    const value=field==='name'?i+1:field in statIndex?actionTotal(r,statIndex[field]):r[field]
    const label=field==='rating'?String(Math.round(value)):typeof value==='number'?value.toLocaleString('it-IT'):value
    if(!i&&field!=='name')return btn('profile '+id,avatar(P[id],true)+'<span>'+esc(shirtName(P[id]))+'</span><strong>'+esc(label)+'</strong>','club-leading')
    return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+(r.games===1?' partita · ':' partite · ')+r.wins+(r.wins===1?' vittoria':' vittorie')+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
- ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${btn('rules','Come funziona il rating?','plain')}</footer>`
- showNews()
 }
 function balanceCard(){
  const r=balanceReport(M)
@@ -513,8 +527,9 @@ function dashboard(){
  ${s.admin?btn('edit',icon('plus')+'Aggiungi giocatore','wide'):''}`}
  </section><section class="teams">
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
- ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size&&(local||s.me||m.a?.length&&!changedAttendance())?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
+ ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size&&mid===s.data.active&&lineupReady()?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
+ ${s.club&&s.admin&&m.official&&!m.done&&mid===s.data.active&&!awaiting(mid)&&!m.poll&&beforeKickoff(m)?btn('withdraw','Riporta in bozza…','wide'):''}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin&&(local||s.me)?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
@@ -586,7 +601,19 @@ function teamRulesDialog(){
   toast('Regole private salvate.')
  },'Salva regole')
 }
-function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGroup?.includes(id))){
+function beforeKickoff(game){
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date())
+ return now<game.date+' '+game.time
+}
+function savedFormation(group){
+ if(!s.admin||mid!==s.data.active||m.official||!s.privateDraft)return null
+ try{
+  checkTeams(s.privateDraft,group,m.size)
+  checkPairRules(s.privateDraft,s.teamRules??[])
+  return s.privateDraft
+ }catch{return null}
+}
+function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGroup?.includes(id)),resume=null){
  if(!s.admin||m.done||mid!==s.data.active)throw Error('Partita non disponibile.')
  const group=[...(importedGroup??present())].sort(),key=mid,revision=s.revision,rules=s.teamRules??[]
  if(group.length>m.size)throw Error('Troppi presenti. Aggiorna i posti o le presenze.')
@@ -595,16 +622,18 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
  let currentAllowed=true
  try{checkPairRules(m,rules)}catch{currentAllowed=false}
  const ready=!importedGroup&&m.official&&currentAllowed&&m.a?.length&&!changedAttendance()
- if(ready){
-  const same=t=>t.a.every(id=>m.a.includes(id))||t.a.every(id=>m.b.includes(id))
+ const canSave=!local&&s.club&&!m.official&&!importedGroup
+ const initial=resume??(ready?m:!importedGroup&&savedFormation(group))
+ if(initial){
+  const same=t=>t.a.every(id=>initial.a.includes(id))||t.a.every(id=>initial.b.includes(id))
   const previous=choices.findIndex(same)
   if(previous>=0)choices.splice(previous,1)
-  choices.unshift({a:m.a,b:m.b})
+  choices.unshift({a:initial.a,b:initial.b})
  }
  const ratings=Object.fromEntries(group.map(id=>[id,score(id)]))
  const assess=lineupModel(s.data,group,{rating:score,roles:roles.slice(0,3)})
  const variants=choices.slice(0,2).map(draft=>({draft,history:[]}))
- const titles=ready?['In campo',choices[1]&&assess(choices[1]).cost<assess(choices[0]).cost?'Consigliata':'Alternativa']:['Consigliata','Alternativa']
+ const titles=initial?[resume?'La tua bozza':ready?'In campo':'Bozza salvata',choices[1]&&assess(choices[1]).cost<assess(choices[0]).cost?'Consigliata':'Alternativa']:['Consigliata','Alternativa']
  let option=0,draft=variants[0].draft,picked=null,history=variants[0].history
  open('Prepara le squadre',`<div class="draft-tabs" role="group" aria-label="Formazioni">
   ${variants.map((_,i)=>`<button type="button" data-variant="${i}">${titles[i]}</button>`).join('')}
@@ -614,22 +643,40 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
  <details class="quick"><summary>Ordine portieri · ogni 6 minuti</summary>
  <p class="hint">Scegli un nome per scambiare due turni. Dopo l’ultimo riparte il primo.</p><div class="keeper-order"></div></details>
  ${bench.length?'<p class="hint">Riserve · '+bench.map(name).join(', ')+'</p>':''}
- <p class="hint">Bozza privata. Solo la formazione selezionata verrà pubblicata.</p>
- ${m.a?.length?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}`,async()=>{
-   if(picked)throw Error('Completa lo scambio o deseleziona il giocatore.')
-   if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision)throw Error('Dati cambiati. Riapri la proposta.')
-   checkTeams(draft,importedGroup??present(),m.size)
-   checkPairRules(draft,rules)
-   const origin=draft.a.some(id=>!choices[option].a.includes(id))?'changed':ready&&option===0?m.origin??'unknown':'suggested'
-   if(lineupReady())await saveConfirmedLineup(key,{a:draft.a,b:draft.b,bench,origin},revision,!!importedGroup)
-   else throw Error('Ricarica le regole del gruppo.')
+ <p class="hint">${canSave?'La bozza è visibile solo al master.':'Le modifiche restano private fino alla conferma.'}</p>
+ <button type="button" class="publish-review wide">Rivedi pubblicazione…</button>`,canSave?async()=>{
+   await saveDraft(key,revision,validated())
    view='squadre'
    render()
-   toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
- },'Conferma e pubblica squadre')
+   toast('Bozza salvata. Solo tu puoi vederla.')
+ }:null,'Salva bozza privata')
+ function validated(){
+   if(picked)throw Error('Completa lo scambio o deseleziona il giocatore.')
+   if(!s.admin||key!==mid||s.data.active!==key||m.done||revision!==s.revision||!lineupReady())throw Error('Dati cambiati. Riapri la proposta.')
+   checkTeams(draft,importedGroup??present(),m.size)
+   checkPairRules(draft,rules)
+   const origin=draft.a.some(id=>!choices[option].a.includes(id))?'changed':initial&&option===0?initial.origin??'unknown':'suggested'
+   return {a:draft.a,b:draft.b,origin}
+ }
+ function review(){
+  const next=validated()
+  open('Pubblicare le squadre?',`<p>${date(m)} · ${esc(m.time)} · ${group.length}/${m.size} presenti</p>
+   ${group.length<m.size?`<p class="warn">Mancano ${m.size-group.length} giocatori per completare la partita.</p>`:''}
+   ${['a','b'].map((side,i)=>`<h3><i class="c${i}"></i> ${teamLabels[side]}</h3><p>${next[side].map(name).join(' · ')}</p>`).join('')}
+   <p>Il gruppo vedrà queste squadre come ufficiali.${importedGroup?' Verranno aggiornate anche le presenze.':''}</p>
+   ${m.official?'<p class="warn">Se cambi formazione, riapri il segnapunti. Le azioni già registrate restano legate alle vecchie squadre.</p>':''}
+   <button type="button" class="wide edit-draft">Torna alla bozza</button>`,async()=>{
+    await saveConfirmedLineup(key,{...validated(),bench},revision,!!importedGroup)
+    view='squadre'
+    render()
+    toast('Squadre ufficiali. Puoi condividerle con il gruppo.')
+   },'Pubblica squadre')
+  dialog.querySelector('.edit-draft').onclick=()=>{try{validated();teamPreview(importedGroup,bench,next)}catch(e){fail(e)}}
+ }
  const form=dialog.querySelector('form'),panel=form.querySelector('.draft-teams')
  const hint=form.querySelector('.swap-note [role=status]'),undo=form.querySelector('.undo-swap')
- const save=form.querySelector('.primary')
+ const save=form.querySelector('.primary'),publish=form.querySelector('.publish-review')
+ publish.onclick=()=>{try{review()}catch(e){fail(e)}}
  function paint(){
   form.querySelectorAll('[data-variant]').forEach((button,i)=>{
    button.setAttribute('aria-pressed',String(i===option))
@@ -657,7 +704,8 @@ function teamPreview(importedGroup=null,bench=reserves().filter(id=>!importedGro
   }
   hint.textContent=picked?'Scegli chi scambiare tra i '+(picked.side==='a'?'Neri':'Bianchi')+'.':'Tocca due avversari per scambiarli.'
   undo.hidden=!history.length
-  save.disabled=!!picked
+  if(save)save.disabled=!!picked
+  publish.disabled=!!picked
  }
  panel.onclick=e=>{
   const player=e.target.closest('button')
@@ -727,8 +775,9 @@ const pitchKey='undicesimo:campo'
 let pitchMode='cards'
 try{if(localStorage.getItem(pitchKey)==='shirts')pitchMode='shirts'}catch{}
 function fieldPosition(count,k,cards){
+ if(cards&&count===4)return [[14,28],[14,78],[36,22],[36,72]][k]
  if(count===5){
-  const shape=cards?[[12,50],[18,17],[18,83],[39,34],[39,66]]:[[10,50],[24,21],[24,79],[39,34],[39,66]]
+  const shape=cards?[[12,50],[21,20],[21,80],[38,35],[38,65]]:[[10,50],[24,21],[24,79],[39,34],[39,66]]
   return shape[k]
  }
  if(!cards)return [10+14*(k%3),100*(Math.floor(k/3)+1)/(Math.ceil((count-k%3)/3)+1)]
@@ -750,8 +799,9 @@ function pitch(){
  if(stale){
   const group=present()
   const full=group.length===m.size&&group.length%2===0
-  let draft=null
-  if(s.admin&&lineupReady()&&group.length<=m.size){
+  const saved=savedFormation(group)
+  let draft=saved
+  if(!saved&&s.admin&&lineupReady()&&group.length<=m.size){
    try{
     draft=full?automaticDraft(s.data,group,{rating:score,rules:s.teamRules??[],roles:roles.slice(0,3)}):provisionalTeams(m,group,s.teamRules??[],score)
    }catch(e){return `<p class="warn">${esc(e.message)}</p>`}
@@ -762,9 +812,13 @@ function pitch(){
    return `<p class="hint">${reason}</p><div class="pending-roster">${group.map(id=>person(id,chip(id),'Presente')).join('')}</div>`
   }
   teams=[draft.a,draft.b]
-  note=full?`<strong>Bozza automatica · Solo master</strong>${draftSummary(draft)}`:`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per bilanciare e confermare.'}</p>`
+  note=saved?'<strong>Bozza salvata · Solo master</strong>':full?`<strong>Bozza automatica · Solo master</strong>${draftSummary(draft)}`:`<p class="hint" role="status"><strong>Anteprima privata · ${teams[0].length} contro ${teams[1].length}</strong><br>${group.length%2||group.length<4?'Per confermare servono almeno 4 presenti in numero pari.':'Premi Prepara per modificare o salvare la bozza.'}</p>`
  }
  const avg=t=>Math.round(t.reduce((n,id)=>n+score(id),0)/t.length)
+ if(stale&&s.admin&&!m.official&&mid===s.data.active){
+  if(s.draftFailed)note+='<p class="warn">Bozza privata non disponibile. Ricarica prima di modificare.</p>'
+  else if(s.privateDraft&&!savedFormation(present()))note+='<p class="hint">Presenze o regole cambiate. Questa anteprima è ricalcolata.</p>'
+ }
  const cards=pitchMode==='cards'
  const rows=Math.max(2,...teams.map(t=>Math.ceil(t.length/2)))
  return note+`<div class="pitch-mode" role="group" aria-label="Vista del campo">
@@ -963,37 +1017,101 @@ function marketGraph(row){
   <polyline points="${line}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
   ${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="currentColor"/>`).join('')}</svg>`
 }
-function market(order='value'){
- const entries=Object.keys(P).map(id=>marketTrend(s.data,id,1))
- open('Mercato',`<div class="market">
+function market(){
+ const rows=Object.keys(P).filter(id=>marketRole==='all'||preferredRole(P[id])===marketRole)
+  .map(id=>marketTrend(s.data,id,1)).filter(row=>marketSort==='value'||movement(row.delta)===marketSort)
+ const rank=row=>marketSort==='value'?row.value:marketSort==='rise'?row.delta:-row.delta
+ rows.sort((a,b)=>rank(b)-rank(a)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
+ return `<section class="market">
+ <div class="line"><h2>Quotazioni</h2>${Object.keys(P).length>1?btn('compare-market','Confronta','compact'):''}</div>
  <p class="hint">Euro di fantasia · Variazione dopo l’ultima partita di ciascun giocatore.</p>
+ ${select('Ruolo','marketRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},marketRole)}
  <div class="market-order" role="group" aria-label="Ordina quotazioni">
  ${Object.entries({value:'Valore',rise:'Rialzi',drop:'Ribassi'}).map(([key,title])=>
-  `<button type="button" data-sort="${key}">${title}</button>`).join('')}</div>
- <div class="market-rows" aria-live="polite"></div></div>`)
- const buttons=dialog.querySelectorAll('[data-sort]')
- const paint=key=>{
-  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.sort===key))
-  const rows=entries.filter(row=>key==='value'||movement(row.delta)===key)
-  const rank=row=>key==='value'?row.value:key==='rise'?row.delta:-row.delta
-  rows.sort((a,b)=>rank(b)-rank(a)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
-  dialog.querySelector('.market-rows').innerHTML=rows.map(({id,value,delta,events})=>{
+  `<button type="button" data-sort="${key}" data-act="sort-market ${key}" aria-pressed="${marketSort===key}">${title}</button>`).join('')}</div>
+ <div class="market-rows" aria-live="polite">${rows.map(({id,value,delta,events})=>{
    const last=events[0]
    return btn('quote '+id,`${avatar(P[id])}
     <span>${esc(shirtName(P[id]))}<small>${last?quoteDate(last.date)+(last.pending?' · provv.':''):'Quotazione iniziale'}</small></span>
     <strong>${euro(value)}<small class="${movement(delta)}">${last?changeLabel(delta):'—'}</small></strong>`,'quote-row')
-  }).join('')||'<p class="hint">'+(entries.length?'Nessuna variazione in questa direzione.':'Aggiungi giocatori alla rosa.')+'</p>'
+  }).join('')||'<p class="hint">Nessun giocatore con questi filtri.</p>'}</div></section>`
+}
+function compareMarket(){
+ const players=Object.keys(P).sort((a,b)=>quotation(stats(s.data,b))-quotation(stats(s.data,a)))
+ const options=Object.fromEntries(players.map(id=>[id,P[id].name]))
+ const first=players.find(id=>marketRole===preferredRole(P[id]))??players[0]
+ const second=players.find(id=>id!==first)
+ if(!second)return
+ open('Confronta figurine',`<div class="market-pair">${select('Prima figurina','left',options,first)}${select('Seconda figurina','right',options,second)}</div>
+ <div class="market comparison"></div><p class="hint">Valori in euro di fantasia. Variazioni rispetto all’ultima partita giocata.</p>`)
+ const form=dialog.querySelector('form')
+ function paint(){
+  const {left,right}=form.elements
+  for(const field of [left,right])for(const option of field.options)option.disabled=option.value===(field===left?right:left).value
+  const pair=[left.value,right.value].map(id=>({id,r:stats(s.data,id),...marketTrend(s.data,id,1)}))
+  const row=(label,format)=>`<div><b>${format(pair[0])}</b><span>${label}</span><b>${format(pair[1])}</b></div>`
+  form.querySelector('.comparison').innerHTML=`<div class="market-pair">${pair.map(({id,value,delta,events})=>`<div>${avatar(P[id])}<small>${preferredRole(P[id])}</small><b>${euro(value)}</b><small class="${movement(delta)}">${events.length?changeLabel(delta):'—'}</small></div>`).join('')}</div>
+   ${row('Rating',p=>Math.round(p.r.rating))}${row('Partite',p=>p.r.games)}${row('Gol',p=>p.r.totals[0])}${row('Assist',p=>p.r.totals[1])}`
  }
- for(const button of buttons)button.onclick=()=>paint(button.dataset.sort)
- paint(order)
+ form.onchange=paint
+ paint()
+}
+async function loadPredictions(root,sign=null){
+ const key=s.data.active??null,game=M[key]
+ const fixture=game&&{a:game.a,b:game.b,date:game.date,time:game.time}
+ const start=performance.now()
+ if(local||!s.club){root.innerHTML='<section>Accedi al gruppo per giocare ai pronostici.</section>';return}
+ clearTimeout(predictionTimer)
+ root.querySelectorAll('button').forEach(button=>button.disabled=true)
+ try{
+  const result=await predict(key,sign,sign?fixture:null)
+  if(!root.isConnected)return
+  const {phase,pick,player,standings,remaining}=result
+  const canPlay=phase==='open'&&!!player
+  const labels={'1':'Bianchi','X':'Pareggio','2':'Neri'}
+  const message={empty:'Nessuna partita in programma.',waiting:'Si gioca appena le squadre sono ufficiali e le presenze corrispondono.',closed:'Pronostici chiusi.',final:'Partita conclusa.',
+   open:player?'Puoi cambiare il segno fino al calcio d’inizio.':'Collega la tua figurina per giocare.'}
+  let place=0
+  root.innerHTML=`<section class="ticket">
+   <h2>Pronostico 1X2</h2>
+   ${game?`<p>${date(game)} · ${esc(game.time)} (Roma)</p>`:''}
+   ${game&&game.official&&phase!=='waiting'?`<details class="quick"><summary>Squadre in campo${icon('down',16)}</summary>${['a','b'].map(side=>`<p><b>${teamLabels[side]}</b><br>${game[side].map(name).join(' · ')}</p>`).join('')}</details>`:''}
+   <p class="hint">${message[phase]}</p>
+   <div class="signs" role="group" aria-label="Esito">${['1','X','2'].map(k=>`<button type="button" data-sign="${k}" aria-pressed="${pick===k}" ${canPlay?'':'disabled'}><b>${k}</b>${labels[k]}</button>`).join('')}</div>
+   ${pick?`<p class="my-pick">Pronostico salvato · ${pick} · ${labels[pick]}</p>`:''}
+   ${canPlay?`<button type="button" class="primary wide" data-submit-pick disabled>${pick?'Modifica':'Salva'} pronostico</button>`:''}
+   <p class="hint">Un punto per ogni esito indovinato. Nessuna puntata e nessun effetto sul rating.</p></section>
+   <section><h2>Classifica pronostici</h2>
+   ${standings.length?`<div class="pick-row hint"><span>Giocatore</span><span>Giocate</span><span>Punti</span></div>${standings.map(({giocatore:id,giocate,punti},i)=>{
+    if(!i||punti!==standings[i-1].punti)place=i+1
+    return `<div class="pick-row"><span>${place} · ${name(id)}${id===player?' (tu)':''}</span><span>${giocate}</span><b>${punti}</b></div>`
+   }).join('')}`:'<p class="hint">I punti appariranno alla chiusura del primo referto con pronostici.</p>'}</section>`
+  if(!canPlay)return
+  let chosen=pick
+  const submit=root.querySelector('[data-submit-pick]')
+  const buttons=root.querySelectorAll('[data-sign]')
+  for(const button of buttons)button.onclick=()=>{
+   chosen=button.dataset.sign
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+   submit.disabled=chosen===pick
+  }
+  submit.onclick=()=>loadPredictions(root,chosen)
+  const delay=remaining*1000-(performance.now()-start)
+  if(delay<2147483000)predictionTimer=setTimeout(()=>{
+   if(!root.isConnected)return
+   root.querySelectorAll('button').forEach(button=>button.disabled=true)
+   loadPredictions(root)
+  },Math.max(500,delay))
+ }catch{
+  if(root.isConnected)root.innerHTML='<section><p role="alert">Pronostico non verificato. Controlla la connessione, le squadre e l’orario della partita.</p>'+btn('predictions','Riprova','wide')+'</section>'
+ }
 }
 function quote(id){
  if(!Object.hasOwn(P,id))return
- const order=dialog.querySelector('[data-sort][aria-pressed=true]')?.dataset.sort||'value'
  const row=marketTrend(s.data,id)
  const {value,delta,events}=row
  const percent=(delta/(value-delta)).toLocaleString('it-IT',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
- open('Quotazione',back('market '+order,'Mercato')+`<div class="market">
+ open('Quotazione',back('close','Mercato')+`<div class="market">
  <div class="market-head">${avatar(P[id])}<h3>${esc(shirtName(P[id]))}</h3></div>
  <b class="market-value">${euro(value)}</b>
  ${events.length?`<p class="${movement(delta)}">${changeLabel(delta)}${delta?' ('+percent+')':''} · ultima partita</p>${marketGraph(row)}
@@ -1021,7 +1139,8 @@ function album(list){
 }
 main.addEventListener('change',e=>{
  const field=e.target.name
- if(field==='filterRole')roleFilter=e.target.value
+ if(field==='marketRole')marketRole=e.target.value
+ else if(field==='filterRole')roleFilter=e.target.value
  else if(field==='order'&&Object.hasOwn(orders,e.target.value)){
   const key=orderKey()
   orderMemory.set(key,e.target.value)
@@ -2797,10 +2916,27 @@ async function run(action,id){
  switch(action){
  case 'close':return dismiss(dialog)
  case 'release-notes':return releasePopup(true)
+ case 'performance':return run('page','3')
  case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
  case 'report':dialog.close();return run('match',id)
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
- case 'market':return market(id)
+ case 'market':
+ case 'predictions':
+  scrollStart()
+  page=3
+  history.replaceState(null,'',location.href.split('#')[0]+(action==='market'?'#mercato':'#pronostici'))
+  return render()
+ case 'sort-market':marketSort=id;return render()
+ case 'compare-market':return compareMarket()
+ case 'withdraw':{
+  const key=mid,version=s.revision
+  return open('Riportare in bozza?',`<p>${date(m)} · ${esc(m.time)}</p><p>Le squadre diventano private e i pronostici si fermano. Le presenze e i turni restano salvati. Gli avvisi già inviati restano sui telefoni.</p><p class="hint">Puoi farlo solo prima del calcio d’inizio.</p>`,async()=>{
+   await saveDraft(key,version)
+   view='squadre'
+   render()
+   toast('Squadre ritirate e salvate in bozza.')
+  },'Riporta in bozza')
+ }
  case 'quote':return quote(id)
  case 'pitch-mode':{
   if(!['cards','shirts'].includes(id))return
@@ -2995,11 +3131,11 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]')
  if(button)run(...button.dataset.act.split(' ')).catch(fail)
 })
-window.onhashchange=()=>{dialog.close();scrollStart();page=location.hash==='#giocatori'?1:0;render();openMatchLink()}
+window.onhashchange=()=>{dialog.close();scrollStart();page=routePage();render();openMatchLink()}
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)checkRelease()
  if(!document.hidden&&!s.gate&&!dialog.open){
-  if(page===1)render()
+  if(page===1||page===3&&location.hash==='#pronostici')render()
   else showNews()
  }
 })

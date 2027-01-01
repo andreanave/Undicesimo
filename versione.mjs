@@ -11,6 +11,11 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.14':[
+  ['Mercato in Classifica','Filtra le quotazioni per ruolo e confronta due figurine. Tutti i valori sono di fantasia.'],
+  ['Pronostici 1X2','Scegli Bianchi, pareggio o Neri prima della partita. Ogni previsione esatta vale un punto a parte.'],
+  ['Più spazio sul campo','Figurine più piccole e una conferma in più per pubblicare le squadre.']
+ ],
  '37.13':[
   ['Il mercato delle figurine','In Giocatori apri Mercato per confrontare le quotazioni in euro di fantasia. Tocca un nome per vedere il grafico.'],
   ['La tua squadra sul campo','Passa dalle figurine alle maglie. L’app ricorda la vista che scegli.'],

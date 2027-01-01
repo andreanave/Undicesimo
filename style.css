@@ -1483,7 +1483,7 @@ body>dialog[open] form .stadium :is(button.wide,[data-s=retry],.voice-catalog li
 .pitch-mode button{gap:7px}
 .pitch-mode button[aria-pressed=true]{color:white;background:#2c2d2d;box-shadow:var(--rim)}
 .field.with-cards{aspect-ratio:100 / calc(var(--rows) * 29);background:repeating-linear-gradient(90deg,transparent 0 10%,#ffffff04 10% 20%),radial-gradient(ellipse at top,#234037,#101917 76%)}
-.field.with-cards .player{width:19%;min-height:0;border:0;box-shadow:none;background:none;container-type:inline-size}
+.field.with-cards .player{width:clamp(44px,14%,62px);min-height:44px;border:0;box-shadow:none;background:none;container-type:inline-size}
 .field.with-cards .player:hover{z-index:2}
 .field.with-cards .player[data-kit="0"]{--team:#f6faf8;--number:#0d1416}
 .field.with-cards .player[data-kit="1"]{--team:#0b0e14;--number:white}
@@ -1492,7 +1492,7 @@ body>dialog[open] form .stadium :is(button.wide,[data-s=retry],.voice-catalog li
 .pitch-art{display:block;position:relative;height:88cqw;overflow:hidden;background:radial-gradient(ellipse at 68% 60%,var(--mid),var(--dark))}
 .pitch-art strong{position:absolute;left:5cqw;top:6cqw;font-size:23cqw;color:var(--trim);letter-spacing:-1cqw;font-weight:850;z-index:1}
 .field .pitch-card svg.portrait{width:96%;height:auto;left:9%;bottom:-1%;--kit:var(--team);--trim:var(--number)}
-.pitch-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:30cqw;padding:0 3cqw;font-size:clamp(10px,17cqw,15px);font-weight:760;letter-spacing:-.03em;color:var(--number);background:var(--team)}
+.pitch-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:max(15px,31cqw);padding:0 2cqw;font-size:clamp(10px,20cqw,13px);font-weight:760;letter-spacing:-.03em;color:var(--number);background:var(--team)}
 .club-row .sticker{display:flex;align-items:stretch}
 .club-row .mini-stats{margin-top:auto;padding-top:4cqw}
 
@@ -1507,8 +1507,8 @@ main button.open-market{display:flex;gap:10px;justify-content:start;padding:14px
 .market{font-variant-numeric:tabular-nums}
 .market .hint{font-size:14px}
 .market-order{display:flex;gap:8px;margin:14px 0;border-bottom:1px solid var(--line)}
-dialog .market-order button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0;min-height:44px;font-size:15px;color:var(--muted)}
-dialog .market-order button[aria-pressed=true]{color:var(--mint);border-bottom-color:currentColor}
+.market .market-order button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0;min-height:44px;font-size:15px;color:var(--muted)}
+.market .market-order button[aria-pressed=true]{color:var(--mint);border-bottom-color:currentColor}
 .market button.quote-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:0;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;background:none;font-size:16px;box-shadow:none}
 .market .avatar{width:42px;height:42px}
 .market .quote-row span,.market-head h3{overflow-wrap:anywhere;line-height:1.2}
@@ -1531,3 +1531,27 @@ dialog .market-order button[aria-pressed=true]{color:var(--mint);border-bottom-c
 .seal.monthly{font-size:max(9px,5.6cqw);min-height:17px;letter-spacing:0;padding-inline:5cqw;text-transform:uppercase;white-space:nowrap}
 .market .quote-row small,main button.open-market small{padding:0;background:none}
 .trend-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-12px 0 20px}
+
+/* Classifica, mercato e gioco dei pronostici */
+.ranking-tabs,.signs,.market-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 18px}
+.ranking-tabs{gap:0;border-bottom:1px solid var(--line)}
+main .ranking-tabs button{min-height:44px;background:transparent;color:var(--muted);font-size:clamp(13px,3.8vw,16px);border:0;border-radius:0;border-bottom:2px solid transparent;padding:0;box-shadow:none}
+main .ranking-tabs button[aria-pressed=true]{color:var(--mint);border-bottom-color:currentColor}
+.market-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.market-pair label,.market-pair select{min-width:0;width:100%;margin:0}
+.comparison .market-pair{text-align:center}
+.comparison .market-pair .avatar{width:72px;height:72px;margin:0 auto}
+.comparison .market-pair b{display:block;font-size:clamp(14px,4vw,20px);margin-top:8px;white-space:nowrap;letter-spacing:-.03em}
+.comparison>div:not(.market-pair),.pick-row{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;border-top:1px solid var(--line);padding:12px 0;text-align:center}
+.pick-row{grid-template-columns:minmax(0,1fr) 64px 46px;align-items:center;font-variant-numeric:tabular-nums}
+.pick-row span:first-child{text-align:left;overflow-wrap:anywhere}
+.pick-row b,.my-pick{color:var(--mint)}
+.ticket .signs button{display:flex;flex-direction:column;border-radius:12px;gap:6px;padding:14px 0;font-size:13px;border:1px solid var(--line)}
+.ticket .signs button b{font-size:26px;line-height:1}
+.ticket .signs [aria-pressed=true]{background:var(--mint);color:#11251f;opacity:1}
+.ticket .hint,.pick-row.hint{font-size:14px}
+.comparison .market-pair>div{border:1px solid var(--line);border-radius:12px;padding:12px 0;background:#ffffff05}
+.ticket summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+.ticket summary::-webkit-details-marker{display:none}
+.ticket details[open] summary svg{transform:rotate(180deg)}
+.ticket+section{margin-top:16px}

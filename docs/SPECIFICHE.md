@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.14 · Bozze, mercato e pronostici
+
+**Bozza privata**. Una per gruppo, legata alla gara attiva e disponibile solo al master. Il salvataggio prima della pubblicazione conserva i due elenchi ordinati per i turni e l’origine della divisione. Il server richiede la revisione corrente e la incrementa. Le risposte dei partecipanti restano invariate. L’app riusa la bozza solo con stessi presenti e regole compatibili, altrimenti ricalcola l’anteprima. Una lista importata richiede la revisione esplicita prima di applicare insieme presenze e squadre. Per ritirare le squadre ufficiali servono gara attiva prima dell’inizio, nessuna urna e nessun referto in chiusura. Si conserva la divisione in privato e si azzerano le due liste pubbliche rimuovendo ufficialità e origine.
+
+**Pronostici**. Un solo segno per gruppo, gara e figurina attiva collegata, anche se la persona è master o non gioca. Segno modificabile con conferma esplicita su squadre ufficiali pari da almeno due per lato, coincidenti con le presenze. Il server confronta data, ora e liste a ogni invio e chiude all’ora di inizio in Europa/Roma. Ciascuno legge solo il proprio segno e la classifica aggregata. A referto chiuso il punteggio esatto ha precedenza su Solo esito. Vittoria dei Bianchi, pareggio e vittoria dei Neri corrispondono rispettivamente a 1, X e 2. Ogni previsione esatta vale un punto separato dal rendimento sportivo. A parità di punti si condivide la posizione. Valgono solo i pronostici con gli stessi giocatori per lato del referto, indipendentemente dall’ordine dei turni. Una rettifica ricalcola il totale. Nessuna puntata o premio in denaro.
+
+**Mercato**. Da Classifica o Giocatori si apre la stessa vista con ordinamento, filtro per ruolo preferito e confronto fra due giocatori diversi. Quotazioni invariate dalla 37.13.
+
 ## 37.13 · Figurine e mercato
 
 **Quotazione**. Euro fittizi, indipendenti da classifica e bilanciamento. Il valore usa l’overall esatto al quadrato moltiplicato per 400, arrotondato al migliaio più vicino con minimo 1.000, più 10.000 per ognuna delle prime 20 presenze. Esempio con overall 50 e tre presenze, 1.030.000 €. Ogni punto storico deriva dai referti conclusi fino a quella gara con la base attuale. Le date seguono l’orario della partita. La variazione confronta due valori consecutivi dello stesso giocatore. La percentuale ha per denominatore la quotazione precedente. Un referto in attesa di bonus può cambiare. L’elenco ordina per valore decrescente, i filtri per entità della variazione in euro e poi per nome. La scheda mostra fino a sei gare e il punto di partenza.
@@ -180,7 +188,7 @@ Alla prima apertura utile dopo la pubblicazione dell’ultimo esito personale de
 
 Durante la finestra settimanale ogni assegnatario di un premio riceve il distintivo della categoria anche in caso di condivisione. La selezione in evidenza determina la finitura oro, gli altri premi la finitura ghiaccio. Il viola mensile prevale sull’oro. Il valore arrotondato della figurina serve solo alla visualizzazione. La scheda mostra la precisione del rating usato nei calcoli.
 
-Con tutti i posti coperti e le regole disponibili, il master vede la prima soluzione valida della graduatoria calcolata sugli identificativi ordinati. La bozza viene ricalcolata localmente ed è privata fino alla conferma esplicita. Se le incompatibilità escludono tutte le soluzioni la conferma resta bloccata.
+Con tutti i posti coperti e le regole disponibili, il master vede la prima soluzione valida della graduatoria calcolata sugli identificativi ordinati. In assenza di una bozza privata compatibile, la proposta viene ricalcolata localmente e resta privata fino alla conferma esplicita. Se le incompatibilità escludono tutte le soluzioni la conferma resta bloccata.
 
 Alla forza individuale si somma tanh del coefficiente appreso sulle ultime otto gare concluse. Per ogni partita il vettore x vale +1 per squadra A, −1 per B e 0 per gli assenti. Obiettivo 1 per vittoria A, 0,5 per pareggio e 0 per vittoria B. Da pesi nulli, 40 iterazioni simultanee con w nuovo = 0,91 w + 0,03 Σ x (obiettivo − sigmoide(x·w)) 0,85^i, dove i parte da zero per la gara più recente. Senza risultati il contributo è nullo e in ogni caso resta entro un punto. Lo scarto mostrato confronta le medie OVR, senza stimare percentuali di vittoria.
 

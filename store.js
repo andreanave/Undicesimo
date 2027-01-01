@@ -63,6 +63,19 @@ async function load(){
  }))
  if(seq!==lastRead)return
  data.finals=Object.fromEntries(statuses)
+ data.privateDraft=null
+ data.draftFailed=false
+ const active=data.data?.active,game=matches[active]
+ if(data.admin&&!data.gate&&data.club&&game&&!game.official&&!game.done&&!game.poll&&!game.awaitingVotes){
+  const cached=state.admin&&state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&!state.draftFailed
+  if(cached)data.privateDraft=state.privateDraft
+  else{
+   const draft=await db.rpc('bozza_squadre',{gid:data.club,gara:active})
+   if(seq!==lastRead)return
+   data.privateDraft=draft.data??null
+   data.draftFailed=!!draft.error
+  }
+ }
  data.resultPlayer=data.me
  const profileGame=data.data?.active||Object.keys(matches)[0]
  if(data.admin&&!data.gate&&data.club&&profileGame){
@@ -198,6 +211,18 @@ export async function saveTeamRules(pairs,revision){
  if(!state.admin)throw Error('Operazione riservata al master.')
  if(local)return write('teamRules',pairs)
  return change('team-rules',{pairs,revision})
+}
+export async function saveDraft(gara,versione,proposta=null){
+ if(local||!state.club||!state.admin||state.gate)throw Error('Operazione riservata al master.')
+ const {error}=await db.rpc('bozza_squadre',{gid:state.club,gara,versione,azione:proposta?'salva':'ritira',proposta})
+ await load()
+ if(error)throw Error(error.message)
+}
+export async function predict(gara,segno=null,formazione=null){
+ if(local||!state.club||state.gate)throw Error('Accedi al gruppo per giocare.')
+ const {data,error}=await db.rpc('pronostico',{gid:state.club,gara,segno,formazione})
+ if(error)throw Error(error.message)
+ return data
 }
 export async function saveConfirmedLineup(mid,teams,revision,imported){
  if(!state.admin)throw Error('Operazione riservata al master.')

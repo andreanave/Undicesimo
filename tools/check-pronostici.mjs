@@ -1,0 +1,85 @@
+import {PGlite} from '@electric-sql/pglite'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const db=new PGlite()
+const run=s=>db.exec(s)
+const get=async(s,params=[])=>Object.values((await db.query(s,params)).rows[0])[0]
+const actor=async n=>run(`reset role;set test.uid='00000000-0000-0000-0000-00000000000${n}';set role authenticated`)
+const rpc=(action='read',payload={},gid=1)=>get('select public.calcetto($1,$2)',[action,JSON.stringify({...payload,_club:gid})])
+const file=path=>readFileSync(path,'utf8')
+try{
+ await run(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,encrypted_password text,deleted_at timestamptz,banned_until timestamptz);
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;
+ insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid,'utente'||n||'@undicesimo.invalid',now(),'first',null,null from generate_series(0,7) n;`)
+ await run(file('supabase.sql'))
+ const players=Object.fromEntries('abcdefghij'.split('').map((name,i)=>[name,{name,number:i+1,base:50}]))
+ const teams={a:[...'abc'],b:[...'def']}
+ const fixture={...teams,date:'2099-01-02',time:'20:00'}
+ const game={...fixture,size:10,place:'Aurora',official:true}
+ const replies=Object.fromEntries([...'abcdef'].map(id=>[id,'yes']))
+ await db.query("update spogliatoio.club set data=$1,responses=$2",[JSON.stringify({players,matches:{game},active:'game'}),JSON.stringify({game:replies})])
+ for(const [i,pid] of [null,...'abcdef'].entries())await db.query('select spogliatoio.enroll($1,$2)',['utente'+i,pid])
+ await run("update auth.users set encrypted_password='changed'")
+ for(const path of ['polso.sql','sondaggio.sql','gruppi.sql','fine-gara.sql','convocazione.sql',
+   'supabase/migrations/20270101224735_bozze_pronostici.sql'])await run(file(path))
+ const draft=async(action='leggi',proposal=null,rev=null)=>get('select public.bozza_squadre(1,$1,$2,$3,$4)',['game',action,rev??(await rpc()).revision,proposal])
+ const prediction=(sign=null,info=fixture,gid=1)=>get("select public.pronostico($1,'game',$2,$3)",[gid,sign,info])
+ const replace=async g=>{
+  await run('reset role')
+  await db.query("update spogliatoio.club set data=jsonb_set(data,'{matches,game}',$1),revision=revision+1 where id=1",[JSON.stringify(g)])
+  await actor(1)
+ }
+ await run('set role anon')
+ await assert.rejects(prediction(),/permission denied/)
+ await actor(0)
+ await assert.rejects(prediction('1'),/collegata/)
+ const before=await rpc()
+ assert.deepEqual((await draft('ritira')).a,teams.a)
+ assert.deepEqual((await rpc()).responses,before.responses)
+ assert.deepEqual((await rpc()).data.matches.game.a,[])
+ assert.equal((await rpc()).data.matches.game.official,undefined)
+ assert.deepEqual((await draft()).b,teams.b)
+ await assert.rejects(draft('salva',teams,before.revision),/cambiate/)
+ await assert.rejects(draft('salva',{...teams,a:[...'aab']}),/giocatori/)
+ await draft('salva',{...teams,a:[...'bac']})
+ assert.deepEqual((await draft()).a,[...'bac'])
+ await actor(1)
+ await assert.rejects(draft(),/master/)
+ await assert.rejects(get('select * from spogliatoio.bozze'),/permission denied/)
+ await assert.rejects(get('select * from spogliatoio.pronostici'),/permission denied/)
+ assert.equal((await prediction()).phase,'waiting')
+ await assert.rejects(prediction('1'),/chiuso/)
+ await actor(0)
+ await get("select public.convocazione(1,'game',$1)",[{action:'lineup',...teams,origin:'suggested',revision:(await rpc()).revision,bench:[],imported:false}])
+ assert.equal(await draft(),null)
+ await actor(1)
+ assert.equal((await prediction()).phase,'open')
+ await assert.rejects(prediction('3'),/chiuso/)
+ await assert.rejects(prediction('1',{...fixture,time:'21:00'}),/chiuso/)
+ await assert.rejects(prediction('1',fixture,2))
+ const initial=await rpc()
+ assert.equal((await prediction('1')).pick,'1')
+ assert.equal((await prediction('X')).pick,'X')
+ assert.deepEqual(await rpc(),initial)
+ await actor(2)
+ assert.equal((await prediction()).pick,null)
+ assert.deepEqual((await prediction('2')).standings,[])
+ await actor(7)
+ await assert.rejects(prediction(),/Accesso/)
+ await run("reset role;insert into spogliatoio.master_in_campo select id,owner_uid,'00000000-0000-0000-0000-000000000001' from spogliatoio.club where id=1")
+ await actor(0)
+ assert.equal((await prediction()).pick,'X')
+ await replace({...game,date:'2020-06-01'})
+ await assert.rejects(prediction('1',{...fixture,date:'2020-06-01'}),/chiuso/)
+ await actor(0)
+ await assert.rejects(draft('ritira'),/prima del calcio/)
+ await replace({...game,done:true,score:[2,2]})
+ const table=(await prediction()).standings
+ assert.deepEqual(table,[{giocatore:'a',giocate:1,punti:1},{giocatore:'b',giocate:1,punti:0}])
+ await replace({...game,done:true,score:null,outcome:-1})
+ assert.equal((await prediction()).standings[0].giocatore,'b')
+ await replace({...game,done:true,score:[2,2],a:teams.b,b:teams.a})
+ assert.deepEqual((await prediction()).standings,[])
+ console.log('OK bozze private, ritiro, gruppi, accessi, 1X2, scadenze, classifica e rettifiche')
+}finally{await db.close()}

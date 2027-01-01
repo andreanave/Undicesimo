@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.13','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.14','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -51,6 +51,28 @@ try{
   }
   return {data:true}
  })
+ let privateDraft=null,pick=null
+ await page.exposeFunction('draftRpc',({gid,gara,azione,proposta,versione})=>{
+  assert.equal(gid,2)
+  assert.ok(state.admin)
+  if(azione){
+   assert.equal(versione,state.revision)
+   const match=state.data.matches[gara]
+   privateDraft=proposta??{a:match.a,b:match.b,origin:match.origin}
+   if(azione==='ritira')Object.assign(match,{a:[],b:[],official:false})
+   state.revision++
+  }
+  return {data:privateDraft}
+ })
+ await page.exposeFunction('predictionRpc',({gid,gara,segno,formazione})=>{
+  assert.equal(gid,2)
+  assert.equal(gara,'game')
+  if(segno){
+   assert.deepEqual(formazione,{a:game.a,b:game.b,date:game.date,time:game.time})
+   pick=segno
+  }
+  return {data:{phase:game.official?'open':'waiting',player:state.me,pick,remaining:3600,standings:[{giocatore:'x0',giocate:3,punti:2}]}}
+ })
  await page.exposeFunction('lineup',({gid,mid,richiesta:r})=>{
   assert.equal(gid,2)
   assert.equal(mid,'game')
@@ -66,7 +88,7 @@ try{
   assert.equal(r.action,'lineup')
   assert.equal(r.revision,state.revision)
   confirmations.push(r)
-  Object.assign(state.data.matches.game,{a:r.a,b:r.b,origin:r.origin,bench:r.bench})
+  Object.assign(state.data.matches.game,{a:r.a,b:r.b,origin:r.origin,bench:r.bench,official:true})
   state.responses.game=Object.fromEntries([...r.a,...r.b].map(id=>[id,'yes']))
   state.revision++
   return {data:true}
@@ -133,7 +155,7 @@ try{
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='libreria-stadio'?window.pack(options.body):name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    rpc:(key,args)=>key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -212,6 +234,31 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ if(process.env.SOLO_PRONOSTICI){
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await act('page 3')
+  await act('predictions')
+  await page.locator('[data-sign="X"]').click()
+  assert.equal(pick,null)
+  await page.locator('[data-submit-pick]').click()
+  await page.getByText('Pronostico salvato · X · Pareggio').waitFor()
+  await capture('pronostici',390)
+  await page.reload()
+  await page.locator('[data-sign="X"][aria-pressed=true]').waitFor()
+  await page.locator('[data-sign="2"]').click()
+  await page.locator('[data-submit-pick]').click()
+  await page.getByText('Pronostico salvato · 2 · Neri').waitFor()
+  game.official=false
+  await page.reload()
+  await page.locator('[data-sign="1"]:disabled').waitFor()
+  assert.equal(await page.locator('[data-submit-pick]').count(),0)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK pronostico, modifica, ricarica e sospensione')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_MERCATO){
   ids.forEach((id,i)=>Object.assign(players[id],{name:['Milo','Nico','Teo','Bruno','Eli','Ricky','Dani','Leo','Jack','Vale'][i],role:['Difensore','Centrocampista','Attaccante'][i%3],face:{cut:3*i,beard:i%3,hair:i%4}}))
   const games=Object.fromEntries([1,1,-1,1,-1,1].map((outcome,i)=>['g'+i,{...old,date:'2029-12-'+(10+i),outcome}]))
@@ -252,7 +299,7 @@ try{
    assert.equal(await page.locator('[data-act^="album "]').count(),0)
    await capture('figurine',width)
    await act('market')
-   await page.locator('dialog .quote-row').first().waitFor()
+   await page.locator('main .quote-row').first().waitFor()
    await page.waitForTimeout(300)
    await capture('mercato',width)
    assert.equal(await page.locator('.quote-row').count(),10)
@@ -263,13 +310,22 @@ try{
    await act('quote x0')
    await page.locator('.market-chart').waitFor()
    assert.equal(await page.locator('.price-event').count(),6)
-   assert.match(await page.locator('.market').innerText(),/4,8%/)
+   assert.match(await page.locator('dialog .market').innerText(),/4,8%/)
    assert.equal(await page.locator('.market-value').innerText(),'1.142.000 €')
    await page.waitForTimeout(300)
    await capture('valore',width)
-   await act('market rise')
-   assert.equal(await page.locator('[data-sort=rise]').getAttribute('aria-pressed'),'true')
    await act('close')
+   assert.equal(await page.locator('[data-sort=rise]').getAttribute('aria-pressed'),'true')
+   await page.selectOption('[name=marketRole]','Difensore')
+   await page.locator('[data-sort=value]').click()
+   assert.equal(await page.locator('.quote-row').count(),4)
+   await act('compare-market')
+   await page.locator('.comparison').waitFor()
+   await page.waitForTimeout(360)
+   await capture('confronto-mercato',width)
+   assert.notEqual(await page.inputValue('[name=left]'),await page.inputValue('[name=right]'))
+   await act('close')
+   await act('page 0')
   }
   await page.setViewportSize({width:320,height:680})
   for(const size of [4,6,8,12,14,16]){
@@ -348,7 +404,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.13')
+    localStorage.removeItem('undicesimo:novita:user:37.14')
     sessionStorage.firstRun='1'
    }
   })
@@ -771,7 +827,7 @@ try{
   assert.equal(await page.locator('.field .player').count(),10)
   await capture('bozza',390)
   await act('prepare')
-  await page.getByText('Conferma e pubblica squadre').waitFor()
+  await page.getByText('Salva bozza privata').waitFor()
   const tabs=page.locator('[data-variant]')
   assert.equal(await tabs.count(),2)
   const first=page.locator('.draft-teams [data-side=a]').first()
@@ -796,11 +852,50 @@ try{
   }
   assert.equal(await page.locator('dialog .duels div').count(),10)
   await capture('confronto',390)
+  await first.click()
+  await other.click()
+  await page.getByText('Salva bozza privata').click()
+  await page.getByText('Bozza salvata · Solo master').waitFor()
+  assert.equal(privateDraft.a[0],after)
+  assert.deepEqual(state.data.matches.game.a,[])
+  await page.reload()
+  await act('view squadre')
+  await act('prepare')
+  assert.equal(await first.getAttribute('data-id'),after)
+  await page.locator('.publish-review').click()
+  await page.getByText('Torna alla bozza').click()
+  assert.equal(await first.getAttribute('data-id'),after)
   await act('close')
   assert.deepEqual(confirmations,[])
   assert.deepEqual(writes,[])
   assert.deepEqual(errors,[])
-  console.log('OK bozza automatica privata senza salvataggio')
+  await act('prepare')
+  await page.locator('.publish-review').click()
+  await page.getByText('Pubblica squadre',{exact:true}).click()
+  await act('withdraw')
+  await page.getByText('Riporta in bozza',{exact:true}).click()
+  await page.getByText('Bozza salvata · Solo master').waitFor()
+  assert.equal(privateDraft.a[0],after)
+  assert.equal(confirmations.length,1)
+  assert.deepEqual(errors,[])
+  for(const id of ['x8','x9'])state.responses.game[id]='wait'
+  state.revision++
+  await page.setViewportSize({width:390,height:844})
+  await page.reload()
+  await act('view squadre')
+  await page.getByText('Anteprima privata · 4 contro 4').waitFor()
+  await page.locator('.field').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+  assert.equal(await page.locator('.pitch-card').count(),8)
+  assert.ok(await page.locator('.field').evaluate(el=>[...el.querySelectorAll('.pitch-card')].every(c=>c.offsetWidth<el.clientWidth*.16)))
+  await capture('anteprima-4v4',390)
+  await act('generate')
+  await page.locator('.publish-review').click()
+  await page.locator('dialog').getByText(/Mancano 2 giocatori/).waitFor()
+  await page.waitForTimeout(360)
+  assert.equal(confirmations.length,1)
+  await capture('rivedi',390)
+  await act('close')
+  console.log('OK bozza privata, modifica, pubblicazione e ritiro')
  }else if(process.env.SOLO_MASTER){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   const original=structuredClone(state.data)
@@ -1417,7 +1512,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.13',reloads=0,checks=0
+  let remote='37.14',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1427,7 +1522,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Il mercato delle figurine/)
+  assert.match(await page.locator('.release-notes').innerText(),/Mercato in Classifica/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
@@ -2175,7 +2270,8 @@ try{
  await page.getByText('Vedi le squadre',{exact:true}).click()
  await page.getByText('Prepara le squadre',{exact:true}).waitFor()
  assert.equal(confirmations.length,0)
- await page.getByText('Conferma e pubblica squadre',{exact:true}).click()
+ await page.locator('.publish-review').click()
+ await page.getByText('Pubblica squadre',{exact:true}).click()
  await page.locator('dialog').waitFor({state:'hidden'})
  assert.deepEqual(confirmations[0].bench,['x0','x10'])
  await act('view presenze')

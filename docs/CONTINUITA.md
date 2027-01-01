@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.14 · Bozze, mercato e pronostici
+
+Applicare una volta la migrazione additiva `supabase/migrations/20270101224735_bozze_pronostici.sql` dopo convocazioni, gruppi e master in campo, prima della build web. Verificare che entrambe le tabelle abbiano RLS, che anon e authenticated non leggano direttamente e che solo authenticated fra i ruoli client possa eseguire le due funzioni. La nuova bozza resta separata dal documento condiviso. Conservare entrambe le tabelle nelle copie private del gruppo.
+
+Verificare con `node tools/check-pronostici.mjs` (PGlite) e i controlli 37.13, aggiungendo `SOLO_PRONOSTICI=1` nei due motori. Per ripristinare il sito precedente pubblicarlo con un numero superiore. Se necessario sospendere le scritture revocando EXECUTE ad authenticated per `public.bozza_squadre(integer,text,text,bigint,jsonb)` e `public.pronostico(integer,text,text,jsonb)`. Conservare i dati e ripristinare i grant dopo il controllo. Un ripristino web non ripubblica squadre ritirate.
+
 ## 37.13 · Figurine e mercato
 
 Nessuna migrazione o nuova dipendenza. Includere il modulo `mercato.mjs` tra le risorse della build. Verificare con Node 24, `node --test --test-isolation=none *.test.mjs`, `node tools/check-identita.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile alla volta impostata a 1 tra SOLO_MERCATO, SOLO_COCCARDE, SOLO_BOZZA, SOLO_MENU, SOLO_GRAFICA, SOLO_PROFILO, SOLO_GUIDA e SOLO_VERSIONE. Ripetere le prove di gruppo con WEBKIT=1. Generare con `node tools/prepara-sito.mjs`. Verificare che HTML, moduli e CSS corrispondano alla versione pubblicata. Per tornare indietro ripubblicare i file precedenti con una versione superiore.
