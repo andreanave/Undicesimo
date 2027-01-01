@@ -196,14 +196,14 @@ export async function summaryFile(summary){
 }
 
 // Dialogo separato per lasciare il referto aperto e intatto sotto l’anteprima.
-export async function showSummary(summary,shareLink){
+export async function showSummary(summary,shareLink,story=null){
  const panel=document.createElement('dialog')
  panel.className='summary-dialog'
- panel.setAttribute('aria-label','Riepilogo della partita')
- panel.innerHTML=`<div class="line"><h2>${summary.simulation?'Simulazione':summary.proposed?'Punti proposti':summary.draft?'Bozza da confermare':'Fine partita'}</h2>
-  <button type="button" class="plain" aria-label="Chiudi riepilogo">✕</button></div>
+ panel.setAttribute('aria-label',story?'Storia della figurina':'Riepilogo della partita')
+ panel.innerHTML=`<div class="line"><h2>${story?'Storia 9:16':summary.simulation?'Simulazione':summary.proposed?'Punti proposti':summary.draft?'Bozza da confermare':'Fine partita'}</h2>
+  <button type="button" class="plain" aria-label="${story?'Chiudi storia':'Chiudi riepilogo'}">✕</button></div>
   <p role="status">Preparazione immagine…</p>
-  <img hidden alt="Riepilogo con risultato, gol, assist e punti dei giocatori">
+  <img hidden alt="${story?'Anteprima della figurina da condividere':'Riepilogo con risultato, gol, assist e punti dei giocatori'}">
   <div class="summary-buttons"><button type="button" class="primary" hidden>Condividi PNG</button>
   <a hidden download>Scarica PNG</a></div>
   ${shareLink?'<button type="button" class="plain wide">Condividi il link della partita</button>':''}`
@@ -221,7 +221,7 @@ export async function showSummary(summary,shareLink){
  document.body.append(panel)
  panel.showModal()
  try{
-  const file=await summaryFile(summary)
+  const file=await (story?story():summaryFile(summary))
   if(!panel.open)return
   link.href=preview.src=URL.createObjectURL(file)
   link.download=file.name
@@ -236,7 +236,7 @@ export async function showSummary(summary,shareLink){
     }
    }
   }
-  status.textContent=summary.proposed?'I totali includono i bonus proposti. La classifica resta invariata.':summary.simulation?'Immagine di prova. Nessun punto registrato.':summary.draft?'La classifica resta invariata finché non salvi il referto.':
+  status.textContent=story?'1080 × 1920 · Salva l’immagine e selezionala nelle storie di Instagram.':summary.proposed?'I totali includono i bonus proposti. La classifica resta invariata.':summary.simulation?'Immagine di prova. Nessun punto registrato.':summary.draft?'La classifica resta invariata finché non salvi il referto.':
    native.hidden?'Scarica il PNG e allegalo al messaggio.':'Scegli WhatsApp e il gruppo dal menu di condivisione.'
  }catch{
   status.textContent='Immagine non disponibile. Controlla la connessione e riprova.'

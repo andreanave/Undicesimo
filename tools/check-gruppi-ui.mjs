@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.16','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.17','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -165,7 +165,7 @@ try{
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='libreria-stadio'?window.pack(options.body):name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    rpc:(key,args)=>key==='cuori_leggende'?{abortSignal:()=>window.heartRpc(args)}:key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -244,6 +244,81 @@ try{
   state.data.matches.game={...game,...payload.report,pointsRule:'shared-31',awardRule:'majority-sum',surveyEnabled:true,poll:{phase:'closed',awards:{'mvp-a':'x1'}}}
   return {data:true}
  })
+ let liked=false,failHeart=false
+ await page.exposeFunction('heartRpc',({gid,carta,attivo})=>{
+  assert.equal(gid,2)
+  if(failHeart)return {error:{message:'Offline'}}
+  if(attivo!==null){
+   assert.equal(carta,'demo')
+   liked=attivo
+  }
+  return {data:{enabled:true,cards:Object.fromEntries(Object.keys(state.data.legends??{}).map(id=>[id,{total:liked?3:2,mine:liked}]))}}
+ })
+ if(process.env.SOLO_CUORI){
+  state.data.legends={demo:{name:'Milo Gialli',nickname:'Fulmine',speed:110,attack:105,skill1:'Lampo a sinistra',skill2:'Palla incollata',memory:'Sulla fascia lo fermava solo la bandierina. A volte.',motif:'gazelle',face:{shape:3,cut:6,hair:0,beard:0,skin:3,brow:2,eyes:0,iris:0,nose:2,mood:0,shirt:10,pattern:8}}}
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  const heart=page.locator('main .legacy-spot .legacy-heart:enabled')
+  await heart.filter({hasText:'2'}).waitFor()
+  await capture('home',390)
+  await heart.click()
+  await heart.filter({hasText:'3'}).waitFor()
+  await page.reload()
+  await heart.filter({hasText:'3'}).waitFor()
+  await act('account')
+  await act('release-notes')
+  await page.locator('.release-notes [aria-pressed=true]').waitFor()
+  await page.waitForTimeout(360)
+  await capture('novita',390)
+  await page.locator('.release-notes [data-act="legend demo"]').click()
+  await page.locator('.legacy-detail [aria-pressed=true]').waitFor()
+  await page.waitForTimeout(360)
+  await capture('dettaglio',390)
+  const story=async(key,label)=>{
+   await act(key)
+   const image=page.locator('.summary-dialog img:not([hidden])')
+   await image.waitFor()
+   assert.deepEqual(await image.evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight]}),[1080,1920])
+   assert.equal(await page.locator('.summary-dialog a').getAttribute('download'),'Undicesimo-figurina.png')
+   await capture(label,390)
+   if(key==='story x1'){
+    assert.equal(await page.evaluate(()=>window.sent),undefined)
+    await page.locator('.summary-dialog .primary').click()
+    assert.equal(await page.evaluate(()=>window.sent),'Undicesimo-figurina.png')
+   }
+   await page.locator('.summary-dialog .line button').click()
+   await page.locator('.summary-dialog').waitFor({state:'detached'})
+  }
+  await story('story-legend demo','storia')
+  const detail=page.locator('.legacy-detail .legacy-heart:enabled')
+  failHeart=true
+  await detail.click()
+  await detail.filter({hasText:'Riprova'}).waitFor()
+  failHeart=false
+  await detail.click()
+  await detail.filter({hasText:'3'}).waitFor()
+  await detail.click()
+  await heart.filter({hasText:'2'}).waitFor()
+  await act('close')
+  await act('page 1')
+  await act('profile x1')
+  await page.evaluate(()=>{
+   Object.defineProperty(navigator,'canShare',{value:({files})=>files.length===1&&files[0].type==='image/png'})
+   Object.defineProperty(navigator,'share',{value:async({files})=>{window.sent=files[0].name}})
+  })
+  await story('story x1','giocatore')
+  await act('close')
+  delete state.data.legends.demo.face
+  await page.goto(path+'#leggende')
+  await page.reload()
+  await act('legend demo')
+  await story('story-legend demo','maglia')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('Cuori e storie verificati.')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_LEGGENDE){
   Object.assign(state,{admin:true,me:null,teamRules:[]})
   await page.setViewportSize({width:390,height:844})
@@ -518,7 +593,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.16')
+    localStorage.removeItem('undicesimo:novita:user:37.17')
     sessionStorage.firstRun='1'
    }
   })
@@ -1635,7 +1710,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.16',reloads=0,checks=0
+  let remote='37.17',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++

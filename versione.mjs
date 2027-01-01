@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.17':[
+  ['Un cuore per le Leggende','Tocca il cuore per mostrare il tuo apprezzamento. Toccalo di nuovo per toglierlo. Il gruppo vede solo il totale.'],
+  ['La tua figurina in una storia','Apri una scheda e scegli Condividi storia. Puoi salvare l’immagine o inviarla dal telefono.']
+ ],
  '37.16':[
   ['Leggende','In Giocatori trovi le figurine di chi ha fatto la storia del gruppo. Aprile per scoprire le abilità speciali e i ricordi della squadra.'],
   ['Oltre il 99','Le leggende possono arrivare a 120. Questi numeri sono per gioco e restano fuori dalle classifiche e dal mercato.']

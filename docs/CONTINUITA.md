@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.17 · Cuori e storie delle figurine
+
+Prima del sito applicare `supabase/migrations/20270101235452_cuori_leggende.sql` dopo le migrazioni dei gruppi e del master collegato. La tabella privata ha RLS e nessun accesso diretto dal browser. Salvare separatamente `spogliatoio.cuori_leggende` nelle copie private. In ripristino ricreare prima i gruppi mantenendo gli ID. Per tornare indietro ripubblicare 37.16 e, se necessario, eseguire `revoke execute on function public.cuori_leggende(integer,text,boolean) from authenticated`. Conservare tabella e dati. Per riabilitare usare `grant execute on function public.cuori_leggende(integer,text,boolean) to authenticated`.
+
+Includere `storia.mjs` nel sito. Ripetere le verifiche di 37.16 e `SOLO_CUORI=1 node tools/check-gruppi-ui.mjs` anche con `WEBKIT=1`. Su telefono controllare salvataggio, condivisione del file e passaggio a Instagram senza pubblicare.
+
 ## 37.16 · Leggende
 
 Nessuna migrazione. Il master usa il salvataggio del gruppo con revisione. Mantenere la proprietà opzionale `data.legends` nelle copie private. In caso di errore di inserimento correggere la voce dal pannello del master. In caso di cancellazione recuperare dalla copia del gruppo solo la voce interessata, verificando la revisione e le altre modifiche prima del ripristino. Una versione web precedente nasconde l’album. Non inserire mai le leggende fra i giocatori attivi per farle apparire.

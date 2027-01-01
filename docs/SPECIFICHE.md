@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 37.17 · Cuori e storie delle figurine
+
+La Panoramica e le novità mostrano una carta dall’album del gruppo. La selezione ruota alla data di Roma quando si ridisegna la schermata, usando i giorni trascorsi dal 1 gennaio 1970 modulo la lunghezza dell’elenco degli ID ordinati. Il campo facoltativo `motif` vale `field` (predefinito) o `gazelle`.
+
+Un cuore per gruppo, carta e giocatore collegato. La funzione `cuori_leggende(gid,carta,attivo)` verifica l’accesso e ricava l’identità dal server, compreso il master collegato. Con `attivo` nullo legge soltanto, con vero inserisce se manca, con falso rimuove se presente. Restituisce la possibilità di interagire e per ciascuna leggenda esistente il totale dei giocatori in rosa e lo stato personale. Una carta cancellata esce dal conteggio e le reazioni restano associate al vecchio ID. Nessun effetto su punti, classifiche o revisione del gruppo.
+
+L’immagine 9:16 viene composta sul dispositivo dopo un tocco. Per i giocatori usa nome di maglia, avatar, ruolo, overall, partite, gol, assist, valore virtuale e vittorie. Le Leggende usano soprannome, avatar o iniziali, overall, velocità, attacco, abilità e ricordo. Il PNG non contiene cuori né link di accesso. Nessun invio automatico.
+
 ## 37.16 · Leggende
 
 **Album commemorativo**. La mappa facoltativa `data.legends` è separata da `data.players`. Un identificativo autonomo per figurina, nome fino a 45 caratteri, soprannome fino a 22, due abilità fino a 32 ciascuna e un ricordo facoltativo fino a 140. Velocità e attacco sono interi da 1 a 120, con overall pari alla media arrotondata per eccesso in caso di mezzo punto. Per esempio, 110 e 105 danno 108. In assenza di avatar si usano le iniziali della prima e dell’ultima parola del nome. L’avatar usa le opzioni del normale editor, memorizzate nella sola figurina.

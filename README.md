@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.17 · Cuori e storie delle figurine
+
+In **Panoramica** trovi la Leggenda del giorno. Tocca il cuore per metterlo o toglierlo. Il gruppo vede il totale.
+
+Da ogni scheda giocatore o Leggenda, **Condividi storia** prepara un’immagine verticale 1080 × 1920 con il logo e le statistiche. Controlla l’anteprima, condividi dal telefono se disponibile oppure scarica il PNG e sceglilo in Instagram.
+
 ## 37.16 · Leggende
 
 In **Giocatori → Leggende** il gruppo ritrova le figurine avorio e oro degli ex compagni. Apri una carta per vedere le abilità e leggere il ricordo. Il master può aggiungere e modificare le leggende, creare un avatar oppure lasciare la maglia con le iniziali. Le figurine storiche non occupano posti nella rosa.

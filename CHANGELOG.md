@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.17 · Cuori e storie delle figurine
+
+La Leggenda del giorno è visibile all’apertura e in Panoramica. Aggiunti sfondo con linee del campo, motivo Gazzella e cuore reversibile sincronizzato fra dispositivi tramite la nuova funzione riservata ai membri. Ogni scheda offre un PNG verticale con anteprima e scelta esplicita di condivisione o download.
+
+Verificati test Node, build, identità, permessi e duplicati in PGlite. In Chromium e WebKit provati apertura, profilo, album, cuori, errore di rete, storie con e senza avatar, dimensioni PNG e condivisione simulata. Da verificare il menu nativo su telefono fisico e l’importazione in Instagram.
+
 ## 37.16 · Leggende
 
 Aggiunto l’album privato delle Leggende per ricordare gli ex giocatori senza reinserirli in rosa. La carta avorio e oro accetta abilità personalizzate e valori oltre 99. Il master può disegnare l’avatar dopo la creazione. Nessuna nuova tabella o modifica ai permessi.

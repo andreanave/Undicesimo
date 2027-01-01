@@ -12,6 +12,7 @@ export function legendFields(fields){
   if(!Number.isInteger(n)||n<1||n>120)throw Error('Scegli un valore intero da 1 a 120.')
   entry[key]=n
  }
+ if(fields.motif==='gazelle'||fields.motif==='field')entry.motif=fields.motif
  return entry
 }
 // Postgres può riordinare le chiavi JSON, anche dentro l'avatar.

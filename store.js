@@ -218,6 +218,16 @@ export async function saveDraft(gara,versione,proposta=null){
  await load()
  if(error)throw Error(error.message)
 }
+export async function legendHearts(gid,carta=null,attivo=null){
+ if(local||state.gate||!gid||gid!==state.club)throw Error('Gruppo non disponibile.')
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),10000)
+ try{
+  const {data,error}=await db.rpc('cuori_leggende',{gid,carta,attivo}).abortSignal(controller.signal)
+  if(error||!data?.cards)throw Error('Cuori non disponibili.')
+  return data
+ }finally{clearTimeout(timeout)}
+}
 export async function predict(gara,segno=null,formazione=null){
  if(local||!state.club||state.gate)throw Error('Accedi al gruppo per giocare.')
  const {data,error}=await db.rpc('pronostico',{gid:state.club,gara,segno,formazione})

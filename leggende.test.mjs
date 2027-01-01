@@ -23,3 +23,12 @@ test('Campi della leggenda obbligatori, valori interi da 1 a 120, ricordo facolt
  for(const key of ['name','nickname','skill1','skill2'])assert.throws(()=>legendFields({...memo,[key]:' '}))
  assert.throws(()=>legendFields({...memo,memory:'a'.repeat(141)}))
 })
+
+test('La modifica dell’avatar conserva lo sfondo scelto per la leggenda',()=>{
+ const data={}
+ updateLegends(data,'a',null,{...memo,motif:'gazelle'})
+ const p=data.legends.a
+ updateLegends(data,'a',p,{...p,face:{cut:1}})
+ assert.equal(data.legends.a.motif,'gazelle')
+ assert.equal(legendFields({...memo,motif:'altro'}).motif,undefined)
+})

@@ -1,9 +1,10 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.11'
 import {stadium,voiceStore} from './stadio.mjs?v=37.11'
-import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.14'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.16'
-import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.16'
+import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.17'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.17'
+import {storyFile,gazelle} from './storia.mjs?v=37.17'
+import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.15'
 import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.13'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
@@ -14,10 +15,10 @@ import {loginId,passwordChecks,passwordHint,passwordMinLength} from './access.mj
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=31'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=37.17'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict} from './store.js?v=37.14'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=37.17'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -113,9 +114,11 @@ function releasePopup(manual=false){
  open('Novità di Undicesimo',`<div class="release-notes">
   <span class="kicker">Versione ${esc(appVersion)}</span>
   ${delta>0?btn('growth',icon('cup')+'Ultima gara · +'+delta.toLocaleString('it-IT')+' punti overall','wide progress-link'):''}
+  ${legendSpotlight()}
   ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
   <p class="hint">L’app controlla gli aggiornamenti a ogni apertura.</p>
   ${btn('close','Continua','primary wide')}</div>`)
+ syncHearts()
  viewed.add(key)
  try{localStorage.setItem(key,'1')}catch{}
 }
@@ -377,6 +380,12 @@ function render(){
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>ranking(list)
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${['#mercato','#pronostici','#leggende'].includes(location.hash)?'':btn('rules','Come funziona il rating?','plain')}</footer>`
+ if(page===0&&!location.hash){
+  const hero=main.querySelector('.hero')
+  if(hero)hero.insertAdjacentHTML('afterend',legendSpotlight())
+  else main.insertAdjacentHTML('afterbegin',legendSpotlight())
+ }
+ syncHearts()
  clearTimeout(predictionTimer)
  const ticket=main.querySelector('[data-predictions]')
  if(ticket)loadPredictions(ticket)
@@ -1211,6 +1220,7 @@ function commemorativeCard(p){
   <span class="legacy-paper">
    <span class="legacy-seal">✦ &nbsp; LEGGENDA &nbsp; ✦</span>
    <span class="legacy-art"><span class="legacy-ovr">${legendOverall(p)}<small>OVR</small></span>
+    ${p.motif==='gazelle'?`<svg class="legacy-gazelle" viewBox="0 0 160 95" aria-hidden="true"><path d="${gazelle}"/></svg>`:''}
     ${hasAvatar(p)?avatar(p,true):shirt}
    </span>
    <span class="legacy-name" title="${esc(p.nickname)}">${esc(p.nickname)}</span>
@@ -1218,12 +1228,98 @@ function commemorativeCard(p){
    <span class="legacy-star">✦</span>
   </span></span>`
 }
+// Il server restituisce soltanto i totali e la scelta dell'account corrente.
+let heartState
+const heartIcon=`<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>`
+function heartButton(id){
+ if(local||!s.club)return ''
+ return `<button type="button" class="legacy-heart" data-heart="${esc(id)}" data-act="heart ${esc(id)}" aria-label="Caricamento cuori" disabled>${heartIcon}<span aria-live="polite">…</span></button>`
+}
+function legendSpotlight(){
+ const keys=Object.keys(legendBook()).sort()
+ if(!keys.length)return ''
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
+ const id=keys[Math.floor(Date.parse(day)/86400000)%keys.length]
+ const p=legendById(id)
+ if(!p)return ''
+ return `<article class="legacy-spot">
+  <button type="button" class="spot-open" data-act="legend ${esc(id)}">
+   ${commemorativeCard(p)}
+   <span class="spot-copy"><span>✦ Leggende</span><strong>${esc(p.nickname)}</strong><span>${esc(p.name)}</span></span>
+   ${icon('right',18)}
+  </button>
+  ${heartButton(id)}
+ </article>`
+}
+function heartControls(){
+ return document.querySelectorAll('main [data-heart],dialog[open] [data-heart]')
+}
+function paintHearts(state){
+ for(const button of heartControls()){
+  const id=button.dataset.heart,card=state.data?.cards[id]
+  const failed=state.failed&&!state.busy
+  const label=failed?'Riprova':!card?'…':String(card.total)
+  const name=legendById(id)?.nickname??''
+  button.disabled=state.busy||(!failed&&(!card||!state.data.enabled))
+  button.setAttribute('aria-pressed',String(!!card?.mine&&!failed))
+  const action=failed?'Ricarica cuori':!card?'Caricamento cuori':!state.data.enabled?'Cuori':card.mine?'Togli il cuore':'Metti un cuore'
+  button.setAttribute('aria-label',action+' · '+name+(card&&!failed?' · '+label:''))
+  if(button.lastElementChild.textContent!==label)button.lastElementChild.textContent=label
+ }
+}
+async function syncHearts(id=null,force=false){
+ if(local||!s.club||s.gate||!heartControls().length)return
+ const key=JSON.stringify([s.club,s.uid])
+ if(heartState?.key!==key)heartState={key,stamp:0,busy:false}
+ const state=heartState
+ if(state.busy){paintHearts(state);return}
+ const card=state.data?.cards[id]
+ const writing=!!(id&&card&&state.data.enabled&&!state.failed)
+ const current=state.data&&[...heartControls()].every(b=>Object.hasOwn(state.data.cards,b.dataset.heart))
+ if(!writing&&!force&&!id&&current&&!state.failed&&Date.now()-state.stamp<30000){
+  paintHearts(state)
+  return
+ }
+ state.busy=true
+ paintHearts(state)
+ try{
+  state.data=await legendHearts(s.club,writing?id:null,writing?!card.mine:null)
+  state.stamp=Date.now()
+  state.failed=false
+ }catch{
+  state.failed=true
+  if(writing&&state===heartState)toast('Cuore non verificato. Tocca Riprova per controllare.')
+ }finally{
+  state.busy=false
+  if(state===heartState&&!s.gate)paintHearts(state)
+ }
+}
+setInterval(()=>{if(!document.hidden)syncHearts(null,true)},45000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncHearts(null,true)})
 function legends(){
  const entries=Object.entries(legendBook()).sort(([,a],[,b])=>a.nickname.localeCompare(b.nickname,'it'))
  return `<div class="line">${back('page 1','Giocatori')}${s.admin?btn('legend-edit',icon('plus')+'Aggiungi','compact primary'):''}</div>
  <div class="legacy-title"><span>${esc(clubName())} · Album storico</span><h1>Leggende</h1></div>
- ${entries.length?`<div class="legacy-grid">${entries.map(([key,p])=>btn('legend '+key,commemorativeCard(p)+`<span class="legacy-caption">${esc(p.name)}</span>${entries.length===1?`<span class="legacy-open">Scopri la leggenda ${icon('right',14)}</span>`:''}`,'legacy-entry')).join('')}</div>`:'<section><p>Qui raccogliamo le figurine di chi ha fatto la storia della squadra.</p>'+ (s.admin?btn('legend-edit','Crea la prima leggenda','wide'):'Il master può aggiungere la prima leggenda.')+'</section>'}
+ ${entries.length?`<div class="legacy-grid">${entries.map(([key,p])=>'<div class="legacy-item">'+btn('legend '+key,commemorativeCard(p)+`<span class="legacy-caption">${esc(p.name)}</span>${entries.length===1?`<span class="legacy-open">Scopri la leggenda ${icon('right',14)}</span>`:''}`,'legacy-entry')+heartButton(key)+'</div>').join('')}</div>`:'<section><p>Qui raccogliamo le figurine di chi ha fatto la storia della squadra.</p>'+ (s.admin?btn('legend-edit','Crea la prima leggenda','wide'):'Il master può aggiungere la prima leggenda.')+'</section>'}
  <p class="hint legacy-note">Valori di fantasia. Le leggende restano fuori da convocazioni, classifiche e mercato.</p>`
+}
+const storyButton=(id,legend=false)=>btn((legend?'story-legend ':'story ')+id,icon('picture')+'Condividi storia','wide')
+function shareCard(id,legend){
+ const p=legend?legendById(id):P[id]
+ if(!p)return toast('Figurina non disponibile.')
+ const r=legend?null:stats(s.data,id)
+ const style=legend?null:getComputedStyle(dialog.querySelector('.featured .foil'))
+ const colors=legend?{kit:'#d2a553',mid:'#82541d',dark:'#392d20',trim:'#fff0c3'}:
+  Object.fromEntries(['kit','mid','dark','trim'].map(key=>[key,style.getPropertyValue('--'+key).trim()]))
+ const portrait=legend&&!hasAvatar(p)?dialog.querySelector('.legacy-shirt').outerHTML:avatar(p,true)
+ return showSummary({},null,()=>storyFile({
+  portrait,legend,colors,motif:legend?p.motif:null,
+  name:legend?p.nickname:shirtName(p),overall:legend?legendOverall(p):Math.round(r.rating),
+  badge:legend?'Leggenda':preferredRole(p)==='Da definire'?'Giocatore':preferredRole(p),
+  stats:legend?[['Velocità',p.speed],['Attacco',p.attack]]:[['Partite',r.games],['Gol',actionTotal(r,0)],['Assist',actionTotal(r,1)]],
+  lines:legend?[p.skill1,p.skill2]:['Valore virtuale · '+euro(quotation(r)),r.wins+(r.wins===1?' vittoria':' vittorie')],
+  quote:legend?p.memory:null
+ }))
 }
 function showLegend(id){
  const p=legendById(id)
@@ -1233,7 +1329,9 @@ function showLegend(id){
   ${p.nickname.length>12?`<b>${esc(p.nickname)}</b>`:''}
   ${p.memory?`<p>«${esc(p.memory)}»</p>`:''}
   <div class="legacy-skills">${[p.skill1,p.skill2].map(skill=>`<span>✦ <b>${esc(skill)}</b></span>`).join('')}</div>
-  </div>${s.admin?btn('legend-avatar '+id,icon('user')+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary wide')+btn('legend-edit '+id,icon('edit')+'Modifica leggenda','wide'):''}`)
+  ${heartButton(id)}
+  </div>${storyButton(id,true)}${s.admin?btn('legend-avatar '+id,icon('user')+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary wide')+btn('legend-edit '+id,icon('edit')+'Modifica leggenda','wide'):''}`)
+ syncHearts()
 }
 function legendWriter(id){
  const original=legendById(id),club=s.club,uid=s.uid
@@ -1256,6 +1354,7 @@ function editLegend(id){
  <p class="hint">Da 1 a 120. L’overall è la media dei due valori.</p>
  ${input('Prima abilità','skill1',p?.skill1,'text','required maxlength="32"')}
  ${input('Seconda abilità','skill2',p?.skill2,'text','required maxlength="32"')}
+ ${select('Sfondo','motif',{field:'Campo',gazelle:'Gazzella'},p?.motif||'field')}
  <label>Ricordo della squadra (facoltativo)<textarea name="memory" maxlength="140" rows="3">${esc(p?.memory)}</textarea></label>
  ${p?btn('legend-remove '+id,'Rimuovi dall’album','plain'):''}`,fields=>save({...p,...legendFields(fields)}),'Salva leggenda')
 }
@@ -1477,6 +1576,7 @@ function profile(id){
  ${myProfile(id)?btn('customize '+id,icon('edit',17)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary')+btn('personal '+id,icon('shirt',17)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
+ ${storyButton(id)}
  ${slides}
  <div class="profile-switch" role="group" aria-label="Sezioni della scheda">
  ${['Numeri','Premi','Partite'].map((t,i)=>'<button type="button" data-panel="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')}
@@ -3071,7 +3171,10 @@ async function run(action,id){
   history.replaceState(null,'',location.href.split('#')[0]+'#leggende')
   scrollStart()
   return render()
+ case 'heart':return syncHearts(id)
  case 'legend':return showLegend(id)
+ case 'story':return shareCard(id,false)
+ case 'story-legend':return shareCard(id,true)
  case 'legend-edit':return editLegend(id)
  case 'legend-avatar':return legendAvatar(id)
  case 'legend-reset':

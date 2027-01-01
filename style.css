@@ -1655,8 +1655,49 @@ main .legacy-link svg,.legacy-title span,.legacy-skills span{color:#e5c181}
 .legacy-detail{text-align:center;overflow-wrap:anywhere;background:radial-gradient(ellipse at top,#70512a5c,transparent 70%);padding:10px 0;border-radius:18px}
 .legacy-detail .legacy-foil{width:min(65%,220px)}
 .legacy-detail h3{margin:14px 0 6px;font-size:23px;overflow-wrap:anywhere}
-.legacy-detail p{font-size:15px;font-style:italic;margin:6px auto 16px;max-width:34ch;overflow-wrap:anywhere;color:#efe2c7}
+.legacy-detail p{text-wrap:pretty;font-size:15px;font-style:italic;margin:6px auto 16px;max-width:34ch;overflow-wrap:anywhere;color:#efe2c7}
 .legacy-skills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .legacy-skills span{display:flex;align-items:center;gap:6px;background:#d6b97a10;border:1px solid #d6b97a35;border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
 .legacy-open{display:flex;align-items:center;justify-content:center;gap:4px;color:#e5c181;font-weight:550;margin-top:8px;font-size:14px}
 .legacy-grid button.legacy-entry:only-child{max-width:320px}
+
+/* Una leggenda in evidenza e un solo stato del cuore nelle diverse viste. */
+.legacy-spot{display:flex;align-items:center;gap:8px;min-width:0;margin:14px 0;padding:0 14px 0 0;background:radial-gradient(ellipse at 10% 12%,#42362270,transparent 58%),linear-gradient(110deg,#231f17,#131413);border:1px solid #d6ad672e;border-radius:18px}
+.legacy-spot button.spot-open{display:flex;align-items:center;justify-content:flex-start;gap:16px;flex:1;min-width:0;background:none;color:var(--ink);box-shadow:none;padding:10px 0 10px 14px;text-align:left}
+.legacy-spot .legacy-foil{width:78px;flex:none;margin:0}
+.legacy-spot .spot-copy{display:grid;min-width:0;gap:3px}
+.legacy-spot .spot-copy>span:first-child{color:#eac889;text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:10px}
+.legacy-spot .spot-copy strong{font-size:21px;letter-spacing:-.04em;line-height:1.2}
+.legacy-spot .spot-copy>span:last-child{font-size:13px;font-weight:500;color:#d0cbc0}
+.legacy-spot .spot-copy>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legacy-spot .spot-open>svg{margin-left:auto;color:#c9b797;flex:none}
+.legacy-item{text-align:center;min-width:0}
+.legacy-grid .legacy-item:only-child .legacy-entry{max-width:320px}
+:is(article.legacy-spot,.legacy-item,.legacy-detail) button.legacy-heart{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px;min-height:44px;min-width:64px;border:1px solid #f3e8d527;border-radius:13px;padding:8px 11px;background:#ffffff09;color:#f1ece2;margin-top:12px;box-shadow:none;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+article.legacy-spot button.legacy-heart{margin:0}
+button.legacy-heart[aria-pressed=true]:nth-child(n){background:#ff76891a;color:#ff98a7;border-color:#ff9bac4a}
+.legacy-heart[aria-pressed=true] svg{fill:currentColor}
+.legacy-heart svg{flex:none}
+.legacy-heart:disabled{opacity:.79}
+.legacy-spot:has(.legacy-heart:disabled) .spot-open{cursor:pointer}
+@container (max-width:350px){
+ .legacy-spot .legacy-foil{width:66px}
+ .legacy-spot button.spot-open{padding-left:10px;gap:10px}
+ .legacy-spot .spot-open>svg{display:none}
+}
+@media(max-width:390px){
+ .legacy-spot,.release-notes .legacy-spot{gap:4px;padding-right:9px}
+ .legacy-spot button.spot-open{gap:10px;padding-left:9px}
+ .legacy-spot .legacy-foil{width:64px}
+ .legacy-spot .spot-copy strong{font-size:18px}
+ .legacy-spot .spot-open>svg{display:none}
+}
+.legacy-art svg.legacy-gazelle{left:auto;right:4%;top:6cqw;width:24%;fill:#745013;filter:none}
+.legacy-detail,.legacy-spot{position:relative;isolation:isolate;overflow:hidden}
+.legacy-detail:before,.legacy-spot:before{
+ content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;transform:rotate(-17deg);
+ background:radial-gradient(circle at center,transparent 111px,#f9db9529 112px 113px,transparent 114px),
+ linear-gradient(transparent calc(50% - 1px),#f9db9529 50%,transparent calc(50% + 1px)),
+ repeating-linear-gradient(90deg,transparent 0 46px,#fff2d606 46px 92px)
+}
+.legacy-detail:before{bottom:0;mask-image:linear-gradient(black 55%,transparent 80%)}
