@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.15 · Quotazioni e rosa fantasy
+
+Unificati forma, altezza e colori dei pulsanti di squadra, delle schede giocatore e dei pronostici. La formula precedente lasciava quotazioni troppo vicine. Ora contano anche risultati, premi, gol e assist, con limiti per le prestazioni isolate. Aggiunti dettaglio del prezzo, ordinamento per valore, rosa fantasy personale e confronto tra formazioni prima del pronostico.
+
+Verificati 144 test Node, identità, build e simulazioni mobili su Chromium e WebKit. Nessuna operazione sui dati del gruppo. Resta da verificare la persistenza nell’app installata su telefono fisico.
+
 ## 37.14 · Bozze, mercato e pronostici
 
 Ridotte le figurine sul campo e distanziate le file del 4 contro 4. Per prevenire conferme accidentali, salvataggio privato e pubblicazione sono separati. Il master può ritirare la formazione prima del calcio d’inizio. In Classifica si possono confrontare quotazioni e giocare ai pronostici 1X2 con punti separati. Nuove tabelle private e funzioni autenticate, senza modifiche alla logica di voti e premi.

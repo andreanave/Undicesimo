@@ -2,8 +2,8 @@ import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {library} from './repertorio.mjs?v=37.11'
 import {stadium,voiceStore} from './stadio.mjs?v=37.11'
 import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.14'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.14'
-import {quotation,marketTrend} from './mercato.mjs?v=37.13'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.15'
+import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.15'
 import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.13'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
@@ -375,7 +375,7 @@ function render(){
   ()=>album(list),
   ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
   ()=>ranking(list)
- ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${btn('rules','Come funziona il rating?','plain')}</footer>`
+ ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${page===3&&['#mercato','#pronostici'].includes(location.hash)?'':btn('rules','Come funziona il rating?','plain')}</footer>`
  clearTimeout(predictionTimer)
  const ticket=main.querySelector('[data-predictions]')
  if(ticket)loadPredictions(ticket)
@@ -388,12 +388,16 @@ function ranking(list){
  <div class="ranking-tabs" role="group" aria-label="Classifica">${tabs.map(([action,label,hash])=>`<button type="button" data-act="${action}" aria-pressed="${current===hash}">${label}</button>`).join('')}</div>`
  if(current==='#mercato')return header+market()
  if(current==='#pronostici')return header+'<div data-predictions aria-live="polite">Caricamento…</div>'
+ const field=preferredOrder()
+ let place=0,previousPrice
  return header+`${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
-   const field=preferredOrder()
+   const price=field==='value'?quotation(r):null
+   if(!i||price===null||price!==previousPrice)place=i+1
+   previousPrice=price
    const value=field==='name'?i+1:field in statIndex?actionTotal(r,statIndex[field]):r[field]
-   const label=field==='rating'?String(Math.round(value)):typeof value==='number'?value.toLocaleString('it-IT'):value
+   const label=field==='value'?euro(price):field==='rating'?String(Math.round(value)):typeof value==='number'?value.toLocaleString('it-IT'):value
    if(!i&&field!=='name')return btn('profile '+id,avatar(P[id],true)+'<span>'+esc(shirtName(P[id]))+'</span><strong>'+esc(label)+'</strong>','club-leading')
-   return person(id,'<span class="rating">'+esc(label)+'</span>','#'+(i+1)+' · '+r.games+(r.games===1?' partita · ':' partite · ')+r.wins+(r.wins===1?' vittoria':' vittorie')+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
+   return person(id,'<span class="rating">'+esc(label)+'</span>','#'+place+' · '+r.games+(r.games===1?' partita · ':' partite · ')+r.wins+(r.wins===1?' vittoria':' vittorie')+(r.reports[0]?' · '+r.totals[0]+' gol':'')+(local?' · '+r.mvp+' MVP':r.reports[1]?' · '+r.totals[1]+' assist':''))
   }).join('')||'Aggiungi giocatori alla rosa.'}</section>`
 }
 function balanceCard(){
@@ -529,9 +533,9 @@ function dashboard(){
  <div class="line">${title('pitch',m.official&&!m.done&&!changedAttendance()?'Squadre ufficiali':'Squadre')}
  ${!m.done&&s.admin&&count>=4&&count%2===0&&count<=m.size&&mid===s.data.active&&lineupReady()?btn('generate',m.a?.length&&!changedAttendance()?'Modifica':'Prepara','primary compact'):''}</div>
  ${pitch()}
- ${s.club&&s.admin&&m.official&&!m.done&&mid===s.data.active&&!awaiting(mid)&&!m.poll&&beforeKickoff(m)?btn('withdraw','Riporta in bozza…','wide'):''}
+ ${s.club&&s.admin&&m.official&&!m.done&&mid===s.data.active&&!awaiting(mid)&&!m.poll&&beforeKickoff(m)?btn('withdraw',icon('edit')+'Riporta in bozza…','wide'):''}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin&&(local||s.me)?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
- ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams','Avvisa i convocati','wide'):''}
+ ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams',icon('people')+'Avvisa i convocati','wide'):''}
  ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>
@@ -860,7 +864,7 @@ function select(label,key,options,current){
 const roleNames=['Difensori','Centrocampisti','Attaccanti','Da definire']
 const roleCodes=['DIF','CEN','ATT','OVR']
 let roleFilter='all'
-const orders={rating:'Rating',name:'Nome',...(local?{mvp:'MVP'}:{wins:'Vittorie'}),goals:'Gol',assists:'Assist'}
+const orders={rating:'Rating',value:'Valore di mercato',name:'Nome',...(local?{mvp:'MVP'}:{wins:'Vittorie'}),goals:'Gol',assists:'Assist'}
 const orderKey=()=> 'undicesimo:ordine:'+JSON.stringify([s.club,s.uid||s.me||'master'])
 const orderMemory=new Map()
 function preferredOrder(){
@@ -873,7 +877,7 @@ function orderControl(){
  return select('Ordina per','order',orders,preferredOrder())
 }
 function ordered(list,order=preferredOrder()){
- const value=r=>r.totals[statIndex[order]]??r[order]??0
+ const value=r=>order==='value'?quotation(r):r.totals[statIndex[order]]??r[order]??0
  return list.map(id=>({id,r:stats(s.data,id)}))
   .sort((a,b)=>value(b.r)-value(a.r)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
 }
@@ -1022,19 +1026,65 @@ function market(){
   .map(id=>marketTrend(s.data,id,1)).filter(row=>marketSort==='value'||movement(row.delta)===marketSort)
  const rank=row=>marketSort==='value'?row.value:marketSort==='rise'?row.delta:-row.delta
  rows.sort((a,b)=>rank(b)-rank(a)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
- return `<section class="market">
+ const squad=readFantasy()
+ let place=0
+ return `${squad?`<button type="button" class="fantasy-link" data-act="fantasy">
+  ${icon('shirt',24)}<span>Rosa fantasy · ${squad.cards.length}/${squadLimit}<small>${euro(squad.cash)} · Sul dispositivo</small></span>${icon('right')}</button>`:'<p class="hint">Memoria locale non disponibile per la rosa fantasy.</p>'}
+ <section class="market">
  <div class="line"><h2>Quotazioni</h2>${Object.keys(P).length>1?btn('compare-market','Confronta','compact'):''}</div>
  <p class="hint">Euro di fantasia · Variazione dopo l’ultima partita di ciascun giocatore.</p>
  ${select('Ruolo','marketRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},marketRole)}
  <div class="market-order" role="group" aria-label="Ordina quotazioni">
  ${Object.entries({value:'Valore',rise:'Rialzi',drop:'Ribassi'}).map(([key,title])=>
   `<button type="button" data-sort="${key}" data-act="sort-market ${key}" aria-pressed="${marketSort===key}">${title}</button>`).join('')}</div>
- <div class="market-rows" aria-live="polite">${rows.map(({id,value,delta,events})=>{
-   const last=events[0]
-   return btn('quote '+id,`${avatar(P[id])}
-    <span>${esc(shirtName(P[id]))}<small>${last?quoteDate(last.date)+(last.pending?' · provv.':''):'Quotazione iniziale'}</small></span>
+ <div class="market-rows" aria-live="polite">${rows.map((entry,i)=>{
+   const {id,value,delta,events}=entry,last=events[0]
+   if(!i||rank(entry)!==rank(rows[i-1]))place=i+1
+   const owned=squad?.cards.some(([pid])=>pid===id)
+   return btn('quote '+id,`<span class="price-rank">${place}</span>${avatar(P[id])}
+    <span>${esc(shirtName(P[id]))}<small>${owned?'In rosa · ':''}${last?quoteDate(last.date)+(last.pending?' · provv.':''):'Quotazione iniziale'}</small></span>
     <strong>${euro(value)}<small class="${movement(delta)}">${last?changeLabel(delta):'—'}</small></strong>`,'quote-row')
   }).join('')||'<p class="hint">Nessun giocatore con questi filtri.</p>'}</div></section>`
+}
+const fantasyKey=()=> 'undicesimo:fantasy:'+JSON.stringify([s.club??'demo',s.uid??s.me])
+function readFantasy(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(fantasyKey()))
+  return fantasySquad(saved,new Map(Object.keys(P).map(id=>[id,quotation(stats(s.data,id))])))
+ }catch{return null}
+}
+function fantasy(){
+ const squad=readFantasy()
+ if(!squad)return toast('Rosa non disponibile in questo browser.')
+ const {cards,cash,value,delta}=squad
+ open('Rosa fantasy',`<div class="market">
+ <p class="hint">Scegli fino a ${squadLimit} figurine con ${euro(initialBudget)} virtuali. Questa simulazione resta su questo dispositivo, nel browser o nell’app in uso.</p>
+ <div class="wallet"><span>Disponibili<b>${euro(cash)}</b></span><span>Valore rosa<b>${euro(value)}</b></span></div>
+ <p class="line">Guadagno o perdita <b class="${movement(delta)}">${changeLabel(delta)}</b></p>
+ <h3>Le mie carte · ${cards.length}/${squadLimit}</h3>
+ ${cards.map(([id,cost])=>{
+  const price=quotation(stats(s.data,id))
+  return btn('owned '+id,`${avatar(P[id])}<span>${esc(shirtName(P[id]))}<small>Pagata ${euro(cost)}</small></span><strong>${euro(price)}<small class="${movement(price-cost)}">${changeLabel(price-cost)}</small></strong>`,'quote-row')
+ }).join('')||'<p class="hint">Apri una quotazione nel mercato e scegli Acquista.</p>'}
+ <p class="hint">Puoi rivendere alla quotazione corrente. Se un giocatore lascia il gruppo recuperi il prezzo pagato. Le convocazioni reali restano invariate.</p>
+ ${btn('market','Vai al mercato','primary wide')}</div>`)
+}
+function trade(id,action){
+ const squad=readFantasy(),key=fantasyKey()
+ if(!squad||!Object.hasOwn(P,id))return
+ const price=quotation(stats(s.data,id))
+ const updated=transfer(squad,action,id,price)
+ const buy=action==='buy'
+ open(buy?'Conferma acquisto':'Conferma vendita',`<div class="market">
+ <div class="market-head">${avatar(P[id])}<h3>${esc(shirtName(P[id]))}</h3></div>
+ <p class="line">Quotazione <b>${euro(price)}</b></p>
+ <p class="line">Saldo dopo ${buy?'l’acquisto':'la vendita'} <b>${euro(updated.cash)}</b></p>
+ <p class="hint">Solo euro virtuali. La rosa fantasy resta su questo dispositivo.</p>${btn('quote '+id,'Annulla','wide')}</div>`,()=>{
+  if(key!==fantasyKey()||!Object.hasOwn(P,id)||JSON.stringify(readFantasy())!==JSON.stringify(squad)||quotation(stats(s.data,id))!==price)throw Error('Rosa o prezzo cambiati. Riapri il mercato.')
+  try{localStorage.setItem(key,JSON.stringify(updated))}catch{throw Error('Salvataggio non riuscito. Controlla lo spazio disponibile.')}
+  render()
+  fantasy()
+ },buy?'Conferma acquisto':'Conferma vendita')
 }
 function compareMarket(){
  const players=Object.keys(P).sort((a,b)=>quotation(stats(s.data,b))-quotation(stats(s.data,a)))
@@ -1056,6 +1106,21 @@ function compareMarket(){
  form.onchange=paint
  paint()
 }
+function predictionTeams(game){
+ const sides=['a','b'].map((side,i)=>{
+  const team=game[side].filter(id=>Object.hasOwn(P,id))
+  if(!team.length)return ''
+  const players=team.map(id=>stats(s.data,id))
+  const average=players.reduce((sum,r)=>sum+r.rating,0)/players.length
+  const value=players.reduce((sum,r)=>sum+quotation(r),0)
+  return `<div><strong><i class="c${i}"></i>${teamLabels[side]}</strong>
+   <b>${average.toLocaleString('it-IT',{maximumFractionDigits:1})} <small>OVR</small></b><small>${euro(value)}</small>
+   <ul>${team.map(id=>`<li>${esc(shirtName(P[id]))}</li>`).join('')}</ul></div>`
+ })
+ return `<details class="quick"><summary>Squadre in campo${icon('down',16)}</summary>
+  <div class="matchup">${sides.join('')}</div>
+  <small>Overall medio e valore totale delle figurine. Le quotazioni sono di fantasia.</small></details>`
+}
 async function loadPredictions(root,sign=null){
  const key=s.data.active??null,game=M[key]
  const fixture=game&&{a:game.a,b:game.b,date:game.date,time:game.time}
@@ -1070,12 +1135,12 @@ async function loadPredictions(root,sign=null){
   const canPlay=phase==='open'&&!!player
   const labels={'1':'Bianchi','X':'Pareggio','2':'Neri'}
   const message={empty:'Nessuna partita in programma.',waiting:'Si gioca appena le squadre sono ufficiali e le presenze corrispondono.',closed:'Pronostici chiusi.',final:'Partita conclusa.',
-   open:player?'Puoi cambiare il segno fino al calcio d’inizio.':'Collega la tua figurina per giocare.'}
+   open:player?'Scegli un segno e salva prima del calcio d’inizio.':'Collega la tua figurina per giocare.'}
   let place=0
   root.innerHTML=`<section class="ticket">
    <h2>Pronostico 1X2</h2>
    ${game?`<p>${date(game)} · ${esc(game.time)} (Roma)</p>`:''}
-   ${game&&game.official&&phase!=='waiting'?`<details class="quick"><summary>Squadre in campo${icon('down',16)}</summary>${['a','b'].map(side=>`<p><b>${teamLabels[side]}</b><br>${game[side].map(name).join(' · ')}</p>`).join('')}</details>`:''}
+   ${game&&game.official&&phase!=='waiting'?predictionTeams(game):''}
    <p class="hint">${message[phase]}</p>
    <div class="signs" role="group" aria-label="Esito">${['1','X','2'].map(k=>`<button type="button" data-sign="${k}" aria-pressed="${pick===k}" ${canPlay?'':'disabled'}><b>${k}</b>${labels[k]}</button>`).join('')}</div>
    ${pick?`<p class="my-pick">Pronostico salvato · ${pick} · ${labels[pick]}</p>`:''}
@@ -1084,7 +1149,7 @@ async function loadPredictions(root,sign=null){
    <section><h2>Classifica pronostici</h2>
    ${standings.length?`<div class="pick-row hint"><span>Giocatore</span><span>Giocate</span><span>Punti</span></div>${standings.map(({giocatore:id,giocate,punti},i)=>{
     if(!i||punti!==standings[i-1].punti)place=i+1
-    return `<div class="pick-row"><span>${place} · ${name(id)}${id===player?' (tu)':''}</span><span>${giocate}</span><b>${punti}</b></div>`
+    return `<div class="pick-row"><span>${place} · ${name(id)}${id===player?' (tu)':''}<small>${giocate?Math.round(punti*100/giocate)+'% di pronostici esatti':'—'}</small></span><span>${giocate}</span><b>${punti}</b></div>`
    }).join('')}`:'<p class="hint">I punti appariranno alla chiusura del primo referto con pronostici.</p>'}</section>`
   if(!canPlay)return
   let chosen=pick
@@ -1106,21 +1171,29 @@ async function loadPredictions(root,sign=null){
   if(root.isConnected)root.innerHTML='<section><p role="alert">Pronostico non verificato. Controlla la connessione, le squadre e l’orario della partita.</p>'+btn('predictions','Riprova','wide')+'</section>'
  }
 }
-function quote(id){
+function quote(id,fromSquad=false){
  if(!Object.hasOwn(P,id))return
  const row=marketTrend(s.data,id)
  const {value,delta,events}=row
  const percent=(delta/(value-delta)).toLocaleString('it-IT',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
- open('Quotazione',back('close','Mercato')+`<div class="market">
+ const {base,weights}=valuation(stats(s.data,id))
+ const squad=readFantasy()
+ const owned=squad?.cards.some(([pid])=>pid===id)
+ const blocked=squad&&!owned&&(squad.cards.length>=squadLimit?'Rosa completa':squad.cash<value?'Budget insufficiente':'')
+ open('Quotazione',(fromSquad?back('fantasy','Rosa fantasy'):location.hash==='#mercato'?back('close','Mercato'):back('profile '+id,'Scheda giocatore'))+`<div class="market">
  <div class="market-head">${avatar(P[id])}<h3>${esc(shirtName(P[id]))}</h3></div>
  <b class="market-value">${euro(value)}</b>
+ ${squad?`<div class="trade-action">${blocked?btn('fantasy',blocked+' · Apri rosa','wide'):btn((owned?'sell ':'buy ')+id,(owned?'Vendi':'Acquista')+' · '+euro(value),'primary wide')}<small>Rosa fantasy · ${euro(squad.cash)} virtuali disponibili</small></div>`:''}
  ${events.length?`<p class="${movement(delta)}">${changeLabel(delta)}${delta?' ('+percent+')':''} · ultima partita</p>${marketGraph(row)}
  <div class="trend-axis"><span>Da ${euro(row.initial)}</span><span>Oggi</span></div>
  <h3>${events.length===1?'Ultima partita':'Ultime '+events.length+' partite'}</h3>
  ${events.map(e=>`<div class="price-event"><span>${quoteDate(e.date)}${e.pending?' *':''}</span><b>${euro(e.value)}</b><span class="${movement(e.delta)}">${changeLabel(e.delta)}</span></div>`).join('')}
  ${events.some(e=>e.pending)?'<p class="hint">* Valore provvisorio in attesa dei bonus.</p>':''}`:'<p>Quotazione iniziale. Il grafico comparirà dopo la prima partita.</p>'}
  <details class="quick"><summary>Come si calcola?</summary>
- <p>Moltiplichiamo l’overall esatto per sé stesso e poi per 400 €. Arrotondiamo alle migliaia, con un minimo di 1.000 €. Ogni presenza aggiunge 10.000 € fino a 20 partite.</p>
+ <div class="price-factors"><div>Base da overall <b>${euro(base)}</b></div>
+ ${Object.entries(weights).map(([k,v])=>`<div>${k[0].toUpperCase()+k.slice(1)} <b>${v.toLocaleString('it-IT',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})}</b></div>`).join('')}</div>
+ <p>Si parte da 1 milione a 50 di overall. Ogni 6 punti il valore di base raddoppia. Sommiamo le percentuali sulla base e arrotondiamo al migliaio.</p>
+ <p>Ogni presenza vale il 2% fino a 10 partite. Contano anche il saldo tra vittorie e sconfitte, i premi sportivi e le medie di gol e assist. Le prime gare pesano meno e ogni voce ha un limite.</p>
  <p>I valori sono fittizi. La classifica e le squadre restano indipendenti dal mercato. Lo storico si ricalcola con i referti e il rating di base attuali.</p></details>
  ${btn('profile '+id,'Apri figurina','wide')}</div>`)
 }
@@ -1351,6 +1424,7 @@ function profile(id){
  ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
  ${performanceStats(r)}
+ ${btn('quote '+id,icon('medal')+'Valore · '+euro(quotation(r)),'wide')}
  ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
  ${!local&&history.length?`<h3>Carriera</h3>
  <div class="numbers compact-stats record">
@@ -2922,6 +2996,7 @@ async function run(action,id){
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'market':
  case 'predictions':
+  if(dialog.open)dialog.close()
   scrollStart()
   page=3
   history.replaceState(null,'',location.href.split('#')[0]+(action==='market'?'#mercato':'#pronostici'))
@@ -2937,6 +3012,9 @@ async function run(action,id){
    toast('Squadre ritirate e salvate in bozza.')
   },'Riporta in bozza')
  }
+ case 'fantasy':return fantasy()
+ case 'owned':return quote(id,true)
+ case 'buy':case 'sell':return trade(id,action)
  case 'quote':return quote(id)
  case 'pitch-mode':{
   if(!['cards','shirts'].includes(id))return

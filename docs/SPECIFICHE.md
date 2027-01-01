@@ -1,5 +1,20 @@
 # Specifiche della prima versione
 
+## 37.15 · Quotazioni e rosa fantasy
+
+**Valore**. Sostituisce il prezzo della 37.13 anche nello storico. La base è 1.000.000 € × 2^((overall esatto − 50) / 6). Alla base si applicano in modo additivo i correttivi seguenti, usando esclusivamente gare concluse.
+
+- Presenze +2% per gara, massimo 20%.
+- Risultati 30% × (vittorie − sconfitte) / (presenze + 3).
+- Gol e assist separatamente 10% × totale / (numero dei relativi referti + 3), massimo 20% per voce. Una statistica assente non conta come referto.
+- Premi sportivi 45% × numero di riconoscimenti / (presenze + 3), massimo 45%. Gli scherzi non incidono.
+
+Il denominatore aumentato di tre limita l’effetto delle prime gare. Arrotondare una volta al migliaio più vicino, minimo 1.000 €. Per esempio, con overall 52, quattro vittorie e due sconfitte senza altri dati il prezzo è 1.495.000 €. Due prezzi uguali condividono la posizione. Il valore della formazione è la somma delle quotazioni arrotondate, l’overall medio è la media dei rating esatti.
+
+**Rosa fantasy**. Ogni account nel gruppo parte con 10.000.000 € virtuali. La conferma blocca acquisti duplicati, saldo negativo, oltre cinque figurine e quotazioni cambiate. Si conservano solo saldo e coppie identificativo e prezzo d’acquisto. Alla vendita si accredita il prezzo corrente. Se un giocatore non è più in rosa, si recupera il costo di acquisto. Il risultato è saldo più valore delle carte meno capitale iniziale. Le figurine non sono esclusive. La simulazione locale non influisce su convocazioni, presenze, rating, premi o pronostici.
+
+**Pronostici**. La percentuale di esiti esatti è il rapporto tra punti e giocate arrotondato all’intero percentuale. Resta invariato l’ordinamento per punti.
+
 ## 37.14 · Bozze, mercato e pronostici
 
 **Bozza privata**. Una per gruppo, legata alla gara attiva e disponibile solo al master. Il salvataggio prima della pubblicazione conserva i due elenchi ordinati per i turni e l’origine della divisione. Il server richiede la revisione corrente e la incrementa. Le risposte dei partecipanti restano invariate. L’app riusa la bozza solo con stessi presenti e regole compatibili, altrimenti ricalcola l’anteprima. Una lista importata richiede la revisione esplicita prima di applicare insieme presenze e squadre. Per ritirare le squadre ufficiali servono gara attiva prima dell’inizio, nessuna urna e nessun referto in chiusura. Si conserva la divisione in privato e si azzerano le due liste pubbliche rimuovendo ufficialità e origine.

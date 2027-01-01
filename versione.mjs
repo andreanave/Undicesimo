@@ -11,6 +11,11 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.15':[
+  ['La tua rosa fantasy','In Classifica → Mercato hai 10 milioni virtuali per scegliere fino a cinque figurine. La rosa resta su questo dispositivo.'],
+  ['Nuove quotazioni','Apri una figurina nel mercato per capire quanto pesano risultati, presenze, gol, assist e premi.'],
+  ['Pronostici','Confronta le squadre prima del calcio d’inizio e controlla la percentuale di esiti indovinati.']
+ ],
  '37.14':[
   ['Mercato in Classifica','Filtra le quotazioni per ruolo e confronta due figurine. Tutti i valori sono di fantasia.'],
   ['Pronostici 1X2','Scegli Bianchi, pareggio o Neri prima della partita. Ogni previsione esatta vale un punto a parte.'],

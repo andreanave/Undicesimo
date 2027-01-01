@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.15 · Quotazioni e rosa fantasy
+
+In **Classifica → Mercato** apri una quotazione per scoprire come è calcolata e acquistare la figurina. Con 10 milioni virtuali puoi scegliere fino a cinque giocatori e rivenderli alla quotazione corrente. **Rosa fantasy** mostra saldo, valore e guadagno o perdita. La simulazione è individuale e resta in questo browser o nell’app installata. Non si trasferisce tra dispositivi.
+
+In **Rendimento** e **Giocatori** puoi ordinare per valore di mercato. In **Pronostici → Squadre in campo** confronti l’overall medio e il valore delle due formazioni. La classifica dei pronostici mostra anche la percentuale di esiti esatti.
+
 ## 37.14 · Bozze, mercato e pronostici
 
 In **Classifica** passa da **Rendimento** a **Mercato** per filtrare per ruolo, vedere rialzi e ribassi e confrontare due figurine. Con **Pronostici** scegli 1 (Bianchi), X (pareggio) o 2 (Neri) e salva prima del calcio d’inizio. Ogni esito indovinato vale un punto nella classifica dedicata. Si gioca senza denaro.

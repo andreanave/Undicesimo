@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.15 · Quotazioni e rosa fantasy
+
+Release solo web. Pubblicare HTML, JS, CSS e moduli tramite la build consueta. Nessuna migrazione. Eseguire i test Node, `node tools/check-identita.mjs` e `node tools/check-gruppi-ui.mjs` con una variabile a 1 per volta fra SOLO_FANTASY, SOLO_MASTER, SOLO_BOZZA, SOLO_MERCATO, SOLO_PRONOSTICI e SOLO_VERSIONE. Ripetere con WEBKIT=1. Provare anche il rientro dalla Home con una figurina acquistata.
+
+La simulazione vive nella chiave locale `undicesimo:fantasy:` seguita dalla coppia JSON gruppo e account. Cancellare i dati dell’app azzera anche questa rosa, senza recupero dal server. Per tornare alla versione precedente ripubblicarla con numero superiore, preservando la chiave. Il rollback nasconde la simulazione e ripristina la formula di prezzo precedente.
+
 ## 37.14 · Bozze, mercato e pronostici
 
 Applicare una volta la migrazione additiva `supabase/migrations/20270101224735_bozze_pronostici.sql` dopo convocazioni, gruppi e master in campo, prima della build web. Verificare che entrambe le tabelle abbiano RLS, che anon e authenticated non leggano direttamente e che solo authenticated fra i ruoli client possa eseguire le due funzioni. La nuova bozza resta separata dal documento condiviso. Conservare entrambe le tabelle nelle copie private del gruppo.

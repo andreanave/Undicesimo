@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.14','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.15','1'))
  const errors=[],writes=[],confirmations=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
@@ -244,6 +244,10 @@ try{
   await page.locator('[data-submit-pick]').click()
   await page.getByText('Pronostico salvato · X · Pareggio').waitFor()
   await capture('pronostici',390)
+  await page.locator('.ticket summary').click()
+  assert.equal(await page.locator('.matchup li').count(),10)
+  assert.match(await page.locator('.pick-row small').innerText(),/67%/)
+  await capture('pronostici-squadre',390)
   await page.reload()
   await page.locator('[data-sign="X"][aria-pressed=true]').waitFor()
   await page.locator('[data-sign="2"]').click()
@@ -256,6 +260,45 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(writes,[])
   console.log('OK pronostico, modifica, ricarica e sospensione')
+  await browser.close()
+  process.exit(0)
+ }
+ if(process.env.SOLO_FANTASY){
+  for(const width of [320,390]){
+   await page.setViewportSize({width,height:844})
+   await page.goto(path+'#mercato')
+   await act('quote x0')
+   await act('buy x0')
+   await page.getByRole('button',{name:'Conferma acquisto'}).click()
+   await page.locator('.wallet').waitFor()
+   assert.match(await page.locator('.wallet').innerText(),/8.771.000/)
+   await page.waitForTimeout(360)
+   await capture('rosa',width)
+   await page.reload()
+   await act('fantasy')
+   await act('owned x0')
+   await act('sell x0')
+   await page.getByRole('button',{name:'Conferma vendita'}).click()
+   await page.locator('.wallet').waitFor()
+   assert.match(await page.locator('.wallet').innerText(),/10.000.000/)
+   await act('close')
+   await act('performance')
+   await page.selectOption('[name=order]','value')
+   await capture('valori',width)
+   assert.match(await page.locator('.standings .person').first().innerText(),/#1 ·/)
+   assert.match(await page.locator('.club-leading').innerText(),/1.229.000/)
+   await act('page 1')
+   await act('profile x1')
+   await page.waitForTimeout(360)
+   await page.locator('.slides').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+   await capture('scheda',width)
+   await page.locator('[data-section="0"] [data-act^="pairs"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+   await capture('carriera',width)
+   await act('close')
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK fantasy, acquisto, vendita, persistenza, classifica e scheda')
   await browser.close()
   process.exit(0)
  }
@@ -310,8 +353,8 @@ try{
    await act('quote x0')
    await page.locator('.market-chart').waitFor()
    assert.equal(await page.locator('.price-event').count(),6)
-   assert.match(await page.locator('dialog .market').innerText(),/4,8%/)
-   assert.equal(await page.locator('.market-value').innerText(),'1.142.000 €')
+   assert.match(await page.locator('dialog .market').innerText(),/17,1%/)
+   assert.equal(await page.locator('.market-value').innerText(),'1.495.000 €')
    await page.waitForTimeout(300)
    await capture('valore',width)
    await act('close')
@@ -404,7 +447,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.14')
+    localStorage.removeItem('undicesimo:novita:user:37.15')
     sessionStorage.firstRun='1'
    }
   })
@@ -905,6 +948,15 @@ try{
   assert.equal(await page.locator('.final-progress').count(),0)
   assert.equal(await page.locator('[data-act=result]').count(),1)
   await capture('master-prima',393)
+  await act('view squadre')
+  await page.locator('[data-act=withdraw]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+  await capture('pulsanti',393)
+  const controls=await page.locator('.teams>button.wide,.teams .match-tools button').evaluateAll(nodes=>nodes.map(n=>{
+   const style=getComputedStyle(n)
+   return [style.height,style.borderRadius,style.fontSize,style.backgroundColor].join('/')
+  }))
+  assert.equal(controls.length,4)
+  assert.equal(new Set(controls).size,1)
   await act('account')
   await capture('master-menu',393)
   const openSelf=()=>page.locator('dialog .master-self').click()
@@ -1512,7 +1564,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.14',reloads=0,checks=0
+  let remote='37.15',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1522,7 +1574,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Mercato in Classifica/)
+  assert.match(await page.locator('.release-notes').innerText(),/La tua rosa fantasy/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
