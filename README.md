@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 38.1 · Sfide, segnapunti e accesso
+
+In basso trovi **Home**, **Giocatori**, **Partite**, **Classifica** e **Sfide**. In Sfide vedi traguardi, duelli e pronostici 1X2. In Partite puoi riaprire i punti dell’ultima gara pubblicata in cui hai giocato. Leggende resta in Giocatori. I nuovi link del master durano 6 ore. Per il recupero autonomo vedi il [progetto Brevo](docs/RECUPERO-BREVO.md).
+
 ## 38.0 · Carriera e trofei
 
 Apri **Giocatori → figurina → Carriera e trofei**. Trovi sette traguardi, la classifica crediti e le edizioni speciali. Scegli un mese o una stagione nel Wrapped per vedere i compagni e gli avversari ricorrenti e preparare una storia verticale. Muovi un dito sulla carta per il riflesso. Su dispositivi compatibili puoi attivare anche l’inclinazione.
@@ -90,7 +94,7 @@ Da master apri **Account → Prova Watch con nomi fittizi → Nuove frasi · Gol
 
 ## 37.5.2 · Quale link inviare
 
-In **Account → Invita giocatori e gestisci accessi**, seleziona la figurina libera e scegli **Crea link di registrazione** per chi entra la prima volta. Per una persona già iscritta apri **Gestisci accessi**, seleziona il giocatore, poi **Recupera password → Crea link di recupero**. Condividi il messaggio solo in privato. Se il giocatore conosce già la password può cambiarla direttamente in **Account → Cambia password**.
+In **Account → Invita giocatori e gestisci accessi**, seleziona la figurina libera e scegli **Crea link di registrazione** per chi entra la prima volta. Per una persona già iscritta apri **Gestisci accessi**, seleziona il giocatore, poi **Recupera password → Crea link di recupero**. Condividi il messaggio solo in privato. Se il giocatore conosce già la password può cambiarla direttamente in **Account → Accesso e applicazione → Cambia password**.
 
 ## 37.5 · Voto dell’arbitro fuori campo
 
@@ -199,7 +203,7 @@ Sulla Home cerca la U con il pallone su fondo blu. Se iOS mantiene l’icona vec
 | Contribuire in un nuovo ramo | [Istruzioni di progetto](AGENTS.md) e [modello della PR](.github/pull_request_template.md) |
 
 - [Apri Undicesimo](https://andreanave.github.io/Undicesimo/). Il [vecchio ingresso](https://andreanave.github.io/Undicesimo/gruppo.html) continua a funzionare. Ogni browser ha la sua sessione. Accedi con lo stesso account per ritrovare avatar, profilo, presenze e partite.
-- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero e un simbolo. Puoi cambiarli da **Account → Cambia password**. Vedi [come invitare nuovi giocatori](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo). Il [nome di accesso personalizzabile](docs/ACCESSI.md#nome-utente-personale) richiede la funzione Supabase dedicata prima del rilascio.
+- Al primo accesso usa il link privato. Scegli almeno 6 caratteri con un numero, una maiuscola e un simbolo. Puoi cambiarli da **Account → Accesso e applicazione → Cambia password**. Vedi [come invitare nuovi giocatori](docs/ACCESSI.md#invitare-un-giocatore-a-gruppo-attivo). Il [nome di accesso personalizzabile](docs/ACCESSI.md#nome-utente-personale) richiede la funzione Supabase dedicata prima del rilascio.
 - Il master può registrare il solo esito o aggiungere gol e assist come statistiche. Nella versione 27 il voto precede la chiusura delle gare ufficiali 5 contro 5. Il risultato e la classifica si aggiornano alla chiusura. I dati della vecchia demo restano separati. Per provare le funzioni sperimentali usa la [demo locale](#prova-locale).
 
 Nel ramo della PR 17, **Giocatori → Scheda giocatore → Rendimento** mostra la percentuale di vittorie e le medie di gol e assist. Sotto le medie trovi il numero di gare considerate per ciascuna voce. Un trattino indica che manca il dato. La [rettifica di una singola gara](docs/CONTINUITA.md#rettifica-autorizzata-della-gara-iniziale) è separata dal rilascio.

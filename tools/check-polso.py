@@ -115,5 +115,37 @@ with sync_playwright() as pw:
     assert sent[-1]['payload']['index'] == 0
     assert len(sent[-1]['payload']['score']) == 2
     assert 'Leo' not in str(sent)
+    # Socket aperto senza conferma. La seconda via deve riusare l'identificativo.
+    sent.clear()
+    page.add_init_script("""window.framesSent=[];window.WebSocket=class {
+      constructor(){window.ws=this;this.readyState=1;setTimeout(()=>this.onopen(),0)}
+      close(){this.readyState=3}
+      send(raw){
+        const {event,payload,ref,topic}=JSON.parse(raw)
+        if(event==='phx_join'){
+          this.topic=topic
+          this.onmessage({data:JSON.stringify({event:'phx_reply',payload:{status:'ok'},ref,topic})})
+        }else if(event==='broadcast')framesSent.push(payload.payload)
+      }
+    }""")
+    page.goto('https://polso.test/polso.html?v=38.1#stadio/'+'b'*48+'/prova')
+    page.wait_for_function('window.framesSent.length>0')
+    key('p0').tap()
+    with page.expect_response('**/realtime/v1/api/broadcast',timeout=8000):
+        key('e0').tap()
+    goal = page.evaluate("framesSent.find(p=>p.action==='goal')")
+    assert sent[-1]['payload'] == goal
+    expect(score).to_have_text('1 – 0')
+    key('p1').tap()
+    key('e3').tap()
+    page.evaluate("""()=>{
+      const a=framesSent.find(p=>p.action==='assist')
+      ws.onmessage({data:JSON.stringify({topic:ws.topic,event:'broadcast',payload:{event:'timer',
+        payload:{at:Date.now(),ms:10000,running:true,ended:false,saved:a.log.rev,ack:a.at+'-'+a.seq}}})})
+    }""")
+    page.wait_for_timeout(2250)
+    assert len(sent)==1
+    expect(score).to_have_text('1 – 0')
+    expect(page.locator('body')).not_to_contain_text('Da sincronizzare')
     browser.close()
     print('Segnapunti verificato su tre dimensioni simulate.')

@@ -17,7 +17,7 @@ export async function activate(req:Request,env:(key:string)=>string|undefined,se
  if(!/^[a-z0-9][a-z0-9_.-]{1,30}[a-z0-9]$/.test(alias)||alias.includes('..')||!/[a-z]/.test(alias))
   return reply('username',400)
  const bytes=new TextEncoder()
- if(bytes.encode(password).length>72||[...password].length<6||!/[0-9]/.test(password)||!/[\p{P}\p{S}]/u.test(password))
+ if(bytes.encode(password).length>72||[...password].length<6||!/[0-9]/.test(password)||!/\p{Lu}/u.test(password)||!/[\p{P}\p{S}]/u.test(password))
   return reply('weak',400)
  try{
   const url=env('SUPABASE_URL'),legacy=env('SUPABASE_SERVICE_ROLE_KEY')

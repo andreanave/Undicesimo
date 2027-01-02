@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '38.1':[
+  ['Sfide a portata di mano','Segui i traguardi, confronta i duelli e gioca il tuo pronostico dalla barra in basso.'],
+  ['Leggende','Ritrova le figurine storiche in Giocatori → Leggende.']
+ ],
  '38.0':[
   ['Carriera e trofei','Apri una figurina per trovare i sette traguardi, i crediti del gruppo e le edizioni speciali.'],
   ['Wrapped','Scegli una stagione o un mese e condividi la tua storia con la finitura che hai sbloccato.']

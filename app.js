@@ -1,7 +1,7 @@
 import {archive,progress,recap,periods,highlights} from './carriera.mjs?v=38.0'
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.18'
-import {newerVersion,releaseNotes} from './versione.mjs?v=38.0'
+import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=38.1'
+import {newerVersion,releaseNotes} from './versione.mjs?v=38.1'
 import {storyFile,gazelle} from './storia.mjs?v=38.0'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.18'
@@ -10,14 +10,14 @@ import {preMatch,inviteState} from './prepartita.mjs?v=29'
 import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=37.18'
 import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=37.18'
 import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37.2'
-import {loginId,passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
+import {loginId,passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=38.1'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
 import {matchSummary,showSummary} from './riepilogo.mjs?v=37.18'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=37.18'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=38.1'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=37.18'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.19'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -29,8 +29,8 @@ const brand=()=>`<img src="logo.svg?v=22" alt=""><span>Undicesimo<small>${esc(s.
 const clubName=()=>s.settings?.name||'Il tuo gruppo'
 const back=(action,label='Indietro')=>btn(action,icon('right',16)+label,'go-back')
 const step=n=>`<div class="steps"><span>${icon('check',15)} ${esc(clubName())}</span>Passaggio ${n} di 3</div><div class="step-meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</div>`
-const tabs=['Panoramica','Giocatori','Partite','Classifica']
-const routePage=()=>['#mercato','#pronostici'].includes(location.hash)?3:['#giocatori','#leggende'].includes(location.hash)?1:0
+const tabs=['Home','Giocatori','Partite','Classifica','Sfide']
+const routePage=()=>['#sfide','#duelli','#pronostici'].includes(location.hash)?4:location.hash==='#mercato'?3:['#giocatori','#leggende'].includes(location.hash)?1:0
 let marketSort='value',marketRole='all',predictionTimer
 let view,page=routePage(),filter='all',P,M,m,mid,timer
 const appVersion=new URL(import.meta.url).searchParams.get('v')
@@ -60,7 +60,7 @@ function resumeUpdate(){
  if(!value)return false
  url.searchParams.delete('aggiorna')
  history.replaceState(history.state,'',url.href)
- const match=/^\d{13}-([0-3])-(squadre|presenze|auto)-(all|yes|wait|no|bench)$/.exec(value)
+ const match=/^\d{13}-([0-4])-(squadre|presenze|auto)-(all|yes|wait|no|bench)$/.exec(value)
  if(!match)return false
  page=Number(match[1])
  view=match[2]==='auto'?undefined:match[2]
@@ -114,7 +114,7 @@ function releasePopup(manual=false){
  open('Novità di Undicesimo',`<div class="release-notes">
   <span class="kicker">Versione ${esc(newsVersion)}</span>
   ${delta>0?btn('growth',icon('cup')+'Ultima gara · +'+delta.toLocaleString('it-IT')+' punti overall','wide progress-link'):''}
-  ${legendSpotlight()}
+  ${manual?'':legendSpotlight()}
   ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
   <p class="hint">L’app controlla gli aggiornamenti a ogni apertura.</p>
   ${btn('close','Continua','primary wide')}</div>`)
@@ -322,7 +322,7 @@ function accessScreen(){
  ${first?newPasswordFields():
  `<label>Nome utente<span class="login-field">${icon('user',20)}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autocorrect="off" placeholder="nome.cognome" required></span></label>
  <label for="login-password">${token?'Password provvisoria':'Password'}</label><span class="login-field">${icon('lock',20)}<input id="login-password" name="password" placeholder="Inserisci la password" type="password" autocomplete="${token?'off':'current-password'}" aria-describedby="password-hint" required><button type="button" class="reveal" aria-label="Mostra password">${icon('eye',20)}</button></span>
- <div class="password-hint" id="password-hint">${token?'Al prossimo passaggio scegli la password personale. ':''}${passwordHint}</div>`}
+ <div class="password-hint" id="password-hint">${token?'Al prossimo passaggio scegli la password personale. '+passwordHint:'Usa la tua password attuale.'}</div>`}
  <p class="warn" role="alert"></p>
  <button class="primary wide">${first?'Salva e accedi':token?'Continua':'Accedi'}${icon('arrow',20)}</button>
  ${first?btn('logout','Esci','wide'):`<p class="hint">${token?'Qui inserisci la password provvisoria ricevuta dal master.':'Al primo accesso apri il link privato ricevuto dal master. Se hai perso la password chiedigli un link di recupero.'}</p>`}
@@ -379,9 +379,10 @@ function render(){
  const hash=location.hash.startsWith('#polso/')?watchTarget(location.hash.split('/')[1]):/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
- const header=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
+ const header=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup','medal'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
  if(header!==lastHeader){
   $('header').innerHTML=header
+  $('header nav .on')?.setAttribute('aria-current','page')
   lastHeader=header
   $('header .account')?.setAttribute('aria-label','Gestisci account')
  }
@@ -393,27 +394,75 @@ function render(){
  main.innerHTML=(page===0&&location.hash==='#'+mid?back('page 2','Torna alle partite'):'')+[
   ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
-  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
-  ()=>ranking(list)
- ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${['#mercato','#pronostici','#leggende'].includes(location.hash)?'':btn('rules','Come funziona il rating?','plain')}</footer>`
- if(page===0&&!location.hash){
-  const hero=main.querySelector('.hero')
-  if(hero)hero.insertAdjacentHTML('afterend',legendSpotlight())
-  else main.insertAdjacentHTML('afterbegin',legendSpotlight())
- }
+  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.resultPlayer&&latestResult(s.data,s.resultPlayer)?btn('growth',icon('cup')+'Punti della mia ultima gara','wide'):''}${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
+  ()=>ranking(list),
+  ()=>challengeHub(list)
+ ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${page>=3||location.hash==='#leggende'?'':btn('rules','Come funziona il rating?','plain')}</footer>`
+ const challenges=main.querySelector('.challenges')
+ if(challenges)mountChallenges(challenges)
  syncHearts()
  clearTimeout(predictionTimer)
  const ticket=main.querySelector('[data-predictions]')
  if(ticket)loadPredictions(ticket)
  showNews()
 }
+let selectedDuel={}
+function challengeHub(list){
+ const current=location.hash
+ const sections=[['page 4','Traguardi','#sfide'],['duels','Duelli','#duelli'],['predictions','Pronostici','#pronostici']]
+ const header='<h1>Sfide</h1><div class="ranking-tabs" role="group" aria-label="Sfide">'+sections.map(([key,label,hash])=>`<button type="button" data-act="${key}" aria-pressed="${current===hash}">${label}</button>`).join('')+'</div>'
+ if(current==='#pronostici')return header+'<div data-predictions aria-live="polite">Caricamento…</div>'
+ if(!list.length)return header+'<section>Aggiungi giocatori alla rosa per iniziare.</section>'
+ const mine=s.resultPlayer||s.me
+ const id=selectedDuel.uid===s.uid&&selectedDuel.club===s.club&&list.includes(selectedDuel.id)?selectedDuel.id:list.includes(mine)?mine:list[0]
+ const options=ids=>Object.fromEntries(ids.map(k=>[k,shirtName(P[k])]))
+ return header+'<section class="journey challenges">'+select('Giocatore','challenger',options(list),id)+'<div data-challenge aria-live="polite"></div></section>'
+}
+function mountChallenges(root){
+ const book=archive(s.data),field=root.querySelector('[name=challenger]'),box=root.querySelector('[data-challenge]')
+ function draw(){
+  const id=field.value
+  if(selectedDuel.id!==id||selectedDuel.uid!==s.uid||selectedDuel.club!==s.club)selectedDuel={uid:s.uid,club:s.club,id}
+  if(location.hash!=='#duelli'){
+   const {trophies}=progress(book,id,s.responses)
+   const earned=trophies.filter(t=>t.earned)
+   const next=trophies.filter(t=>!t.earned).sort((a,b)=>b.count/b.target-a.count/a.target)
+   box.innerHTML=`<div class="line"><h2>Trofei</h2><strong>${earned.length} / ${trophies.length}</strong></div>
+    ${btn('journey '+id,icon('medal')+'Carriera e trofei'+icon('right',16),'wide')}
+    ${next.length?'<h3>Da completare</h3>'+questRows(next):''}
+    ${earned.length?'<h3>Conquistati</h3>'+questRows(earned):''}
+    <p class="hint">Per le serie vedi il miglior risultato raggiunto nei referti pubblicati.</p>`
+   return
+  }
+  const peers=Object.keys(P).filter(k=>k!==id).map(k=>({k,...pairStats(book.matches,id,k)}))
+   .sort((a,b)=>b.against.games-a.against.games||shirtName(P[a.k]).localeCompare(shirtName(P[b.k]),'it'))
+  if(!peers.length){box.textContent='Serve un altro giocatore per confrontare i risultati.';return}
+  box.innerHTML=select('Avversario','opponent',Object.fromEntries(peers.map(({k})=>[k,shirtName(P[k])])),peers.some(x=>x.k===selectedDuel.peer)?selectedDuel.peer:peers[0].k)+'<div data-duel></div>'
+  const second=box.querySelector('select')
+  function compare(){
+   const {k,against:a,together:t}=peers.find(x=>x.k===second.value)
+   selectedDuel.peer=k
+   const rows=book.players.get(id).filter(r=>book.matches[r.key][r.white?'b':'a'].includes(k))
+   const label=r=>r.result>0?'Vittoria':r.result<0?'Sconfitta':'Pareggio'
+   box.querySelector('[data-duel]').innerHTML=`
+    <div class="duel-head">${[id,k].map(x=>'<span>'+avatar(P[x])+'<b>'+esc(shirtName(P[x]))+'</b></span>').join('<small>VS</small>')}</div>
+    ${a.games?`<div class="season-stats"><span><b>${a.wins}</b>Vittorie</span><span><b>${a.draws}</b>Pareggi</span><span><b>${a.losses}</b>Sconfitte</span></div>
+    <p class="hint">Risultati di ${esc(shirtName(P[id]))} · Dalla gara più recente</p>
+    <div class="duel-log">${rows.slice(0,8).map(r=>btn('match '+r.key,'<time>'+r.date.split('-').reverse().join('/')+'</time><strong>'+label(r)+'</strong>'+icon('right',16),r.result>0?'won':'')).join('')}</div>`:'<p>Ancora nessuna gara da avversari.</p>'}
+    <p class="hint">Nella stessa squadra · ${t.wins} vittorie su ${t.games} gare</p>`
+  }
+  second.onchange=compare
+  compare()
+ }
+ field.onchange=draw
+ draw()
+}
 function ranking(list){
  const current=location.hash
- const tabs=[['performance','Rendimento',''],['market','Mercato','#mercato'],['predictions','Pronostici','#pronostici']]
+ const tabs=[['performance','Rendimento',''],['market','Mercato','#mercato']]
  const header=`<div class="line"><h1>Classifica</h1>${!current?btn('rules','Come funziona?'):''}</div>
- <div class="ranking-tabs" role="group" aria-label="Classifica">${tabs.map(([action,label,hash])=>`<button type="button" data-act="${action}" aria-pressed="${current===hash}">${label}</button>`).join('')}</div>`
+ <div class="ranking-tabs duo-tabs" role="group" aria-label="Classifica">${tabs.map(([action,label,hash])=>`<button type="button" data-act="${action}" aria-pressed="${current===hash}">${label}</button>`).join('')}</div>`
  if(current==='#mercato')return header+market()
- if(current==='#pronostici')return header+'<div data-predictions aria-live="polite">Caricamento…</div>'
  const field=preferredOrder()
  let place=0,previousPrice
  return header+`${orderControl()}<section class="standings">${ordered(list).map(({id,r},i)=>{
@@ -562,7 +611,7 @@ function dashboard(){
  ${s.club&&s.admin&&m.official&&!m.done&&mid===s.data.active&&!awaiting(mid)&&!m.poll&&beforeKickoff(m)?btn('withdraw',icon('edit')+'Riporta in bozza…','wide'):''}
  ${!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${btn('rotation',icon('clock',18)+'Turni · '+shiftMinutes+' min')}${s.admin&&(local||s.me)?btn('result',icon('plus',18)+'Referto','primary'):''}</div>`:''}
  ${s.club&&s.admin&&m.official&&!m.done&&m.a?.length&&!changedAttendance()?btn('alert teams',icon('people')+'Avvisa i convocati','wide'):''}
- ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?btn('watch',icon('clock')+'Apple Watch · Segnapunti','wide'):''}
+ ${!local&&s.admin&&!m.done&&m.a?.length&&!changedAttendance()?`<div class="match-tools">${confirmed&&mid===s.data.active?btn('match-ref',icon('pitch',18)+'Arbitro'):''}${btn('watch',icon('clock',18)+'Apple Watch')}</div>`:''}
  ${local&&s.admin&&!m.done&&m.a?.length&&Object.keys(P).length>ids(m).length?btn('substitute',icon('shuffle',17)+'Sostituisci giocatore','wide'):''}
  </section></div>
  ${confirmed?preGameTools()+(view==='squadre'?starters():''):''}`
@@ -1258,12 +1307,17 @@ function heartButton(id){
  return `<button type="button" class="legacy-heart" data-heart="${esc(id)}" data-act="heart ${esc(id)}" aria-label="Caricamento cuori" disabled>${heartIcon}<span aria-live="polite">…</span></button>`
 }
 function legendSpotlight(){
+ const seen='undicesimo:leggende:'+JSON.stringify([s.uid,s.club])
+ if(viewed.has(seen))return ''
+ try{if(localStorage.getItem(seen))return ''}catch{}
  const keys=Object.keys(legendBook()).sort()
  if(!keys.length)return ''
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
  const id=keys[Math.floor(Date.parse(day)/86400000)%keys.length]
  const p=legendById(id)
  if(!p)return ''
+ viewed.add(seen)
+ try{localStorage.setItem(seen,'1')}catch{}
  return `<article class="legacy-spot">
   <button type="button" class="spot-open" data-act="legend ${esc(id)}">
    ${commemorativeCard(p)}
@@ -1564,6 +1618,7 @@ const finishes=[
  ['Aurora',75,'#df8aff','#9143aa','#291237','#ffe2fc'],
  ['Oro',150,'#ebb341','#a56023','#331d10','#fff4ba']
 ]
+function questRows(trophies){return trophies.map(t=>`<div class="quest ${t.earned?'earned':''}">${icon(t.earned?'cup':'medal',20)}<div><b>${t.name}</b><small>${t.label}</small><progress max="${t.target}" value="${Math.min(t.count,t.target)}" aria-label="${t.name}"></progress></div><strong>${t.earned?'✓ ':''}${t.count}/${t.target}</strong></div>`).join('')}
 function careerRoom(id){
  if(!Object.hasOwn(P,id))return
  const data=s.data,club=s.club,p=P[id],book=archive(data),rows=book.players.get(id)
@@ -1644,7 +1699,7 @@ function careerRoom(id){
   buttons.forEach((b,i)=>b.onclick=()=>choose(i))
   choose(finish)
   const awards=find('[data-awards]')
-  const list=trophies.map(t=>`<div class="quest ${t.earned?'earned':''}">${icon(t.earned?'cup':'medal',20)}<div><b>${t.name}</b><small>${t.label}</small><progress max="${t.target}" value="${Math.min(t.count,t.target)}" aria-label="${t.name}"></progress></div><strong>${t.earned?'✓ ':''}${t.count}/${t.target}</strong></div>`).join('')
+  const list=questRows(trophies)
   awards.innerHTML=`<details><summary>Trofei · ${unlocked.length}/7</summary>${list}<p class="hint">Servono referti pubblicati. Dati mancanti interrompono le serie. Contano solo assenze segnate come assente.</p></details>`
   const {flash,record}=highlights(rows)
   const gallery=find('[data-gallery]')
@@ -3077,7 +3132,7 @@ function managePlayer(id,list){
  const reset=dialog.querySelector('[data-act=password-link]')
  if(reset){
   reset.onclick=()=>open('Recupera password',back('invites','Inviti e accessi')+summary+
-   '<p>Verifica il destinatario. Il nuovo link vale 30 minuti e sostituisce il precedente. Chi lo riceve può cambiare la password.</p>'+
+   '<p>Verifica il destinatario. Il nuovo link vale 6 ore e sostituisce il precedente. Chi lo riceve può cambiare la password.</p>'+
    '<label>La tua password di master<input type="password" name="current" autocomplete="current-password" required></label>',async f=>{
     const form=dialog.querySelector('form')
     form.elements.current.value=''
@@ -3272,7 +3327,7 @@ function account(){
  const self=s.resultPlayer
  const options={'':'Scegli un giocatore',...Object.fromEntries(Object.keys(P).map(id=>[id,P[id].name]))}
  if(local)return open('Demo locale',`<p>I dati restano in questo browser. Puoi provare l’app nei panni di ogni giocatore, con i permessi di organizzatore.</p>${Object.keys(P).length?select('Profilo attivo','me',options,s.me):''}${s.me?btn('profile '+s.me,icon('edit')+'Scheda di '+name(s.me),'wide'):''}${updateButton()}${btn('blank','Svuota e inizia un nuovo gruppo','wide')}${btn('restore','Ripristina rosa e partita','wide')}`,f=>write('me',f.me||null))
- const block=(title,body)=>body?`<div class="account-block"><h3>${title}</h3>${body}</div>`:''
+ const block=(title,body)=>body&&['Prove','Telecronaca','Accesso e applicazione'].includes(title)?`<details class="account-block"><summary>${title}</summary>${body}</details>`:body?`<div class="account-block"><h3>${title}</h3>${body}</div>`:''
  const mine=s.admin?self:s.me
  const profileActions=myProfile(mine)?btn('profile '+mine,icon('shirt')+'La mia scheda'+(s.admin?' · '+esc(shirtName(P[mine])):'')+icon('right',16),'wide master-self')+
   btn('customize '+mine,icon('edit')+(hasAvatar(P[mine])?'Modifica avatar':'Crea il tuo avatar'),'wide'):''
@@ -3280,8 +3335,8 @@ function account(){
  ${block('Il mio profilo',profileActions+btn('guida',icon('plus',18)+'Installazione e avvisi','wide')+(s.me&&s.club?btn('devices',icon('clock',18)+'Notifiche della partita','wide'):''))}
  ${block('Gruppo',(s.club?btn('groups',icon('people')+esc(clubName())+' · Gruppi','wide'):'')+
   (s.admin&&s.club?btn('invites',icon('people')+'Invita giocatori e gestisci accessi','wide'):''))}
- ${s.admin?block('Partita',btn('referee',icon('clock')+'Arbitro di giornata','wide')+btn('stadio',icon('pitch')+'Modalità Stadio','wide')+btn('watch-link',icon('link')+'Link fisso Apple Watch','wide')+
-  (s.club?btn('library',icon('people')+'Libreria telecronaca','wide')+btn('transfer-voices',icon('arrow')+'Trasferisci telecronaca','wide'):''))+
+ ${s.admin?block('Arbitro e Apple Watch',btn('referee',icon('clock')+'Arbitro di giornata','wide')+btn('stadio',icon('pitch')+'Modalità Stadio','wide')+btn('watch-link',icon('link')+'Link fisso Apple Watch','wide'))+
+  block('Telecronaca',s.club?btn('library',icon('people')+'Libreria telecronaca','wide')+btn('transfer-voices',icon('arrow')+'Trasferisci telecronaca','wide'):'')+
   block('Prove',btn('stadio-demo',icon('clock')+'Prova Watch con nomi fittizi','wide')+
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
 
@@ -3334,7 +3389,7 @@ async function run(action,id){
  case 'close':return dismiss(dialog)
  case 'release-notes':return releasePopup(true)
  case 'performance':return run('page','3')
- case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':''));return render()
+ case 'page':scrollStart();page=+id;filter='all';history.replaceState(null,'',location.href.split('#')[0]+(page===1?'#giocatori':page===4?'#sfide':''));return render()
  case 'report':dialog.close();return run('match',id)
  case 'match':scrollStart();view='presenze';page=0;filter='all';location.hash=id;return render()
  case 'legends':
@@ -3357,11 +3412,12 @@ async function run(action,id){
   return open(remove?'Rimuovere la leggenda?':'Rimuovere l’avatar?',`<p>${esc(p.name)} · ${remove?'La figurina e il ricordo saranno eliminati dall’album del gruppo.':'Al posto del volto apparirà la maglia con le iniziali.'}</p>`,()=>save(remove?null:{...p,face:null}),'Conferma rimozione')
  }
  case 'market':
+ case 'duels':
  case 'predictions':
   if(dialog.open)dialog.close()
   scrollStart()
-  page=3
-  history.replaceState(null,'',location.href.split('#')[0]+(action==='market'?'#mercato':'#pronostici'))
+  page=action==='market'?3:4
+  history.replaceState(null,'',location.href.split('#')[0]+(action==='market'?'#mercato':action==='duels'?'#duelli':'#pronostici'))
   return render()
  case 'sort-market':marketSort=id;return render()
  case 'compare-market':return compareMarket()
@@ -3414,7 +3470,7 @@ async function run(action,id){
   const club=s.club,owner=s.uid
   open('Libreria telecronaca','<section data-library role="status">Apertura libreria…</section>')
   const root=dialog.querySelector('[data-library]')
-  const [{library},{voiceStore}]=await Promise.all([import('./repertorio.mjs?v=37.11'),import('./stadio.mjs?v=38.0')])
+  const [{library},{voiceStore}]=await Promise.all([import('./repertorio.mjs?v=37.11'),import('./stadio.mjs?v=38.1')])
   if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
   root.removeAttribute('role')
   return library(root,club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable,club===1?stadiumPack:null)
@@ -3519,16 +3575,17 @@ async function run(action,id){
  case 'rotation':return rotation()
  case 'watch':return watchSetup()
  case 'ref-voter':return assignReferee()
+ case 'match-ref':
  case 'referee':
   if(!s.admin)return
   return open('Arbitro di giornata',`<p>Segna gol e assist, gestisci il tempo e i cambi. Il referto resta da confermare.</p>
-   ${btn('ref-demo','Prova con nomi fittizi','wide')}
    ${refereeButton(statusFor())}
    ${m?.official&&!m.done&&mid===s.data.active&&!changedAttendance()?
     '<h3>'+esc(date(m))+'</h3>'+btn('ref-local','Segno io su questo telefono','primary wide')+
     btn('ref-link','Affida con link privato','wide')+
     '<p class="hint">Il link vale per i comandi di questa sessione il giorno della gara. Tieni aperto il tuo telefono. Chiunque abbia il link può leggere i nomi anche dopo la fine.</p>':
-    '<p>Per la gara servono le squadre confermate della partita attiva.</p>'}`)
+    '<p>Per la gara servono le squadre confermate della partita attiva.</p>'}
+   ${btn('ref-demo','Prova con nomi fittizi','wide')}`)
  case 'ref-demo':
  case 'ref-local':
  case 'ref-link':
@@ -3547,7 +3604,7 @@ async function run(action,id){
   if(mode==='guest'&&book.read()?.events.length)throw Error('Cronaca già iniziata. Continua sul telefono originale.')
   open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"><p role="status">Apertura segnapunti…</p></section>')
   const root=dialog.querySelector('.stadium')
-  const {stadium}=await import('./stadio.mjs?v=38.0')
+  const {stadium}=await import('./stadio.mjs?v=38.1')
   if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
   if(!allowed()||live()!==roster)throw Error('Partita cambiata. Riapri il segnapunti.')
   return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode,club===1?stadiumPack:null)
@@ -3583,7 +3640,7 @@ window.onhashchange=()=>{dialog.close();scrollStart();page=routePage();render();
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)checkRelease()
  if(!document.hidden&&!s.gate&&!dialog.open){
-  if(page===1||page===3&&location.hash==='#pronostici')render()
+  if(page===1||page===4&&location.hash==='#pronostici')render()
   else showNews()
  }
 })

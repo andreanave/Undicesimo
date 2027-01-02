@@ -164,8 +164,10 @@ function send(action,index){
    frame('broadcast',{type:'broadcast',event:'campo',payload})
    // La connessione può sembrare aperta al risveglio. Ritenta una sola
    // volta con lo stesso identificativo, senza ripetere suoni o conteggi.
-   if(['start','pause','resume','stop'].includes(action))setTimeout(()=>{
-    if(waiting?.id===id&&Date.now()-payload.at<5000)post(message,id)
+   const scoreAction=action==='goal'||action==='assist'
+   if(scoreAction||['start','pause','resume','stop'].includes(action))setTimeout(()=>{
+    if(scoreAction&&(payload.log?.rev!==rev||ackRev===rev))return
+    if(!remote?.ended&&waiting?.id===id&&Date.now()-payload.at<5000)post(message,id)
    },1800)
    return
   }catch{closeSocket();connect()}

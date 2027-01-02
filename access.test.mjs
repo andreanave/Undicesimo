@@ -22,14 +22,14 @@ test('Ogni link produce una credenziale distinta anche a parità di lunghezza',a
  assert.notEqual(a,await invitePassword(token,'Sam.Verdi','test16'))
  await assert.rejects(invitePassword('','Sam.Verdi','Test16'))
 })
-test('Una password di sei caratteri con cifra e simbolo è valida',()=>{
- for(const a of ['gira2!','ABcd9#','12_456','città1?','sale8€','palla4.','1!'.repeat(36)])checkPassword(a,a)
+test('Una password di sei caratteri con maiuscola, cifra e simbolo è valida',()=>{
+ for(const a of ['Gira2!','ABcd9#','12_45A','Città1?','Sale8€','Palla4.','Èbcde1😀','A1'+'1!'.repeat(35)])checkPassword(a,a)
 })
 test('Il cambio indica i requisiti mancanti senza confondere spazi e lettere accentate con simboli',()=>{
- for(const [a,reason] of [['ab1!c',/6 caratteri/],['abc1😀',/6 caratteri/],['abcdef!',/numero/],['abcde2',/speciale/],['àbcd1 ',/speciale/],['ü'.repeat(36)+'1!',/72 byte/]]){
+ for(const [a,reason] of [['ab1!c',/6 caratteri/],['abc1😀',/6 caratteri/],['abcdef!',/numero/],['abcde2!',/maiuscola/],['Abcde2',/simbolo/],['Àbcd1 ',/simbolo/],['ü'.repeat(36)+'1!',/72 byte/]]){
   assert.throws(()=>checkPassword(a,a),reason)
  }
- assert.throws(()=>checkPassword('abcdef2!','abcdef2?'),/coincidono/)
+ assert.throws(()=>checkPassword('Abcdef2!','Abcdef2?'),/coincidono/)
 })
 
 test('Sul sito il gruppo richiede sempre accesso. La demo è esplicita e solo locale',async()=>{

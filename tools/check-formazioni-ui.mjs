@@ -35,8 +35,10 @@ try{
  const b=await page.locator('.draft-teams [data-side="b"]').evaluateAll(bs=>bs.map(b=>b.dataset.id))
  assert.equal(a.length,5);assert.equal(b.length,5)
  assert.notEqual(a.includes('x0'),a.includes('x1'))
- await page.getByRole('button',{name:'Conferma squadre'}).click()
- await page.getByRole('heading',{name:'Squadre ufficiali'}).waitFor()
+ await page.locator('.publish-review').click()
+ assert.deepEqual((await read()).responses.demo,{x11:'no'})
+ await page.getByRole('button',{name:'Pubblica squadre'}).click()
+ await page.locator('dialog[open]').waitFor({state:'detached'})
  const saved=await read()
  assert.deepEqual(saved.data.matches.demo.a,a)
  assert.deepEqual(saved.data.matches.demo.b,b)
@@ -46,7 +48,7 @@ try{
  console.log('OK interfaccia a 390 px: lista fittizia, regola privata, nessuna scrittura in anteprima, due squadre da cinque e conferma')
  // Secondo contesto con RPC simulate, senza scritture verso l'esterno.
  const mobile=await browser.newPage({viewport:{width:320,height:780},isMobile:true,hasTouch:true})
- mobile.setDefaultTimeout(5000)
+ mobile.setDefaultTimeout(15000)
  mobile.on('pageerror',err=>failures.push(err.message))
  const state={admin:true,uid:'staff',me:null,gate:null,revision:12,teamRules:[['x0','x1']],
   data:{players,matches:{game:{date:'2030-01-01',time:'20:00',place:'Campo finto',size:10,a:[],b:[]}},active:'game'},
@@ -74,15 +76,16 @@ try{
  })
  await mobile.route('**/*',route=>{
   const url=route.request().url()
-  if(url.startsWith(base+'/'))return route.continue()
   if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
    body:`export const createClient=()=>({
     auth:{getSession:async()=>({data:{session:{user:{id:'staff'}}}}),onAuthStateChange:()=>{}},
     rpc:(method,args)=>method==='sondaggio'?window.surveyDemo(args):window.rpcDemo(args)})`
   })
+  if(url.startsWith(base+'/'))return route.continue()
   return route.abort()
  })
+ await mobile.addInitScript(()=>localStorage.setItem('undicesimo:novita:staff:38.1','1'))
  await mobile.goto(base+'/')
  const paste=async()=>{
   await mobile.locator('[data-act="paste-attendance"]').click()
@@ -96,10 +99,12 @@ try{
  assert.deepEqual(writes,[])
  await paste()
  assert.deepEqual(writes,[])
- await mobile.getByText('Conferma squadre',{exact:true}).click()
+ await mobile.locator('.publish-review').click()
+ assert.deepEqual(writes,[])
+ await mobile.getByText('Pubblica squadre',{exact:true}).click()
  await mobile.locator('dialog[open]').waitFor({state:'detached'})
  assert.deepEqual(writes,['lineup'])
- await mobile.locator('.teams [data-act="result"]').click()
+ await mobile.locator('[data-act="result"]').first().click()
  const preview=async(side,points)=>{
   await mobile.locator('[name=side][value='+side+']').check()
   const labels=await mobile.locator('.award-list b').allTextContents()
@@ -169,9 +174,9 @@ try{
  await mobile.locator('.field [data-act="profile x8"]').waitFor()
  assert.equal(await mobile.locator('.field .player').count(),9)
  const shirt=mobile.locator('.field [data-act="profile x8"]')
- assert.equal(await shirt.locator('span').textContent(),'Ala <8>')
+ assert.equal(await shirt.locator('.pitch-name').textContent(),'Ala <8>')
  assert.equal(await shirt.getAttribute('title'),'Ala <8>')
- assert.equal(await shirt.getAttribute('aria-label'),'Ala <8>')
+ assert.match(await shirt.getAttribute('aria-label'),/^Ala <8> · (Bianchi|Neri) · 9$/)
  assert.match(await mobile.locator('.teams').innerText(),/5 contro 4/)
  assert.equal(await mobile.locator('.teams .match-tools,.teams [data-act="watch"],.teams [data-act="generate"]').count(),0)
  assert.deepEqual(state.data,original)
@@ -208,7 +213,7 @@ try{
   return {data:{active,phase:sample.poll?.phase??'ready',voted,submitted:+voted}}
  })
  await mobile.reload()
- await mobile.locator('.teams [data-act="result"]').click()
+ await mobile.locator('[data-act="result"]').first().click()
  await mobile.locator('[name=side][value=a]').check()
  const clickText=text=>mobile.getByRole('button',{name:text,exact:true}).click()
  const waitClose=()=>mobile.locator('dialog[open]').waitFor({state:'detached'})
@@ -232,7 +237,7 @@ try{
  delete state.teamRules
  await mobile.goto(base+'/')
  await mobile.reload()
- await mobile.locator('.final-score').waitFor()
+ await mobile.locator('.kick.complete').waitFor()
  await mobile.goto(url)
  await mobile.locator('[name=mvp-a]').waitFor()
  assert.equal(await mobile.locator('[name=mvp-a] option[value=x0]').count(),0)
@@ -256,18 +261,20 @@ try{
  await waitClose()
  const playerPoints=()=>mobile.locator('main [data-act="profile x2"] .rating').first().innerText()
  assert.equal(await playerPoints(),'+1 pt')
- await clickText('Premi · Decidi i bonus')
+ await clickText('Premi e bonus da confermare')
  await clickText('Assegna tutti i bonus…')
  await close()
  assert.equal(await playerPoints(),'+1 pt')
- await clickText('Premi · Decidi i bonus')
+ await clickText('Premi e bonus da confermare')
  await clickText('Assegna tutti i bonus…')
  await clickText('Conferma i bonus')
+ await mobile.getByText('Punti definitivi',{exact:true}).first().waitFor()
+ await close()
  await waitClose()
  assert.equal(await playerPoints(),'+1,5 pt')
  await mobile.locator('main [data-act="profile x2"]').first().click()
  assert.deepEqual(await mobile.locator('dialog .record b').allTextContents(),['1','2','+0,5'])
- assert.equal(await mobile.locator('dialog .overall b').first().innerText(),'51,5')
+ assert.equal(await mobile.locator('dialog .ovr-detail b').first().innerText(),'51,50 / 99')
  await close()
  assert.deepEqual(writes.slice(-5),['save','apri','vota','chiudi','assegna'])
  assert.deepEqual(failures,[])

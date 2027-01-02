@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 38.1 · Sfide, segnapunti e accesso
+
+Per ridurre i passaggi tra figurine e classifiche, Sfide riunisce traguardi, duelli e pronostici. Leggende appare una volta nelle novità e rimane nell’album. Strumenti del master raggruppati, arbitro e Watch dal campo, punti da Partite. Il segnapunti ritenta le azioni senza conferma. Nuovi link del master validi sei ore e maiuscola obbligatoria per le nuove password.
+
+Verifiche su Chromium, WebKit e database locale con dati simulati per navigazione, recupero, rose, voto e punti. Provate tre dimensioni Watch simulate e perdita della conferma. Da verificare la connessione su hardware fisico. Brevo resta un progetto, senza invii.
+
 ## 38.0 · Carriera e trofei
 
 La figurina ora raccoglie i traguardi del gruppo, i crediti, quattro finiture, le selezioni settimanali e mensili e i ricordi esportabili. Wrapped riepiloga mese e stagione. La rosa fantasy mostra in campo le carte acquistate e calcola il patrimonio. Il segnapunti varia il commento per tripletta, cinquina, quarto assist e nove gol di scarto, anche con la voce locale facoltativa. File audio preesistenti invariati.

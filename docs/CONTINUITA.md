@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 38.1 · Sfide, segnapunti e accesso
+
+Applicare la migrazione recupero_sei_ore una sola volta dopo recupero_password, distribuire attiva-invito e recupera-password mantenendo la configurazione JWT esistente e aggiornare sito e polso. Per tornare indietro usare tools/ritorno-recupero-sei-ore.sql e ripubblicare le funzioni e il sito della 38.0. I link emessi mantengono la scadenza registrata alla creazione. Nessuna migrazione di email.
+
+Ripetere node tools/check-gruppi.mjs, node tools/check-identita.mjs, node tools/check-formazioni-ui.mjs e CHROMIUM=/usr/bin/chromium python3 tools/check-polso.py. Per tools/check-gruppi-ui.mjs provare singolarmente SOLO_SFIDE, SOLO_CUORI, SOLO_PRONOSTICI, SOLO_VERSIONE, SOLO_SYNC, SOLO_ARBITRO, SOLO_STADIO, SOLO_BOZZA, SOLO_POST_PARTITA e SOLO_GESTIONE impostando ogni flag a 1, anche con WEBKIT=1.
+
 ## 38.0 · Carriera e trofei
 
 Includere carriera.mjs nel sito. Nessuna migrazione, per ripristinare ripubblicare la 37.19. Verificare con node --test carriera.test.mjs e tools/check-gruppi-ui.mjs usando separatamente SOLO_CARRIERA, SOLO_FANTASY, SOLO_VOCE, SOLO_STADIO, SOLO_VERSIONE a 1 anche con WEBKIT=1. Su iPhone controllare inclinazione facoltativa, chiusura del pannello e condivisione PNG. Per una futura classifica dei patrimoni servono adesione e un registro condiviso delle operazioni. Oggi il portafoglio resta sul dispositivo.

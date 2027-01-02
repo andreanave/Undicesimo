@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.0','1'))
+ if(!process.env.SOLO_VERSIONE&&!process.env.SOLO_CUORI)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.1','1'))
  const errors=[],writes=[],confirmations=[]
  let reads=0,checks=0
  const assets=new Set()
@@ -186,7 +186,12 @@ try{
   }
   return route.abort()
  })
- const act=key=>page.locator('[data-act="'+key+'"]').first().click()
+ const act=async key=>{
+  const button=page.locator('[data-act="'+key+'"]').first()
+  const group=page.locator('details.account-block:not([open])').filter({has:page.locator('[data-act="'+key+'"]')})
+  if(await group.count())await group.locator('summary').click()
+  await button.click()
+ }
  const capture=async (key,width)=>{
   await page.evaluate(()=>document.fonts.ready)
   const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],.game-row,.actions button')].some(e=>e.clientWidth+1<e.scrollWidth))
@@ -327,6 +332,41 @@ try{
   await browser.close()
   process.exit(0)
  }
+ if(process.env.SOLO_SFIDE){
+  state.data.matches.old={...old,date:'2025-12-10',score:[7,1],stats:{x0:[5,4]},surveyEnabled:false,resultsAt:'2025-12-10T22:00:00Z'}
+  await page.addInitScript(()=>localStorage.setItem('undicesimo:esito:'+JSON.stringify([2,'user','x0']),JSON.stringify(['old','2025-12-10T22:00:00Z'])))
+  for(const width of [320,390,920]){
+   await page.setViewportSize({width,height:844})
+   await page.goto(path)
+   await act('page 4')
+   assert.equal(await page.locator('.quest').count(),7)
+   await capture('sfide',width)
+   await act('duels')
+   await page.locator('.duel-log .won').waitFor()
+   await capture('duelli',width)
+   await page.reload()
+   await page.locator('.duel-log button').first().click()
+   await page.locator('main [data-act="page 2"]').waitFor()
+  }
+  await act('page 2')
+  await act('growth')
+  await page.locator('.progression').waitFor()
+  await act('close')
+  Object.assign(state,{admin:true,me:null,teamRules:[]})
+  await page.setViewportSize({width:320,height:780})
+  await page.goto(path+'&staff=1')
+  await act('view squadre')
+  await act('match-ref')
+  await page.locator('[data-act=ref-local]').waitFor()
+  await act('close')
+  await act('watch')
+  await page.locator('dialog [data-act=stadio]').waitFor()
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('OK traguardi, duelli e ritorno al referto')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_CARRIERA){
   state.data.matches.first={...old,date:'2025-11-12',score:[3,1],stats:{x0:[3,1]},surveyEnabled:false,resultsAt:'2025-11-12T22:00:00Z'}
   state.data.matches.old={...old,date:'2025-12-10',score:[7,1],stats:{x0:[5,4]},surveyEnabled:false,resultsAt:'2025-12-10T22:00:00Z'}
@@ -409,19 +449,21 @@ try{
   state.data.legends={demo:{name:'Milo Gialli',nickname:'Fulmine',speed:110,attack:105,skill1:'Lampo a sinistra',skill2:'Palla incollata',memory:'Sulla fascia lo fermava solo la bandierina. A volte.',motif:'gazelle',face:{shape:3,cut:6,hair:0,beard:0,skin:3,brow:2,eyes:0,iris:0,nose:2,mood:0,shirt:10,pattern:8}}}
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
-  const heart=page.locator('main .legacy-spot .legacy-heart:enabled')
+  const heart=page.locator('.release-notes .legacy-spot .legacy-heart:enabled')
   await heart.filter({hasText:'2'}).waitFor()
   await capture('home',390)
   await heart.click()
   await heart.filter({hasText:'3'}).waitFor()
   await page.reload()
-  await heart.filter({hasText:'3'}).waitFor()
+  await page.locator('nav').waitFor()
+  assert.equal(await page.locator('.legacy-spot').count(),0)
   await act('account')
   await act('release-notes')
-  await page.locator('.release-notes [aria-pressed=true]').waitFor()
-  await page.waitForTimeout(360)
-  await capture('novita',390)
-  await page.locator('.release-notes [data-act="legend demo"]').click()
+  assert.equal(await page.locator('.legacy-spot').count(),0)
+  await act('close')
+  await act('page 1')
+  await act('legends')
+  await act('legend demo')
   await page.locator('.legacy-detail [aria-pressed=true]').waitFor()
   await page.waitForTimeout(360)
   await capture('dettaglio',390)
@@ -449,7 +491,7 @@ try{
   await detail.click()
   await detail.filter({hasText:'3'}).waitFor()
   await detail.click()
-  await heart.filter({hasText:'2'}).waitFor()
+  await detail.filter({hasText:'2'}).waitFor()
   await act('close')
   await act('page 1')
   await act('profile x1')
@@ -534,7 +576,7 @@ try{
  if(process.env.SOLO_PRONOSTICI){
   await page.setViewportSize({width:390,height:844})
   await page.goto(path)
-  await act('page 3')
+  await act('page 4')
   await act('predictions')
   await page.locator('[data-sign="X"]').click()
   assert.equal(pick,null)
@@ -747,7 +789,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:38.0')
+    localStorage.removeItem('undicesimo:novita:user:38.1')
     sessionStorage.firstRun='1'
    }
   })
@@ -1390,6 +1432,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-s=time]').textContent!=='00:00')
   await page.reload()
   await openRef('ref-local')
+  await page.locator('[data-s=events] li').nth(2).waitFor({state:'attached'})
   assert.equal(await page.locator('[data-s=events] li').count(),3)
   assert.ok(await page.locator('[data-s=pause]').isVisible())
   assert.notEqual(await page.locator('[data-s=time]').innerText(),'00:00')
@@ -1424,12 +1467,15 @@ try{
   await page.goto(path)
   await act('account')
   await act('stadio')
+  await page.waitForFunction(()=>typeof window.command==='function')
   const send=async(rev,events,action='sync',tag=teamCode('game',game))=>page.evaluate(p=>{
    window.command({...p,at:Date.now()})
    return window.ack?.saved
   },{seq:rev,action,index:Math.floor(events.at(-1)/2),log:{tag,rev,events,times:events.map((_,i)=>i*100)}})
   assert.equal(await send(1,[0],'goal'),1)
   assert.equal(await send(2,[0,3],'assist'),2)
+  assert.equal(await send(2,[0,3],'assist'),2)
+  assert.equal(await page.locator('[data-s=events] li').count(),2)
   assert.equal(await send(3,[0,3,10],'goal'),3)
   assert.match(await page.locator('[data-s=line]').textContent(),/Pareggio/)
   assert.equal(await page.locator('[data-s=black]').innerText(),'1')
@@ -1864,7 +1910,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='38.0',reloads=0,checks=0
+  let remote='38.1',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1874,7 +1920,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Carriera e trofei/)
+  assert.match(await page.locator('.release-notes').innerText(),/Sfide a portata di mano/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
@@ -2317,10 +2363,12 @@ try{
  await capture('prossima',390)
  Object.assign(state,{admin:false,me:'x0'})
  await page.goto(path+'#vota/game')
+ await page.reload()
  await page.locator('.receipt').waitFor()
  assert.equal(await page.locator('[data-act=new]').count(),0)
  Object.assign(state,{admin:true,me:null})
  await page.goto(path)
+ await page.reload()
  await act('match game')
  await page.locator('.final-progress').waitFor()
  await act('result')
@@ -2440,6 +2488,7 @@ try{
    sessionStorage.setItem('test-dati','presenti')
   })
   await act('account')
+  await page.locator('details.account-block').filter({hasText:'Accesso e applicazione'}).locator('summary').click()
   const update=page.locator('[data-act=update-app]')
   await update.scrollIntoViewIfNeeded()
   await capture(admin?'aggiorna-master':'aggiorna-giocatore',width)

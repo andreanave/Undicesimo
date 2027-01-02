@@ -26,12 +26,13 @@ export async function invitePassword(token,username,temporary){
 }
 // Solo per la scelta di una nuova password. Gli inviti e le credenziali esistenti restano validi.
 export const passwordMinLength=6
-export const passwordHint=`Almeno ${passwordMinLength} caratteri, un numero e un carattere speciale (es. ! ? #).`
+export const passwordHint=`Almeno ${passwordMinLength} caratteri, un numero, una maiuscola e un simbolo o segno di punteggiatura.`
 export function passwordChecks(value){
  return [
   [`Almeno ${passwordMinLength} caratteri`,[...value].length>=passwordMinLength],
   ['Almeno un numero',/[0-9]/.test(value)],
-  ['Un carattere speciale (es. ! ? #)',/[\p{P}\p{S}]/u.test(value)]
+  ['Almeno una lettera maiuscola',/\p{Lu}/u.test(value)],
+  ['Un simbolo o segno di punteggiatura (anche _ € .)',/[\p{P}\p{S}]/u.test(value)]
  ]
 }
 export function checkPassword(password,confirm){

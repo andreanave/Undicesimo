@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 38.1 · Sfide, segnapunti e accesso
+
+La quinta voce Sfide apre #sfide. Traguardi ordina quelli in corso per quota raggiunta e separa quelli conquistati. Duelli (#duelli) propone il rivale incontrato più spesso. Il bilancio copre tutte le gare pubblicate per i due giocatori e mostra gli otto scontri diretti più recenti, apribili. Pronostici mantiene #pronostici. Classifica ospita Rendimento e Mercato. L’anteprima Leggende usa una chiave locale per utente e gruppo indipendente dalla versione, con ripiego in memoria. Azzerando i dati del browser o cambiando dispositivo si può rivedere.
+
+La scelta di una password richiede almeno sei punti di codice, almeno una cifra 0–9, una maiuscola Unicode e un simbolo o segno di punteggiatura Unicode. Limite di 72 byte UTF-8. Il login mantiene le credenziali esistenti. Nel segnapunti web, dopo 1800 ms senza conferma WebSocket per gol o assist, ritentare una sola volta via HTTP con identico identificatore se la revisione è ancora corrente e la sessione è attiva. Le conferme, le revoche e gli eventi più recenti impediscono di ritentare un’azione superata.
+
 ## 38.0 · Carriera e trofei
 
 Ricalcolare sui referti conclusi fino a oggi a Roma. Per la versione 6 richiedere risultati pubblicati entro adesso e sondaggio applicato, saltato o disattivato. Per ogni persona assegnare 10 CR a presenza, 5 in più a vittoria, 15 a premio sportivo e 5 a pronostico esatto dalla classifica 1X2. Due vittorie e due pronostici esatti senza premi danno 40 CR. In caso di errore segnalare l’esclusione dei pronostici. Classifica a pari posto per uguale totale. Finiture Bosco, Glaciale, Aurora e Oro a 0, 30, 75 e 150 CR, senza spesa.
@@ -299,7 +305,7 @@ Solo nel recupero, all’uscita dal campo o all’invio, il client elimina un pu
 ## Recupero password · versione 30
 
 - Per creare un link servono master attivo, revisione corrente e conferma con password negli ultimi cinque minuti secondo il token Auth. La revoca richiede master e revisione. Il nome utente appare solo nel messaggio privato del singolo recupero, mai nella rosa. Dal client 37.5.1 la copia e la condivisione riportano il nome utente esatto su una riga dedicata, senza aggiungere punteggiatura. Per esempio, un profilo chiamato `mare.2` conserva il punto interno.
-- Un solo link per gruppo e scheda. Il client genera 32 byte casuali, invia l’impronta SHA-256 alla funzione `recupero_master` e mette il segreto esadecimale nel frammento `#recupero/…`. Il server conserva l’impronta, il termine di 30 minuti, le identità vincolate e un indicatore della versione delle credenziali. Il link non apre una sessione. La semplice visualizzazione non lo consuma.
+- Un solo link per gruppo e scheda. Il client genera 32 byte casuali, invia l’impronta SHA-256 alla funzione `recupero_master` e mette il segreto esadecimale nel frammento `#recupero/…`. Il server conserva l’impronta, il termine di 6 ore, le identità vincolate e un indicatore della versione delle credenziali. Il link non apre una sessione. La semplice visualizzazione non lo consuma.
 - L’Edge Function `recupera-password` riceve soltanto token, nome utente e nuova password. Valida formato e regole del modulo, usa `consuma_recupero` con privilegi server e modifica solo la password dell’UID restituito tramite l’API amministrativa Auth. Il riscatto elimina il record una sola volta e ricontrolla proprietario, giocatore, nome, versione delle credenziali, stato attivo e scadenza. Escludere master, giocatore collegato al master, account condivisi tra gruppi, sospesi o con invito pendente. Se Auth fallisce dopo il consumo serve un nuovo link.
 - Dopo la conferma il client rimuove il frammento e usa il normale accesso. Restano invariati identità, presenze, figurina, storico e voto per gruppo, gara e scheda. L’uscita da una vecchia sessione conserva la destinazione del link di voto. Esempio con la scheda 8 di Aurora e un sondaggio aperto. Chi ha già inviato resta conteggiato una volta. Chi non ha votato può ancora farlo fino alla chiusura.
 

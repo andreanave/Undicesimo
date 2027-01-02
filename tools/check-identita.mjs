@@ -15,7 +15,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true})
  page.setDefaultTimeout(15000)
- await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.0','1'))
+ await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.1','1'))
  let logged=false
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
@@ -74,8 +74,8 @@ try{
   logged=true
   await page.goto(base)
   await page.locator('nav').waitFor()
-  assert.equal(await page.locator('nav button').count(),4)
-  for(const [i,name] of ['panoramica','giocatori','partite','classifica'].entries()){
+  assert.equal(await page.locator('nav button').count(),5)
+  for(const [i,name] of ['panoramica','giocatori','partite','classifica','sfide'].entries()){
    const tab=page.locator('nav button').nth(i)
    await tab.click()
    assert.equal(await page.locator('nav button.on').getAttribute('data-act'),'page '+i)

@@ -16,6 +16,10 @@ export async function testRecovery({run,get,actor,file,rpc}){
  await run(setup)
  await run(back)
  await run(setup)
+ const longer=file('supabase/migrations/20270102102000_recupero_sei_ore.sql')
+ await run(longer)
+ await run(file('tools/ritorno-recupero-sei-ore.sql'))
+ await run(longer)
  const manage=(t,pid='g',v=revision,gid=1)=>get("select public.recupero_master($1,$2,$3,$4,$5)",[gid,pid,t?'crea':'revoca',t?digest(t):null,v])
  const a=inviteToken(),b=inviteToken(),uid='00000000-0000-0000-0000-000000000008'
  const consume=t=>get("select public.consuma_recupero($1,'calcio.8')",[digest(t)])
@@ -35,7 +39,7 @@ export async function testRecovery({run,get,actor,file,rpc}){
  const link=await manage(a)
  assert.equal(link.username,'calcio.8')
  assert.deepEqual(Object.keys(link).sort(),['until','username'])
- assert.ok(Math.abs(Date.parse(link.until)-Date.now()-1800000)<10000)
+ assert.ok(Math.abs(Date.parse(link.until)-Date.now()-21600000)<10000)
  await manage(b)
  await run('reset role;set role service_role')
  assert.equal(await consume(a),null)
@@ -79,7 +83,7 @@ export async function testRecovery({run,get,actor,file,rpc}){
  }
  await issue(a)
  assert.equal(await reset(a,{uid}),'invalid')
- assert.equal(await reset(a,{password:'debole'}),'weak')
+ assert.equal(await reset(a,{password:'debole1!'}),'weak')
  assert.equal(await reset(a,{username:'utente1'}),'invalid')
  assert.equal(writes,0)
  await issue(b)

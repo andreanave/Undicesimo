@@ -71,7 +71,7 @@ export async function testInvites({run,get,actor,file,rpc}){
  }
  assert.equal(await call(secret),'invalid')
  assert.equal(await call(other,'ombre',{gid:1}),'invalid')
- assert.equal(await call(other,'ombre',{password:'prova'}),'weak')
+ assert.equal(await call(other,'ombre',{password:'prova1!'}),'weak')
  assert.equal(calls,0)
  assert.equal(await call(other,'utente5'),'taken')
  assert.equal(await call(other),'ok')
