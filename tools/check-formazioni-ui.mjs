@@ -85,7 +85,7 @@ try{
   if(url.startsWith(base+'/'))return route.continue()
   return route.abort()
  })
- await mobile.addInitScript(()=>localStorage.setItem('undicesimo:novita:staff:38.1','1'))
+ await mobile.addInitScript(()=>localStorage.setItem('undicesimo:novita:staff:38.2','1'))
  await mobile.goto(base+'/')
  const paste=async()=>{
   await mobile.locator('[data-act="paste-attendance"]').click()
@@ -140,6 +140,7 @@ try{
  assert.doesNotMatch(await mobile.locator('main').innerText(),/null gol|[0-9]+ gol/i)
  await mobile.locator(playerSelector).first().click()
  const profile=mobile.locator('dialog[open]')
+ await profile.locator('[data-panel="3"]').click()
  await profile.locator('.performance').waitFor()
  assert.deepEqual(await profile.locator('.numbers:not(.performance):not(.record) b').allTextContents(),['1','0','0','1','–','1'])
  assert.deepEqual(await profile.locator('.performance b').allTextContents(),['0%','–','1'])

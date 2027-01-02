@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE&&!process.env.SOLO_CUORI)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.1','1'))
+ if(!process.env.SOLO_VERSIONE&&!process.env.SOLO_CUORI)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.2','1'))
  const errors=[],writes=[],confirmations=[]
  let reads=0,checks=0
  const assets=new Set()
@@ -86,6 +86,12 @@ try{
    state.revision++
   }
   return {data:privateDraft}
+ })
+ let duelStatus=null
+ await page.exposeFunction('duelRpc',({azione,altro,tipo})=>{
+  if(azione==='invita'){assert.equal(altro,'x1');assert.equal(tipo,'assist');duelStatus='invito'}
+  if(azione==='accetta'){assert.equal(altro,'x0');duelStatus='accettato'}
+  return {data:{open:true,player:state.me,present:ids,items:duelStatus?[{key:'game',peer:state.me==='x0'?'x1':'x0',sent:state.me==='x0',status:duelStatus,type:'assist'}]:[]}}
  })
  await page.exposeFunction('predictionRpc',({gid,gara,segno,formazione})=>{
   assert.equal(gid,2)
@@ -178,7 +184,7 @@ try{
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
     auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='libreria-stadio'?window.pack(options.body):name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
-    rpc:(key,args)=>key==='cuori_leggende'?{abortSignal:()=>window.heartRpc(args)}:key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
+    rpc:(key,args)=>key==='duelli'?window.duelRpc(args):key==='cuori_leggende'?{abortSignal:()=>window.heartRpc(args)}:key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
   if(url.startsWith(base)){
    const path=new URL(url).pathname.slice(new URL(base).pathname.length)||'index.html'
@@ -190,6 +196,7 @@ try{
   const button=page.locator('[data-act="'+key+'"]').first()
   const group=page.locator('details.account-block:not([open])').filter({has:page.locator('[data-act="'+key+'"]')})
   if(await group.count())await group.locator('summary').click()
+  if(await button.evaluate(el=>!!el.closest('.extra-card[hidden]')))await page.locator('.more-card').click()
   await button.click()
  }
  const capture=async (key,width)=>{
@@ -332,6 +339,49 @@ try{
   await browser.close()
   process.exit(0)
  }
+ if(process.env.SOLO_DUELLI){
+  state.data.matches.old={...old,date:'2025-12-10',score:[7,1],stats:{x0:[5,4]},surveyEnabled:false,resultsAt:'2025-12-10T22:00:00Z'}
+  await page.addInitScript(()=>localStorage.setItem('undicesimo:esito:'+JSON.stringify([2,'user','x0']),JSON.stringify(['old','2025-12-10T22:00:00Z'])))
+  for(const width of [390,320]){
+   await page.setViewportSize({width,height:844})
+   await page.goto(path)
+   await page.locator('.home-pick [data-sign]').first().waitFor()
+   await capture('home',width)
+   await act('page 2')
+   await capture('partite',width)
+   await act('page 1')
+   await act('profile x0')
+   await page.waitForTimeout(600)
+   await capture('profilo',width)
+   await page.locator('.more-card').click()
+   await page.locator('.extra-card [data-act="customize x0"]').waitFor()
+   await act('close')
+   await act('page 4')
+   await act('duels')
+   await page.locator('[name=metric]').selectOption('assist')
+   await capture('invito',width)
+  }
+  await page.locator('[data-send]').click()
+  await page.locator('[data-reply=ritira]').waitFor()
+  state.me='x1'
+  await page.evaluate(()=>localStorage.setItem('undicesimo:esito:'+JSON.stringify([2,'user','x1']),JSON.stringify(['old','2025-12-10T22:00:00Z'])))
+  await page.goto(path+'&second=1#duelli')
+  await page.locator('[data-reply=accetta]').click()
+  await page.getByText(/In attesa del referto/).waitFor()
+  state.responses.game.x1='no'
+  await page.goto(path+'&second=2')
+  await page.locator('.home-pick [data-sign=X]').click()
+  await page.locator('.home-pick [data-submit-pick]').click()
+  await page.locator('.home-pick').waitFor({state:'detached'})
+  assert.equal(pick,'X')
+  await page.reload()
+  await page.locator('nav').waitFor()
+  assert.equal(await page.locator('.home-pick:visible').count(),0)
+  assert.deepEqual(errors,[])
+  console.log('OK invito, accettazione, pronostico assente e scheda compatta')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_SFIDE){
   state.data.matches.old={...old,date:'2025-12-10',score:[7,1],stats:{x0:[5,4]},surveyEnabled:false,resultsAt:'2025-12-10T22:00:00Z'}
   await page.addInitScript(()=>localStorage.setItem('undicesimo:esito:'+JSON.stringify([2,'user','x0']),JSON.stringify(['old','2025-12-10T22:00:00Z'])))
@@ -342,9 +392,10 @@ try{
    assert.equal(await page.locator('.quest').count(),7)
    await capture('sfide',width)
    await act('duels')
-   await page.locator('.duel-log .won').waitFor()
+   await page.locator('[data-send]').waitFor()
    await capture('duelli',width)
    await page.reload()
+   await page.locator('.past-duels>summary').click()
    await page.locator('.duel-log button').first().click()
    await page.locator('main [data-act="page 2"]').waitFor()
   }
@@ -789,7 +840,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:38.1')
+    localStorage.removeItem('undicesimo:novita:user:38.2')
     sessionStorage.firstRun='1'
    }
   })
@@ -1910,7 +1961,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='38.1',reloads=0,checks=0
+  let remote='38.2',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1920,7 +1971,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Sfide a portata di mano/)
+  assert.match(await page.locator('.release-notes').innerText(),/Duelli tra presenti/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')

@@ -1,7 +1,7 @@
-import {archive,progress,recap,periods,highlights} from './carriera.mjs?v=38.0'
+import {duelResult,archive,progress,recap,periods,highlights} from './carriera.mjs?v=38.2'
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=38.1'
-import {newerVersion,releaseNotes} from './versione.mjs?v=38.1'
+import {duels,checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=38.2'
+import {newerVersion,releaseNotes} from './versione.mjs?v=38.2'
 import {storyFile,gazelle} from './storia.mjs?v=38.0'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.18'
@@ -17,7 +17,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=37.18'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=38.1'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=38.2'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=37.18'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.19'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -375,6 +375,7 @@ function watchTarget(tag){
 }
 let lastHeader
 function render(){
+ cardBook=null
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.startsWith('#polso/')?watchTarget(location.hash.split('/')[1]):/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
@@ -394,7 +395,7 @@ function render(){
  main.innerHTML=(page===0&&location.hash==='#'+mid?back('page 2','Torna alle partite'):'')+[
   ()=>m?dashboard():(s.admin&&!list.length&&s.clubs?.length>1?'<section><h2>Prepara la rosa</h2><p>Apri il gruppo di origine e scegli Assegna a un altro gruppo. Puoi anche creare nuove schede in Giocatori.</p>'+btn('groups','I tuoi gruppi','wide')+'</section>':'')+`<section class="gate"><h2>Pronti a giocare?</h2>${s.admin?btn('new','Organizza la prima partita','primary'):'Nessuna partita in programma.'}</section>`,
   ()=>album(list),
-  ()=>`<div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.resultPlayer&&latestResult(s.data,s.resultPlayer)?btn('growth',icon('cup')+'Punti della mia ultima gara','wide'):''}${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section>`,
+  ()=>`<div class="fixtures"><div class="line"><h1>Partite</h1>${s.admin&&canSchedule()?btn('new',icon('plus')+'Nuova partita','primary'):''}</div>${s.resultPlayer&&latestResult(s.data,s.resultPlayer)?btn('growth',icon('cup')+'Punti della mia ultima gara','wide'):''}${s.admin?balanceCard():''}<section>${Object.keys(M).sort((a,b)=>M[b].date.localeCompare(M[a].date)).map(k=>matchRow(k,M[k])).join('')||'Nessuna partita'}</section></div>`,
   ()=>ranking(list),
   ()=>challengeHub(list)
  ][page]()+`<footer>${local?btn('account','Demo locale · Cambia profilo','plain'):''}${page>=3||location.hash==='#leggende'?'':btn('rules','Come funziona il rating?','plain')}</footer>`
@@ -404,7 +405,94 @@ function render(){
  clearTimeout(predictionTimer)
  const ticket=main.querySelector('[data-predictions]')
  if(ticket)loadPredictions(ticket)
+ if(page===0&&!location.hash&&!mandatory())homePrompts()
+ const arena=main.querySelector('[data-arena]')
+ if(arena)loadDuels(arena)
  showNews()
+}
+const duelTypes={gol:'Gol',assist:'Assist',...surveyCategories}
+async function loadDuels(root,request){
+ const key=s.data.active??null
+ if(local||!s.club){root.textContent='Accedi al gruppo per lanciare una sfida.';return}
+ const run=async(action,other,type)=>{
+  root.querySelectorAll('button').forEach(button=>button.disabled=true)
+  await loadDuels(root,[key,action,other,type])
+ }
+ try{
+  const {player,items,open:active,present}=await duels(...(request||[key]))
+  if(!root.isConnected||key!==(s.data.active??null))return
+  const allowed=active&&present.includes(player)
+  const options=present.filter(id=>P[id]&&id!==player&&!items.some(x=>x.key===key&&x.peer===id))
+  const nick=id=>P[id]?esc(shirtName(P[id])):'Ex giocatore'
+  const face=id=>`<span>${avatar(P[id])}<b>${nick(id)}</b></span>`
+  const current=M[key]
+  const hint=!player?'Collega la tua figurina per sfidare un giocatore.':!current?'Nessuna gara in programma.':!active?'Sfide chiuse per questa gara.':!allowed?'Conferma la presenza per sfidare chi gioca.':!options.length?'Nessun altro presente disponibile.':''
+  function item(x,i){
+   const live=x.key===key&&active
+   const pending=x.status==='invito'&&live
+   const label=x.status==='accettato'?duelResult(M[x.key],player,x.peer,x.type):
+    x.status==='rifiutato'?'Rifiutato':x.status==='ritirato'?'Ritirato':!live?'Scaduto':x.sent?'Inviato':'Ti ha sfidato'
+   const button=(op,title)=>`<button type="button" data-reply="${op}" data-index="${i}">${title}</button>`
+   return `<div class="duel-item"><div>${avatar(P[x.peer])}<span><b>${nick(x.peer)} · ${duelTypes[x.type]}</b><small>${esc(M[x.key]?.date?.split('-').reverse().join('/')||'')} · ${label}</small></span></div>
+    ${pending?(x.sent?button('ritira','Ritira invito'):button('rifiuta','Rifiuta')+(allowed&&present.includes(x.peer)?button('accetta','Accetta'):'<small>Presenze da verificare</small>')):''}</div>`
+  }
+  const invites=items.filter(x=>x.key===key&&active&&x.status==='invito'&&!x.sent)
+  const rest=items.filter(x=>!invites.includes(x))
+  const previous=root.querySelector('[name=rival]')?.value
+  const metric=root.querySelector('[name=metric]')?.value
+  root.innerHTML=`${invites.map(x=>item(x,items.indexOf(x))).join('')}
+   <section class="arena">
+    <small>${current?date(current)+' · '+esc(current.time):'Duello'}</small>
+    ${hint?'<p>'+hint+'</p>':`<div class="duel-head">${face(player)}<em>VS</em><div data-peer></div></div>
+    ${select('Chi sfidi?','rival',Object.fromEntries(options.map(id=>[id,shirtName(P[id])])),options.includes(previous)?previous:options[0])}
+    ${select('Su cosa?','metric',duelTypes,metric||'gol')}
+    <button class="primary wide" type="button" data-send>Invia sfida</button>`}
+    <p class="hint">Un duello per coppia a partita. Si accetta entro il calcio d’inizio. Decide il referto, senza punti extra.</p>
+   </section>
+   ${rest.length?'<h3>I tuoi duelli</h3>'+rest.slice(0,4).map(x=>item(x,items.indexOf(x))).join(''):''}
+   ${rest.length>4?'<details><summary>Altri duelli</summary>'+rest.slice(4).map(x=>item(x,items.indexOf(x))).join('')+'</details>':''}`
+  const peer=root.querySelector('[name=rival]')
+  if(peer){
+   peer.onchange=()=>root.querySelector('[data-peer]').innerHTML=face(peer.value)
+   peer.onchange()
+   root.querySelector('[data-send]').onclick=()=>run('invita',peer.value,root.querySelector('[name=metric]').value)
+  }
+  root.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{
+   const x=items[b.dataset.index]
+   run(b.dataset.reply,x.peer,x.type)
+  })
+ }catch{
+  root.innerHTML='<p role="alert">Duelli non aggiornati. Controlla la rete e le presenze.</p><button type="button">Ricarica duelli</button>'
+  root.querySelector('button').onclick=()=>loadDuels(root)
+ }
+}
+function homePrompts(){
+ const game=M[s.data.active],key=s.data.active,me=s.resultPlayer||s.me
+ if(!me||local||!s.club||!game||game.done||game.awaitingVotes||!beforeKickoff(game))return
+ const target=main.querySelector('.hero')
+ if(!target)return
+ const box=document.createElement('div')
+ target.after(box)
+ const saved='undicesimo:1x2:'+JSON.stringify([s.uid,s.club,key,game.date,game.time,game.a,game.b])
+ let hidden=viewed.has(saved)
+ try{hidden=hidden||localStorage.getItem(saved)==='1'}catch{}
+ if(!hidden&&game.official){
+  const ticket=document.createElement('div')
+  ticket.className='home-pick'
+  ticket.hidden=true
+  box.append(ticket)
+  ticket.dismiss=()=>{
+   viewed.add(saved)
+   try{localStorage.setItem(saved,'1')}catch{}
+   ticket.remove()
+  }
+  loadPredictions(ticket)
+ }
+ if(s.responses?.[key]?.[me]==='yes')duels(key).then(d=>{
+  if(!box.isConnected||!d.open)return
+  const n=d.items.filter(x=>x.key===key&&!x.sent&&x.status==='invito').length
+  if(n)box.insertAdjacentHTML('afterbegin',btn('duels',icon('medal')+(n===1?'Hai una sfida':n+' sfide ricevute')+icon('right',16),'wide'))
+ }).catch(()=>{})
 }
 let selectedDuel={}
 function challengeHub(list){
@@ -416,7 +504,8 @@ function challengeHub(list){
  const mine=s.resultPlayer||s.me
  const id=selectedDuel.uid===s.uid&&selectedDuel.club===s.club&&list.includes(selectedDuel.id)?selectedDuel.id:list.includes(mine)?mine:list[0]
  const options=ids=>Object.fromEntries(ids.map(k=>[k,shirtName(P[k])]))
- return header+'<section class="journey challenges">'+select('Giocatore','challenger',options(list),id)+'<div data-challenge aria-live="polite"></div></section>'
+ const compare='<section class="journey challenges">'+select('Giocatore','challenger',options(list),id)+'<div data-challenge aria-live="polite"></div></section>'
+ return header+(current==='#duelli'?'<div data-arena aria-live="polite">Caricamento…</div><details class="past-duels"><summary>Storico testa a testa</summary>'+compare+'</details>':compare)
 }
 function mountChallenges(root){
  const book=archive(s.data),field=root.querySelector('[name=challenger]'),box=root.querySelector('[data-challenge]')
@@ -427,10 +516,9 @@ function mountChallenges(root){
    const {trophies}=progress(book,id,s.responses)
    const earned=trophies.filter(t=>t.earned)
    const next=trophies.filter(t=>!t.earned).sort((a,b)=>b.count/b.target-a.count/a.target)
-   box.innerHTML=`<div class="line"><h2>Trofei</h2><strong>${earned.length} / ${trophies.length}</strong></div>
-    ${btn('journey '+id,icon('medal')+'Carriera e trofei'+icon('right',16),'wide')}
-    ${next.length?'<h3>Da completare</h3>'+questRows(next):''}
-    ${earned.length?'<h3>Conquistati</h3>'+questRows(earned):''}
+   box.innerHTML=`<button class="progress-hub" data-act="journey ${esc(id)}" type="button"><span class="ring" style="--percent:${100*earned.length/trophies.length}%"><b>${earned.length}/7</b></span><span>Carriera e trofei<small>${next.length?'Prossimo · '+next[0].name:'Tutti conquistati'}</small></span>${icon('right',18)}</button>
+    ${next.length?'<h3>Da completare</h3><div class="quest-grid">'+questRows(next)+'</div>':''}
+    ${earned.length?'<h3>Conquistati</h3><div class="quest-grid">'+questRows(earned)+'</div>':''}
     <p class="hint">Per le serie vedi il miglior risultato raggiunto nei referti pubblicati.</p>`
    return
   }
@@ -489,7 +577,8 @@ function balanceCard(){
 const pendingAwards=g=>!local&&s.admin&&g?.done&&g.surveyEnabled&&g.scoring===6&&g.poll?.phase==='closed'
 function matchRow(key,g){
  const result=g.done?(outcomeOnly(g)?resultLabel(g):g.score.join(' – ')):awaiting(key)?'Conclusa · '+endLabel(key):'In programma'
- return btn('match '+key,`<span class="game-date">${date(g)} ${g.date.slice(0,4)}</span>
+ const [year,month,day]=g.date.split('-')
+ return btn('match '+key,`<span class="date-tile"><b>${day}</b>${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][+month-1]}</span><span class="game-date">${date(g).split(' ')[0]} · ${year}</span>
  <span class="game-status ${g.done||awaiting(key)?'finished':''}">${esc(result)}${pendingAwards(g)?' · Premi e bonus':''}</span>
  <span class="game-place"><time>${esc(g.time)}</time>${esc(g.place)}</span>${icon('right')}`,'game-row')
 }
@@ -1057,7 +1146,7 @@ function sticker(id,r,metric='name'){
   <span class="artwork">
    <span class="overall"><b>${Math.round(r.rating)}</b><span>${roleCodes[i]}</span></span>
    ${avatar(p,true)}
-   <span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
+   ${trophyStamp(id)}<span class="emblem">${icon('shirt',20)}<b>${esc(p.number||'–')}</b></span>
   </span>
   <span class="player-name">${esc(shirtName(p))}</span>
   <span class="role-line"><span class="player-role">${role==='Da definire'?'Ruolo da definire':role}</span>${id===s.me?'<span class="you">Tu</span>':''}</span>
@@ -1214,15 +1303,24 @@ async function loadPredictions(root,sign=null){
   if(!root.isConnected)return
   const {phase,pick,player,standings,remaining}=result
   const canPlay=phase==='open'&&!!player
+  const compact=!!root.dismiss
+  if(compact){
+   if(!canPlay||pick){
+    if(sign&&pick===sign)toast('Pronostico salvato · '+pick)
+    root.remove()
+    return
+   }
+   root.hidden=false
+  }
   const labels={'1':'Bianchi','X':'Pareggio','2':'Neri'}
   const message={empty:'Nessuna partita in programma.',waiting:'Si gioca appena le squadre sono ufficiali e le presenze corrispondono.',closed:'Pronostici chiusi.',final:'Partita conclusa.',
    open:player?'Scegli un segno e salva prima del calcio d’inizio.':'Collega la tua figurina per giocare.'}
   let place=0
   root.innerHTML=`<section class="ticket">
-   <h2>Pronostico 1X2</h2>
+   <div class="ticket-head"><h2>${compact?'Chi vince?':'Pronostico 1X2'}</h2>${compact?'<button type="button" class="skip-pick">Più tardi</button>':''}</div>
    ${game?`<p>${date(game)} · ${esc(game.time)} (Roma)</p>`:''}
    ${game&&game.official&&phase!=='waiting'?predictionTeams(game):''}
-   <p class="hint">${message[phase]}</p>
+   <p class="hint">${compact?'Gioca anche se non sei in campo.':message[phase]}</p>
    <div class="signs" role="group" aria-label="Esito">${['1','X','2'].map(k=>`<button type="button" data-sign="${k}" aria-pressed="${pick===k}" ${canPlay?'':'disabled'}><b>${k}</b>${labels[k]}</button>`).join('')}</div>
    ${pick?`<p class="my-pick">Pronostico salvato · ${pick} · ${labels[pick]}</p>`:''}
    ${canPlay?`<button type="button" class="primary wide" data-submit-pick disabled>${pick?'Modifica':'Salva'} pronostico</button>`:''}
@@ -1232,6 +1330,11 @@ async function loadPredictions(root,sign=null){
     if(!i||punti!==standings[i-1].punti)place=i+1
     return `<div class="pick-row"><span>${place} · ${name(id)}${id===player?' (tu)':''}<small>${giocate?Math.round(punti*100/giocate)+'% di pronostici esatti':'—'}</small></span><span>${giocate}</span><b>${punti}</b></div>`
    }).join('')}`:'<p class="hint">I punti appariranno alla chiusura del primo referto con pronostici.</p>'}</section>`
+  if(compact){
+   root.querySelector('.ticket').nextElementSibling.remove()
+   root.querySelector('.ticket').lastElementChild.remove()
+   root.querySelector('.skip-pick').onclick=root.dismiss
+  }
   if(!canPlay)return
   let chosen=pick
   const submit=root.querySelector('[data-submit-pick]')
@@ -1249,6 +1352,7 @@ async function loadPredictions(root,sign=null){
    loadPredictions(root)
   },Math.max(500,delay))
  }catch{
+  if(root.dismiss&&!sign)return root.remove()
   if(root.isConnected)root.innerHTML='<section><p role="alert">Pronostico non verificato. Controlla la connessione, le squadre e l’orario della partita.</p>'+btn('predictions','Riprova','wide')+'</section>'
  }
 }
@@ -1618,7 +1722,29 @@ const finishes=[
  ['Aurora',75,'#df8aff','#9143aa','#291237','#ffe2fc'],
  ['Oro',150,'#ebb341','#a56023','#331d10','#fff4ba']
 ]
-function questRows(trophies){return trophies.map(t=>`<div class="quest ${t.earned?'earned':''}">${icon(t.earned?'cup':'medal',20)}<div><b>${t.name}</b><small>${t.label}</small><progress max="${t.target}" value="${Math.min(t.count,t.target)}" aria-label="${t.name}"></progress></div><strong>${t.earned?'✓ ':''}${t.count}/${t.target}</strong></div>`).join('')}
+const emblems=[
+ ['#ff9369','M8 16l-3-3 3-4 3 1Q15 4 21 3q-1 7-7 10l1 3-4 3z M9 15l-5 5m0-4-2 2m6 2-2 2 M15 9l1-1'],
+ ['#84cfff','M2 9l10-5 10 5-10 5z M6 12v5q6 5 12 0v-5M22 9v8'],
+ ['#94edcb','M12 2l9 4v6q-1 6-9 10-8-4-9-10V6z M4 10h16M6 15h12M12 10v5M9 5v5M15 5v5'],
+ ['#ffd880','M3 7l5 4 4-7 4 7 5-4-2 10H5z M6 20h12M12 12v2'],
+ ['#f3db65','M4 3l3 1q-2 13 14 12Q8 29 3 11l2-5z M5 9q0 11 13 9'],
+ ['#b8afff','M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3z M9 9v2M15 9v2'],
+ ['#ff93b9','M4 3h5v10a3 3 0 0 0 6 0V3h5v10a8 8 0 0 1-16 0zM4 8h5M15 8h5']
+]
+function prizeIcon(t){
+ const [color,path]=emblems[t.index]
+ return `<span class="prize-icon" style="--metal:${color}" title="${esc(t.name)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></span>`
+}
+let cardBook
+function trophiesFor(id){
+ cardBook??=archive(s.data)
+ return progress(cardBook,id,s.responses).trophies
+}
+function trophyStamp(id){
+ const earned=trophiesFor(id).filter(t=>t.earned)
+ return earned.length?`<span class="earned-stamp" aria-label="${earned.length} trofei">${prizeIcon(earned[0])}${earned.length}</span>`:''
+}
+function questRows(trophies){return trophies.map(t=>`<div class="quest ${t.earned?'earned':''}">${prizeIcon(t)}<div><b>${t.name}</b><small>${t.label}</small><progress max="${t.target}" value="${Math.min(t.count,t.target)}" aria-label="${t.name}"></progress></div><strong>${t.earned?'✓ ':''}${t.count}/${t.target}</strong></div>`).join('')}
 function careerRoom(id){
  if(!Object.hasOwn(P,id))return
  const data=s.data,club=s.club,p=P[id],book=archive(data),rows=book.players.get(id)
@@ -1766,7 +1892,7 @@ function profile(id){
  const sequence=[...main.querySelectorAll('.roster .sticker')].map(b=>b.dataset.act.slice(8))
  const index=sequence.indexOf(id)
  const slides=index>=0&&sequence.length>1?`<div class="slides">${btn('profile '+sequence.at(index-1),icon('right',16)+'Precedente','prev')}<span>${index+1} / ${sequence.length}</span>${btn('profile '+sequence[(index+1)%sequence.length],'Successiva'+icon('right',16))}</div>`:''
- const medals=distinctions(id)
+ const medals=distinctions(id),badges=trophiesFor(id)
  const title=experience(r.games).title
  open(myProfile(id)?'Il mio profilo':'Scheda giocatore',`<div class="player-intro">
  <div class="club-sign">${icon('shirt',16)}${esc(clubName())} · #${esc(p.number||'–')}</div>
@@ -1774,15 +1900,19 @@ function profile(id){
  <div class="identity"><h3>${esc(shirtName(p))}</h3>
  <span class="rank">${icon('medal',16)}${esc(title)}</span>
  ${profileRoles(p,skills)}
- </div><div class="profile-actions">
+ </div></div>
+ <div class="card-tools">${btn('journey '+id,icon('medal',17)+badges.filter(t=>t.earned).length+'/7 trofei','journey-link')}${btn('story '+id,icon('picture',17)+'Storia')}
+ <button type="button" aria-expanded="false" class="more-card">Altro ${icon('down',14)}</button></div>
+ <div class="profile-actions extra-card" hidden>
  ${myProfile(id)?btn('customize '+id,icon('edit',17)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary')+btn('personal '+id,icon('shirt',17)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
- </div></div>
- ${btn('journey '+id,icon('cup')+'Carriera e trofei','wide journey-link')}
- ${storyButton(id)}
+
+ ${btn('quote '+id,icon('medal')+'Valore · '+euro(quotation(r)),'wide')}
+ ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
+ ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}</div>
  ${slides}
  <div class="profile-switch" role="group" aria-label="Sezioni della scheda">
- ${['Numeri','Premi','Partite'].map((t,i)=>'<button type="button" data-panel="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')}
+ ${['Numeri','Premi','Partite','Analisi'].map((t,i)=>'<button type="button" data-panel="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')}
  </div>
  <div data-section="0">
  <div class="stat-board"><h3>${icon('pitch',18)} Statistiche</h3>
@@ -1795,11 +1925,10 @@ function profile(id){
 
  ${id===s.resultPlayer&&latestResult(s.data,id)?btn('growth',icon('cup')+'Rivedi la tua partita','wide'):''}
  ${p.bio?`<p class="personal-bio">${esc(p.bio)}</p>`:''}
+ </div><div data-section="3" hidden>
  ${radar(skills)}
  <div class="bio">${detail?`<p>${detail}</p>`:''}Rating di base ${p.base} · Variazione ${pointsLabel(delta)}</div>
  ${performanceStats(r)}
- ${btn('quote '+id,icon('medal')+'Valore · '+euro(quotation(r)),'wide')}
- ${Object.keys(P).length>1?btn('pairs '+id,icon('people')+'Insieme e contro','wide'):''}
  ${!local&&history.length?`<h3>Carriera</h3>
  <div class="numbers compact-stats record">
  <span><b>${record.best}</b>Vittorie di fila</span>
@@ -1809,6 +1938,7 @@ function profile(id){
  ${career(r.games)}
  </div>
  <div data-section="1" hidden>
+ <details class="journey"><summary>Traguardi · ${badges.filter(t=>t.earned).length}/7</summary>${questRows(badges)}</details>
  ${medals||cabinet||jokes?'':'<p class="hint">Ancora nessun premio per questo giocatore.</p>'}
  ${medals}
  ${cabinet?`<h3>Coccarde vinte</h3><div class="cabinet">${cabinet}</div>`:''}
@@ -1817,7 +1947,9 @@ function profile(id){
  <div data-section="2" hidden>
  <h3>Ultime partite</h3>${recent||'<p>La prima partita deve ancora arrivare.</p>'}
  </div>
- ${s.admin?btn('edit '+id,icon('edit')+'Modifica profilo','wide'):''}`)
+ `)
+ const more=dialog.querySelector('.more-card'),extra=dialog.querySelector('.extra-card')
+ more.onclick=()=>{extra.hidden=!extra.hidden;more.setAttribute('aria-expanded',String(!extra.hidden))}
  const sections=dialog.querySelectorAll('[data-section]')
  const tabs=dialog.querySelectorAll('[data-panel]')
  for(const tab of tabs)tab.onclick=()=>{
@@ -3640,7 +3772,10 @@ window.onhashchange=()=>{dialog.close();scrollStart();page=routePage();render();
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)checkRelease()
  if(!document.hidden&&!s.gate&&!dialog.open){
-  if(page===1||page===4&&location.hash==='#pronostici')render()
+  if(page===4&&location.hash==='#duelli'){
+   const arena=main.querySelector('[data-arena]')
+   if(arena&&!arena.querySelector('button:disabled'))loadDuels(arena)
+  }else if(page===1||page===4&&location.hash==='#pronostici')render()
   else showNews()
  }
 })

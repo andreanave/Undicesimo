@@ -1,5 +1,13 @@
 # Specifiche della prima versione
 
+## 38.2 · Duelli tra presenti
+
+Solo i due partecipanti leggono il duello. Si usa il giocatore collegato all’account o al master in campo. Per invitare o accettare, entrambi devono avere un account collegato e presenza yes nella gara attiva. Le azioni terminano al calcio d’inizio (Europe/Rome) o se la gara entra in votazione o termina. Solo chi riceve può accettare o rifiutare, solo chi invita può ritirare. Una sola sfida per gruppo, gara e coppia senza ordine, anche dopo rifiuto o ritiro.
+
+Per i duelli accettati si ricalcola l’esito dal referto pubblicato, incluse le rettifiche. Se manca un partecipante nelle formazioni finali la sfida è annullata. Per gol o assist si confrontano i conteggi, anche a parità. Un dato assente resta sconosciuto. Per MVP, attaccante, difensore, portiere o regista vince chi riceve il premio. Se lo ricevono entrambi è pareggio, se manca a entrambi nessuno vince. Nessun punto o credito aggiuntivo.
+
+La Home propone 1X2 agli utenti con figurina collegata anche assenti, a squadre ufficiali e pronostico aperto, se manca il segno. Il rinvio vale sul dispositivo per account, gruppo, partita, orario e formazioni. La scheda Pronostici resta disponibile.
+
 ## 38.1 · Sfide, segnapunti e accesso
 
 La quinta voce Sfide apre #sfide. Traguardi ordina quelli in corso per quota raggiunta e separa quelli conquistati. Duelli (#duelli) propone il rivale incontrato più spesso. Il bilancio copre tutte le gare pubblicate per i due giocatori e mostra gli otto scontri diretti più recenti, apribili. Pronostici mantiene #pronostici. Classifica ospita Rendimento e Mercato. L’anteprima Leggende usa una chiave locale per utente e gruppo indipendente dalla versione, con ripiego in memoria. Azzerando i dati del browser o cambiando dispositivo si può rivedere.

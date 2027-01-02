@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 38.2 · Duelli tra presenti
+
+Prima del sito applicare una volta 20270103100000_duelli_privati.sql. Verificare RLS attiva, lettura diretta negata e RPC riservata agli autenticati. Per tornare indietro ripubblicare il sito 38.1 ed eseguire `revoke execute on function public.duelli(integer,text,text,text,text) from authenticated`. Conservare spogliatoio.duelli e ripristinare con `grant execute on function public.duelli(integer,text,text,text,text) to authenticated` senza ripetere la migrazione.
+
+Eseguire `node tools/check-pronostici.mjs` e `SOLO_DUELLI=1 node tools/check-gruppi-ui.mjs` anche con WEBKIT=1. Ripetere per SOLO_SFIDE, SOLO_PRONOSTICI e SOLO_CARRIERA.
+
 ## 38.1 · Sfide, segnapunti e accesso
 
 Applicare la migrazione recupero_sei_ore una sola volta dopo recupero_password, distribuire attiva-invito e recupera-password mantenendo la configurazione JWT esistente e aggiornare sito e polso. Per tornare indietro usare tools/ritorno-recupero-sei-ore.sql e ripubblicare le funzioni e il sito della 38.0. I link emessi mantengono la scadenza registrata alla creazione. Nessuna migrazione di email.

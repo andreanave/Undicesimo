@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '38.2':[
+  ['Duelli tra presenti','Sfida un altro presente su gol, assist o un premio. Basta accettare prima della partita.'],
+  ['Pronostici per tutti','Anche chi salta la gara può scegliere 1, X o 2 dalla Home.']
+ ],
  '38.1':[
   ['Sfide a portata di mano','Segui i traguardi, confronta i duelli e gioca il tuo pronostico dalla barra in basso.'],
   ['Leggende','Ritrova le figurine storiche in Giocatori → Leggende.']

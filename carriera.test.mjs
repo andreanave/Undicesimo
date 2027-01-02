@@ -47,3 +47,24 @@ test('Una presenza senza conteggio gol interrompe la serie, un assente deve aver
  assert.ok(!has('a',4)&&!has('f',5))
  assert.equal(highlights(archive({players,matches},now).players.get('f')).record,undefined)
 })
+
+import {duelResult} from './carriera.mjs'
+test('Duelli dal referto, assenze, parità, premi simultanei e rettifiche',()=>{
+ const g={...game('2025-11-05',2),stats:{a:[2,0],d:[1,0]}}
+ const result=type=>duelResult(g,'a','d',type)
+ assert.equal(result('gol'),'Vittoria · 2 – 1')
+ assert.equal(result('assist'),'Pareggio · 0 – 0')
+ g.stats.d=[3,null]
+ assert.equal(result('gol'),'Sconfitta · 2 – 3')
+ assert.equal(result('assist'),'Dati mancanti')
+ assert.equal(result('mvp'),'Premio non assegnato')
+ g.surveyEnabled=true
+ g.poll={phase:'closed',awards:{'mvp-a':['a','b'],'mvp-b':'d','attack-b':'d'}}
+ assert.equal(result('mvp'),'Premi da confermare')
+ g.poll.phase='applied'
+ assert.equal(result('mvp'),'Pareggio')
+ assert.equal(result('attack'),'Sconfitta')
+ assert.equal(result('defence'),'Nessuno dei due')
+ g.b=[]
+ assert.equal(result('gol'),'Annullato · assenza')
+})

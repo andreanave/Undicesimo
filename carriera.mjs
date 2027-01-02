@@ -1,7 +1,7 @@
 import {playerHistory,statsFromHistory} from './engine.mjs?v=37.18'
 import {released,monthlyWinners} from './riconoscimenti.mjs?v=37.18'
 import {quotation} from './mercato.mjs?v=37.18'
-import {contribution} from './match.mjs?v=31'
+import {contribution,awardsFor} from './match.mjs?v=31'
 
 const day=86400000
 const rome=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'})
@@ -61,7 +61,7 @@ export function progress(book,id,responses={},hits=0){
   ['Piedi a banana','Presenze di fila con zero gol registrati',streak(rows,g=>g.goals===0),10],
   ['Il desaparecido','Assenze esplicite consecutive',absence,5],
   ['La calamita','Assist complessivi',rows.reduce((n,g)=>n+(known(g.assists)?g.assists:0),0),10]
- ].map(([name,label,count,target])=>({name,label,count,target,earned:count>=target}))
+ ].map(([name,label,count,target],index)=>({index,name,label,count,target,earned:count>=target}))
  const credits=10*rows.length+5*wins+15*prizes+5*hits
  return {credits,wins,prizes,hits,trophies,teams:book.teams.filter(x=>x.team.includes(id)),months:book.months.filter(x=>x.id===id)}
 }
@@ -95,4 +95,18 @@ export function highlights(rows){
  const flash=rows.slice(1).sort((a,b)=>contribution(b)-contribution(a))[0]
  const record=rows.find((g,i)=>rows.slice(i+1).some(x=>known(x.goals))&&g.goals>best(rows.slice(i+1),'goals'))
  return {flash,record}
+}
+
+export function duelResult(game,me,peer,type){
+ if(!game)return 'Gara non disponibile'
+ if(!game.done)return 'In attesa del referto'
+ if(![me,peer].every(id=>game.a.includes(id)||game.b.includes(id)))return 'Annullato · assenza'
+ const stat=['gol','assist'].indexOf(type)
+ if(stat<0&&!['applied','skipped'].includes(game.poll?.phase))
+  return game.surveyEnabled===false?'Premio non assegnato':'Premi da confermare'
+ if(game.scoring===6&&!released(game))return 'Referto da confermare'
+ const [a,b]=[me,peer].map(id=>stat>=0?game.stats?.[id]?.[stat]:Number(awardsFor(game,id).includes(type)))
+ if(!known(a)||!known(b))return 'Dati mancanti'
+ if(stat<0&&!a&&!b)return 'Nessuno dei due'
+ return (a>b?'Vittoria':a<b?'Sconfitta':'Pareggio')+(stat>=0?' · '+a+' – '+b:'')
 }

@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 38.2 · Duelli tra presenti
+
+Lo storico testa a testa lasciava poco spazio alla sfida della prossima gara. Ora gli inviti privati tra presenti si decidono dal referto, senza punti. Il pronostico è disponibile anche in Home. Partite ha date compatte, i traguardi hanno simboli distinti e le figurine mostrano i trofei. La scheda raccoglie le azioni secondarie in Altro e separa le analisi.
+
+Verificati permessi e scadenza con PGlite, esiti con test Node, interfaccia e pronostico da assente con dati simulati in Chromium e WebKit. Restano da verificare due telefoni fisici e la rotazione casuale delle voci che ha dato un esito intermittente nella suite generale.
+
 ## 38.1 · Sfide, segnapunti e accesso
 
 Per ridurre i passaggi tra figurine e classifiche, Sfide riunisce traguardi, duelli e pronostici. Leggende appare una volta nelle novità e rimane nell’album. Strumenti del master raggruppati, arbitro e Watch dal campo, punti da Partite. Il segnapunti ritenta le azioni senza conferma. Nuovi link del master validi sei ore e maiuscola obbligatoria per le nuove password.

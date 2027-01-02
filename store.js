@@ -519,3 +519,10 @@ export async function checkJammable(){
  if(error?.context?.status===503)return 'Chiave assente sul server. Controlla JAMMABLE_API_KEY in Supabase.'
  return 'Verifica non riuscita. Controlla la sessione e riprova.'
 }
+
+export async function duels(partita,azione='leggi',altro=null,tipo=null){
+ if(local||!state.club||state.gate)throw Error('Accedi al gruppo.')
+ const {data,error}=await db.rpc('duelli',{gid:state.club,partita,azione,altro,tipo})
+ if(error)throw Error('Duelli non aggiornati. Riprova.')
+ return data
+}

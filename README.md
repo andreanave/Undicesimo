@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 38.2 · Duelli tra presenti
+
+In **Sfide → Duelli** scegli un altro presente e l’obiettivo. Il rivale trova l’invito in Home e può accettarlo prima del calcio d’inizio. A fine gara il referto decide l’esito. Lo storico testa a testa resta sotto gli inviti.
+
+In Home puoi giocare il pronostico anche se salti la partita. Se scegli **Più tardi**, riaprilo da **Sfide → Pronostici**. Sulla figurina trovi i trofei, la storia da condividere e il menu **Altro** per le altre azioni.
+
 ## 38.1 · Sfide, segnapunti e accesso
 
 In basso trovi **Home**, **Giocatori**, **Partite**, **Classifica** e **Sfide**. In Sfide vedi traguardi, duelli e pronostici 1X2. In Partite puoi riaprire i punti dell’ultima gara pubblicata in cui hai giocato. Leggende resta in Giocatori. I nuovi link del master durano 6 ore. Per il recupero autonomo vedi il [progetto Brevo](docs/RECUPERO-BREVO.md).
