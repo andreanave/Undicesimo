@@ -62,8 +62,7 @@ export async function storyFile({portrait,legend,motif,name,overall,badge,stats,
  c.strokeStyle=metal;c.lineWidth=26;c.stroke(shield)
  const type=legend?'#543813':trim
  text(badge.toUpperCase(),540,458,36,type,510)
- text(overall,300,570,92,type,168,900)
- text('OVR',300,636,32,type)
+ if(overall!=null){text(overall,300,570,92,type,168,900);text('OVR',300,636,32,type)}
  if(motif==='gazelle'){
   c.save();c.translate(707,505);c.fillStyle=type;c.fill(new Path2D(gazelle));c.restore()
  }

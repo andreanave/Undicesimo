@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 38.0 · Carriera e trofei
+
+La figurina ora raccoglie i traguardi del gruppo, i crediti, quattro finiture, le selezioni settimanali e mensili e i ricordi esportabili. Wrapped riepiloga mese e stagione. La rosa fantasy mostra in campo le carte acquistate e calcola il patrimonio. Il segnapunti varia il commento per tripletta, cinquina, quarto assist e nove gol di scarto, anche con la voce locale facoltativa. File audio preesistenti invariati.
+
+Verifiche con dati sintetici per settimane, stagioni, premi, serie, storie 1080 × 1920, mercato e aggiornamento. Restano da provare sensori e condivisione su telefono fisico.
+
 ## 37.19 · Studio avatar
 
 Aggiunte 125 scelte per gli avatar, nove espressioni rapide e gallerie illustrate richiudibili. Le anteprime delle sezioni nascoste vengono calcolate quando servono. La barra dell’editor mostra tutte le sezioni anche a 320 px.

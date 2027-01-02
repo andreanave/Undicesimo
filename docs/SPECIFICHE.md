@@ -1,5 +1,15 @@
 # Specifiche della prima versione
 
+## 38.0 · Carriera e trofei
+
+Ricalcolare sui referti conclusi fino a oggi a Roma. Per la versione 6 richiedere risultati pubblicati entro adesso e sondaggio applicato, saltato o disattivato. Per ogni persona assegnare 10 CR a presenza, 5 in più a vittoria, 15 a premio sportivo e 5 a pronostico esatto dalla classifica 1X2. Due vittorie e due pronostici esatti senza premi danno 40 CR. In caso di errore segnalare l’esclusione dei pronostici. Classifica a pari posto per uguale totale. Finiture Bosco, Glaciale, Aurora e Oro a 0, 30, 75 e 150 CR, senza spesa.
+
+Traguardi di carriera a 5 gol o 4 assist in una gara, 3 premi difesa, 10 MVP, 10 presenze di fila con zero gol espliciti, 5 assenze consecutive dichiarate con risposta negativa fuori dalle squadre, 10 assist totali. Le lacune nei conteggi interrompono la rispettiva serie.
+
+TOTW sui primi cinque per somma dei punti partita, inclusi i pari col quinto, da lunedì a domenica dopo fine settimana e pubblicazione dei referti ufficiali. POTM segue il vincitore mensile esistente. Record Breaker prende l’ultima gara che supera il massimo precedente di gol conosciuto. Flashback usa la miglior gara per punti esclusa la più recente, a parità la più recente fra le restanti.
+
+Wrapped per mese solare e stagione da settembre ad agosto, con differenza di quotazione ricostruita tra fine e inizio periodo. Mostrare tutti i pari merito per vittorie insieme e sconfitte contro, escludendo i loro nomi dal PNG. Patrimonio fantasy dato da saldo più valore corrente delle carte locali.
+
 ## 37.19 · Studio avatar
 
 L’editor di giocatori e leggende aggiunge 125 scelte mantenendo gli indici esistenti. Si contano le varianti aggiunte alle liste e una scelta per ogni nuovo segno attivabile. Totali principali di 60 tagli, 22 tinte, 25 opzioni di barba, 21 sguardi, 12 colori degli occhi, 16 sopracciglia, 8 nasi, 24 bocche, 20 accessori per la testa, 16 occhiali, 10 accessori al collo e 24 segni indipendenti. Ogni lista include l’opzione neutra dove prevista.

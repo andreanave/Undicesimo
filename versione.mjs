@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '38.0':[
+  ['Carriera e trofei','Apri una figurina per trovare i sette traguardi, i crediti del gruppo e le edizioni speciali.'],
+  ['Wrapped','Scegli una stagione o un mese e condividi la tua storia con la finitura che hai sbloccato.']
+ ],
  '37.19':[
   ['125 nuove opzioni per il tuo avatar','Apri la tua figurina e scegli Modifica avatar. Trovi 60 tagli, nuove barbe, accessori e segni da combinare.'],
   ['Espressioni rapide','Nella sezione Viso prova nove espressioni. Poi regola occhi, bocca e sopracciglia come preferisci.']

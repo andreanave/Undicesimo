@@ -1,5 +1,11 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 38.0 · Carriera e trofei
+
+Apri **Giocatori → figurina → Carriera e trofei**. Trovi sette traguardi, la classifica crediti e le edizioni speciali. Scegli un mese o una stagione nel Wrapped per vedere i compagni e gli avversari ricorrenti e preparare una storia verticale. Muovi un dito sulla carta per il riflesso. Su dispositivi compatibili puoi attivare anche l’inclinazione.
+
+In **Mercato → Rosa fantasy** trovi il campo da cinque e il patrimonio virtuale sul dispositivo. I crediti carriera sbloccano colori per le storie e restano separati dagli euro fantasy e dal rating.
+
 ## 37.19 · Studio avatar
 
 Apri la tua figurina e tocca **Modifica avatar**. Scegli fra 60 tagli divisi per lunghezza, sfoglia le varianti illustrate di barba e viso e combina i segni particolari. In **Viso → Espressioni rapide** puoi provare nove combinazioni e modificarne i singoli tratti prima di salvare.

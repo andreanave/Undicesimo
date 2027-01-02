@@ -1737,3 +1737,43 @@ main .game-row .game-status{font-variant-numeric:tabular-nums}
  dialog form .studio-nav{display:grid;grid-template-columns:1.04fr .73fr 1.26fr .84fr .93fr}
  dialog form .studio-nav button{min-width:0;padding:4px 0;font-size:clamp(11px,3.35vw,12px);letter-spacing:-.02em}
 }
+/* Carriera */
+.journey{overflow-wrap:anywhere;--accent:#aaf6d9}
+.journey-head{display:grid;grid-template-columns:46% 1fr;gap:14px;align-items:center;padding:16px 12px;border-radius:20px;background:radial-gradient(ellipse at 10% 12%,#225a50,transparent 70%),#101918;box-shadow:var(--rim)}
+.journey-head .featured{width:100%}
+.journey-head .foil:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 31%,#f9ffff40 48%,#84ffff1c 55%,transparent 69%);background-size:230% 100%;background-position:var(--beam,85%) center}
+.journey h3{margin:18px 0 10px;font-size:17px}
+.journey-head h3{margin:6px 0;font-size:22px}
+.journey small,.finishes small{display:block;color:var(--muted);background:none;padding:0;font-size:12px;line-height:1.35;font-weight:450}
+.journey-head>div>small{font-size:10px;letter-spacing:.08em}
+.journey [data-credit] b{display:block;font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+.journey [data-credit] span{font-size:14px}
+.finishes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.journey .finishes button{display:block;padding:9px 0;background:#ffffff09;box-shadow:var(--rim);font-size:13px;border-radius:12px}
+.journey .finishes button:before{display:block;content:"";height:8px;width:60%;margin:0 auto 6px;border-radius:8px;background:linear-gradient(110deg,var(--swatch),white,var(--swatch))}
+.journey .finishes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--swatch)}
+.journey .finishes small{font-size:10px}
+.journey details{margin:14px 0}
+.journey .quest,.journey button.edition{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;background:none;font-size:14px}
+.journey .quest strong{font-size:13px}
+.quest progress{width:100%;height:6px;accent-color:var(--accent)}
+.journey .earned svg,.journey .earned strong,.journey .edition svg{color:var(--accent)}
+.journey .wrapped{padding:16px;background:var(--panel);box-shadow:var(--rim);border-radius:20px}
+.journey .wrapped h3:first-child{margin-top:0}
+.journey .line,.journey .wrapped p{font-size:14px}
+.journey .season-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:15px 0;color:var(--muted);font-size:13px}
+.journey .season-stats b{display:block;color:var(--ink);font-size:26px}
+.journey .season-stats span+span{border-left:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.journey-head .foil:after{display:none}}
+.journey-head button{font-size:12px;padding:6px 9px;margin-top:8px;line-height:1.2;min-height:44px;border-radius:16px}
+.journey-head button[aria-pressed=true]{color:#10231f;background:#a5f2d9}
+.fantasy-field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"a . d" "a c d" "b c e" "b . e";grid-auto-rows:36px;align-items:center;padding:6px;border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff18;background:radial-gradient(circle,transparent 30px,#ffffff30 31px,transparent 32px),linear-gradient(90deg,transparent 49.7%,#ffffff30 50%,transparent 50.3%),repeating-linear-gradient(90deg,#10352c 0 12.5%,#113930 12.5% 25%)}
+.fantasy-field span{display:grid;justify-items:center;gap:3px;min-width:0}
+.fantasy-field span:nth-child(1){grid-area:c}
+.fantasy-field span:nth-child(2){grid-area:a}
+.fantasy-field span:nth-child(3){grid-area:e}
+.fantasy-field span:nth-child(4){grid-area:b}
+.fantasy-field span:nth-child(5){grid-area:d}
+.fantasy-field b{font-size:12px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fantasy-field i,.fantasy-field .avatar{width:38px;height:38px}
+.fantasy-field i{background:#031c1844;display:grid;place-items:center;border:1px dashed #ffffff55;color:#ffffffaa;border-radius:50%;font:600 13px system-ui}

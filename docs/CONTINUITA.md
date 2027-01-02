@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 38.0 · Carriera e trofei
+
+Includere carriera.mjs nel sito. Nessuna migrazione, per ripristinare ripubblicare la 37.19. Verificare con node --test carriera.test.mjs e tools/check-gruppi-ui.mjs usando separatamente SOLO_CARRIERA, SOLO_FANTASY, SOLO_VOCE, SOLO_STADIO, SOLO_VERSIONE a 1 anche con WEBKIT=1. Su iPhone controllare inclinazione facoltativa, chiusura del pannello e condivisione PNG. Per una futura classifica dei patrimoni servono adesione e un registro condiviso delle operazioni. Oggi il portafoglio resta sul dispositivo.
+
 ## 37.19 · Studio avatar
 
 Nessuna migrazione. Continuare ad aggiungere opzioni in coda, usando chiavi di 2–16 lettere minuscole e valori numerici interi da 0 a 99. In caso di ritorno alla 37.18 gli indici nuovi verranno visualizzati con valori di ripiego. Evitare di risalvare tali avatar dal vecchio editor per preservare le scelte. Verificare con SOLO_AVATAR=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1.

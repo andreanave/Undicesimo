@@ -289,11 +289,11 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   try{return window.speechSynthesis?.getVoices().find(v=>v.localService===true&&/^it([-_]|$)/i.test(v.lang))}catch{return null}
  }
  italian() // Alcuni browser popolano la lista solo dopo la prima lettura.
- function spoken(kind){
+ function spoken(kind,text=lines[kind]){
   let current
   return {
    async play(){
-    const msg=current=new SpeechSynthesisUtterance(lines[kind])
+    const msg=current=new SpeechSynthesisUtterance(text)
     msg.lang=deviceVoice.lang
     msg.voice=deviceVoice
     msg.volume=settings.voice/100
@@ -619,13 +619,13 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    done()
   })
  }
- function play(kind,preview=false){
+ function play(kind,preview=false,text){
   if(local&&get('mute').checked)return
   if(!ready){get('audio').textContent='Attiva prima l’audio su iPhone.';return}
   const phrase=kind==='goal'&&context?.key||kind
   if(!preview&&kind==='goal')openings=duetto(kind,personal,currentEvents,names.length)||[]
   let clip=!preview&&kind==='assist'?duetto(kind,personal,currentEvents,names.length):null
-  if(deviceVoice&&lines[phrase])clip=spoken(phrase)
+  if(deviceVoice&&lines[phrase])clip=spoken(phrase,text)
   else if(preview)clip=download?previewPick(kind,samples(kind)):generated.get(previews[kind](samples(kind)))
   else if(clip)pick.remember(personal.find(x=>x.clip===clip)?.speaker)
   else clip=choose(phrase)||(phrase!==kind&&choose(kind))||(kind==='goal'?choose('crowd'):sounds[kind])
@@ -641,9 +641,9 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
   play(start?'test':'change')
   if(!start)play('keepers')
  }
- function announce(line,kind){
+ function announce(line,kind,spokenLine){
   get('line').textContent=line
-  if(kind)play(kind)
+  if(kind)play(kind,false,spokenLine)
  }
  async function screen(){
   if(disposed||document.hidden||requesting||lock||(!ready&&!local))return
@@ -753,9 +753,19 @@ export function stadium(dialog,roster,club,listen,valid,generate,book,mode='watc
    finalMinutes=true
    if(t.ms<duration-290000)announce('Ultimi cinque minuti!','last')
   }
-  if(action==='goal')announce(context?.line||'Gol di '+names[index]+'! Che spettacolo!','goal')
+  if(action==='goal'){
+   const events=currentEvents||[]
+   const count=events.filter(n=>n===2*index).length
+   const gap=events.reduce((d,n)=>d+(n%2?0:n<names.length?1:-1),0)
+   const extra=count===3?' Qualcuno controlli se ha pagato anche lui il campo!':
+    count===5?' Cinquina! Si porta a casa anche la rete!':Math.abs(gap)===9?' Nove di scarto, qui serve la protezione civile!':''
+   announce((context?.line||'Gol di '+names[index]+'! Che spettacolo!')+extra,'goal',extra?'Gol!'+extra:undefined)
+  }
   context=null
-  if(action==='assist')announce('Assist di '+names[index]+'. Un passaggio al bacio!','assist')
+  if(action==='assist'){
+   const count=currentEvents?.filter(n=>n===2*index+1).length
+   announce(count===4?'Quarto assist di '+names[index]+'! Distribuisce più di Amazon!':'Assist di '+names[index]+'. Un passaggio al bacio!','assist',count===4?'Quarto assist! Distribuisce più di Amazon!':undefined)
+  }
   if(action==='change'&&!t.running)signal(t.round+1)
   if(action==='test'&&!t.running)announce('Prova audio','test')
  }

@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.19','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:38.0','1'))
  const errors=[],writes=[],confirmations=[]
  let reads=0,checks=0
  const assets=new Set()
@@ -327,6 +327,40 @@ try{
   await browser.close()
   process.exit(0)
  }
+ if(process.env.SOLO_CARRIERA){
+  state.data.matches.first={...old,date:'2025-11-12',score:[3,1],stats:{x0:[3,1]},surveyEnabled:false,resultsAt:'2025-11-12T22:00:00Z'}
+  state.data.matches.old={...old,date:'2025-12-10',score:[7,1],stats:{x0:[5,4]},surveyEnabled:false,resultsAt:'2025-12-10T22:00:00Z'}
+  await page.addInitScript(()=>localStorage.setItem('undicesimo:esito:'+JSON.stringify([2,'user','x0']),JSON.stringify(['old','2025-12-10T22:00:00Z'])))
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path+'#giocatori')
+  await act('profile x0')
+  await act('journey x0')
+  await page.locator('[data-credit] b',{hasText:'40 CR'}).waitFor()
+  await page.locator('.finishes button').nth(1).click()
+  await page.locator('[data-awards] summary').click()
+  await capture('carriera',390)
+  assert.equal(await page.locator('.quest.earned').count(),2)
+  await page.locator('[data-awards] summary').click()
+  await page.locator('.wrapped select').selectOption('2025-12')
+  assert.match(await page.locator('[data-recap]').innerText(),/5\s*Gol/)
+  await page.locator('.wrapped button').click()
+  await page.locator('.summary-dialog img:not([hidden])').waitFor()
+  assert.deepEqual(await page.locator('.summary-dialog img').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[1080,1920])
+  await page.waitForTimeout(500)
+  await capture('wrapped',390)
+  await page.locator('.summary-dialog .line button').click()
+  await page.setViewportSize({width:320,height:680})
+  await page.locator('.edition',{hasText:'Record Breaker'}).click()
+  await page.locator('.summary-dialog img:not([hidden])').waitFor()
+  assert.deepEqual(await page.locator('.summary-dialog img').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[1080,1920])
+  await page.waitForTimeout(500)
+  await capture('record',320)
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('Carriera, crediti e storie OK')
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_AVATAR){
   await page.setViewportSize({width:390,height:844})
   await page.goto(path+'#giocatori')
@@ -536,6 +570,9 @@ try{
    await page.locator('.wallet').waitFor()
    assert.match(await page.locator('.wallet').innerText(),/8.771.000/)
    await page.waitForTimeout(360)
+   await page.waitForTimeout(550)
+   assert.equal(await page.locator('.fantasy-field span').count(),5)
+   assert.equal(await page.locator('.fantasy-field i').count(),4)
    await capture('rosa',width)
    await page.reload()
    await act('fantasy')
@@ -710,7 +747,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.19')
+    localStorage.removeItem('undicesimo:novita:user:38.0')
     sessionStorage.firstRun='1'
    }
   })
@@ -1827,7 +1864,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.19',reloads=0,checks=0
+  let remote='38.0',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1837,7 +1874,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/125 nuove opzioni/)
+  assert.match(await page.locator('.release-notes').innerText(),/Carriera e trofei/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')
@@ -1853,7 +1890,7 @@ try{
   await act('personal x0')
   const shirt=page.locator('dialog [name=nickname]')
   await shirt.fill('Nuovo')
-  remote='38'
+  remote='39'
   state.data.players.x1.base=55
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await page.locator('.roster [data-act="profile x1"] .overall b').filter({hasText:/^56$/}).waitFor()
@@ -1861,11 +1898,11 @@ try{
   assert.equal(reloads,0)
   assert.ok(checks>=3)
   await act('close')
-  await page.getByText('App ricaricata · v38').waitFor()
+  await page.getByText('App ricaricata · v39').waitFor()
   assert.equal(page.url(),path+'#giocatori')
   assert.equal(reloads,1)
   await page.locator('.roster').waitFor()
-  for(const [event,version] of [['focus','38.1'],['online','38.2']]){
+  for(const [event,version] of [['focus','39.1'],['online','39.2']]){
    remote=version
    await page.evaluate(type=>window.dispatchEvent(new Event(type)),event)
    await page.getByText('App ricaricata · v'+version).waitFor()

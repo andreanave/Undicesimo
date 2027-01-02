@@ -1,7 +1,8 @@
+import {archive,progress,recap,periods,highlights} from './carriera.mjs?v=38.0'
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.18'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.19'
-import {storyFile,gazelle} from './storia.mjs?v=37.17'
+import {newerVersion,releaseNotes} from './versione.mjs?v=38.0'
+import {storyFile,gazelle} from './storia.mjs?v=38.0'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.18'
 import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.18'
@@ -1086,6 +1087,11 @@ function fantasy(){
  open('Rosa fantasy',`<div class="market">
  <p class="hint">Scegli fino a ${squadLimit} figurine con ${euro(initialBudget)} virtuali. Questa simulazione resta su questo dispositivo, nel browser o nell’app in uso.</p>
  <div class="wallet"><span>Disponibili<b>${euro(cash)}</b></span><span>Valore rosa<b>${euro(value)}</b></span></div>
+ <p class="line">Patrimonio <b>${euro(cash+value)}</b></p>
+ <div class="fantasy-field" aria-hidden="true">${Array.from({length:squadLimit},(_,i)=>{
+  const p=P[cards[i]?.[0]]
+  return p?`<span>${avatar(p)}<b>${esc(shirtName(p))}</b></span>`:'<span><i>'+ (i+1)+'</i></span>'
+ }).join('')}</div>
  <p class="line">Guadagno o perdita <b class="${movement(delta)}">${changeLabel(delta)}</b></p>
  <h3>Le mie carte · ${cards.length}/${squadLimit}</h3>
  ${cards.map(([id,cost])=>{
@@ -1552,6 +1558,129 @@ function profileRoles(player,skills){
   <dt>Ruolo effettivo</dt><dd>${actual?.role||'Da definire'}</dd>
  </dl><span class="role-source">${note}</span>`
 }
+const finishes=[
+ ['Bosco',0,'#52e9bf','#13715f','#062c29','#d6fff1'],
+ ['Glaciale',30,'#69caff','#175bb3','#10194a','#e3ffff'],
+ ['Aurora',75,'#df8aff','#9143aa','#291237','#ffe2fc'],
+ ['Oro',150,'#ebb341','#a56023','#331d10','#fff4ba']
+]
+function careerRoom(id){
+ if(!Object.hasOwn(P,id))return
+ const data=s.data,club=s.club,p=P[id],book=archive(data),rows=book.players.get(id)
+ const options=periods(rows)
+ const label=k=>k.startsWith('s')?'Stagione '+k.slice(1)+'/'+String(+k.slice(1)+1).slice(2):monthLabel(k)
+ const nick=k=>esc(shirtName(P[k]))
+ open('Carriera',back('profile '+id,'Scheda')+`<div class="journey">
+ <div class="journey-head"><div class="featured">${sticker(id,playerStats(id))}</div>
+ <div><small>UNDICESIMO · CLUB</small><h3>${nick(id)}</h3><div data-credit></div></div></div>
+ <div data-finishes></div>
+ <div data-awards></div>
+ ${options.length?`<section class="wrapped"><h3>Wrapped</h3>${select('Periodo','period',Object.fromEntries(options.map(k=>[k,label(k)])),options[0])}<div data-recap></div></section>`:'<p class="hint">Il riepilogo arriverà al primo referto pubblicato.</p>'}
+ <div data-gallery></div>
+ <details><summary>Classifica crediti</summary><div data-board></div></details>
+ <p class="hint">10 crediti per presenza, 5 per vittoria, 15 per premio sportivo e 5 per pronostico esatto. Sbloccano finiture per le storie. Nessun effetto su rating, squadre o saldo fantasy.</p>
+ </div>`)
+ const root=dialog.querySelector('.journey'),find=sel=>root.querySelector(sel)
+ const card=find('.foil')
+ card.onpointermove=e=>{
+  const box=card.getBoundingClientRect()
+  card.style.setProperty('--beam',Math.round(100*(e.clientX-box.left)/box.width)+'%')
+ }
+ if(window.DeviceOrientationEvent&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const tilt=document.createElement('button')
+  tilt.type='button'
+  tilt.textContent='Riflesso con inclinazione'
+  tilt.setAttribute('aria-pressed','false')
+  find('[data-credit]').after(tilt)
+  const move=e=>{
+   if(Number.isFinite(e.gamma))card.style.setProperty('--beam',Math.max(0,Math.min(100,50+e.gamma*2))+'%')
+  }
+  const stop=()=>{
+   window.removeEventListener('deviceorientation',move)
+   observer.disconnect()
+   tilt.setAttribute('aria-pressed','false')
+   card.style.removeProperty('--beam')
+  }
+  const observer=new MutationObserver(()=>{if(!dialog.open||!root.isConnected)stop()})
+  tilt.onclick=async()=>{
+   if(tilt.getAttribute('aria-pressed')==='true')return stop()
+   try{
+    if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return toast('Puoi muovere il riflesso col dito.')
+    if(!root.isConnected||!dialog.open)return
+    observer.observe(dialog,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
+    window.addEventListener('deviceorientation',move)
+    tilt.setAttribute('aria-pressed','true')
+   }catch{toast('Puoi muovere il riflesso col dito.')}
+  }
+ }
+ const photo=avatar(p,true),overall=Math.round(playerStats(id).rating)
+ const board=find('[data-board]')
+ let finish=0
+ function exportCard(badge,stats,lines,rating=overall){
+  const [,,kit,mid,dark,trim]=finishes[finish]
+  return showSummary({},null,()=>storyFile({portrait:photo,name:shirtName(p),overall:rating,badge,stats,lines,colors:{kit,mid,dark,trim}}))
+ }
+ function draw(standings,status){
+  const hits=new Map(standings.map(r=>[r.giocatore,r.punti]))
+  const ranking=[...book.players.keys()].map(k=>({k,...progress(book,k,s.responses,hits.get(k))})).sort((a,b)=>b.credits-a.credits)
+  const {credits,trophies,months,teams}=ranking.find(x=>x.k===id)
+  const unlocked=trophies.filter(x=>x.earned)
+  find('[data-credit]').innerHTML=`<b>${credits} CR</b><span>${unlocked.length} / 7 trofei</span><small>${status}</small>`
+  let rank=0
+  board.innerHTML=ranking.map(({k,credits},i)=>{
+   if(!i||credits!==ranking[i-1].credits)rank=i+1
+   return `<div class="line"><span>${rank} · ${nick(k)}</span><b>${credits} CR</b></div>`
+  }).join('')
+  const paint=find('[data-finishes]')
+  paint.innerHTML='<h3>Finitura della storia</h3><div class="finishes">'+finishes.map(([title,cost,kit],i)=>
+   `<button type="button" style="--swatch:${kit}" ${credits<cost?'disabled':''} aria-pressed="${finish===i}">${title}<small>${credits<cost?cost+' CR':'Disponibile'}</small></button>`).join('')+'</div>'
+  const buttons=paint.querySelectorAll('button')
+  function choose(i){
+   finish=i
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   const [,,kit,mid,dark,trim]=finishes[i]
+   Object.entries({kit,mid,dark,trim}).forEach(([key,value])=>find('.foil').style.setProperty('--'+key,value))
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+  choose(finish)
+  const awards=find('[data-awards]')
+  const list=trophies.map(t=>`<div class="quest ${t.earned?'earned':''}">${icon(t.earned?'cup':'medal',20)}<div><b>${t.name}</b><small>${t.label}</small><progress max="${t.target}" value="${Math.min(t.count,t.target)}" aria-label="${t.name}"></progress></div><strong>${t.earned?'✓ ':''}${t.count}/${t.target}</strong></div>`).join('')
+  awards.innerHTML=`<details><summary>Trofei · ${unlocked.length}/7</summary>${list}<p class="hint">Servono referti pubblicati. Dati mancanti interrompono le serie. Contano solo assenze segnate come assente.</p></details>`
+  const {flash,record}=highlights(rows)
+  const gallery=find('[data-gallery]')
+  const cards=unlocked.map(t=>[t.name,t.label+' · '+t.count])
+  if(record)cards.unshift(['Record Breaker',record.goals+' gol · '+date(book.matches[record.key])+' '+record.date.slice(0,4)])
+  if(flash)cards.push(['Flashback',date(book.matches[flash.key])+' '+flash.date.slice(0,4)+' · '+pointsLabel(contribution(flash))+' pt'])
+  for(const x of months)cards.push(['POTM',monthLabel(x.month)])
+  for(const x of teams)cards.push(['TOTW','Settimana del '+x.week.split('-').reverse().join('/')])
+  gallery.innerHTML=`<h3>Edizioni speciali · ${cards.length}</h3>
+   <p class="hint">Apri una storia con i numeri di carriera e il ricordo scelto.</p>
+   ${cards.map(([title,sub])=>`<button type="button" class="edition">${icon('picture')}<span>${esc(title)}<small>${esc(sub)}</small></span>${icon('right')}</button>`).join('')||'<p>La prima edizione si sblocca con un trofeo, un record o una selezione.</p>'}
+   ${teams.length?`<details><summary>Ultima selezione TOTW</summary><p>${teams[0].team.map(nick).join(' · ')}</p></details>`:''}
+   <p class="hint">TOTW · Primi cinque per punti partita da lunedì a domenica, inclusi i pari merito. Selezione a settimana chiusa. Flashback riprende la migliore gara precedente all’ultima.</p>`
+  gallery.querySelectorAll('.edition').forEach((b,i)=>b.onclick=()=>exportCard(cards[i][0],[['Gare',rows.length],['Vittorie',ranking.find(x=>x.k===id).wins],['Trofei',unlocked.length]],[cards[i][1],'Carriera · '+credits+' CR']))
+ }
+ function summary(){
+  const period=find('select').value,{stats:r,leaders,delta,value}=recap(book,data.players,id,period)
+  const stats=[['Gare',r.games],['Gol',actionTotal(r,0)],['Assist',actionTotal(r,1)]]
+  const results=r.wins+(r.wins===1?' vittoria':' vittorie')+' · '+r.badges+(r.badges===1?' premio':' premi')
+  const box=find('[data-recap]')
+  box.innerHTML=`<div class="season-stats">${stats.map(([k,v])=>`<span><b>${v}</b>${k}</span>`).join('')}</div>
+  <div class="line">Valore a fine periodo <b>${euro(value)}</b></div>
+  <div class="line">Variazione <b>${changeLabel(delta)}</b></div>
+  <p class="hint">${results} · Gare con dati su gol e assist · ${r.reports[0]} e ${r.reports[1]}.</p>
+  <h3>Derby del mercoledì</h3>
+  ${leaders.map(({count,ids},i)=>`<p>${i?'Più sconfitte contro':'Più vittorie con'}<br><b>${count?ids.map(nick).join(', ')+' · '+count:'—'}</b></p>`).join('')}
+  <button type="button" class="primary wide">Condividi Wrapped</button>`
+  box.querySelector('button').onclick=()=>exportCard('Wrapped · '+label(period),stats,[results,'Mercato · '+changeLabel(delta)],null)
+ }
+ if(options.length){find('select').onchange=summary;summary()}
+ draw([],local?'':'Pronostici in verifica')
+ if(!local&&club)predict(data.active??null).then(({standings})=>{
+  if(root.isConnected&&dialog.open&&club===s.club)draw(standings,'')
+ }).catch(()=>{if(root.isConnected)find('[data-credit] small').textContent='Pronostici esclusi · Riapri per riprovare'})
+}
+
 function profile(id){
  ribbons=decorations(M)
  const p=P[id],r=playerStats(id),history=playerHistory(s.data,id)
@@ -1594,6 +1723,7 @@ function profile(id){
  ${myProfile(id)?btn('customize '+id,icon('edit',17)+(hasAvatar(p)?'Modifica avatar':'Crea avatar'),'primary')+btn('personal '+id,icon('shirt',17)+'Maglia e ruolo'):
    local?`${hasAvatar(p)?'':'<span>Avatar da creare</span>'}${btn('useProfile '+id,'Usa questo profilo')}`:''}
  </div></div>
+ ${btn('journey '+id,icon('cup')+'Carriera e trofei','wide journey-link')}
  ${storyButton(id)}
  ${slides}
  <div class="profile-switch" role="group" aria-label="Sezioni della scheda">
@@ -3214,6 +3344,7 @@ async function run(action,id){
   return render()
  case 'heart':return syncHearts(id)
  case 'legend':return showLegend(id)
+ case 'journey':return careerRoom(id)
  case 'story':return shareCard(id,false)
  case 'story-legend':return shareCard(id,true)
  case 'legend-edit':return editLegend(id)
@@ -3283,7 +3414,7 @@ async function run(action,id){
   const club=s.club,owner=s.uid
   open('Libreria telecronaca','<section data-library role="status">Apertura libreria…</section>')
   const root=dialog.querySelector('[data-library]')
-  const [{library},{voiceStore}]=await Promise.all([import('./repertorio.mjs?v=37.11'),import('./stadio.mjs?v=37.11')])
+  const [{library},{voiceStore}]=await Promise.all([import('./repertorio.mjs?v=37.11'),import('./stadio.mjs?v=38.0')])
   if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
   root.removeAttribute('role')
   return library(root,club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable,club===1?stadiumPack:null)
@@ -3416,7 +3547,7 @@ async function run(action,id){
   if(mode==='guest'&&book.read()?.events.length)throw Error('Cronaca già iniziata. Continua sul telefono originale.')
   open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"><p role="status">Apertura segnapunti…</p></section>')
   const root=dialog.querySelector('.stadium')
-  const {stadium}=await import('./stadio.mjs?v=37.11')
+  const {stadium}=await import('./stadio.mjs?v=38.0')
   if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
   if(!allowed()||live()!==roster)throw Error('Partita cambiata. Riapri il segnapunti.')
   return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode,club===1?stadiumPack:null)
