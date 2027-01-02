@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 38.3 · Leggenda al primo accesso
+
+Patch silenziosa con le note 38.2. Nessuna migrazione SQL. La preferenza opzionale `legends_intro_seen` appartiene a user_metadata e non va usata per autorizzazioni. Verificare `SOLO_CUORI=1 node tools/check-gruppi-ui.mjs` e SOLO_VERSIONE anche con WEBKIT=1. Per il ripristino ridistribuire la 38.2 che ignora il campo.
+
 ## 38.2 · Duelli tra presenti
 
 Prima del sito applicare una volta 20270103100000_duelli_privati.sql. Verificare RLS attiva, lettura diretta negata e RPC riservata agli autenticati. Per tornare indietro ripubblicare il sito 38.1 ed eseguire `revoke execute on function public.duelli(integer,text,text,text,text) from authenticated`. Conservare spogliatoio.duelli e ripristinare con `grant execute on function public.duelli(integer,text,text,text,text) to authenticated` senza ripetere la migrazione.

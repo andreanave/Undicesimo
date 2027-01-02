@@ -1,5 +1,9 @@
 # Specifiche della prima versione
 
+## 38.3 · Leggenda al primo accesso
+
+La presentazione automatica delle Leggende vale per account, indipendentemente da gruppo, versione e dispositivo. Si consulta la preferenza booleana `legends_intro_seen` nei metadati utente di Auth. Un valore positivo nella sessione basta, altrimenti si verifica il profilo aggiornato. Al primo inserimento della carta nelle novità automatiche si registra la preferenza anche in locale. Si recupera il precedente indicatore locale per utente e gruppo. Se la verifica remota fallisce si omette la carta. L’apertura manuale delle novità non propone Leggende. Cuori e permessi rimangono separati.
+
 ## 38.2 · Duelli tra presenti
 
 Solo i due partecipanti leggono il duello. Si usa il giocatore collegato all’account o al master in campo. Per invitare o accettare, entrambi devono avere un account collegato e presenza yes nella gara attiva. Le azioni terminano al calcio d’inizio (Europe/Rome) o se la gara entra in votazione o termina. Solo chi riceve può accettare o rifiutare, solo chi invita può ritirare. Una sola sfida per gruppo, gara e coppia senza ordine, anche dopo rifiuto o ritiro.

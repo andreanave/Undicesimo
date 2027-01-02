@@ -1,6 +1,6 @@
 import {duelResult,archive,progress,recap,periods,highlights} from './carriera.mjs?v=38.2'
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {duels,checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=38.2'
+import {firstLegend,rememberLegend,duels,checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=38.3'
 import {newerVersion,releaseNotes} from './versione.mjs?v=38.2'
 import {storyFile,gazelle} from './storia.mjs?v=38.0'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
@@ -17,7 +17,7 @@ import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoi
 import {matchSummary,showSummary} from './riepilogo.mjs?v=37.18'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=38.2'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=38.3'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=37.18'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.19'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
@@ -49,7 +49,7 @@ if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){
  window.visualViewport?.addEventListener('resize',sizeShell)
  sizeShell()
 }
-const newsVersion=appVersion==='37.18'?'37.17':appVersion
+const newsVersion=appVersion==='38.3'?'38.2':appVersion==='37.18'?'37.17':appVersion
 const updateButton=()=>btn('update-app',icon('refresh')+'Aggiorna app <small>v'+esc(appVersion)+'</small>','wide update-app')
 
 // Il parametro temporaneo richiede un nuovo documento anche nella PWA di iOS.
@@ -100,14 +100,27 @@ async function checkRelease(){
   showNews()
  }
 }
+const legendIntros=new Map()
 function releasePopup(manual=false){
  const key='undicesimo:novita:'+s.uid+':'+newsVersion
  const notes=releaseNotes[newsVersion]
  if(s.gate||local)return
+ const uid=s.uid
+ if(!manual&&Object.keys(legendBook()).length&&!legendIntros.has(uid)){
+  const previous='undicesimo:leggende:'+JSON.stringify([uid,s.club])
+  let seen=false
+  try{seen=!!localStorage.getItem(previous)}catch{}
+  legendIntros.set(uid,'pending')
+  firstLegend(uid,seen).catch(()=>false).then(first=>{
+   legendIntros.set(uid,first)
+   if(s.uid===uid)showNews()
+  })
+ }
  if(!notes?.length)return manual?undefined:guida()
  if(!manual){
   if(viewed.has(key))return guida()
   try{if(localStorage.getItem(key))return guida()}catch{}
+  if(legendIntros.get(uid)==='pending')return
  }
  const id=s.resultPlayer,match=latestResult(s.data,id)
  const delta=match?growth(s.data,id,match)?.delta:0
@@ -1412,16 +1425,16 @@ function heartButton(id){
 }
 function legendSpotlight(){
  const seen='undicesimo:leggende:'+JSON.stringify([s.uid,s.club])
- if(viewed.has(seen))return ''
- try{if(localStorage.getItem(seen))return ''}catch{}
+ if(legendIntros.get(s.uid)!==true)return ''
  const keys=Object.keys(legendBook()).sort()
  if(!keys.length)return ''
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
  const id=keys[Math.floor(Date.parse(day)/86400000)%keys.length]
  const p=legendById(id)
  if(!p)return ''
- viewed.add(seen)
+ legendIntros.set(s.uid,false)
  try{localStorage.setItem(seen,'1')}catch{}
+ rememberLegend(s.uid).catch(()=>{})
  return `<article class="legacy-spot">
   <button type="button" class="spot-open" data-act="legend ${esc(id)}">
    ${commemorativeCard(p)}

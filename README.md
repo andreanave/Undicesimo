@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 38.3 · Leggenda al primo accesso
+
+La Leggenda compare una sola volta per account nelle novità automatiche. Puoi sempre rivederla e mettere un cuore in **Giocatori → Leggende**.
+
 ## 38.2 · Duelli tra presenti
 
 In **Sfide → Duelli** scegli un altro presente e l’obiettivo. Il rivale trova l’invito in Home e può accettarlo prima del calcio d’inizio. A fine gara il referto decide l’esito. Lo storico testa a testa resta sotto gli inviti.

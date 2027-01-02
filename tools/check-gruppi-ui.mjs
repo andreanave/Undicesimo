@@ -123,7 +123,16 @@ try{
   return {data:true}
  })
  let inviteHash,expiration,anonymous=false
- await page.exposeFunction('getSession',()=>({data:{session:anonymous?null:{}}}))
+ const metadata={}
+ let introWrites=0
+ await page.exposeFunction('saveIntro',({data})=>{
+  assert.deepEqual(data,{legends_intro_seen:true})
+  introWrites++
+  Object.assign(metadata,data)
+  return {data:{user:{id:'user',user_metadata:metadata}}}
+ })
+ await page.exposeFunction('readIntro',()=>metadata)
+ await page.exposeFunction('getSession',()=>({data:{session:anonymous?null:{user:{id:'user'}}}}))
  await page.exposeFunction('inviteRpc',({gid,azione,pid,digest,precedente})=>{
   assert.equal(gid,2)
   if(azione==='lista')return {data:{linked:['x0'],pending:expiration?{x1:expiration}:{}}}
@@ -182,7 +191,7 @@ try{
   if(url.endsWith('/vendor/supabase-2.49.4/client.mjs'))return route.fulfill({
    headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/javascript',body:`export const createClient=()=>({
     channel:()=>({on(_,opts,fn){window.command=p=>fn({payload:p});return this},subscribe(fn){fn('SUBSCRIBED')},async send({payload}){window.ack=payload}}),removeChannel(){},
-    auth:{signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
+    auth:{updateUser:args=>window.saveIntro(args),signOut:()=>window.exitSession(),getUser:async()=>({data:{user:{id:'user',user_metadata:await window.readIntro(),email:'master@undicesimo.invalid'}}}),getSession:()=>window.getSession(),signInWithPassword:()=>window.signIn(),onAuthStateChange:()=>{}},
     functions:{invoke:(name,options)=>name==='libreria-stadio'?window.pack(options.body):name==='voci-stadio'?window.mockVoice(options.body):name==='recupera-password'?window.passwordReset(options.body):name==='attiva-invito'?window.redeem(options.body):window.alerts(options.body)},
     rpc:(key,args)=>key==='duelli'?window.duelRpc(args):key==='cuori_leggende'?{abortSignal:()=>window.heartRpc(args)}:key==='bozza_squadre'?window.draftRpc(args):key==='pronostico'?window.predictionRpc(args):key==='recupero_master'?window.resetRpc(args):key==='fine_gara'?window.finalRpc(args):key==='gestione_rosa'?window.manageRpc(args):key==='inviti_master'?window.inviteRpc(args):key==='convocazione'?window.lineup(args):window.clubRpc(args)})`
   })
@@ -505,7 +514,20 @@ try{
   await capture('home',390)
   await heart.click()
   await heart.filter({hasText:'3'}).waitFor()
+  assert.equal(introWrites,1)
+  // Secondo browser senza preferenze locali e con sessione precedente.
+  await page.evaluate(()=>localStorage.clear())
   await page.reload()
+  await page.locator('.release-notes').waitFor()
+  assert.equal(await page.locator('.legacy-spot').count(),0)
+  assert.equal(introWrites,1)
+  await act('close')
+  // Chi ha visto la carta prima dell'aggiornamento mantiene la preferenza.
+  delete metadata.legends_intro_seen
+  await page.evaluate(()=>localStorage.setItem('undicesimo:leggende:'+JSON.stringify(['user',2]),'1'))
+  await page.reload()
+  for(let i=0;i<150&&introWrites<2;i++)await page.waitForTimeout(100)
+  assert.equal(introWrites,2)
   await page.locator('nav').waitFor()
   assert.equal(await page.locator('.legacy-spot').count(),0)
   await act('account')
@@ -1961,7 +1983,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='38.2',reloads=0,checks=0
+  let remote='38.3',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++

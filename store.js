@@ -526,3 +526,19 @@ export async function duels(partita,azione='leggi',altro=null,tipo=null){
  if(error)throw Error('Duelli non aggiornati. Riprova.')
  return data
 }
+
+// Preferenza di interfaccia dell'account. Non determina permessi o identità.
+export async function firstLegend(uid,seen){
+ const {data}=await db.auth.getSession()
+ if(data.session?.user?.user_metadata?.legends_intro_seen===true)return false
+ // Un altro dispositivo può avere aggiornato il profilo dopo l'accesso.
+ const {data:{user},error}=await db.auth.getUser()
+ if(error||user?.id!==uid||user.user_metadata?.legends_intro_seen===true)return false
+ if(seen)await rememberLegend(uid)
+ return !seen
+}
+export async function rememberLegend(uid){
+ const {data}=await db.auth.getSession()
+ if(data.session?.user?.id!==uid)return
+ await db.auth.updateUser({data:{legends_intro_seen:true}})
+}

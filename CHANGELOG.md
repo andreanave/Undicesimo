@@ -1,5 +1,9 @@
 # Registro del progetto
 
+## 38.3 · Leggenda al primo accesso
+
+La visualizzazione della Leggenda era ricordata solo dal browser. Ora viene registrata sul profilo Auth, recuperando anche il precedente indicatore locale. La patch mantiene le novità della versione precedente per evitare di riaprirle. Test con account simulato, archivio locale svuotato, vecchia preferenza, album e cuori. Resta da verificare il passaggio reale tra Safari e app installata. Se tutti i segnali locali sono già andati persi prima della sincronizzazione, la carta può apparire ancora una volta.
+
 ## 38.2 · Duelli tra presenti
 
 Lo storico testa a testa lasciava poco spazio alla sfida della prossima gara. Ora gli inviti privati tra presenti si decidono dal referto, senza punti. Il pronostico è disponibile anche in Home. Partite ha date compatte, i traguardi hanno simboli distinti e le figurine mostrano i trofei. La scheda raccoglie le azioni secondarie in Altro e separa le analisi.
