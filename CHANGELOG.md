@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.18 · Navigazione e sincronizzazione
+
+Resi più compatti i collegamenti dell’album e le righe delle partite. Evidenziati i filtri selezionati. Ridotti i moduli iniziali, compresso il font e rinviato il caricamento della telecronaca. Riutilizzate statistiche e quotazioni sullo stesso documento. Accorpate le letture simultanee al rientro e diradato il solo controllo dello stato gara durante l’attesa.
+
+Verifiche con dati sintetici su Chromium e WebKit, test Node, build e confronto di 200 serie di quotazioni con la versione precedente. Restano da verificare la fluidità su telefoni fisici e i tempi su rete mobile.
+
 ## 37.17 · Cuori e storie delle figurine
 
 La Leggenda del giorno è visibile all’apertura e in Panoramica. Aggiunti sfondo con linee del campo, motivo Gazzella e cuore reversibile sincronizzato fra dispositivi tramite la nuova funzione riservata ai membri. Ogni scheda offre un PNG verticale con anteprima e scelta esplicita di condivisione o download.

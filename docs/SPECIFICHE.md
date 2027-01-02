@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.18 · Navigazione e sincronizzazione
+
+Il controllo del gruppo resta ogni 15 secondi in primo piano. Un aggiornamento automatico può condividere la lettura in corso. Una scrittura avvia sempre una lettura nuova. A parità di gruppo, profilo, ruolo e revisione, il timer può riusare lo stato di attesa della gara per meno di 60 secondi se manca più di un minuto all’apertura. Mai riusare votazioni aperte, stati conclusi o errori. Al rientro si richiede lo stato aggiornato.
+
+Le statistiche e le ultime variazioni si riutilizzano in memoria solo sullo stesso documento condiviso. La demo locale ricalcola a ogni richiesta. Il grafico usa un unico storico ordinato per giocatore e ricalcola ogni prezzo escludendo progressivamente le partite più recenti. Formule, premi e saldo restano invariati.
+
 ## 37.17 · Cuori e storie delle figurine
 
 La Panoramica e le novità mostrano una carta dall’album del gruppo. La selezione ruota alla data di Roma quando si ridisegna la schermata, usando i giorni trascorsi dal 1 gennaio 1970 modulo la lunghezza dell’elenco degli ID ordinati. Il campo facoltativo `motif` vale `field` (predefinito) o `gazelle`.

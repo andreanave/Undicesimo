@@ -1,4 +1,4 @@
-import {stats,playerHistory,skillProfile} from './engine.mjs?v=31'
+import {stats,playerHistory,skillProfile} from './engine.mjs?v=37.18'
 import {recipients,surveyCategories} from './match.mjs?v=31'
 
 const week=7*86400000

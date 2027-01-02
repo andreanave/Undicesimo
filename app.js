@@ -1,25 +1,23 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
-import {library} from './repertorio.mjs?v=37.11'
-import {stadium,voiceStore} from './stadio.mjs?v=37.11'
-import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.17'
+import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.18'
 import {newerVersion,releaseNotes} from './versione.mjs?v=37.17'
 import {storyFile,gazelle} from './storia.mjs?v=37.17'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
-import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.15'
-import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.13'
+import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.18'
+import {decorations,growth,latestResult,monthlyWinners} from './riconoscimenti.mjs?v=37.18'
 import {preMatch,inviteState} from './prepartita.mjs?v=29'
-import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=25'
-import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=28'
+import {callUp,swapReserve,pairStats,balanceReport} from './stagione.mjs?v=37.18'
+import {days,weeklyGame,shirtNumber,takenNumbers,speciality,shirtName,preferredRole,effectiveRole,roleThreshold} from './gruppi.mjs?v=37.18'
 import {lineupModel,automaticDraft,provisionalTeams,parseAttendance,balancedOptions,checkPairRules} from './formazioni.mjs?v=37.2'
 import {loginId,passwordChecks,passwordHint,passwordMinLength} from './access.mjs?v=10'
 import {receipt,remember} from './ricevute.mjs?v=30'
 import {teamCode,rosterLink,readCounts,checkLog,minuteLabel} from './polso-core.mjs?v=36.7'
 import {surveyCategories,surveyPoints,awardBonus,totalBonus,recipients,sharedPoints,publishOutcome,reportScoring,outcomeOnly,resultLabel,publishReport,reportDraft,directReport,contribution,startingRating,keeperShifts,shiftMinutes,readNotes,recordedScore,categories,funCategories,legacyCategories,usesBallot,teamWinner,categoryCounts,awardPoints,discrepancies} from './match.mjs?v=31'
-import {matchSummary,showSummary} from './riepilogo.mjs?v=37.17'
+import {matchSummary,showSummary} from './riepilogo.mjs?v=37.18'
 import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
-import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=37.17'
-import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=31'
+import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=37.18'
+import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=37.18'
 import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
@@ -50,6 +48,7 @@ if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){
  window.visualViewport?.addEventListener('resize',sizeShell)
  sizeShell()
 }
+const newsVersion=appVersion==='37.18'?'37.17':appVersion
 const updateButton=()=>btn('update-app',icon('refresh')+'Aggiorna app <small>v'+esc(appVersion)+'</small>','wide update-app')
 
 // Il parametro temporaneo richiede un nuovo documento anche nella PWA di iOS.
@@ -101,8 +100,8 @@ async function checkRelease(){
  }
 }
 function releasePopup(manual=false){
- const key='undicesimo:novita:'+s.uid+':'+appVersion
- const notes=releaseNotes[appVersion]
+ const key='undicesimo:novita:'+s.uid+':'+newsVersion
+ const notes=releaseNotes[newsVersion]
  if(s.gate||local)return
  if(!notes?.length)return manual?undefined:guida()
  if(!manual){
@@ -112,7 +111,7 @@ function releasePopup(manual=false){
  const id=s.resultPlayer,match=latestResult(s.data,id)
  const delta=match?growth(s.data,id,match)?.delta:0
  open('Novità di Undicesimo',`<div class="release-notes">
-  <span class="kicker">Versione ${esc(appVersion)}</span>
+  <span class="kicker">Versione ${esc(newsVersion)}</span>
   ${delta>0?btn('growth',icon('cup')+'Ultima gara · +'+delta.toLocaleString('it-IT')+' punti overall','wide progress-link'):''}
   ${legendSpotlight()}
   ${notes.map(([title,text],i)=>`<div>${icon(['cup','medal','people'][i]||'check',23)}<p><b>${esc(title)}</b>${esc(text)}</p></div>`).join('')}
@@ -180,14 +179,26 @@ function open(t,html,save,label='Salva'){
  dialog.querySelector('h2').focus({preventScroll:true})
  dialog.scrollTop=0
 }
+const gameDate=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'})
 function date(g){
- const d=new Date(g.date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})
+ const d=gameDate.format(new Date(g.date+'T12:00:00'))
  return d[0].toUpperCase()+d.slice(1)
 }
 const reserves=()=>m?.bench?.filter(id=>P[id]&&!s.responses?.[mid]?.[id])??[]
 const answer=id=>s.responses?.[mid]?.[id]||(m?.bench?.includes(id)?'bench':'wait')
 const present=()=>Object.keys(P).filter(id=>answer(id)==='yes')
-const score=id=>stats(s.data,id).rating
+// Ogni nuova lettura condivisa sostituisce data. La demo locale può modificarla sul posto.
+const statistics=new WeakMap()
+function playerMetric(id,metric,calculate){
+ if(local)return calculate()
+ if(!statistics.has(s.data))statistics.set(s.data,new Map())
+ const current=statistics.get(s.data)
+ if(!current.has(id))current.set(id,{})
+ return current.get(id)[metric]??=calculate()
+}
+const playerStats=id=>playerMetric(id,'stats',()=>stats(s.data,id))
+const lastPrice=id=>playerMetric(id,'price',()=>marketTrend(s.data,id,1))
+const score=id=>playerStats(id).rating
 const chip=id=>`<span class="rating">${Math.round(score(id))}</span>`
 const name=id=>esc(P[id]?.name)
 function person(id,end='',sub='',a='profile'){
@@ -361,14 +372,18 @@ function watchTarget(tag){
  const keys=Object.keys(M).filter(k=>!M[k].done&&M[k].a?.length&&teamCode(k,M[k])===tag)
  return keys.length===1?keys[0]:null
 }
+let lastHeader
 function render(){
  P=s.data.players||{};M=s.data.matches||{}
  const hash=location.hash.startsWith('#polso/')?watchTarget(location.hash.split('/')[1]):/^#(referto|esito)\//.test(location.hash)?location.hash.split('/')[1]:location.hash.slice(1).replace(/^vota\//,'')
  mid=Object.hasOwn(M,hash)?hash:s.data.active;m=M[mid]
  document.body.classList.toggle('access',!!s.gate)
- $('header').innerHTML=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
- const accountButton=$('header .account')
- if(accountButton)accountButton.setAttribute('aria-label','Gestisci account')
+ const header=`<div class="wrap"><a class="brand" href="${esc(location.pathname+location.search)}">${brand()}</a>${s.gate?'':`<nav aria-label="Navigazione principale">${tabs.map((t,i)=>btn('page '+i,icon(['home','people','calendar','cup'][i])+t,page===i?'on':'')).join('')}</nav>${btn('account',avatar(P[s.me])+`<b>${esc(P[s.me]?shirtName(P[s.me]):!local&&s.admin?'Master':'Profilo')}</b>`+icon('down',16),'account')}`}</div>`
+ if(header!==lastHeader){
+  $('header').innerHTML=header
+  lastHeader=header
+  $('header .account')?.setAttribute('aria-label','Gestisci account')
+ }
  ribbons=decorations(M)
  checkVote()
  if(s.gate)return accessScreen()
@@ -888,7 +903,7 @@ function orderControl(){
 }
 function ordered(list,order=preferredOrder()){
  const value=r=>order==='value'?quotation(r):r.totals[statIndex[order]]??r[order]??0
- return list.map(id=>({id,r:stats(s.data,id)}))
+ return list.map(id=>({id,r:playerStats(id)}))
   .sort((a,b)=>value(b.r)-value(a.r)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
 }
 const statIndex={goals:0,assists:1}
@@ -1004,7 +1019,7 @@ function sticker(id,r,metric='name'){
 function starters(){
  const lineup=ids(m)
  return `<div class="line club-heading"><h2>In campo</h2><span>${lineup.length} convocati</span></div>
- <div class="club-row">${lineup.map(id=>btn('profile '+id,sticker(id,stats(s.data,id)),'sticker')).join('')}</div>`
+ <div class="club-row">${lineup.map(id=>btn('profile '+id,sticker(id,playerStats(id)),'sticker')).join('')}</div>`
 }
 shortcuts(main,dialog,id=>{
  if(!Object.hasOwn(P,id))return
@@ -1019,7 +1034,8 @@ shortcuts(main,dialog,id=>{
 const euro=n=>n.toLocaleString('it-IT')+' €'
 const changeLabel=delta=>delta>0?'+'+euro(delta):delta<0?'−'+euro(-delta):'Stabile'
 const movement=delta=>delta>0?'rise':delta<0?'drop':'flat'
-const quoteDate=day=>new Date(day+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'2-digit'})
+const quoteFormat=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'2-digit'})
+const quoteDate=day=>quoteFormat.format(new Date(day+'T12:00:00'))
 function marketGraph(row){
  const values=[row.initial,...row.events.map(e=>e.value).reverse()]
  if(values.length<2)return ''
@@ -1033,7 +1049,7 @@ function marketGraph(row){
 }
 function market(){
  const rows=Object.keys(P).filter(id=>marketRole==='all'||preferredRole(P[id])===marketRole)
-  .map(id=>marketTrend(s.data,id,1)).filter(row=>marketSort==='value'||movement(row.delta)===marketSort)
+  .map(lastPrice).filter(row=>marketSort==='value'||movement(row.delta)===marketSort)
  const rank=row=>marketSort==='value'?row.value:marketSort==='rise'?row.delta:-row.delta
  rows.sort((a,b)=>rank(b)-rank(a)||shirtName(P[a.id]).localeCompare(shirtName(P[b.id]),'it'))
  const squad=readFantasy()
@@ -1060,7 +1076,7 @@ const fantasyKey=()=> 'undicesimo:fantasy:'+JSON.stringify([s.club??'demo',s.uid
 function readFantasy(){
  try{
   const saved=JSON.parse(localStorage.getItem(fantasyKey()))
-  return fantasySquad(saved,new Map(Object.keys(P).map(id=>[id,quotation(stats(s.data,id))])))
+  return fantasySquad(saved,new Map(Object.keys(P).map(id=>[id,quotation(playerStats(id))])))
  }catch{return null}
 }
 function fantasy(){
@@ -1073,7 +1089,7 @@ function fantasy(){
  <p class="line">Guadagno o perdita <b class="${movement(delta)}">${changeLabel(delta)}</b></p>
  <h3>Le mie carte · ${cards.length}/${squadLimit}</h3>
  ${cards.map(([id,cost])=>{
-  const price=quotation(stats(s.data,id))
+  const price=quotation(playerStats(id))
   return btn('owned '+id,`${avatar(P[id])}<span>${esc(shirtName(P[id]))}<small>Pagata ${euro(cost)}</small></span><strong>${euro(price)}<small class="${movement(price-cost)}">${changeLabel(price-cost)}</small></strong>`,'quote-row')
  }).join('')||'<p class="hint">Apri una quotazione nel mercato e scegli Acquista.</p>'}
  <p class="hint">Puoi rivendere alla quotazione corrente. Se un giocatore lascia il gruppo recuperi il prezzo pagato. Le convocazioni reali restano invariate.</p>
@@ -1082,7 +1098,7 @@ function fantasy(){
 function trade(id,action){
  const squad=readFantasy(),key=fantasyKey()
  if(!squad||!Object.hasOwn(P,id))return
- const price=quotation(stats(s.data,id))
+ const price=quotation(playerStats(id))
  const updated=transfer(squad,action,id,price)
  const buy=action==='buy'
  open(buy?'Conferma acquisto':'Conferma vendita',`<div class="market">
@@ -1090,14 +1106,14 @@ function trade(id,action){
  <p class="line">Quotazione <b>${euro(price)}</b></p>
  <p class="line">Saldo dopo ${buy?'l’acquisto':'la vendita'} <b>${euro(updated.cash)}</b></p>
  <p class="hint">Solo euro virtuali. La rosa fantasy resta su questo dispositivo.</p>${btn('quote '+id,'Annulla','wide')}</div>`,()=>{
-  if(key!==fantasyKey()||!Object.hasOwn(P,id)||JSON.stringify(readFantasy())!==JSON.stringify(squad)||quotation(stats(s.data,id))!==price)throw Error('Rosa o prezzo cambiati. Riapri il mercato.')
+  if(key!==fantasyKey()||!Object.hasOwn(P,id)||JSON.stringify(readFantasy())!==JSON.stringify(squad)||quotation(playerStats(id))!==price)throw Error('Rosa o prezzo cambiati. Riapri il mercato.')
   try{localStorage.setItem(key,JSON.stringify(updated))}catch{throw Error('Salvataggio non riuscito. Controlla lo spazio disponibile.')}
   render()
   fantasy()
  },buy?'Conferma acquisto':'Conferma vendita')
 }
 function compareMarket(){
- const players=Object.keys(P).sort((a,b)=>quotation(stats(s.data,b))-quotation(stats(s.data,a)))
+ const players=Object.keys(P).sort((a,b)=>quotation(playerStats(b))-quotation(playerStats(a)))
  const options=Object.fromEntries(players.map(id=>[id,P[id].name]))
  const first=players.find(id=>marketRole===preferredRole(P[id]))??players[0]
  const second=players.find(id=>id!==first)
@@ -1108,7 +1124,7 @@ function compareMarket(){
  function paint(){
   const {left,right}=form.elements
   for(const field of [left,right])for(const option of field.options)option.disabled=option.value===(field===left?right:left).value
-  const pair=[left.value,right.value].map(id=>({id,r:stats(s.data,id),...marketTrend(s.data,id,1)}))
+  const pair=[left.value,right.value].map(id=>({id,r:playerStats(id),...lastPrice(id)}))
   const row=(label,format)=>`<div><b>${format(pair[0])}</b><span>${label}</span><b>${format(pair[1])}</b></div>`
   form.querySelector('.comparison').innerHTML=`<div class="market-pair">${pair.map(({id,value,delta,events})=>`<div>${avatar(P[id])}<small>${preferredRole(P[id])}</small><b>${euro(value)}</b><small class="${movement(delta)}">${events.length?changeLabel(delta):'—'}</small></div>`).join('')}</div>
    ${row('Rating',p=>Math.round(p.r.rating))}${row('Partite',p=>p.r.games)}${row('Gol',p=>p.r.totals[0])}${row('Assist',p=>p.r.totals[1])}`
@@ -1120,7 +1136,7 @@ function predictionTeams(game){
  const sides=['a','b'].map((side,i)=>{
   const team=game[side].filter(id=>Object.hasOwn(P,id))
   if(!team.length)return ''
-  const players=team.map(id=>stats(s.data,id))
+  const players=team.map(id=>playerStats(id))
   const average=players.reduce((sum,r)=>sum+r.rating,0)/players.length
   const value=players.reduce((sum,r)=>sum+quotation(r),0)
   return `<div><strong><i class="c${i}"></i>${teamLabels[side]}</strong>
@@ -1186,7 +1202,7 @@ function quote(id,fromSquad=false){
  const row=marketTrend(s.data,id)
  const {value,delta,events}=row
  const percent=(delta/(value-delta)).toLocaleString('it-IT',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
- const {base,weights}=valuation(stats(s.data,id))
+ const {base,weights}=valuation(playerStats(id))
  const squad=readFantasy()
  const owned=squad?.cards.some(([pid])=>pid===id)
  const blocked=squad&&!owned&&(squad.cards.length>=squadLimit?'Rosa completa':squad.cash<value?'Budget insufficiente':'')
@@ -1307,7 +1323,7 @@ const storyButton=(id,legend=false)=>btn((legend?'story-legend ':'story ')+id,ic
 function shareCard(id,legend){
  const p=legend?legendById(id):P[id]
  if(!p)return toast('Figurina non disponibile.')
- const r=legend?null:stats(s.data,id)
+ const r=legend?null:playerStats(id)
  const style=legend?null:getComputedStyle(dialog.querySelector('.featured .foil'))
  const colors=legend?{kit:'#d2a553',mid:'#82541d',dark:'#392d20',trim:'#fff0c3'}:
   Object.fromEntries(['kit','mid','dark','trim'].map(key=>[key,style.getPropertyValue('--'+key).trim()]))
@@ -1370,8 +1386,10 @@ function album(list){
  const order=preferredOrder()
  const entries=ordered(list.filter(id=>roleFilter==='all'||preferredRole(P[id])===roleFilter),order)
  return `<div class="line"><h1>Giocatori <span class="total">${list.length}</span></h1>${s.admin?btn('edit',icon('plus')+'Aggiungi','primary compact'):''}</div>
+ <div class="album-links">
  ${btn('market',icon('cup',18)+'<span>Mercato</span><small>Quotazioni e variazioni</small>'+icon('right',16),'open-market wide')}
  ${btn('legends',icon('medal',18)+'<span>Leggende</span><small>Album storico</small>'+icon('right',16),'open-market legacy-link wide')}
+ </div>
  <div class="album-tools">
  ${select('Ruolo preferito','filterRole',{all:'Tutti i ruoli',...Object.fromEntries(roles.map((role,i)=>[role,roleNames[i]]))},roleFilter)}
  ${orderControl()}
@@ -1536,7 +1554,7 @@ function profileRoles(player,skills){
 }
 function profile(id){
  ribbons=decorations(M)
- const p=P[id],r=stats(s.data,id),history=playerHistory(s.data,id)
+ const p=P[id],r=playerStats(id),history=playerHistory(s.data,id)
  const skills=skillProfile(history)
  const delta=r.rating-p.base
  const strength=speciality(history)
@@ -1646,7 +1664,7 @@ function pairs(id){
   const peer=field.value
   if(!Object.hasOwn(P,peer))return
   const {together,against}=pairStats(M,id,peer)
-  const both=[id,peer].map(x=>stats(s.data,x))
+  const both=[id,peer].map(x=>playerStats(x))
   const line=(label,fn)=>`<div><b>${fn(both[0])}</b><span>${label}</span><b>${fn(both[1])}</b></div>`
   const perMatch=k=>r=>r.reports[k]?(r.totals[k]/r.reports[k]).toLocaleString('it-IT',{maximumFractionDigits:2}):'—'
   dialog.querySelector('.peer-stats').innerHTML=`
@@ -3115,7 +3133,7 @@ function account(){
   (s.club?btn('simulate',icon('cup')+'Prova fine partita','wide'):'')):''}
 
  ${block('Accesso e applicazione',(s.me?btn('username',icon('user')+'Cambia nome utente','wide'):'')+btn('password',icon('lock')+'Cambia password','wide')+
-  (releaseNotes[appVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
+  (releaseNotes[newsVersion]?.length?btn('release-notes',icon('medal')+'Novità della versione','wide'):'')+updateButton())}
  ${btn('logout','Esci','wide')}`)
 }
 function matchLink(){
@@ -3240,8 +3258,12 @@ async function run(action,id){
  case 'library':{
   if(!s.admin||!s.club)return
   const club=s.club,owner=s.uid
-  open('Libreria telecronaca','<section data-library></section>')
-  return library(dialog.querySelector('[data-library]'),club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable,club===1?stadiumPack:null)
+  open('Libreria telecronaca','<section data-library role="status">Apertura libreria…</section>')
+  const root=dialog.querySelector('[data-library]')
+  const [{library},{voiceStore}]=await Promise.all([import('./repertorio.mjs?v=37.11'),import('./stadio.mjs?v=37.11')])
+  if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
+  root.removeAttribute('role')
+  return library(root,club,()=>s.admin&&s.club===club&&s.uid===owner,voiceStore,checkJammable,club===1?stadiumPack:null)
  }
  case 'transfer-voices':{
   if(!s.admin||!s.club)return
@@ -3369,7 +3391,11 @@ async function run(action,id){
   if(mode!=='watch'&&!prova&&(!roster||!book))throw Error('Conferma prima le squadre della gara attiva.')
   if(!allowed())throw Error('Puoi affidare il segnapunti solo il giorno della gara.')
   if(mode==='guest'&&book.read()?.events.length)throw Error('Cronaca già iniziata. Continua sul telefono originale.')
-  open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"></section>')
+  open(mode==='watch'?(prova?'Prova Watch':'Modalità Stadio'):prova?'Prova arbitro':'Arbitro · '+date(m),'<section class="stadium"><p role="status">Apertura segnapunti…</p></section>')
+  const root=dialog.querySelector('.stadium')
+  const {stadium}=await import('./stadio.mjs?v=37.11')
+  if(!dialog.open||!root.isConnected||!s.admin||s.club!==club||s.uid!==owner)return
+  if(!allowed()||live()!==roster)throw Error('Partita cambiata. Riapri il segnapunti.')
   return stadium(dialog,roster,club,listenStadium,()=>s.admin&&s.uid===owner&&s.club===club&&allowed()&&live()===roster,stadiumClip,book,mode,club===1?stadiumPack:null)
  }
  case 'watch-link':return watchManager()

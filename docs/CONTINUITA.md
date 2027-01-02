@@ -1,5 +1,11 @@
 # Riprendere o migrare Undicesimo
 
+## 37.18 · Navigazione e sincronizzazione
+
+Nessuna migrazione. Le ottimizzazioni di Supabase riguardano il numero di richieste dal client. Per tornare indietro ripubblicare la build 37.17. Le novità dell’album restano visibili a chi non le ha ancora lette. Conservare il TTF per i client precedenti. Il WOFF2 si ricava da dm.ttf con fontTools e Brotli impostando TTFont.flavor a woff2 senza rimuovere glifi.
+
+Usare SOLO_FLUIDITA=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1. La prova simula 24 giocatori e 82 gare. Controlla le letture, il rientro, il cambio di revisione e le votazioni aperte. Le mediane dei tempi di navigazione dipendono dalla macchina e dal carico.
+
 ## 37.17 · Cuori e storie delle figurine
 
 Prima del sito applicare `supabase/migrations/20270101235452_cuori_leggende.sql` dopo le migrazioni dei gruppi e del master collegato. La tabella privata ha RLS e nessun accesso diretto dal browser. Salvare separatamente `spogliatoio.cuori_leggende` nelle copie private. In ripristino ricreare prima i gruppi mantenendo gli ID. Per tornare indietro ripubblicare 37.16 e, se necessario, eseguire `revoke execute on function public.cuori_leggende(integer,text,boolean) from authenticated`. Conservare tabella e dati. Per riabilitare usare `grant execute on function public.cuori_leggende(integer,text,boolean) to authenticated`.

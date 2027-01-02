@@ -5,7 +5,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 
 const base='https://esempio.test/Undicesimo/'
-const mime={'.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.png':'image/png'}
+const mime={'.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.ttf':'font/ttf','.png':'image/png'}
 const names=['Leo','Max','Ale','Sam','Dani','Eli','Gio','Vale','Nico','Roby']
 const players=Object.fromEntries(names.map((name,i)=>['x'+i,{name,look:i,number:i+1,role:'Da definire',base:50}]))
 const ids=Object.keys(players)

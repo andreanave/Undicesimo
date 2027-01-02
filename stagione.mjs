@@ -1,5 +1,5 @@
-import {outcome} from './match.mjs?v=19'
-import {parseAttendance} from './formazioni.mjs?v=3'
+import {outcome} from './match.mjs?v=31'
+import {parseAttendance} from './formazioni.mjs?v=37.2'
 
 export function pairStats(matches,id,peer){
  const empty=()=>({games:0,wins:0,draws:0,losses:0})

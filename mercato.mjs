@@ -1,5 +1,5 @@
 // Euro di fantasia. Nessuna scrittura nella scheda o nei conteggi sportivi.
-import {stats,playerHistory} from './engine.mjs?v=31'
+import {statsFromHistory,playerHistory} from './engine.mjs?v=37.18'
 
 // Tutti i correttivi sono calcolati sulla stessa base, senza capitalizzarli.
 // Tre referti neutri attenuano il peso dei primi risultati e dei picchi isolati.
@@ -52,13 +52,12 @@ export function marketTrend(data,id,limit=6){
   const kickoff=g=>g.date+' '+(g.time||'00:00')
   return kickoff(data.matches[b.key]).localeCompare(kickoff(data.matches[a.key]))||b.key.localeCompare(a.key)
  })
- const matches=Object.fromEntries(history.map(({key})=>[key,data.matches[key]]))
- const price=()=>quotation(stats({players:data.players,matches},id))
- let value=price()
- const events=history.slice(0,limit).map(({key})=>{
-  const game=matches[key],after=value
-  delete matches[key]
-  value=price()
+ // Una sola elaborazione dei referti, anche per il grafico a sei punti.
+ const price=offset=>quotation(statsFromHistory(data.players[id],history.slice(offset)))
+ let value=price(0)
+ const events=history.slice(0,limit).map(({key},index)=>{
+  const game=data.matches[key],after=value
+  value=price(index+1)
   return {key,date:game.date,value:after,delta:after-value,pending:game.poll?.phase==='closed'}
  })
  return {id,value:events[0]?.value??value,delta:events[0]?.delta??0,initial:value,events}

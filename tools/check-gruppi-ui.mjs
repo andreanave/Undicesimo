@@ -5,7 +5,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import assert from 'node:assert/strict'
 const base='https://esempio.test/Undicesimo/'
-const mime={'.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
+const mime={'.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html','.svg':'image/svg+xml','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'}
 const players=Object.fromEntries(Array.from({length:10},(_,i)=>['x'+i,{name:'Ala '+i,number:i+1,role:'Da definire',base:50,look:i,face:{cut:7,beard:2,hat:2}}]))
 players.x9.number=null
 const ids=Object.keys(players)
@@ -20,8 +20,21 @@ try{
  page.setDefaultTimeout(15000)
  if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.17','1'))
  const errors=[],writes=[],confirmations=[]
+ let reads=0,checks=0
+ const assets=new Set()
+ if(process.env.SOLO_FLUIDITA){
+  page.on('request',req=>assets.add(new URL(req.url()).pathname.split('/').pop()))
+  await page.addInitScript(()=>{
+   const interval=window.setInterval
+   window.setInterval=(callback,ms,...rest)=>{
+    if(ms===15000){window.poll=callback;return 0}
+    return interval(callback,ms,...rest)
+   }
+  })
+ }
  page.on('pageerror',err=>errors.push(err.message))
  await page.exposeFunction('clubRpc',({action,payload})=>{
+  if(action==='read')reads++
   if(action==='read'&&payload._club===3)return {data:{gate:'blocked',data:{},admin:false,me:null}}
   if(action==='read'&&!payload._club)return {data:state}
   if(action==='read'&&payload._club===1)return {data:{...state,club:1,settings:{...state.settings,name:'Luna'}}}
@@ -184,6 +197,7 @@ try{
  let phase='waiting',submitted=0,voted=false,closed=false,active=7,showPending=true,decided=false
  const path=base+'gruppo.html?gruppo=2'
  await page.exposeFunction('finalRpc',({gid,gara,operazione,payload})=>{
+  if(operazione==='stato')checks++
   assert.equal(gid,process.env.SOLO_PACCHETTI?1:2)
   if(payload?.profile&&gara!=='game'){
    assert.equal(gara,state.data.active)
@@ -254,6 +268,65 @@ try{
   }
   return {data:{enabled:true,cards:Object.fromEntries(Object.keys(state.data.legends??{}).map(id=>[id,{total:liked?3:2,mine:liked}]))}}
  })
+ if(process.env.SOLO_FLUIDITA){
+  for(let i=10;i<24;i++)players['x'+i]={...players.x1,number:i+1,name:'Ala '+i}
+  for(let i=0;i<80;i++){
+   const date=new Date(Date.UTC(2028,0,1+i*7)).toISOString().slice(0,10)
+   const roster=Array.from({length:10},(_,k)=>'x'+((i+k)%24))
+   state.data.matches['old'+i]={...old,date,a:roster.slice(0,5),b:roster.slice(5)}
+  }
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path)
+  await page.locator('.hero').waitFor()
+  await page.evaluate(()=>document.fonts.ready)
+  console.log('Caricamento',assets.size,[...assets].filter(a=>/stadio|telecron|repertorio|pacchetti|voci|dm[.]/.test(a)))
+  const report=await page.evaluate(()=>{
+   const samples={}
+   for(let i=0;i<12;i++){
+    for(const action of ['page 1','market','page 3','page 2','page 0']){
+     const button=document.querySelector('[data-act="'+action+'"]')
+     const t=performance.now()
+     button.click()
+     void document.body.offsetHeight
+     if(i>=2)(samples[action]??=[]).push(performance.now()-t)
+    }
+   }
+   return Object.fromEntries(Object.entries(samples).map(([k,a])=>[k,Math.round(a.sort((x,y)=>x-y)[5]*10)/10]))
+  })
+  console.log('Mediane ms',report)
+  const tick=()=>page.evaluate(async()=>{
+   await window.poll()
+   await new Promise(resolve=>setTimeout(resolve,80))
+  })
+  await tick()
+  await tick()
+  await tick()
+  console.log('Letture gruppo e stato gara',reads,checks)
+  await page.evaluate(()=>{
+   document.dispatchEvent(new Event('visibilitychange'))
+   window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+  })
+  await page.waitForTimeout(300)
+  console.log('Rientro',reads,checks)
+  assert.equal(assets.has('stadio.mjs'),false)
+  assert.equal(reads,5)
+  assert.equal(checks,2)
+  phase='open'
+  state.revision++
+  voted=true
+  await tick()
+  await tick()
+  assert.equal(checks,4,'Le votazioni aperte devono aggiornarsi a ogni lettura')
+  await act('page 1')
+  await capture('album',390)
+  await act('market')
+  await capture('mercato',390)
+  await act('page 2')
+  await capture('gare',390)
+  assert.deepEqual(errors,[])
+  await browser.close()
+  process.exit(0)
+ }
  if(process.env.SOLO_CUORI){
   state.data.legends={demo:{name:'Milo Gialli',nickname:'Fulmine',speed:110,attack:105,skill1:'Lampo a sinistra',skill2:'Palla incollata',memory:'Sulla fascia lo fermava solo la bandierina. A volte.',motif:'gazelle',face:{shape:3,cut:6,hair:0,beard:0,skin:3,brow:2,eyes:0,iris:0,nose:2,mood:0,shirt:10,pattern:8}}}
   await page.setViewportSize({width:390,height:844})
@@ -1710,7 +1783,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.17',reloads=0,checks=0
+  let remote='37.18',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++

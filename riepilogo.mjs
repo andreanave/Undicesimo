@@ -27,7 +27,7 @@ const white='#f5f8ff',muted='#afbdd0',mint='#b5ed65',coral='#ff968c'
 const shirts=['Bianchi','Neri']
 let font
 async function resources(){
- font??=new FontFace('Partita','url(dm.ttf)',{weight:'100 1000'})
+ font??=new FontFace('Partita','url(dm.woff2)',{weight:'100 1000'})
  const image=new Image(),crest=new Image()
  crest.src=new URL('./logo.svg?v=22',import.meta.url).href
  image.src=new URL('./coppa.png',import.meta.url).href

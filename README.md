@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.18 · Navigazione e sincronizzazione
+
+In Giocatori trovi Mercato e Leggende sulla stessa riga. In Classifica e nelle quotazioni una sottolineatura indica il filtro attivo. La telecronaca si carica alla prima apertura del segnapunti o della libreria. La prima apertura di queste funzioni richiede una connessione.
+
 ## 37.17 · Cuori e storie delle figurine
 
 In **Panoramica** trovi la Leggenda del giorno. Tocca il cuore per metterlo o toglierlo. Il gruppo vede il totale.

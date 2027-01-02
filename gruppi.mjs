@@ -1,5 +1,5 @@
-import {game,nextDate,roles} from './engine.mjs?v=24'
-import {startingRating} from './match.mjs?v=19'
+import {game,nextDate,roles} from './engine.mjs?v=37.18'
+import {startingRating} from './match.mjs?v=31'
 
 // Solo dati pubblici della rosa. Le credenziali rimangono nel flusso di accesso.
 export const shirtName=player=>player.nickname?.trim()||player.name

@@ -2,7 +2,7 @@ import {forgetClosed} from './ricevute.mjs?v=30'
 import {inviteToken,loginId,invitePassword,checkPassword} from './access.mjs?v=10'
 import {migrateLocal,submitBallot,finalize,usesBallot,withSubstitute} from './match.mjs?v=31'
 import {supabaseConfig} from './config.js?v=10'
-import {demo} from './engine.mjs?v=31'
+import {demo} from './engine.mjs?v=37.18'
 export const local=!supabaseConfig
 // Mantieni separati i vecchi esperimenti con profili fittizi.
 const key='undicesimo-rosa-v1'
@@ -32,8 +32,17 @@ async function rpc(action,payload={}){
  if(error)throw Error(error.message)
  return data
 }
-async function load(){
+// Le scritture richiedono sempre una lettura nuova. Timer e ripresa condividono quella in corso.
+let pendingRead
+const waitingSince=new Map()
+function load(background=false){
+ if(background&&pendingRead&&performance.now()-pendingRead.started<30000)return pendingRead.task
  const seq=++lastRead
+ const task=readGroup(seq,background==='timer').finally(()=>{if(seq===lastRead)pendingRead=null})
+ pendingRead={task,started:performance.now()}
+ return task
+}
+async function readGroup(seq,periodic){
  const data=await rpc('read')
  if(seq!==lastRead)return
  if(!data.gate&&selected&&data.club!==selected){
@@ -57,37 +66,38 @@ async function load(){
   return !data.gate&&data.club&&(key===data.data.active||game.awaitingVotes)&&
    game.official&&!game.done&&game.a?.length===5&&game.b?.length===5
  })
- const statuses=await Promise.all(keys.map(async key=>{
-  const result=await db.rpc('fine_gara',{gid:data.club,gara:key,operazione:'stato'})
-  return [key,result.error?{key,phase:'error'}:{...result.data,key}]
- }))
- if(seq!==lastRead)return
- data.finals=Object.fromEntries(statuses)
- data.privateDraft=null
- data.draftFailed=false
+ const sameGroup=!data.gate&&!state.gate&&state.club===data.club&&state.uid===data.uid&&
+  state.admin===data.admin&&state.me===data.me&&data.revision!=null&&state.revision===data.revision
  const active=data.data?.active,game=matches[active]
- if(data.admin&&!data.gate&&data.club&&game&&!game.official&&!game.done&&!game.poll&&!game.awaitingVotes){
-  const cached=state.admin&&state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&!state.draftFailed
-  if(cached)data.privateDraft=state.privateDraft
-  else{
-   const draft=await db.rpc('bozza_squadre',{gid:data.club,gara:active})
-   if(seq!==lastRead)return
-   data.privateDraft=draft.data??null
-   data.draftFailed=!!draft.error
-  }
- }
+ const profileGame=active||Object.keys(matches)[0]
+ const master=data.admin&&!data.gate&&data.club
+ const needDraft=master&&game&&!game.official&&!game.done&&!game.poll&&!game.awaitingVotes
+ const reuseDraft=needDraft&&sameGroup&&!state.draftFailed
+ const reuseProfile=master&&sameGroup&&state.resultPlayer
+ const now=performance.now()
+ if(!sameGroup)waitingSince.clear()
+ const statuses=keys.map(async key=>{
+  // Solo durante l'attesa, lontano dall'apertura. I voti aperti vengono sempre riletti.
+  const current=state.finals?.[key]
+  if(periodic&&sameGroup&&current?.phase==='waiting'&&current.ended===false&&
+     Date.parse(current.opens)>Date.now()+60000&&now-waitingSince.get(key)<60000)return [key,current]
+  const result=await db.rpc('fine_gara',{gid:data.club,gara:key,operazione:'stato'})
+  if(seq===lastRead)waitingSince.set(key,now)
+  return [key,result.error?{key,phase:'error'}:{...result.data,key}]
+ })
+ const [finals,draft,profile]=await Promise.all([
+  Promise.all(statuses),
+  needDraft&&!reuseDraft?db.rpc('bozza_squadre',{gid:data.club,gara:active}):null,
+  master&&profileGame&&!reuseProfile?db.rpc('fine_gara',{gid:data.club,gara:profileGame,operazione:'stato',payload:{profile:true}}):null
+ ])
+ if(seq!==lastRead)return
+ data.finals=Object.fromEntries(finals)
+ data.privateDraft=reuseDraft?state.privateDraft:draft?.data??null
+ data.draftFailed=!!draft?.error
  data.resultPlayer=data.me
- const profileGame=data.data?.active||Object.keys(matches)[0]
- if(data.admin&&!data.gate&&data.club&&profileGame){
-  // Il master mantiene il suo ruolo anche quando modifica la propria scheda.
-  if(state.club===data.club&&state.uid===data.uid&&state.revision===data.revision&&state.resultPlayer)
-   data.resultPlayer=state.resultPlayer
-  else{
-   const result=await db.rpc('fine_gara',{gid:data.club,gara:profileGame,operazione:'stato',payload:{profile:true}})
-   if(seq!==lastRead)return
-   const player=result.data?.player
-   data.resultPlayer=player&&Object.hasOwn(data.data.players,player)?player:null
-  }
+ if(master&&profileGame){
+  const player=reuseProfile||profile?.data?.player
+  data.resultPlayer=player&&Object.hasOwn(data.data.players,player)?player:null
  }
  forgetClosed(data)
  const json=JSON.stringify(data)
@@ -115,8 +125,8 @@ export async function connect(render,fail){
  if(!data.session){state.gate='login';return render()}
  if(/^#(attiva|invito|recupero)\//.test(location.hash)){state.gate='session';return render()}
  await load()
- const sync=()=>{if(!document.hidden)load().catch(fail)}
- setInterval(sync,15000)
+ const sync=()=>{if(!document.hidden)return load('resume').catch(fail)}
+ setInterval(()=>{if(!document.hidden)return load('timer').catch(fail)},15000)
  document.addEventListener('visibilitychange',sync)
  window.addEventListener('pageshow',event=>{if(event.persisted)sync()})
  db.auth.onAuthStateChange((event,session)=>{

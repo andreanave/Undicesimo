@@ -1,5 +1,5 @@
 import {totalBonus,outcome,startingRating,contribution,awardsFor,funCategories,modernScoring} from './match.mjs?v=31'
-import {roster,fixture} from './rosa.mjs'
+import {roster,fixture} from './rosa.mjs?v=37.3'
 export const roles=['Difensore','Centrocampista','Attaccante','Da definire']
 export const fields=['Gol','Assist','Parate','Recuperi']
 export const ids=m=>[...m.a,...m.b]
@@ -32,7 +32,9 @@ export function careerRecord(history){
  return {best,awards,bonus}
 }
 export function stats(data,id){
- const p=data.players[id],games=playerHistory(data,id)
+ return statsFromHistory(data.players[id],playerHistory(data,id))
+}
+export function statsFromHistory(p,games){
  const reports=[0,0]
  let totals=[0,0,0,0],wins=0,draws=0,mvp=0,marks=0,badges=0,approved=0,form=0,legacy=0,detailed=0
  games.forEach(game=>{
