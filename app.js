@@ -1,6 +1,6 @@
 import {shortcuts,presentMenu,dismiss} from './menu.mjs?v=37.1'
 import {checkJammable,listenStadium,stadiumClip,stadiumPack} from './store.js?v=37.18'
-import {newerVersion,releaseNotes} from './versione.mjs?v=37.17'
+import {newerVersion,releaseNotes} from './versione.mjs?v=37.19'
 import {storyFile,gazelle} from './storia.mjs?v=37.17'
 import {legendFields,updateLegends,legendOverall,legendInitials} from './leggende.mjs?v=37.17'
 import {quotation,marketTrend,valuation,fantasySquad,initialBudget,squadLimit,transfer} from './mercato.mjs?v=37.18'
@@ -18,7 +18,7 @@ import {campoMaps} from './rosa.mjs?v=37.3'
 import {sampleBallots,simulateAwards} from './fine-gara.mjs?v=31'
 import {reviewAwards,passwordLink,resetFromLink,finishGame,registerInvite,invitations,alerts,saveClub,assignClub,username,renameLogin,survey,state as s,local,connect,write,updateData,login,logout,reset,changePassword,saveProfile,closeVote,castBallot,substitute,manageWatch,saveTeamRules,saveConfirmedLineup,saveDraft,predict,legendHearts} from './store.js?v=37.18'
 import {careerRecord,exchange,checkTeams,attendanceLabel,nextFixture,stats,playerHistory,skillProfile,experience,ids,roles,fields} from './engine.mjs?v=37.18'
-import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.9'
+import {matchBall,avatar,fitting,hasAvatar,icon,jersey,faceOptions,faceFor,markKeys,cutGroups} from './art.js?v=37.19'
 const $=sel=>document.querySelector(sel), main=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${esc(a)}">${t}</button>`
@@ -1691,6 +1691,11 @@ function customize(id,first=false,legend=null){
   ['Viso',['shape','skin','nose','brow','eyes','iris','mood']],
   ['Maglia',['shirt','pattern']]
  ]
+ const expressions=[
+  ['Esultanza',13,1,17],['Gelo',9,6,7],['Innamorato',2,9,11],
+  ['Diffidante',8,13,18],['Risata',2,10,6],['Delusione',9,19,14],
+  ['Sotto shock',13,1,15],['Agonismo',10,4,4],['Arbitro',6,11,20]
+ ]
  function control(field){
   const [label,values,colors]=faceOptions[field]
   if(colors){
@@ -1701,7 +1706,7 @@ function customize(id,first=false,legend=null){
   const arrow=(step,action)=>`<button type="button" aria-label="${label}, ${action}" data-field="${field}" data-step="${step}">${icon('right',19)}</button>`
   const row=`<div class="face-row"><span>${label}</span>${arrow(-1,'precedente')}<b aria-live="polite" data-label="${field}"></b>${arrow(1,'successivo')}</div>`
   if(field==='pattern'||panels[1][1].includes(field))return `<h3>${label}</h3><div class="fittings" role="group" aria-label="${label}" data-fit="${field}"></div>`
-  if(field!=='cut')return row
+  if(field!=='cut')return row+`<details class="traits" name="tratti"><summary>Sfoglia · ${values.length} varianti</summary><div class="fittings" role="group" aria-label="${label}" data-fit="${field}"></div></details>`
   return row+`<details class="hair-catalog"><summary>Sfoglia i ${values.length} tagli</summary>
    <div class="lengths" role="group" aria-label="Lunghezza dei capelli">${Object.keys(cutGroups).map(k=>`<button type="button" data-length="${k}">${k}</button>`).join('')}</div>
    <div class="hair-grid"></div></details>`
@@ -1710,7 +1715,7 @@ function customize(id,first=false,legend=null){
  <div class="studio-nav" role="group" aria-label="Personalizzazione">
  ${[0,3,1,2,4].map(i=>`<button type="button" aria-pressed="${i===0}" data-panel="${i}">${panels[i][0]}</button>`).join('')}</div>
  <div class="studio-scroll"><div class="face-options">
-  ${panels.map(([,fields],i)=>fields.length?`<div data-pane="${i}" ${i?'hidden':''}>${fields.map(control).join('')}${i===4?'<p class="hint">La maglia della figurina è personale. Per le partite restano i colori Bianchi e Neri.</p>':''}</div>`:'').join('')}
+  ${panels.map(([,fields],i)=>fields.length?`<div data-pane="${i}" ${i?'hidden':''}>${i===3?'<details class="traits" name="tratti"><summary>Espressioni rapide</summary><p class="hint">Cambia insieme sopracciglia, occhi e bocca.</p><div class="fittings" data-expressions></div></details>':''}${fields.map(control).join('')}${i===4?'<p class="hint">La maglia della figurina è personale. Per le partite restano i colori Bianchi e Neri.</p>':''}</div>`:'').join('')}
   <div data-pane="2" hidden>
    <h3>Segni particolari</h3>
    <p class="hint">Puoi sceglierne più di uno. Tocca di nuovo per toglierlo.</p>
@@ -1746,12 +1751,23 @@ function customize(id,first=false,legend=null){
   }
  }
  catalog.ontoggle=()=>{if(catalog.open){length=groupForCut();showCuts()}}
+ for(const group of editor.querySelectorAll('.traits'))group.ontoggle=()=>{if(group.open)paint()}
  function paint(){
-  if(catalog.open)showCuts()
+  const presets=editor.querySelector('[data-expressions]')
+  if(presets.closest('details').open&&!presets.closest('[hidden]')){
+   presets.innerHTML=expressions.map(([label,brow,eyes,mood],i)=>
+    `<button type="button" data-expression="${i}" aria-pressed="${face.eyes===eyes&&face.mood===mood&&face.brow===brow}">${avatar({...p,face:{...face,brow,eyes,mood,glasses:0}})}<span>${label}</span></button>`).join('')
+  }
+  if(catalog.open&&!catalog.closest("[hidden]"))showCuts()
   for(const strip of editor.querySelectorAll('[data-fit]')){
-   if(strip.closest('[hidden]'))continue
+   if(strip.closest('[hidden],details:not([open])'))continue
+   const field=strip.dataset.fit
+   const sample=strip.closest('.traits')?{...face,glasses:0,hat:0,...(field==='eyes'?{mood:0}:{})}:face
+   const signature=JSON.stringify({...sample,[field]:null})
+   if(strip.dataset.sample===signature)continue
+   strip.dataset.sample=signature
    const focused=strip.contains(document.activeElement)
-   strip.innerHTML=fitting(p,face,strip.dataset.fit)
+   strip.innerHTML=fitting(p,sample,field)
    const active=strip.querySelector('[aria-pressed=true]')
    if(focused)active.focus({preventScroll:true})
    strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
@@ -1764,12 +1780,16 @@ function customize(id,first=false,legend=null){
   for(const b of editor.querySelectorAll('[data-index]')){
    b.setAttribute('aria-pressed',String(face[b.dataset.field]===Number(b.dataset.index)))
   }
-  for(const b of editor.querySelectorAll('[data-toggle]')){
+  const marks=editor.querySelector('.marks')
+  const signature=[face.cut,face.hair,face.skin].join('-')
+  if(marks.closest('[hidden]'))return
+  for(const b of marks.querySelectorAll('[data-toggle]')){
    const key=b.dataset.field
    const example={cut:face.cut,hair:face.hair,skin:face.skin,beard:0,[key]:1}
-   b.querySelector('span').innerHTML=avatar({...p,face:example})
+   if(marks.dataset.sample!==signature)b.querySelector('span').innerHTML=avatar({...p,face:example})
    b.setAttribute('aria-pressed',String(!!face[key]))
   }
+  marks.dataset.sample=signature
  }
  editor.onclick=e=>{
   const b=e.target.closest('button[type=button]')
@@ -1780,10 +1800,13 @@ function customize(id,first=false,legend=null){
    for(const node of editor.querySelectorAll('[data-pane]'))node.hidden=node.dataset.pane!==panel
    for(const node of editor.querySelectorAll('[data-panel]'))node.setAttribute('aria-pressed',String(node===b))
    editor.querySelector('.studio-scroll').scrollTop=0
-   if(panel==='1'||panel==='4')paint()
+   paint()
    return
   }
-  if(b.hasAttribute('data-undo'))face={...saved}
+  if(b.dataset.expression!==undefined){
+   const [,brow,eyes,mood]=expressions[Number(b.dataset.expression)]
+   Object.assign(face,{brow,eyes,mood})
+  }else if(b.hasAttribute('data-undo'))face={...saved}
   else if(b.hasAttribute('data-random')){
    for(const key of panels.flatMap(([,fields])=>fields).filter(key=>key!=='skin')){
     face[key]=Math.floor(Math.random()*faceOptions[key][1].length)

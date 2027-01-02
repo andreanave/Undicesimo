@@ -1725,3 +1725,15 @@ main .game-row .game-status{font-variant-numeric:tabular-nums}
 @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 141cqw){
  :is(.roster,.club-row) .foil{content-visibility:auto;contain-intrinsic-block-size:auto 141cqw}
 }
+.studio-scroll .traits{padding:0 0 4px;margin:0 0 8px;background:none;border:0}
+.studio-scroll .traits summary,.studio-scroll .hair-catalog summary{color:var(--mint);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:6px 10px}
+.studio-scroll .traits .fittings{grid-template-columns:repeat(auto-fill,minmax(min(88px,30%),1fr))}
+.studio-scroll .traits button .portrait{width:100%;height:auto}
+.studio-scroll .traits button .avatar{width:min(68px,100%);height:auto}
+.studio-scroll .traits .fittings button{font-size:12px;line-height:1.2}
+.studio-scroll .face-row b{min-width:0;overflow-wrap:anywhere;line-height:1.1}
+.studio-scroll .fittings button[aria-pressed=true],.studio-scroll .hair-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mint)}
+@media(max-width:380px){
+ dialog form .studio-nav{display:grid;grid-template-columns:1.04fr .73fr 1.26fr .84fr .93fr}
+ dialog form .studio-nav button{min-width:0;padding:4px 0;font-size:clamp(11px,3.35vw,12px);letter-spacing:-.02em}
+}

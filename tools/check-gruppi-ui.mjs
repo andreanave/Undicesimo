@@ -18,7 +18,7 @@ const browser=process.env.WEBKIT?await webkit.launch({executablePath:webkit.exec
 try{
  const page=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:process.env.SOLO_GRAFICA?2:1})
  page.setDefaultTimeout(15000)
- if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.17','1'))
+ if(!process.env.SOLO_VERSIONE)await page.addInitScript(()=>localStorage.setItem('undicesimo:novita:user:37.19','1'))
  const errors=[],writes=[],confirmations=[]
  let reads=0,checks=0
  const assets=new Set()
@@ -324,6 +324,50 @@ try{
   await act('page 2')
   await capture('gare',390)
   assert.deepEqual(errors,[])
+  await browser.close()
+  process.exit(0)
+ }
+ if(process.env.SOLO_AVATAR){
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(path+'#giocatori')
+  await act('profile x0')
+  await act('customize x0')
+  const panel=n=>page.locator('.studio-nav [data-panel="'+n+'"]').click()
+  const pick=(key,n)=>page.locator('[data-field="'+key+'"][data-index="'+n+'"]').click()
+  const browse=key=>page.locator('details:has([data-fit="'+key+'"]) summary').click()
+  await page.locator('.hair-catalog summary').click()
+  await page.locator('[data-length="Lunghi"]').first().click()
+  await pick('cut',59)
+  await capture('tagli',390)
+  await browse('beard')
+  await pick('beard',24)
+  await panel(3)
+  await page.locator('details:has([data-expressions]) summary').click()
+  await page.locator('[data-expression="8"]').click()
+  await capture('espressioni',390)
+  for(const [key,n] of [['eyes',20],['brow',15],['mood',23]]){
+   await browse(key)
+   await pick(key,n)
+  }
+  await panel(2)
+  await page.locator('[data-field="ring"]').click()
+  await page.locator('[data-field="eleven"]').click()
+  await panel(1)
+  await pick('hat',19)
+  await pick('neck',9)
+  await pick('glasses',15)
+  await page.setViewportSize({width:320,height:680})
+  await capture('accessori',320)
+  await page.getByText('Salva avatar',{exact:true}).click()
+  await page.locator('.studio-scroll').waitFor({state:'hidden'})
+  for(const [key,n] of Object.entries({cut:59,beard:24,brow:15,mood:23,eyes:20,ring:1,eleven:1,hat:19,neck:9,glasses:15}))assert.equal(players.x0.face[key],n,key)
+  await page.reload()
+  await act('profile x0')
+  await act('story x0')
+  await page.locator('.summary-dialog img:not([hidden])').waitFor()
+  await capture('storia',320)
+  assert.deepEqual(errors,[])
+  console.log('Nuovi tratti, espressioni, salvataggio e storia OK')
   await browser.close()
   process.exit(0)
  }
@@ -666,7 +710,7 @@ try{
   })
   await page.addInitScript(()=>{
    if(new URL(location.href).searchParams.get('test')==='ios'&&!sessionStorage.firstRun){
-    localStorage.removeItem('undicesimo:novita:user:37.17')
+    localStorage.removeItem('undicesimo:novita:user:37.19')
     sessionStorage.firstRun='1'
    }
   })
@@ -1783,7 +1827,7 @@ try{
   assert.deepEqual(writes,[])
   console.log('OK menu riservato, prova, timer, pausa e fine senza scritture')
  }else if(process.env.SOLO_VERSIONE){
-  let remote='37.18',reloads=0,checks=0
+  let remote='37.19',reloads=0,checks=0
   await page.setViewportSize({width:390,height:844})
   await page.route(/verifica=|aggiorna=/,async route=>{
    if(route.request().isNavigationRequest())reloads++
@@ -1793,7 +1837,7 @@ try{
   })
   await page.goto(path)
   await page.locator('dialog .release-notes').waitFor()
-  assert.match(await page.locator('.release-notes').innerText(),/Leggende/)
+  assert.match(await page.locator('.release-notes').innerText(),/125 nuove opzioni/)
   assert.equal(await page.locator('.progress-link').count(),0)
   await capture('novita',390)
   await act('close')

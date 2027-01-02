@@ -1,5 +1,9 @@
 # Riprendere o migrare Undicesimo
 
+## 37.19 · Studio avatar
+
+Nessuna migrazione. Continuare ad aggiungere opzioni in coda, usando chiavi di 2–16 lettere minuscole e valori numerici interi da 0 a 99. In caso di ritorno alla 37.18 gli indici nuovi verranno visualizzati con valori di ripiego. Evitare di risalvare tali avatar dal vecchio editor per preservare le scelte. Verificare con SOLO_AVATAR=1 node tools/check-gruppi-ui.mjs anche con WEBKIT=1.
+
 ## 37.18 · Navigazione e sincronizzazione
 
 Nessuna migrazione. Le ottimizzazioni di Supabase riguardano il numero di richieste dal client. Per tornare indietro ripubblicare la build 37.17. Le novità dell’album restano visibili a chi non le ha ancora lette. Conservare il TTF per i client precedenti. Il WOFF2 si ricava da dm.ttf con fontTools e Brotli impostando TTFont.flavor a woff2 senza rimuovere glifi.

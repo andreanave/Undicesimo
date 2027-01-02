@@ -1,5 +1,11 @@
 # Specifiche della prima versione
 
+## 37.19 · Studio avatar
+
+L’editor di giocatori e leggende aggiunge 125 scelte mantenendo gli indici esistenti. Si contano le varianti aggiunte alle liste e una scelta per ogni nuovo segno attivabile. Totali principali di 60 tagli, 22 tinte, 25 opzioni di barba, 21 sguardi, 12 colori degli occhi, 16 sopracciglia, 8 nasi, 24 bocche, 20 accessori per la testa, 16 occhiali, 10 accessori al collo e 24 segni indipendenti. Ogni lista include l’opzione neutra dove prevista.
+
+Le nove espressioni rapide impostano soltanto brow, eyes e mood. Non occorre memorizzare un identificativo del gruppo. Il campo mood conserva l’occhiolino storico con indice 1. Nelle anteprime dei tratti si possono omettere gli accessori che li coprono. L’anteprima principale mostra sempre la combinazione selezionata.
+
 ## 37.18 · Navigazione e sincronizzazione
 
 Il controllo del gruppo resta ogni 15 secondi in primo piano. Un aggiornamento automatico può condividere la lettura in corso. Una scrittura avvia sempre una lettura nuova. A parità di gruppo, profilo, ruolo e revisione, il timer può riusare lo stato di attesa della gara per meno di 60 secondi se manca più di un minuto all’apertura. Mai riusare votazioni aperte, stati conclusi o errori. Al rientro si richiede lo stato aggiornato.

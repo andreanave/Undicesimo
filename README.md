@@ -1,5 +1,9 @@
 # Undicesimo - L’assistente delle tue partite
 
+## 37.19 · Studio avatar
+
+Apri la tua figurina e tocca **Modifica avatar**. Scegli fra 60 tagli divisi per lunghezza, sfoglia le varianti illustrate di barba e viso e combina i segni particolari. In **Viso → Espressioni rapide** puoi provare nove combinazioni e modificarne i singoli tratti prima di salvare.
+
 ## 37.18 · Navigazione e sincronizzazione
 
 In Giocatori trovi Mercato e Leggende sulla stessa riga. In Classifica e nelle quotazioni una sottolineatura indica il filtro attivo. La telecronaca si carica alla prima apertura del segnapunti o della libreria. La prima apertura di queste funzioni richiede una connessione.

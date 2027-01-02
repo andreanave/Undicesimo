@@ -339,9 +339,9 @@ test('Le nuove parti del viso e della divisa mantengono gli indici precedenti',(
  const f=faceFor(p)
  for(const [key,value] of Object.entries(p.face))assert.equal(f[key],value)
  for(const key of ['shape','nose','brow','eyes','iris','neck','pattern','shirt'])assert.equal(f[key],0)
- assert.equal(markKeys.length,12)
- assert.equal(faceOptions.cut[1].length,36)
- assert.equal(faceOptions.hair[1].length,14)
+ assert.equal(markKeys.length,24)
+ assert.equal(faceOptions.cut[1].length,60)
+ assert.equal(faceOptions.hair[1].length,22)
 })
 
 test('Galleria dei capelli completa e senza doppioni, vecchi indici invariati',()=>{
@@ -594,4 +594,16 @@ test('Il nuovo completo è compatibile con le scelte salvate',()=>{
  assert.equal(faceOptions.pattern[1][5],'Scacchi')
  assert.equal(faceOptions.shirt[1][6],'Lime')
  assert.equal(faceOptions.hat[1][10],'Festa')
+})
+
+test('Le scelte dello studio rispettano il formato del profilo condiviso',()=>{
+ for(const [key,[,names,colors]] of Object.entries(faceOptions)){
+  assert.match(key,/^[a-z]{2,16}$/)
+  assert.ok(names.length<=100)
+  assert.equal(new Set(names).size,names.length,key)
+  if(colors)assert.equal(colors.length,names.length)
+ }
+ for(const [key,total] of Object.entries({beard:25,mood:24,eyes:21,brow:16,hat:20,glasses:16,nose:8,neck:10,iris:12})){
+  assert.equal(faceOptions[key][1].length,total,key)
+ }
 })

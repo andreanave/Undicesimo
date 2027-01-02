@@ -11,6 +11,10 @@ export function newerVersion(html,current){
 }
 // Inserire solo gli annunci approvati per il gruppo. Le altre versioni si aggiornano in silenzio.
 export const releaseNotes={
+ '37.19':[
+  ['125 nuove opzioni per il tuo avatar','Apri la tua figurina e scegli Modifica avatar. Trovi 60 tagli, nuove barbe, accessori e segni da combinare.'],
+  ['Espressioni rapide','Nella sezione Viso prova nove espressioni. Poi regola occhi, bocca e sopracciglia come preferisci.']
+ ],
  '37.17':[
   ['Un cuore per le Leggende','Tocca il cuore per mostrare il tuo apprezzamento. Toccalo di nuovo per toglierlo. Il gruppo vede solo il totale.'],
   ['La tua figurina in una storia','Apri una scheda e scegli Condividi storia. Puoi salvare l’immagine o inviarla dal telefono.']

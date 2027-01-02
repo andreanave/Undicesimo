@@ -1,5 +1,11 @@
 # Registro del progetto
 
+## 37.19 · Studio avatar
+
+Aggiunte 125 scelte per gli avatar, nove espressioni rapide e gallerie illustrate richiudibili. Le anteprime delle sezioni nascoste vengono calcolate quando servono. La barra dell’editor mostra tutte le sezioni anche a 320 px.
+
+Verificati 148 test Node, build, 380 confronti dei vecchi disegni e prove su Chromium e WebKit per salvataggio, ricarica, Leggende e storie. Restano da verificare i dispositivi fisici.
+
 ## 37.18 · Navigazione e sincronizzazione
 
 Resi più compatti i collegamenti dell’album e le righe delle partite. Evidenziati i filtri selezionati. Ridotti i moduli iniziali, compresso il font e rinviato il caricamento della telecronaca. Riutilizzate statistiche e quotazioni sullo stesso documento. Accorpate le letture simultanee al rientro e diradato il solo controllo dello stato gara durante l’attesa.
